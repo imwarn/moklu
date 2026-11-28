@@ -1,12 +1,14 @@
 /**
- * [INPUT]: depends on canvasHelpers for offline image loading and canvas creation, ./portraitMattingMath for Guided Filter/CIELAB/decontamination/framing, lazy onnxruntime-web/wasm plus local .wasm?url binary, and ID photo types from ./types
- * [OUTPUT]: exports extractPortraitMatte, setPortraitMattingOverride, resetPortraitMattingCache, and re-exports guidedFilterAlpha, computePureBackdropAlpha, estimateOuterBackgroundRgb, decontaminatePixelRgb, and detectPortraitFramingFromAlpha
+ * [INPUT]: depends on canvasHelpers for offline image loading and canvas creation, ./portraitMattingMath for Guided Filter/local background grid/CIELAB/decontamination/framing, lazy onnxruntime-web/wasm plus local .wasm?url binary, and ID photo types from ./types
+ * [OUTPUT]: exports extractPortraitMatte, setPortraitMattingOverride, resetPortraitMattingCache, and re-exports guidedFilterAlpha, adaptiveGuidedFilterAlpha, buildLocalBackgroundGrid, sampleLocalBackgroundRgb, computePureBackdropAlpha, estimateOuterBackgroundRgb, decontaminatePixelRgb, and detectPortraitFramingFromAlpha
  * [POS]: 100% browser-local MODNet FP16 portrait matting runtime & Cache API loader in src/tools
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
 
 import { clampNumber, createCanvas, get2dContext, loadImageItem } from './canvasHelpers'
+import { buildLocalBackgroundGrid, sampleLocalBackgroundRgb } from './idPhotoBoundaryRefine'
 import {
+  adaptiveGuidedFilterAlpha,
   computePureBackdropAlpha,
   decontaminatePixelRgb,
   detectPortraitFramingFromAlpha,
@@ -21,11 +23,14 @@ import type {
 } from './types'
 
 export {
+  adaptiveGuidedFilterAlpha,
+  buildLocalBackgroundGrid,
   computePureBackdropAlpha,
   decontaminatePixelRgb,
   detectPortraitFramingFromAlpha,
   estimateOuterBackgroundRgb,
   guidedFilterAlpha,
+  sampleLocalBackgroundRgb,
 }
 
 export type PortraitMattingInferenceFn = (
@@ -372,11 +377,12 @@ export async function extractPortraitMatte(
         options.onProgress,
       )
       options.onProgress?.('refining', 0.35)
-      guidedAlpha = guidedFilterAlpha(sourceRgba, rawAlpha, width, height, 4, 1e-3)
+      guidedAlpha = adaptiveGuidedFilterAlpha(sourceRgba, rawAlpha, width, height)
       options.onProgress?.('refining', 1)
     }
 
     const estimatedBgRgb = estimateOuterBackgroundRgb(sourceRgba, width, height, guidedAlpha)
+    const localBgGrid = buildLocalBackgroundGrid(sourceRgba, guidedAlpha, width, height)
     const framing = detectPortraitFramingFromAlpha(guidedAlpha, width, height)
 
     return {
@@ -385,6 +391,7 @@ export async function extractPortraitMatte(
       sourceRgba,
       guidedAlpha,
       estimatedBgRgb,
+      localBgGrid,
       modeUsed,
       framing,
     }

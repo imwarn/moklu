@@ -1,7 +1,7 @@
 /**
  * [INPUT]: depends on clampNumber from ./canvasHelpers and PortraitFramingHints from ./types
- * [OUTPUT]: exports guidedFilterAlpha, estimateOuterBackgroundRgb, computePureBackdropAlpha, decontaminatePixelRgb, and detectPortraitFramingFromAlpha
- * [POS]: pure CPU pixel-math primitives for O(N) Guided Filter edge refinement, CIELAB border-connected studio backdrop matting, anti-halo color decontamination, and portrait framing in src/tools
+ * [OUTPUT]: exports boxFilter2D, guidedFilterAlpha, adaptiveGuidedFilterAlpha, estimateOuterBackgroundRgb, computePureBackdropAlpha, decontaminatePixelRgb, and detectPortraitFramingFromAlpha
+ * [POS]: pure CPU pixel-math primitives for O(N) single/dual-channel Guided Filter edge refinement, CIELAB border-connected studio backdrop matting, anti-halo color decontamination, and portrait framing in src/tools
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
 
@@ -12,7 +12,7 @@ import type { PortraitFramingHints } from './types'
 // O(N) Separable Box Filter & Guided Filter Alpha Refinement
 // ============================================================================
 
-function boxFilter2D(
+export function boxFilter2D(
   src: Float32Array | Float64Array,
   width: number,
   height: number,
@@ -144,6 +144,142 @@ export function guidedFilterAlpha(
   }
 
   return result
+}
+
+function erodeAlpha2D(
+  alpha: Float32Array,
+  width: number,
+  height: number,
+  radius: number,
+): Float32Array {
+  const n = width * height
+  const r = Math.max(1, Math.floor(radius))
+  const temp = new Float32Array(n)
+  const out = new Float32Array(n)
+
+  for (let y = 0; y < height; y += 1) {
+    const row = y * width
+    for (let x = 0; x < width; x += 1) {
+      const left = Math.max(0, x - r)
+      const right = Math.min(width - 1, x + r)
+      let m = 1
+      for (let k = left; k <= right; k += 1) {
+        const v = alpha[row + k]
+        if (v < m) m = v
+      }
+      temp[row + x] = m
+    }
+  }
+
+  for (let y = 0; y < height; y += 1) {
+    const top = Math.max(0, y - r)
+    const bottom = Math.min(height - 1, y + r)
+    const row = y * width
+    for (let x = 0; x < width; x += 1) {
+      let m = 1
+      for (let k = top; k <= bottom; k += 1) {
+        const v = temp[k * width + x]
+        if (v < m) m = v
+      }
+      out[row + x] = m
+    }
+  }
+
+  return out
+}
+
+/**
+ * Resolution-adaptive dual-channel (Luminance + Warm/Cool Chroma) Guided Filter with interior
+ * core solidity protection so 3x-4x upsampled MODNet boundaries snap to hair & clothing edges
+ * without punching holes at bright-skin / dark-collar T-junctions.
+ */
+export function adaptiveGuidedFilterAlpha(
+  guideRgba: Uint8ClampedArray,
+  rawAlpha: Float32Array,
+  width: number,
+  height: number,
+): Float32Array {
+  const n = width * height
+  if (n === 0) return new Float32Array(0)
+  if (width < 16 || height < 16) {
+    return guidedFilterAlpha(guideRgba, rawAlpha, width, height, 2, 1e-3)
+  }
+
+  const maxDim = Math.max(width, height)
+  const radius = Math.round(clampNumber(maxDim / 155, 5, 12))
+  const eps = 8e-4
+
+  const gL = new Float64Array(n)
+  const gC = new Float64Array(n)
+  const p = new Float64Array(n)
+  const ll = new Float64Array(n)
+  const cc = new Float64Array(n)
+  const lp = new Float64Array(n)
+  const cp = new Float64Array(n)
+
+  for (let i = 0; i < n; i += 1) {
+    const idx = i * 4
+    const r = guideRgba[idx] / 255
+    const g = guideRgba[idx + 1] / 255
+    const b = guideRgba[idx + 2] / 255
+    const lum = 0.299 * r + 0.587 * g + 0.114 * b
+    const chr = (r - b) * 0.7 + (r - g) * 0.3
+    const a = clampNumber(rawAlpha[i] ?? 0, 0, 1)
+    gL[i] = lum
+    gC[i] = chr
+    p[i] = a
+    ll[i] = lum * lum
+    cc[i] = chr * chr
+    lp[i] = lum * a
+    cp[i] = chr * a
+  }
+
+  const meanL = boxFilter2D(gL, width, height, radius)
+  const meanC = boxFilter2D(gC, width, height, radius)
+  const meanP = boxFilter2D(p, width, height, radius)
+  const corrLL = boxFilter2D(ll, width, height, radius)
+  const corrCC = boxFilter2D(cc, width, height, radius)
+  const corrLP = boxFilter2D(lp, width, height, radius)
+  const corrCP = boxFilter2D(cp, width, height, radius)
+
+  const aL = new Float64Array(n)
+  const aC = new Float64Array(n)
+  const b0 = new Float64Array(n)
+
+  for (let i = 0; i < n; i += 1) {
+    const varL = Math.max(0, corrLL[i] - meanL[i] * meanL[i])
+    const varC = Math.max(0, corrCC[i] - meanC[i] * meanC[i])
+    const covLP = corrLP[i] - meanL[i] * meanP[i]
+    const covCP = corrCP[i] - meanC[i] * meanP[i]
+    const wL = covLP / (varL + eps)
+    const wC = covCP / (varC + eps * 0.5)
+    const totVar = varL + varC + 1e-6
+    const fL = (varL + 0.5 * eps) / (totVar + eps)
+    const fC = (varC + 0.5 * eps) / (totVar + eps)
+    aL[i] = wL * fL
+    aC[i] = wC * fC
+    b0[i] = meanP[i] - aL[i] * meanL[i] - aC[i] * meanC[i]
+  }
+
+  const meanAL = boxFilter2D(aL, width, height, radius)
+  const meanAC = boxFilter2D(aC, width, height, radius)
+  const meanB0 = boxFilter2D(b0, width, height, radius)
+
+  const coreRadius = Math.max(2, Math.round(radius * 0.35))
+  const coreAlpha = erodeAlpha2D(rawAlpha, width, height, coreRadius)
+
+  const out = new Float32Array(n)
+  for (let i = 0; i < n; i += 1) {
+    let val = clampNumber(meanAL[i] * gL[i] + meanAC[i] * gC[i] + meanB0[i], 0, 1)
+    const ca = coreAlpha[i]
+    if (ca > 0.9) {
+      const floorVal = clampNumber((ca - 0.9) / 0.06, 0, 1)
+      if (val < floorVal) val = floorVal
+    }
+    out[i] = val
+  }
+
+  return out
 }
 
 // ============================================================================

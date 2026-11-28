@@ -42,12 +42,21 @@ export interface PortraitFramingHints {
   headHeightRatio: number
 }
 
+export interface LocalBackgroundGrid {
+  readonly gridW: number
+  readonly gridH: number
+  readonly bgR: Float64Array
+  readonly bgG: Float64Array
+  readonly bgB: Float64Array
+}
+
 export interface PortraitMatteData {
   width: number
   height: number
   sourceRgba: Uint8ClampedArray
   guidedAlpha: Float32Array
   estimatedBgRgb: readonly [number, number, number]
+  localBgGrid?: LocalBackgroundGrid
   modeUsed: IdPhotoMattingMode
   framing: PortraitFramingHints
 }

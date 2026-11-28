@@ -575,6 +575,7 @@ export type {
   IdPhotoSheetFormat,
   IdPhotoSheetPaper,
   IdPhotoSpecPreset,
+  LocalBackgroundGrid,
   PortraitFramingHints,
   PortraitMatteData,
   RefineAndCompositeIdPhotoOptions,

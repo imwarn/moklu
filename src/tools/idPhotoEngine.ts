@@ -1,7 +1,7 @@
 /**
- * [INPUT]: depends on canvasHelpers for Canvas 2D creation/encoding/ZIP packing, decontaminatePixelRgb & detectPortraitFramingFromAlpha from ./portraitMatting, print sheet helpers from ./idPhotoPrintSheet, and ID photo types from ./types
+ * [INPUT]: depends on canvasHelpers for Canvas 2D creation/encoding/ZIP packing, refineCroppedBoundaryMatte from ./idPhotoBoundaryRefine, detectPortraitFramingFromAlpha from ./portraitMatting, print sheet helpers from ./idPhotoPrintSheet, and ID photo types from ./types
  * [OUTPUT]: exports detectPortraitFramingFromAlpha, computeIdPhotoCropSourceRect, renderIdPhoto, composeIdPhotoTrioZip, computeIdPhotoSheetLayout, and composeIdPhotoPrintSheet
- * [POS]: zero-halo ID photo compositor, exact-dimension exam KB binary-search encoder, and multi-color trio ZIP builder in src/tools
+ * [POS]: zero-halo 2x2-supersampled ID photo compositor, exact-dimension exam KB binary-search encoder, and multi-color trio ZIP builder in src/tools
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
 
@@ -16,8 +16,9 @@ import {
   packBlobsToZip,
   sanitizeFilenameStem,
 } from './canvasHelpers'
+import { refineCroppedBoundaryMatte } from './idPhotoBoundaryRefine'
 import { composeIdPhotoPrintSheet, computeIdPhotoSheetLayout } from './idPhotoPrintSheet'
-import { decontaminatePixelRgb, detectPortraitFramingFromAlpha } from './portraitMatting'
+import { detectPortraitFramingFromAlpha } from './portraitMatting'
 import type {
   CanvasContextLike,
   CanvasLike,
@@ -198,66 +199,82 @@ function sampleCroppedPortrait(
   const alpha = new Float32Array(n)
   const { width: srcW, height: srcH, sourceRgba, guidedAlpha } = matte
 
+  const downsampleRatio = Math.max(cropRect.width / Math.max(1, targetW), cropRect.height / Math.max(1, targetH))
+  const offsets = downsampleRatio > 1.35 ? [-0.25, 0.25] : [0]
+  const invSamples = 1 / (offsets.length * offsets.length)
+
   for (let y = 0; y < targetH; y += 1) {
-    const v = targetH > 1 ? (y + 0.5) / targetH : 0.5
-    const sy = cropRect.y + v * cropRect.height - 0.5
-
     for (let x = 0; x < targetW; x += 1) {
-      const u = targetW > 1 ? (x + 0.5) / targetW : 0.5
-      const sx = cropRect.x + u * cropRect.width - 0.5
+      let sr = 0
+      let sg = 0
+      let sb = 0
+      let sa = 0
 
-      const dstIdx = y * targetW + x
-      if (sx < -0.5 || sx > srcW - 0.5 || sy < -0.5 || sy > srcH - 0.5) {
-        alpha[dstIdx] = 0
-        continue
+      for (const oy of offsets) {
+        const v = targetH > 1 ? (y + 0.5 + oy) / targetH : 0.5
+        const sy = cropRect.y + v * cropRect.height - 0.5
+
+        for (const ox of offsets) {
+          const u = targetW > 1 ? (x + 0.5 + ox) / targetW : 0.5
+          const sx = cropRect.x + u * cropRect.width - 0.5
+
+          if (sx < -0.5 || sx > srcW - 0.5 || sy < -0.5 || sy > srcH - 0.5) {
+            continue
+          }
+
+          const clampedX = clampNumber(sx, 0, srcW - 1)
+          const clampedY = clampNumber(sy, 0, srcH - 1)
+          const x0 = Math.floor(clampedX)
+          const y0 = Math.floor(clampedY)
+          const x1 = Math.min(srcW - 1, x0 + 1)
+          const y1 = Math.min(srcH - 1, y0 + 1)
+          const fx = clampedX - x0
+          const fy = clampedY - y0
+
+          const w00 = (1 - fx) * (1 - fy)
+          const w10 = fx * (1 - fy)
+          const w01 = (1 - fx) * fy
+          const w11 = fx * fy
+
+          const p00 = y0 * srcW + x0
+          const p10 = y0 * srcW + x1
+          const p01 = y1 * srcW + x0
+          const p11 = y1 * srcW + x1
+
+          const c00 = p00 * 4
+          const c10 = p10 * 4
+          const c01 = p01 * 4
+          const c11 = p11 * 4
+
+          sr +=
+            sourceRgba[c00] * w00 +
+            sourceRgba[c10] * w10 +
+            sourceRgba[c01] * w01 +
+            sourceRgba[c11] * w11
+          sg +=
+            sourceRgba[c00 + 1] * w00 +
+            sourceRgba[c10 + 1] * w10 +
+            sourceRgba[c01 + 1] * w01 +
+            sourceRgba[c11 + 1] * w11
+          sb +=
+            sourceRgba[c00 + 2] * w00 +
+            sourceRgba[c10 + 2] * w10 +
+            sourceRgba[c01 + 2] * w01 +
+            sourceRgba[c11 + 2] * w11
+          sa +=
+            guidedAlpha[p00] * w00 +
+            guidedAlpha[p10] * w10 +
+            guidedAlpha[p01] * w01 +
+            guidedAlpha[p11] * w11
+        }
       }
 
-      const clampedX = clampNumber(sx, 0, srcW - 1)
-      const clampedY = clampNumber(sy, 0, srcH - 1)
-      const x0 = Math.floor(clampedX)
-      const y0 = Math.floor(clampedY)
-      const x1 = Math.min(srcW - 1, x0 + 1)
-      const y1 = Math.min(srcH - 1, y0 + 1)
-      const fx = clampedX - x0
-      const fy = clampedY - y0
-
-      const w00 = (1 - fx) * (1 - fy)
-      const w10 = fx * (1 - fy)
-      const w01 = (1 - fx) * fy
-      const w11 = fx * fy
-
-      const p00 = y0 * srcW + x0
-      const p10 = y0 * srcW + x1
-      const p01 = y1 * srcW + x0
-      const p11 = y1 * srcW + x1
-
-      const c00 = p00 * 4
-      const c10 = p10 * 4
-      const c01 = p01 * 4
-      const c11 = p11 * 4
-
+      const dstIdx = y * targetW + x
       const rgbIdx = dstIdx * 3
-      rgb[rgbIdx] = Math.round(
-        sourceRgba[c00] * w00 + sourceRgba[c10] * w10 + sourceRgba[c01] * w01 + sourceRgba[c11] * w11,
-      )
-      rgb[rgbIdx + 1] = Math.round(
-        sourceRgba[c00 + 1] * w00 +
-          sourceRgba[c10 + 1] * w10 +
-          sourceRgba[c01 + 1] * w01 +
-          sourceRgba[c11 + 1] * w11,
-      )
-      rgb[rgbIdx + 2] = Math.round(
-        sourceRgba[c00 + 2] * w00 +
-          sourceRgba[c10 + 2] * w10 +
-          sourceRgba[c01 + 2] * w01 +
-          sourceRgba[c11 + 2] * w11,
-      )
-
-      alpha[dstIdx] = clampNumber(
-        guidedAlpha[p00] * w00 + guidedAlpha[p10] * w10 + guidedAlpha[p01] * w01 + guidedAlpha[p11] * w11,
-        0,
-        1,
-      )
+      rgb[rgbIdx] = Math.round(sr * invSamples)
+      rgb[rgbIdx + 1] = Math.round(sg * invSamples)
+      rgb[rgbIdx + 2] = Math.round(sb * invSamples)
+      alpha[dstIdx] = clampNumber(sa * invSamples, 0, 1)
     }
   }
 
@@ -339,28 +356,42 @@ export async function renderIdPhoto(
   const cropRect = computeIdPhotoCropSourceRect(matte.width, matte.height, widthPx, heightPx, cropParams)
 
   const sampled = sampleCroppedPortrait(matte, cropRect, widthPx, heightPx)
-  let refinedAlpha = applyEdgeMorphShift(sampled.alpha, widthPx, heightPx, options.edgeShift ?? 0)
+  const decontaminate = clampNumber(options.decontaminate ?? 0.92, 0, 1)
+
+  // Reconstruct pure outward-propagated foreground RGB & recalibrate bloated boundary alpha
+  // BEFORE optional user edgeShift/edgeFeather so feathering never leaks source wall colors.
+  const boundaryRefined = refineCroppedBoundaryMatte({
+    rgb: sampled.rgb,
+    alpha: sampled.alpha,
+    width: widthPx,
+    height: heightPx,
+    cropRect,
+    srcW: matte.width,
+    srcH: matte.height,
+    estimatedBgRgb: matte.estimatedBgRgb,
+    localBgGrid: matte.localBgGrid,
+    framing: matte.framing,
+    decontaminate,
+  })
+
+  let refinedAlpha = applyEdgeMorphShift(
+    boundaryRefined.alpha,
+    widthPx,
+    heightPx,
+    options.edgeShift ?? 0,
+  )
   refinedAlpha = applyAlphaFeather(refinedAlpha, widthPx, heightPx, options.edgeFeather ?? 0)
 
-  const decontaminate = clampNumber(options.decontaminate ?? 0.88, 0, 1)
   const pixelCount = widthPx * heightPx
   const fgRgba = new Uint8ClampedArray(pixelCount * 4)
 
   for (let i = 0; i < pixelCount; i += 1) {
     const a = refinedAlpha[i]
     const rgbIdx = i * 3
-    const [fr, fg, fb] = decontaminatePixelRgb(
-      sampled.rgb[rgbIdx],
-      sampled.rgb[rgbIdx + 1],
-      sampled.rgb[rgbIdx + 2],
-      a,
-      matte.estimatedBgRgb,
-      decontaminate,
-    )
     const dst = i * 4
-    fgRgba[dst] = Math.round(fr)
-    fgRgba[dst + 1] = Math.round(fg)
-    fgRgba[dst + 2] = Math.round(fb)
+    fgRgba[dst] = boundaryRefined.rgb[rgbIdx]
+    fgRgba[dst + 1] = boundaryRefined.rgb[rgbIdx + 1]
+    fgRgba[dst + 2] = boundaryRefined.rgb[rgbIdx + 2]
     fgRgba[dst + 3] = Math.round(clampNumber(a, 0, 1) * 255)
   }
 

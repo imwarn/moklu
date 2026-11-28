@@ -464,4 +464,87 @@ describe('idPhotoEngine', () => {
     expect(pdfText.startsWith('%PDF-1.4\n')).toBe(true)
     expect(pdfText.trimEnd().endsWith('%%EOF')).toBe(true)
   })
+
+  it('eliminates bloated soft-alpha halos under uneven wall shadows while protecting enclosed interior crevices', async () => {
+    const {
+      adaptiveGuidedFilterAlpha,
+      buildLocalBackgroundGrid,
+      sampleLocalBackgroundRgb,
+    } = await import('./portraitMatting')
+
+    const w = 64
+    const h = 64
+    const rgba = new Uint8ClampedArray(w * h * 4)
+    const bloatedAlpha = new Float32Array(w * h)
+
+    // Simulate uneven wall lighting (left bright [220,220,220], right shadowed [155,155,155])
+    // surrounding a dark navy portrait block (x: 18..45, y: 16..63) with:
+    // 1) a bloated alpha=0.26 halo on pure white wall at x=16..17, and
+    // 2) an enclosed interior warm-skin collar T-junction dip (alpha=0.72) at (30, 32).
+    for (let y = 0; y < h; y += 1) {
+      for (let x = 0; x < w; x += 1) {
+        const i = y * w + x
+        const p = i * 4
+        const inBody = x >= 18 && x <= 45 && y >= 16
+        if (inBody) {
+          if (x >= 28 && x <= 32 && y >= 30 && y <= 34) {
+            rgba[p] = 208
+            rgba[p + 1] = 175
+            rgba[p + 2] = 150
+            bloatedAlpha[i] = x === 30 && y === 32 ? 0.72 : 0.98
+          } else {
+            rgba[p] = 38
+            rgba[p + 1] = 52
+            rgba[p + 2] = 68
+            bloatedAlpha[i] = 1
+          }
+        } else {
+          const wall = x < 32 ? 220 : 155
+          rgba[p] = wall
+          rgba[p + 1] = wall
+          rgba[p + 2] = wall
+          bloatedAlpha[i] = x >= 16 && x < 18 && y >= 16 ? 0.26 : 0
+        }
+        rgba[p + 3] = 255
+      }
+    }
+
+    const guided = adaptiveGuidedFilterAlpha(rgba, bloatedAlpha, w, h)
+    // Interior core stays solid even near high-contrast collar/skin boundary
+    expect(guided[32 * w + 30]).toBeGreaterThan(0.95)
+
+    const bgGrid = buildLocalBackgroundGrid(rgba, bloatedAlpha, w, h, 8, 8)
+    expect(sampleLocalBackgroundRgb(bgGrid, 0.08, 0.5)[0]).toBeGreaterThan(205)
+    expect(sampleLocalBackgroundRgb(bgGrid, 0.92, 0.5)[0]).toBeLessThan(170)
+
+    const factory = createRecordingCanvasFactory({ pixelBacked: true })
+    await renderIdPhoto({
+      matte: {
+        width: w,
+        height: h,
+        sourceRgba: rgba,
+        guidedAlpha: bloatedAlpha,
+        estimatedBgRgb: [188, 188, 188],
+        localBgGrid: bgGrid,
+        modeUsed: 'ai',
+        framing: { centerX: 0.5, centerY: 0.5, zoom: 1, headTopRatio: 0.25, headHeightRatio: 0.4 },
+      },
+      widthPx: w,
+      heightPx: h,
+      background: '#438EDB',
+      crop: { centerX: 0.5, centerY: 0.5, zoom: 1 },
+      createCanvas: factory.createCanvas,
+    })
+
+    const outPixels = factory.canvases[0].pixels!
+    // Bloated alpha=0.26 on pure left white wall (x=17, y=40) collapses to pure #438EDB blue [67,142,219], NOT white halo!
+    const haloIdx = (40 * w + 17) * 4
+    expect(outPixels[haloIdx]).toBeLessThanOrEqual(72)
+    expect(outPixels[haloIdx + 1]).toBeLessThanOrEqual(146)
+
+    // Enclosed interior warm-skin crevice (x=30, y=32) stays 100% opaque skin [208,175,150], zero blue bleed!
+    const interiorIdx = (32 * w + 30) * 4
+    expect(outPixels[interiorIdx]).toBe(208)
+    expect(outPixels[interiorIdx + 1]).toBe(175)
+  })
 })

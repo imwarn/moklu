@@ -91,8 +91,8 @@ export function IdPhotoQuickTool({
     preset.idPhotoBg ?? initialSpec?.recommendedBg ?? '#FFFFFF',
   )
   const [mattingMode, setMattingMode] = useState<WorkspaceIdPhotoMattingMode>('ai')
-  const [edgeShift, setEdgeShift] = useState<number>(-0.3)
-  const [edgeFeather, setEdgeFeather] = useState<number>(0.6)
+  const [edgeShift, setEdgeShift] = useState<number>(0)
+  const [edgeFeather, setEdgeFeather] = useState<number>(0)
   const [crop, setCrop] = useState<{ centerX: number; centerY: number; zoom: number }>({
     centerX: 0.5,
     centerY: 0.44,

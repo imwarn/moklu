@@ -1,5 +1,5 @@
 /**
- * [INPUT]: depends on ./types, ./canvasHelpers, ./pdfHelper, ./stitchOverlap, ./heicDecoder, ./webpEncoder, ./exifReader, ./mergeEngine, ./splitEngine, ./compressEngine, ./transformEngine, ./idCardEngine, ./annotateEngine, ./idPhotoSpecs, ./portraitMatting, and ./idPhotoEngine
+ * [INPUT]: depends on ./types, ./canvasHelpers, ./pdfHelper, ./stitchOverlap, ./heicDecoder, ./webpEncoder, ./exifReader, ./mergeEngine, ./splitEngine, ./compressEngine, ./transformEngine, ./idCardEngine, ./annotateEngine, ./idPhotoSpecs, ./portraitMatting, ./idPhotoBoundaryRefine, and ./idPhotoEngine
  * [OUTPUT]: re-exports all client-side image processing engines, ID photo & portrait matting engine, vector annotation engine, HEIC decoder, lazy WASM WebP encoder, EXIF inspector, overlap detector & seam override resolver, single-/multi-page PDF builders, helpers, constants, and TypeScript interfaces
  * [POS]: sole public barrel entry point of src/tools; imported by workspace tools and integration adapters
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
@@ -46,6 +46,7 @@ export type {
   ImageInputSource,
   LinearGradientFill,
   LoadedImageItem,
+  LocalBackgroundGrid,
   MergeAlign,
   MergeLayout,
   MergeLayoutItem,
@@ -241,6 +242,8 @@ export {
 } from './idPhotoSpecs'
 
 export {
+  adaptiveGuidedFilterAlpha,
+  buildLocalBackgroundGrid,
   computePureBackdropAlpha,
   decontaminatePixelRgb,
   detectPortraitFramingFromAlpha,
@@ -248,9 +251,15 @@ export {
   extractPortraitMatte,
   guidedFilterAlpha,
   resetPortraitMattingCache,
+  sampleLocalBackgroundRgb,
   setPortraitMattingOverride,
   type PortraitMattingInferenceFn,
 } from './portraitMatting'
+
+export {
+  refineCroppedBoundaryMatte,
+  type BoundaryRefineOptions,
+} from './idPhotoBoundaryRefine'
 
 export {
   composeIdPhotoPrintSheet,
