@@ -1,6 +1,6 @@
 /**
  * [INPUT]: depends on IdPhotoRouteSlug and RouteCopy types from ../types.ts
- * [OUTPUT]: exports KO_ID_PHOTO_ROUTES containing Korean SEO copy for passport-photo-maker, id-photo-background-changer, and id-photo-print-sheet (including 4x6 print cost & spec comparison specTable)
+ * [OUTPUT]: exports KO_ID_PHOTO_ROUTES containing Korean SEO copy and semantic specTables for passport-photo-maker (300 DPI ID size reference), id-photo-background-changer (backdrop color compliance), and id-photo-print-sheet (4x6 print cost & spec comparison)
  * [POS]: modular ID-photo route-copy chunk for ko within src/seo/locales, spread into KO_GROWTH_ROUTES by ./koGrowthRoutes.ts to keep every file well under 800 lines
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
@@ -17,6 +17,19 @@ export const KO_ID_PHOTO_ROUTES: Record<IdPhotoRouteSlug, RouteCopy> = {
     h1: '무료 로컬 여권사진·증명사진 만들기',
     subtitle:
       '집에서 찍은 정면 사진 한 장으로 여권·주민등록증(3.5×4.5cm), 반명함·이력서(3×4cm), 미국 비자(2×2인치) 규격 증명사진을 브라우저 내 MODNet FP16 누끼와 가이디드 필터로 즉시 완성하세요. 얼굴 사진은 절대 서버로 업로드되지 않습니다.',
+    specTable: {
+      heading: '여권 · 반명함 · 해외 비자 공식 규격표 (300 DPI)',
+      subheading:
+        '국내 여권·반명함부터 해외 비자까지 300 DPI 실물 밀리미터와 픽셀 규격을 기본 프리셋으로 제공합니다.',
+      columns: ['규격 이름', '실물 크기', '300 DPI 픽셀', '주요 제출 용도'],
+      rows: [
+        ['한국 여권 · 솅겐/영국/호주/일본', '35×45 mm', '413×531 px', '한국 여권, 주민등록증, 운전면허증, 유럽·영국·일본 비자'],
+        ['반명함 · 이력서 표준', '30×40 mm', '354×472 px', '취업 이력서, 공채 원서, 자격증, 일본 이력서'],
+        ['미국 여권 · 비자', '2×2 인치 (51×51 mm)', '600×600 px', '미국 비자 DS-160, 미국 여권, DV 복권'],
+        ['중국 1인치', '25×35 mm', '295×413 px', '중국 현지 자격시험, 학생증, 사원증'],
+        ['중국 2인치', '35×49 mm', '413×579 px', '중국 공적 증명서, 자격 등록, 서류 접수'],
+      ],
+    },
     steps: [
       {
         title: '정면 인물 사진을 드롭하거나 붙여넣기',
@@ -88,6 +101,18 @@ export const KO_ID_PHOTO_ROUTES: Record<IdPhotoRouteSlug, RouteCopy> = {
     h1: '증명사진 배경 바꾸기 (잔머리 경계 보정 · 업로드 제로)',
     subtitle:
       '집 벽지 앞에서 찍은 사진이나 기존 파란색·빨간색 증명사진의 배경을 여권용 순백색, 공공 블루, 빨강, 그레이, 이력서 그라데이션으로 브라우저 안에서 즉시 교체하고, 원클릭 3색 트리오 ZIP으로 저장하세요.',
+    specTable: {
+      heading: '증명사진 공식 배경 색상 코드 및 제출 기준',
+      subheading:
+        '여권·주민등록증·취업 이력서·해외 비자 심사 규정에 맞는 정확한 배경색을 선택하세요.',
+      columns: ['배경 프리셋', 'HEX 코드', '주요 사용처', '심사 및 복장 팁'],
+      rows: [
+        ['순백색 (화이트)', '#FFFFFF', '한국 여권, 주민등록증, 운전면허증, 미국·유럽 비자', '흰색 상의는 배경과 경계가 흐려지므로 어두운 정장·상의 착용 권장'],
+        ['공공 블루', '#438EDB', '공채·자격증 원서, 사원증, 학생증, 일부 해외 증명서', '파란색 계열 상의를 피하면 어깨와 배경 경계가 또렷하게 분리됨'],
+        ['오피셜 레드', '#D92B2B', '중국 등 해외 특수 비자, 혼인·자격 등록 서류 지정 배경', '전경 색번짐 보정을 켜서 머리카락 주변의 기존 배경 잔상을 제거'],
+        ['뉴트럴 그레이 / 이력서 그라데이션', '#E5E7EB', '취업 이력서, 링크드인 프로필, 영국·유럽 연회색 여권 규정', '공식 여권·신분증은 단색 회색만 사용하고 그라데이션은 이력서용으로 활용'],
+      ],
+    },
     steps: [
       {
         title: '기존 증명사진 또는 정면 인물 사진 불러오기',

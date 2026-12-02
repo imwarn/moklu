@@ -1,6 +1,6 @@
 /**
  * [INPUT]: depends on IdPhotoRouteSlug and RouteCopy types from ../types.ts
- * [OUTPUT]: exports JA_ID_PHOTO_ROUTES containing Japanese SEO copy for passport-photo-maker, id-photo-background-changer, and id-photo-print-sheet (including 4R convenience-store print cost & spec comparison specTable)
+ * [OUTPUT]: exports JA_ID_PHOTO_ROUTES containing Japanese SEO copy and semantic specTables for passport-photo-maker (300 DPI ID size reference), id-photo-background-changer (backdrop color compliance), and id-photo-print-sheet (4R convenience-store print cost & spec comparison)
  * [POS]: modular ID-photo route-copy chunk for ja within src/seo/locales, spread into JA_GROWTH_ROUTES by ./jaGrowthRoutes.ts to keep every file well under 800 lines
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
@@ -17,6 +17,19 @@ export const JA_ID_PHOTO_ROUTES: Record<IdPhotoRouteSlug, RouteCopy> = {
     h1: '無料・完全ローカルの証明写真＆履歴書写真作成',
     subtitle:
       'スマホで撮った正面写真から、履歴書（30×40mm）、マイナンバーカード・パスポート（35×45mm）、各種資格試験サイズまでブラウザ内 MODNet FP16 切り抜きで即座に作成。顔写真は一切サーバーへ送信されません。',
+    specTable: {
+      heading: '証明写真・パスポート公式サイズ一覧（300 DPI）',
+      subheading:
+        '履歴書・マイナンバー・各国ビザの 300 DPI 規定ピクセルと実寸ミリをそのままプリセット収録。',
+      columns: ['規格名', '実寸サイズ', '300 DPI ピクセル', '主な提出先・用途'],
+      rows: [
+        ['日本・韓国 履歴書標準', '30×40 mm', '354×472 px', '就職・転職の履歴書、資格試験、学生証'],
+        ['パスポート・マイナンバー・欧州', '35×45 mm', '413×531 px', '日本パスポート、マイナンバーカード、シェンゲン/英国/豪州/韓国'],
+        ['米国パスポート・ビザ', '2×2 インチ（51×51 mm）', '600×600 px', '米国ビザ DS-160、グリーンカード抽選、米国旅券'],
+        ['中国 1 寸（1-inch）', '25×35 mm', '295×413 px', '中国向け各種申請、学生証、社員証'],
+        ['中国 2 寸（2-inch）', '35×49 mm', '413×579 px', '中国向け資格登録、公的証明書、ビザ補助'],
+      ],
+    },
     steps: [
       {
         title: '正面の顔写真をドロップまたは貼り付け',
@@ -88,6 +101,18 @@ export const JA_ID_PHOTO_ROUTES: Record<IdPhotoRouteSlug, RouteCopy> = {
     h1: '証明写真の背景変更（髪の境界も自然・送信ゼロ）',
     subtitle:
       '自宅の壁や既存の青・赤背景の証明写真を、白・公的ブルー・赤・グレー・履歴書向け淡グラデーションへブラウザ内だけで自然に差し替え。白/青/赤 3色トリオ ZIP もワンクリックで書き出せます。',
+    specTable: {
+      heading: '証明写真の背景色コードと用途別ルール一覧',
+      subheading:
+        'パスポート・マイナンバー・履歴書・各種申請の提出基準に合わせて最適な背景色を選べます。',
+      columns: ['背景プリセット', 'HEX カラー', '主な提出先・用途', '審査・服装のポイント'],
+      rows: [
+        ['純白（ホワイト）', '#FFFFFF', '日本パスポート、米国ビザ、欧州ビザ、マイナンバーカード', '白いシャツ単体は輪郭が溶けやすいため、濃いジャケット着用が推奨'],
+        ['公的ブルー（水色系）', '#438EDB', '日本の履歴書、運転免許証、国家資格試験、社員証', '背景と色が被らないダークネイビー以外の服装だと顔立ちが際立つ'],
+        ['証明レッド', '#D92B2B', '中国向け各種公的登録・資格申請、一部海外ビザ指定', '元の青・白背景から切替える際は色かぶり除去で髪先を自然に整える'],
+        ['ニュートラルグレー / 淡グラデ', '#E5E7EB', '就活・転職の履歴書写真、英国/欧州の淡グレーパスポート規定', '公的旅券は無地グレーを使用し、淡グラデーションは履歴書用途に限定'],
+      ],
+    },
     steps: [
       {
         title: 'スマホ写真または既存の証明写真を読み込む',

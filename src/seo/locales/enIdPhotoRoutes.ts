@@ -1,6 +1,6 @@
 /**
  * [INPUT]: depends on IdPhotoRouteSlug and RouteCopy types from ../types.ts
- * [OUTPUT]: exports EN_ID_PHOTO_ROUTES containing English SEO copy for passport-photo-maker, id-photo-background-changer, and id-photo-print-sheet (including 4x6 cost & spec comparison specTable)
+ * [OUTPUT]: exports EN_ID_PHOTO_ROUTES containing English SEO copy and semantic specTables for passport-photo-maker (300 DPI global size reference), id-photo-background-changer (backdrop color compliance), and id-photo-print-sheet (4x6 cost & spec comparison)
  * [POS]: modular ID-photo route-copy chunk for en within src/seo/locales, spread into EN_GROWTH_ROUTES by ./enGrowthRoutes.ts to keep every file well under 800 lines
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
@@ -17,6 +17,19 @@ export const EN_ID_PHOTO_ROUTES: Record<IdPhotoRouteSlug, RouteCopy> = {
     h1: 'Free Local Passport & ID Photo Maker',
     subtitle:
       'Turn any well-lit portrait into an exact 2x2 inch US passport photo, 35x45mm Schengen or UK visa photo, or 1-inch/2-inch ID photo right inside your browser tab using local MODNet FP16 matting, Guided Filter hair refinement, and zero server uploads.',
+    specTable: {
+      heading: 'Official Global Passport & ID Photo Size Reference (300 DPI)',
+      subheading:
+        'Built-in 300 DPI pixel dimensions and physical measurements verified for government, visa, and resume portals.',
+      columns: ['Preset Standard', 'Physical Size', '300 DPI Pixels', 'Common Uses'],
+      rows: [
+        ['US Passport & Visa', '2x2 in (51x51 mm)', '600x600 px', 'US passport, DS-160, DV Lottery, India OCI'],
+        ['Schengen / UK / AU / JP / KR', '35x45 mm', '413x531 px', 'EU Schengen visa, UK/AU/JP/KR passports, My Number'],
+        ['JP & KR Resume ID', '30x40 mm', '354x472 px', 'Japanese rirekisho, Korean half-card resume & IDs'],
+        ['China 1-Inch', '25x35 mm', '295x413 px', 'Driver license, student ID, exam & HR onboarding'],
+        ['China 2-Inch', '35x49 mm', '413x579 px', 'Marriage registration, qualifications, pension cards'],
+      ],
+    },
     steps: [
       {
         title: 'Drop or paste a front-facing portrait',
@@ -88,6 +101,18 @@ export const EN_ID_PHOTO_ROUTES: Record<IdPhotoRouteSlug, RouteCopy> = {
     h1: 'ID Photo Background Changer with Zero Hair Halo',
     subtitle:
       'Swap any home wall or studio backdrop on your ID photo to compliant White, Civil Blue, Red, Gray, or a subtle resume gradient locally in your browser, or export a 1-click White/Blue/Red Trio ZIP.',
+    specTable: {
+      heading: 'Official ID Backdrop Colors & Compliance Rules',
+      subheading:
+        'Pick the exact hex backdrop required by passport offices, visa centers, exam portals, and HR teams.',
+      columns: ['Backdrop Preset', 'HEX Color', 'Accepted Applications', 'Compliance Tip'],
+      rows: [
+        ['Pure White', '#FFFFFF', 'US passport & DS-160, Schengen/UK/JP/KR passports, national IDs', 'Wear dark or mid-tone clothing to avoid blending with white'],
+        ['Civil Blue', '#438EDB', 'Graduate/civil exams, corporate badges, resume & social security IDs', 'Avoid navy or bright blue shirts that merge with the backdrop'],
+        ['Official Red', '#D92B2B', 'Marriage certificates, insurance records, specific Asian visa forms', 'Keep hair edges clean via color decontamination to prevent red spill'],
+        ['Neutral Gray / Resume Gradient', '#E5E7EB', 'UK/EU light-gray passport options, LinkedIn & corporate resumes', 'Use solid light gray for biometric portals; save gradients for resumes'],
+      ],
+    },
     steps: [
       {
         title: 'Load your portrait or existing ID photo',

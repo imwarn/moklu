@@ -1,6 +1,6 @@
 /**
  * [INPUT]: depends on GrowthRouteSlug and RouteCopy types from ../types.ts; depends on KO_ID_PHOTO_ROUTES from ./koIdPhotoRoutes.ts and KO_LONG_TAIL_ROUTES from ./koLongTailRoutes.ts
- * [OUTPUT]: exports KO_GROWTH_ROUTES containing Korean SEO copy for the 17 high-intent growth and long-tail slugs (ipad-mockup, watch-mockup, stitch-screenshots, heic-to-jpg, remove-exif, compress-image-to-200kb, redact-screenshot, annotate-image, draw-on-image, passport-photo-maker, id-photo-background-changer, id-photo-print-sheet, ds-160-photo-tool, dv-lottery-photo-tool, compress-image-to-50kb, compress-image-to-100kb, discord-emoji-resizer)
+ * [OUTPUT]: exports KO_GROWTH_ROUTES containing Korean SEO copy for the 17 high-intent growth and long-tail slugs (ipad-mockup, watch-mockup, stitch-screenshots, heic-to-jpg, remove-exif, compress-image-to-200kb, redact-screenshot, annotate-image & draw-on-image with semantic specTables, plus KO_ID_PHOTO_ROUTES and KO_LONG_TAIL_ROUTES)
  * [POS]: growth route-copy chunk for ko within src/seo/locales, merged into KO_LOCALE by ./ko.ts to keep every file <= 800 lines
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
@@ -413,6 +413,19 @@ export const KO_GROWTH_ROUTES: Record<GrowthRouteSlug, RouteCopy> = {
     h1: '브라우저에서 로컬로 이미지·스크린샷 주석 달기',
     subtitle:
       '버그 리포트, 제품 가이드, UI 피드백 이미지에 벡터 사각형·화살표·더블클릭 편집 텍스트·자유 브러시를 빠르게 얹으세요. 8개 핸들로 레이어를 자유롭게 조절하고 서버 업로드 없이 원본 화질로 저장합니다.',
+    specTable: {
+      heading: '주석 도구 · 단축키 · 레이어 편집 사양',
+      subheading:
+        '모든 주석은 내보내기 전까지 독립 벡터 레이어로 유지되며 원본 전체 해상도로 선명하게 합성됩니다.',
+      columns: ['도구', '단축키', '추천 용도', '편집성 및 출력'],
+      rows: [
+        ['선택 / 이동', 'V', '배치한 주석 위치 이동, 크기 조절, 개별 삭제', '8개 핸들 크기 조절, 색상·굵기 변경, Delete 삭제'],
+        ['사각형', 'R', 'UI 버튼, 버그 영역, 대시보드 항목 강조 표시', '둥근 모서리 벡터 박스, 원본 해상도 선명 출력'],
+        ['화살표', 'A', '특정 컨트롤 지목 및 단계별 흐름 안내', '길이·방향 자유 조절, 8가지 고대비 색상 지원'],
+        ['텍스트', 'T', '단계 번호, QA 메모, 화면 설명 라벨 추가', '더블클릭 인라인 편집, 자동 대비 외곽선 적용'],
+        ['브러시', 'B', '빠른 동그라미 표시, 밑줄, 자유 손그림 보충', '2차 베지어 곡선 보정, 획 단위 이동 및 실행 취소'],
+      ],
+    },
     steps: [
       {
         title: '주석을 달 스크린샷 붙여넣기 또는 드롭',
@@ -473,6 +486,18 @@ export const KO_GROWTH_ROUTES: Record<GrowthRouteSlug, RouteCopy> = {
     h1: '사진과 이미지 위에 바로 브러시 그리기 & 스케치',
     subtitle:
       '열자마자 자유 브러시 모드로 시작해 사진이나 캡처 위에 핵심 동그라미, 밑줄, 간단한 피드백 메모를 부드럽게 그려 넣으세요. 모든 획이 벡터 레이어로 유지되며 앱 설치 없이 로컬에서 실행됩니다.',
+    specTable: {
+      heading: '입력 기기별 드로잉 동작 및 벡터 출력 사양',
+      subheading:
+        '노트북 트랙패드, 모바일 터치, 태블릿 스타일러스 어디서나 끊김 없이 그리고 원본 화질로 저장합니다.',
+      columns: ['입력 / 기능', '드로잉 동작 방식', '추천 활용 사례'],
+      rows: [
+        ['마우스 · 트랙패드', '좌표 간소화와 2차 베지어 보간으로 포인터 떨림과 각짐 완화', 'PC에서 캡처 화면 동그라미 표시, 밑줄, 빠른 피드백 작성'],
+        ['모바일 터치', '통합 Pointer Events로 그리는 동안 화면 스크롤 잠금 처리', '스마트폰 브라우저에서 사진이나 영수증에 손가락으로 즉시 표시'],
+        ['스타일러스 · Apple Pencil', '저지연 벡터 경로 캡처, 50단계 실행 취소 및 개별 획 삭제 지원', '태블릿에서 손글씨 검수 메모, 시안 스케치, 과제 첨삭'],
+        ['원본 해상도 벡터 내보내기', '정규화 좌표를 원본 픽셀 크기에 맞춰 재렌더링 (PNG/WebP/JPEG)', '고해상도 이미지 흐림이나 워터마크 없이 메신저 즉시 공유'],
+      ],
+    },
     steps: [
       {
         title: '사진을 열거나 스크린샷을 붙여넣기',

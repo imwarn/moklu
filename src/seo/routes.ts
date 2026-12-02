@@ -67,6 +67,8 @@ export const ROUTE_DEFINITIONS: readonly RouteDefinition[] = [
       'merge-images',
       'carousel-splitter',
       'compress-image',
+      'resize-image',
+      'annotate-image',
       'passport-photo-maker',
       'id-card-watermark',
     ],
@@ -79,8 +81,8 @@ export const ROUTE_DEFINITIONS: readonly RouteDefinition[] = [
     preset: { tool: 'mockup', mockupModel: 'browser-chrome', canvasSize: 'wide' },
     relatedSlugs: [
       'browser-mockup',
-      'iphone-mockup',
       'app-store-screenshots',
+      'annotate-image',
       'merge-images',
       'carousel-splitter',
       'compress-image',
@@ -93,7 +95,7 @@ export const ROUTE_DEFINITIONS: readonly RouteDefinition[] = [
     isStudio: false,
     priority: 0.95,
     preset: { tool: 'mockup', mockupModel: 'browser-chrome', canvasSize: 'wide' },
-    relatedSlugs: ['redact-screenshot', 'iphone-mockup', 'ipad-mockup', 'device-mockup', 'app-store-screenshots', 'studio'],
+    relatedSlugs: ['annotate-image', 'redact-screenshot', 'iphone-mockup', 'device-mockup', 'app-store-screenshots', 'studio'],
   },
   {
     slug: 'iphone-mockup',
@@ -141,7 +143,7 @@ export const ROUTE_DEFINITIONS: readonly RouteDefinition[] = [
     isStudio: false,
     priority: 0.9,
     preset: { tool: 'mockup', mockupModel: 'browser-chrome', canvasSize: 'wide', enableRedact: true },
-    relatedSlugs: ['browser-mockup', 'remove-exif', 'stitch-screenshots', 'id-card-watermark', 'iphone-mockup', 'studio'],
+    relatedSlugs: ['annotate-image', 'draw-on-image', 'browser-mockup', 'remove-exif', 'stitch-screenshots', 'id-card-watermark'],
   },
   // Merge family
   {
@@ -150,7 +152,7 @@ export const ROUTE_DEFINITIONS: readonly RouteDefinition[] = [
     isStudio: false,
     priority: 0.95,
     preset: { tool: 'merge', mergeDirection: 'horizontal' },
-    relatedSlugs: ['combine-photos-side-by-side', 'stitch-images-vertically', 'stitch-screenshots', 'photo-collage-grid', 'merge-photos-to-pdf', 'compress-image'],
+    relatedSlugs: ['combine-photos-side-by-side', 'stitch-images-vertically', 'stitch-screenshots', 'photo-collage-grid', 'merge-photos-to-pdf', 'annotate-image'],
   },
   {
     slug: 'combine-photos-side-by-side',
@@ -174,7 +176,7 @@ export const ROUTE_DEFINITIONS: readonly RouteDefinition[] = [
     isStudio: false,
     priority: 0.92,
     preset: { tool: 'merge', mergeDirection: 'vertical', removeOverlap: true },
-    relatedSlugs: ['stitch-images-vertically', 'merge-images', 'merge-photos-to-pdf', 'redact-screenshot', 'compress-image', 'studio'],
+    relatedSlugs: ['stitch-images-vertically', 'merge-images', 'merge-photos-to-pdf', 'redact-screenshot', 'annotate-image', 'compress-image'],
   },
   {
     slug: 'photo-collage-grid',
@@ -281,7 +283,7 @@ export const ROUTE_DEFINITIONS: readonly RouteDefinition[] = [
     isStudio: false,
     priority: 0.95,
     preset: { tool: 'resize', resizeMode: 'resize' },
-    relatedSlugs: ['discord-emoji-resizer', 'crop-image', 'add-border-to-photo', 'compress-image-to-50kb', 'compress-image-to-100kb', 'compress-image'],
+    relatedSlugs: ['discord-emoji-resizer', 'crop-image', 'add-border-to-photo', 'annotate-image', 'compress-image-to-50kb', 'compress-image-to-100kb'],
   },
   {
     slug: 'discord-emoji-resizer',
@@ -305,7 +307,7 @@ export const ROUTE_DEFINITIONS: readonly RouteDefinition[] = [
     isStudio: false,
     priority: 0.9,
     preset: { tool: 'resize', resizeMode: 'crop' },
-    relatedSlugs: ['resize-image', 'add-border-to-photo', 'image-grid-splitter', 'combine-photos-side-by-side', 'iphone-mockup', 'compress-image'],
+    relatedSlugs: ['resize-image', 'add-border-to-photo', 'draw-on-image', 'image-grid-splitter', 'combine-photos-side-by-side', 'compress-image'],
   },
   {
     slug: 'add-border-to-photo',
@@ -580,6 +582,14 @@ const RESIZE_HUB_QUICK_LINKS: readonly RouteSlug[] = [
   'compress-image-to-100kb',
 ]
 
+const ANNOTATE_HUB_QUICK_LINKS: readonly RouteSlug[] = [
+  'annotate-image',
+  'draw-on-image',
+  'redact-screenshot',
+  'browser-mockup',
+  'stitch-screenshots',
+]
+
 const HUB_QUICK_LINK_MAP: Partial<Record<RouteSlug, readonly RouteSlug[]>> = {
   'compress-image': COMPRESS_HUB_QUICK_LINKS,
   'compress-image-to-50kb': COMPRESS_HUB_QUICK_LINKS,
@@ -592,6 +602,9 @@ const HUB_QUICK_LINK_MAP: Partial<Record<RouteSlug, readonly RouteSlug[]>> = {
   'id-photo-background-changer': ID_PHOTO_HUB_QUICK_LINKS,
   'resize-image': RESIZE_HUB_QUICK_LINKS,
   'discord-emoji-resizer': RESIZE_HUB_QUICK_LINKS,
+  'annotate-image': ANNOTATE_HUB_QUICK_LINKS,
+  'draw-on-image': ANNOTATE_HUB_QUICK_LINKS,
+  'redact-screenshot': ANNOTATE_HUB_QUICK_LINKS,
 }
 
 export function getRelatedRoutes(slug: RouteSlug, locale: LocaleCode): ResolvedRoute[] {

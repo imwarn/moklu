@@ -1,6 +1,6 @@
 /**
  * [INPUT]: depends on GrowthRouteSlug and RouteCopy types from ../types.ts; depends on ZH_ID_PHOTO_ROUTES from ./zhIdPhotoRoutes.ts and ZH_LONG_TAIL_ROUTES from ./zhLongTailRoutes.ts
- * [OUTPUT]: exports ZH_GROWTH_ROUTES containing Simplified Chinese SEO copy for the 17 high-intent growth and long-tail slugs (ipad-mockup, watch-mockup, stitch-screenshots, heic-to-jpg, remove-exif, compress-image-to-200kb, redact-screenshot, annotate-image, draw-on-image, passport-photo-maker, id-photo-background-changer, id-photo-print-sheet, ds-160-photo-tool, dv-lottery-photo-tool, compress-image-to-50kb, compress-image-to-100kb, discord-emoji-resizer)
+ * [OUTPUT]: exports ZH_GROWTH_ROUTES containing Simplified Chinese SEO copy for the 17 high-intent growth and long-tail slugs (ipad-mockup, watch-mockup, stitch-screenshots, heic-to-jpg, remove-exif, compress-image-to-200kb, redact-screenshot, annotate-image & draw-on-image with semantic specTables, plus ZH_ID_PHOTO_ROUTES and ZH_LONG_TAIL_ROUTES)
  * [POS]: growth route-copy chunk for zh within src/seo/locales, merged into ZH_LOCALE by ./zh.ts to keep every file <= 800 lines
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
@@ -413,6 +413,19 @@ export const ZH_GROWTH_ROUTES: Record<GrowthRouteSlug, RouteCopy> = {
     h1: '纯本地在线图片标注与截图标注工具',
     subtitle:
       '写操作文档、提 Bug 单或审校界面时，直接在浏览器内为图片叠加矢量矩形、指示箭头、可双击编辑文字与画笔标注。每个图层都支持 8 控制点缩放与自由拖拽，原图分辨率无损导出且零上传。',
+    specTable: {
+      heading: '标注工具、快捷键与图层能力对照',
+      subheading:
+        '所有标注在导出前均保持独立矢量图层状态，保存时按底图原始高清分辨率精准合成。',
+      columns: ['标注工具', '快捷键', '适用场景', '可编辑性与输出'],
+      rows: [
+        ['选择 / 移动', 'V', '调整已画标注的位置、大小、配色或单独删改', '8 个蓝色控制点缩放，支持换色与 Delete 删单层'],
+        ['矩形框', 'R', '框选页面按钮、Bug 区域、报表重点与功能模块', '圆角矢量边框，原图分辨率无锯齿高清合成'],
+        ['指示箭头', 'A', '明确指向操作入口、异常字段与多步骤流转顺序', '端点自由拉伸、8 种高对比配色与线宽可调'],
+        ['文字标注', 'T', '补充步骤编号、复现说明与评审批注标签', '双击原地修改内容，自动叠加高对比度描边'],
+        ['自由画笔', 'B', '快速圈重点、划下划线与手绘草图补充', '二次贝塞尔曲线平滑，单笔独立矢量可撤销'],
+      ],
+    },
     steps: [
       {
         title: '粘贴截图或拖入需要标注的图片',
@@ -473,6 +486,18 @@ export const ZH_GROWTH_ROUTES: Record<GrowthRouteSlug, RouteCopy> = {
     h1: '在线在图片上画画、圈重点与手绘标记',
     subtitle:
       '打开即进入平滑画笔模式，在照片或截图上随手圈出重点、划出下划线或手绘批注。每条笔迹均为可移动可缩放的矢量图层，纯本地处理无需下载软件。',
+    specTable: {
+      heading: '手绘输入设备适配与矢量导出特性',
+      subheading:
+        '针对电脑鼠标、手机触屏与平板手写笔深度调优，每条手绘笔迹均可独立编辑且原图无损导出。',
+      columns: ['输入方式 / 能力', '绘制与交互表现', '典型使用场景'],
+      rows: [
+        ['鼠标与触控板', '自动点位抽稀叠加二次贝塞尔平滑，消除光标抖动锯齿', '电脑端快速圈出截图问题、划重点与画草图指示'],
+        ['手机触屏手指', '统一 Pointer Events 并在落笔时锁定页面滚动，防误滑', '手机浏览器直接给相册照片、账单或聊天记录涂鸦标记'],
+        ['手写笔 / Apple Pencil', '低延迟矢量路径采集，支持 50 步撤销重做与单笔选中删除', '平板端手写评审批注、方案草绘与作业讲评'],
+        ['原图高清矢量导出', '归一化坐标按底图原始像素重绘，输出无水印 PNG / WebP / JPEG', '高清发微信、飞书或留档，高分屏截图放大不模糊'],
+      ],
+    },
     steps: [
       {
         title: '导入照片或粘贴剪贴板截图',

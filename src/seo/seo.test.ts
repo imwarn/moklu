@@ -1,6 +1,6 @@
 /**
  * [INPUT]: depends on vitest, node:fs/promises, node:path, react, and react-dom/server; depends on src/seo/* exports, ./navHelpers.ts, and ./notFoundCopy.ts
- * [OUTPUT]: automated unit test suite for 40-slug / 160-route registry, 4-language copy & specTable uniqueness, 404 NotFoundContent, unprefixed fallback locale detection, fallback head hygiene, active JSON-LD schemas, OG/Twitter head management, exact aria-current nav, subpage breadcrumbs, and content-visibility sections
+ * [OUTPUT]: automated unit test suite for 40-slug / 160-route registry, internal-link reachability & orphan guard, 4-language copy & specTable rendering/uniqueness, Hub/Spoke quick links, 404 NotFoundContent, unprefixed fallback locale detection, fallback head hygiene, active JSON-LD schemas, OG/Twitter head management, exact aria-current nav, subpage breadcrumbs, and content-visibility sections
  * [POS]: runtime SEO, routing, and UI chrome verification suite within src/seo alongside seoSsg.test.ts
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
@@ -21,12 +21,14 @@ import {
   SeoLandingSections,
   SiteFooter,
   SiteHeader,
+  TOOL_ROUTE_DEFINITIONS,
   applySeoHead,
   buildCanonicalUrl,
   buildLocalizedPath,
   buildRouteSchemaList,
   buildRouteSchemas,
   getHreflangLinks,
+  getHubQuickLinks,
   getNotFoundCopy,
   getRouteCopy,
   getSiteUrl,
@@ -194,23 +196,11 @@ describe('SEO route registry and pathname resolution', () => {
     ])
 
     for (const growthSlug of [
-      'ipad-mockup',
-      'watch-mockup',
-      'stitch-screenshots',
-      'heic-to-jpg',
-      'remove-exif',
-      'compress-image-to-200kb',
-      'redact-screenshot',
-      'annotate-image',
-      'draw-on-image',
-      'passport-photo-maker',
-      'ds-160-photo-tool',
-      'dv-lottery-photo-tool',
-      'id-photo-background-changer',
-      'id-photo-print-sheet',
-      'compress-image-to-50kb',
-      'compress-image-to-100kb',
-      'discord-emoji-resizer',
+      'ipad-mockup', 'watch-mockup', 'stitch-screenshots', 'heic-to-jpg', 'remove-exif',
+      'compress-image-to-200kb', 'redact-screenshot', 'annotate-image', 'draw-on-image',
+      'passport-photo-maker', 'ds-160-photo-tool', 'dv-lottery-photo-tool',
+      'id-photo-background-changer', 'id-photo-print-sheet',
+      'compress-image-to-50kb', 'compress-image-to-100kb', 'discord-emoji-resizer',
     ] as const) {
       const growthLinks = getHreflangLinks(growthSlug, 'https://moklu.app')
       expect(growthLinks).toHaveLength(5)
@@ -220,6 +210,46 @@ describe('SEO route registry and pathname resolution', () => {
       expect(growthSchemas.webApplication.url).toBe(`https://moklu.app/${growthSlug}/`)
       expect(growthSchemas.faqPage.mainEntity.length).toBeGreaterThanOrEqual(4)
     }
+  })
+
+  it('prevents orphan tool routes, exposes all 8 hubs on Home, and wires Annotation hub quick links', () => {
+    const inboundCounts = new Map<string, number>()
+    const adjacency = new Map<string, readonly string[]>()
+    for (const def of ROUTE_DEFINITIONS) {
+      adjacency.set(def.slug, def.relatedSlugs)
+      expect(new Set(def.relatedSlugs).size, `${def.slug} has duplicate relatedSlugs`).toBe(def.relatedSlugs.length)
+      expect(def.relatedSlugs.includes(def.slug), `${def.slug} must not self-link`).toBe(false)
+      for (const target of def.relatedSlugs) {
+        inboundCounts.set(target, (inboundCounts.get(target) ?? 0) + 1)
+      }
+    }
+
+    const homeDef = ROUTE_DEFINITIONS.find((d) => d.slug === '')!
+    for (const primarySlug of Object.values(PRIMARY_TOOL_SLUGS)) {
+      expect(homeDef.relatedSlugs, `Home must feature primary hub ${primarySlug}`).toContain(primarySlug)
+    }
+
+    const reachable = new Set<string>([''])
+    const queue: string[] = ['']
+    while (queue.length > 0) {
+      const current = queue.shift()!
+      for (const next of adjacency.get(current) ?? []) {
+        if (!reachable.has(next)) {
+          reachable.add(next)
+          queue.push(next)
+        }
+      }
+    }
+
+    for (const toolDef of TOOL_ROUTE_DEFINITIONS) {
+      expect(inboundCounts.get(toolDef.slug) ?? 0, `${toolDef.slug} must have >=1 inbound relatedSlug`).toBeGreaterThanOrEqual(1)
+      expect(reachable.has(toolDef.slug), `${toolDef.slug} must be reachable from Home relatedSlugs`).toBe(true)
+    }
+
+    const expectedAnnotateCluster = ['annotate-image', 'draw-on-image', 'redact-screenshot', 'browser-mockup', 'stitch-screenshots']
+    expect(getHubQuickLinks('annotate-image', 'en').map((r) => r.slug)).toEqual(expectedAnnotateCluster)
+    expect(getHubQuickLinks('draw-on-image', 'zh').map((r) => r.slug)).toEqual(expectedAnnotateCluster)
+    expect(getHubQuickLinks('redact-screenshot', 'ja').map((r) => r.slug)).toEqual(expectedAnnotateCluster)
   })
 })
 
@@ -274,39 +304,13 @@ describe('4-language SEO content uniqueness and completeness', () => {
       expect(ui.studioBannerProAction).toBe(ui.proUpgrade)
 
       const uiStrings: string[] = [
-        ui.brandName,
-        ui.brandTagline,
-        ui.skipToContent,
-        ui.openStudio,
-        ui.openStudioShort,
-        ui.openInStudioCta,
-        ui.proBadge,
-        ui.proUpgrade,
-        ui.proActive,
-        ui.quickLinksLabel,
-        ui.dropzoneTitle,
-        ui.dropzoneSubtitle,
-        ui.privacyBadge,
-        ui.privacyBannerTitle,
-        ui.privacyBannerDescription,
-        ...ui.privacyProofPoints,
-        ui.howToHeading,
-        ui.howToSubheading,
-        ui.highlightsHeading,
-        ui.highlightsSubheading,
-        ui.relatedToolsHeading,
-        ui.relatedToolsSubheading,
-        ui.directoryHeading,
-        ui.directorySubheading,
-        ui.faqHeading,
-        ui.faqSubheading,
-        ui.studioBannerTitle,
-        ui.studioBannerDescription,
-        ui.studioBannerAction,
-        ui.studioBannerProAction,
-        ui.footerDescription,
-        ui.footerLocalFirstNote,
-        ui.footerCopyright,
+        ui.brandName, ui.brandTagline, ui.skipToContent, ui.openStudio, ui.openStudioShort, ui.openInStudioCta,
+        ui.proBadge, ui.proUpgrade, ui.proActive, ui.quickLinksLabel, ui.dropzoneTitle, ui.dropzoneSubtitle,
+        ui.privacyBadge, ui.privacyBannerTitle, ui.privacyBannerDescription, ...ui.privacyProofPoints,
+        ui.howToHeading, ui.howToSubheading, ui.highlightsHeading, ui.highlightsSubheading,
+        ui.relatedToolsHeading, ui.relatedToolsSubheading, ui.directoryHeading, ui.directorySubheading,
+        ui.faqHeading, ui.faqSubheading, ui.studioBannerTitle, ui.studioBannerDescription,
+        ui.studioBannerAction, ui.studioBannerProAction, ui.footerDescription, ui.footerLocalFirstNote, ui.footerCopyright,
       ]
       for (const value of uiStrings) {
         expect(value, `${locale} UI label contains em-dash: ${value}`).not.toContain('—')
@@ -315,27 +319,47 @@ describe('4-language SEO content uniqueness and completeness', () => {
       for (const slug of ROUTE_SLUGS) {
         const copy = getRouteCopy(locale, slug)
         const routeStrings = [
-          copy.navLabel,
-          copy.title,
-          copy.metaDescription,
-          copy.badge,
-          copy.h1,
-          copy.subtitle,
+          copy.navLabel, copy.title, copy.metaDescription, copy.badge, copy.h1, copy.subtitle,
           ...copy.steps.flatMap((s) => [s.title, s.description]),
           ...copy.highlights.flatMap((h) => [h.title, h.description]),
           ...copy.faqs.flatMap((f) => [f.question, f.answer]),
           ...(copy.specTable
-            ? [
-                copy.specTable.heading,
-                ...(copy.specTable.subheading ? [copy.specTable.subheading] : []),
-                ...copy.specTable.columns,
-                ...copy.specTable.rows.flat(),
-              ]
+            ? [copy.specTable.heading, ...(copy.specTable.subheading ? [copy.specTable.subheading] : []), ...copy.specTable.columns, ...copy.specTable.rows.flat()]
             : []),
         ]
         for (const value of routeStrings) {
           expect(value, `${locale}/${slug} copy contains em-dash: ${value}`).not.toContain('—')
         }
+      }
+    }
+  })
+
+  it('renders differentiated 4-locale specTables and hub quick links on annotate & core ID photo routes', () => {
+    const noop = () => {}
+    const targets = [
+      ['annotate-image', 5],
+      ['draw-on-image', 4],
+      ['passport-photo-maker', 5],
+      ['id-photo-background-changer', 4],
+    ] as const
+    for (const locale of LOCALE_CODES) {
+      const headings = new Set<string>()
+      for (const [slug, expectedRows] of targets) {
+        const copy = getRouteCopy(locale, slug)
+        expect(copy.specTable, `${locale}/${slug} missing specTable`).toBeDefined()
+        const table = copy.specTable!
+        expect(table.rows).toHaveLength(expectedRows)
+        for (const row of table.rows) expect(row).toHaveLength(table.columns.length)
+        expect(headings.has(table.heading)).toBe(false)
+        headings.add(table.heading)
+
+        const route = resolvePathname(locale === 'en' ? `/${slug}` : `/${locale}/${slug}`)
+        const html = renderToStaticMarkup(createElement(SeoLandingSections, { route, theme: 'light', onNavigate: noop }))
+        expect(html).toContain('data-testid="seo-spec-table"')
+        expect(html).toContain('<table')
+        expect(html).toContain(escapeHtml(table.heading))
+        expect(html).toContain(escapeHtml(table.rows[0][0]))
+        expect(renderRouteMarkup(route)).toContain('data-testid="hub-quick-links"')
       }
     }
   })
@@ -720,14 +744,8 @@ describe('SEO UI chrome SSR rendering', () => {
 
       const copy = getNotFoundCopy(locale)
       for (const value of [
-        copy.title,
-        copy.metaDescription,
-        copy.badge,
-        copy.h1,
-        copy.description,
-        copy.homeCta,
-        copy.studioCta,
-        copy.toolsHeading,
+        copy.title, copy.metaDescription, copy.badge, copy.h1,
+        copy.description, copy.homeCta, copy.studioCta, copy.toolsHeading,
       ]) {
         expect(value.trim().length).toBeGreaterThan(0)
         expect(value, `${locale} 404 copy contains em-dash: ${value}`).not.toContain('—')
@@ -735,11 +753,7 @@ describe('SEO UI chrome SSR rendering', () => {
       expect(copy.studioCta).toBe(getUiLabels(locale).openStudio)
 
       const html = renderToStaticMarkup(
-        createElement(NotFoundContent, {
-          route,
-          theme: locale === 'zh' || locale === 'ko' ? 'dark' : 'light',
-          onNavigate: noop,
-        }),
+        createElement(NotFoundContent, { route, theme: locale === 'zh' || locale === 'ko' ? 'dark' : 'light', onNavigate: noop }),
       )
 
       expect(html).toContain('data-testid="not-found-page"')

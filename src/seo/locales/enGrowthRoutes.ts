@@ -1,6 +1,6 @@
 /**
  * [INPUT]: depends on GrowthRouteSlug and RouteCopy types from ../types.ts; depends on EN_ID_PHOTO_ROUTES from ./enIdPhotoRoutes.ts and EN_LONG_TAIL_ROUTES from ./enLongTailRoutes.ts
- * [OUTPUT]: exports EN_GROWTH_ROUTES containing English SEO copy for the 17 high-intent growth and long-tail slugs (ipad-mockup, watch-mockup, stitch-screenshots, heic-to-jpg, remove-exif, compress-image-to-200kb, redact-screenshot, annotate-image, draw-on-image, passport-photo-maker, id-photo-background-changer, id-photo-print-sheet, ds-160-photo-tool, dv-lottery-photo-tool, compress-image-to-50kb, compress-image-to-100kb, discord-emoji-resizer)
+ * [OUTPUT]: exports EN_GROWTH_ROUTES containing English SEO copy for the 17 high-intent growth and long-tail slugs (ipad-mockup, watch-mockup, stitch-screenshots, heic-to-jpg, remove-exif, compress-image-to-200kb, redact-screenshot, annotate-image & draw-on-image with semantic specTables, plus EN_ID_PHOTO_ROUTES and EN_LONG_TAIL_ROUTES)
  * [POS]: growth route-copy chunk for en within src/seo/locales, merged into EN_LOCALE by ./en.ts to keep every file <= 800 lines
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
@@ -413,6 +413,19 @@ export const EN_GROWTH_ROUTES: Record<GrowthRouteSlug, RouteCopy> = {
     h1: 'Annotate Images & Screenshots Locally in Your Browser',
     subtitle:
       'Mark up bug reports, product docs, and UI feedback with vector rectangles, arrows, editable text labels, and freehand strokes. Resize any layer with 8 handles, undo freely, and export at full original resolution with zero server uploads.',
+    specTable: {
+      heading: 'Markup Tools, Shortcuts & Layer Capabilities',
+      subheading:
+        'Every annotation stays an editable vector layer until exported at full original resolution.',
+      columns: ['Tool', 'Shortcut', 'Best For', 'Editability & Output'],
+      rows: [
+        ['Select / Move', 'V', 'Repositioning, resizing, or deleting placed callouts', '8 corner/edge handles, recolor, Delete key'],
+        ['Rectangle', 'R', 'Framing UI buttons, bugs, and dashboard panels', 'Rounded vector box, crisp anti-aliased export'],
+        ['Arrow', 'A', 'Pointing to exact controls and step-by-step flows', 'Resizable vector shaft and arrowhead, 8 colors'],
+        ['Text', 'T', 'Adding step numbers, QA notes, and field labels', 'Double-click inline edit with auto contrast halo'],
+        ['Brush', 'B', 'Quick freehand circles, highlights, and underlines', 'Quadratic Bezier smoothing, individual layer undo'],
+      ],
+    },
     steps: [
       {
         title: 'Paste or drop the image you want to annotate',
@@ -473,6 +486,18 @@ export const EN_GROWTH_ROUTES: Record<GrowthRouteSlug, RouteCopy> = {
     h1: 'Draw & Sketch Directly on Any Image Online',
     subtitle:
       'Circle key details, underline feedback, or sketch quick visual notes over photos and screenshots using a smooth vector brush, crisp shapes, and editable text, 100% locally with zero signups or watermarks.',
+    specTable: {
+      heading: 'Freehand Input Behavior & Vector Export Specs',
+      subheading:
+        'Engineered for responsive sketching across desktop trackpads, phone screens, and tablet styluses without flattening your strokes.',
+      columns: ['Input / Capability', 'Drawing Behavior', 'Ideal Use Case'],
+      rows: [
+        ['Mouse & Trackpad', 'Point thinning plus quadratic Bezier smoothing removes pointer jitter', 'Circling screenshot details and underlining doc lines on laptops'],
+        ['Mobile Touch', 'Unified Pointer Events lock page scrolling during active finger strokes', 'Marking up photos or receipts right in Safari or Chrome on phones'],
+        ['Stylus / Apple Pencil', 'Low-latency vector path capture with 50-step Undo/Redo and single-stroke delete', 'Handwritten review notes and quick layout sketches on tablets'],
+        ['Full-Res Vector Export', 'Normalized coordinates composite onto original pixel dimensions (PNG/WebP/JPEG)', 'Sharing sharp marked-up photos to chat without blur or watermarks'],
+      ],
+    },
     steps: [
       {
         title: 'Drop a photo or paste a screenshot',

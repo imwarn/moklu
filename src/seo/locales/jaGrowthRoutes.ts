@@ -1,6 +1,6 @@
 /**
  * [INPUT]: depends on GrowthRouteSlug and RouteCopy types from ../types.ts; depends on JA_ID_PHOTO_ROUTES from ./jaIdPhotoRoutes.ts and JA_LONG_TAIL_ROUTES from ./jaLongTailRoutes.ts
- * [OUTPUT]: exports JA_GROWTH_ROUTES containing Japanese SEO copy for the 17 high-intent growth and long-tail slugs (ipad-mockup, watch-mockup, stitch-screenshots, heic-to-jpg, remove-exif, compress-image-to-200kb, redact-screenshot, annotate-image, draw-on-image, passport-photo-maker, id-photo-background-changer, id-photo-print-sheet, ds-160-photo-tool, dv-lottery-photo-tool, compress-image-to-50kb, compress-image-to-100kb, discord-emoji-resizer)
+ * [OUTPUT]: exports JA_GROWTH_ROUTES containing Japanese SEO copy for the 17 high-intent growth and long-tail slugs (ipad-mockup, watch-mockup, stitch-screenshots, heic-to-jpg, remove-exif, compress-image-to-200kb, redact-screenshot, annotate-image & draw-on-image with semantic specTables, plus JA_ID_PHOTO_ROUTES and JA_LONG_TAIL_ROUTES)
  * [POS]: growth route-copy chunk for ja within src/seo/locales, merged into JA_LOCALE by ./ja.ts to keep every file <= 800 lines
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
@@ -413,6 +413,19 @@ export const JA_GROWTH_ROUTES: Record<GrowthRouteSlug, RouteCopy> = {
     h1: '画像・スクリーンショットにローカルで注釈を追加',
     subtitle:
       '不具合報告、操作マニュアル、UI レビュー用にベクター矩形枠・矢印・ダブルクリック編集テキスト・手書きペンを即座に配置。8 ハンドルで自在にサイズ調整でき、元解像度のままサーバー送信ゼロで書き出せます。',
+    specTable: {
+      heading: '注釈ツール・ショートカット・レイヤー仕様一覧',
+      subheading:
+        'すべての注釈は書き出し直前まで独立ベクターとして保持され、元画像のフル解像度で合成されます。',
+      columns: ['ツール', 'ショートカット', '主な用途', '編集性と書き出し'],
+      rows: [
+        ['選択・移動', 'V', '配置済み注釈の位置調整・リサイズ・個別削除', '8 ハンドル変形、色と線幅の再変更、Delete 削除'],
+        ['矩形枠', 'R', 'ボタン・不具合箇所・画面領域の枠囲み強調', '角丸ベクター枠、元解像度で鮮明に合成'],
+        ['矢印', 'A', '操作ポイントや画面遷移の視線誘導・指し示し', '始点/終点を自在に伸縮、8 色パレット対応'],
+        ['テキスト', 'T', '手順番号・QA メモ・項目ラベルの書き添え', 'ダブルクリック直接編集、自動コントラスト縁取り'],
+        ['ペン', 'B', '素早い丸囲み・下線・フリーハンド補足メモ', '2 次ベジェ曲線補間、1 ストローク単位で編集可能'],
+      ],
+    },
     steps: [
       {
         title: '注釈を入れたい画像を貼り付けまたはドロップ',
@@ -473,6 +486,18 @@ export const JA_GROWTH_ROUTES: Record<GrowthRouteSlug, RouteCopy> = {
     h1: '画像や写真に直接手書き・フリーハンド描画',
     subtitle:
       '開いてすぐ滑らかな手書きペンモードで丸囲み・下線・ラフなフィードバックを書き込み可能。描いた線もベクターとして後から移動・縮小・取り消しができ、完全ローカルで動作します。',
+    specTable: {
+      heading: '入力デバイス別の描き心地とベクター出力仕様',
+      subheading:
+        'PC マウスからスマホ指描き・タブレットペンまで、ストロークを劣化させずにそのまま書き出せます。',
+      columns: ['入力・機能', '描画時の挙動', '向いている用途'],
+      rows: [
+        ['マウス・トラックパッド', '座標間引きと 2 次ベジェ曲線補間で手ブレやカクつきを自動軽減', 'ノート PC での画面丸囲み、下線、素早いフィードバック記入'],
+        ['スマホのタッチ操作', '統一 Pointer Events により描画中の縦スクロール誤動作を防止', '外出先でスマホ写真やメモ画像へ指で直接マーク付け'],
+        ['スタイラス・Apple Pencil', '低遅延のベクター記録に加え、50 段階の元に戻す・1 本削除に対応', 'タブレットでの手書き添削、ラフスケッチ、レイアウト指示'],
+        ['フル解像度ベクター出力', '正規化座標を元画像のピクセル寸法で再描画（PNG / WebP / JPEG）', '高精細スクショをぼやけや透かしなしでチャット共有'],
+      ],
+    },
     steps: [
       {
         title: '写真を選ぶかスクショを貼り付け',

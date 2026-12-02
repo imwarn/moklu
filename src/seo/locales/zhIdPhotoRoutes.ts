@@ -1,6 +1,6 @@
 /**
  * [INPUT]: depends on IdPhotoRouteSlug and RouteCopy types from ../types.ts
- * [OUTPUT]: exports ZH_ID_PHOTO_ROUTES containing Simplified Chinese SEO copy for passport-photo-maker, id-photo-background-changer, and id-photo-print-sheet (including 4R print-sheet cost & spec comparison specTable)
+ * [OUTPUT]: exports ZH_ID_PHOTO_ROUTES containing Simplified Chinese SEO copy and semantic specTables for passport-photo-maker (300 DPI ID size reference), id-photo-background-changer (backdrop color compliance), and id-photo-print-sheet (4R cost & spec comparison)
  * [POS]: modular ID-photo route-copy chunk for zh within src/seo/locales, spread into ZH_GROWTH_ROUTES by ./zhGrowthRoutes.ts to keep every file well under 800 lines
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
@@ -17,6 +17,19 @@ export const ZH_ID_PHOTO_ROUTES: Record<IdPhotoRouteSlug, RouteCopy> = {
     h1: '免费在线证件照制作与一寸二寸生成器',
     subtitle:
       '手机随手拍正面半身照，在浏览器本地直接完成 MODNet FP16 发丝级人像抠图、标准一寸/二寸/护照签证尺寸裁切、白蓝红换底、报名照控 KB 体积与六寸冲印排版，照片绝不上传服务器。',
+    specTable: {
+      heading: '常用国内外证件照官方尺寸对照表（300 DPI）',
+      subheading:
+        '内置 300 DPI 物理毫米与像素双基准，覆盖公考网申、国内证件及主流出国签证规格。',
+      columns: ['规格名称', '物理尺寸', '300 DPI 像素', '常见用途'],
+      rows: [
+        ['中国标准一寸', '25×35 mm', '295×413 px', '公务员/教资报名、简历、驾驶证、工作证'],
+        ['中国标准二寸', '35×49 mm', '413×579 px', '结婚证、职称/资格证书、养老与档案登记'],
+        ['美国护照 / 签证', '2×2 英寸（51×51 mm）', '600×600 px', '美签 DS-160、美国护照、DV 绿卡抽签'],
+        ['申根 / 英 / 澳 / 日韩签证', '35×45 mm', '413×531 px', '欧洲申根签、英国/澳洲/日本/韩国护照与签证'],
+        ['日韩标准简历照', '30×40 mm', '354×472 px', '日本履历书、韩国半名片简历与入学申请'],
+      ],
+    },
     steps: [
       {
         title: '拖入或粘贴正面清晰人像照片',
@@ -88,6 +101,18 @@ export const ZH_ID_PHOTO_ROUTES: Record<IdPhotoRouteSlug, RouteCopy> = {
     h1: '证件照换底色：白底/蓝底/红底无毛边精抠',
     subtitle:
       '把已有蓝底/红底老证件照或家中白墙生活照在浏览器本地一键替换为标准白底、政务蓝、证件红、高级灰或简历淡渐变，借助前景色去污染消除发丝彩边，支持一键打包白/蓝/红三底色 ZIP。',
+    specTable: {
+      heading: '证件照官方底色色号与使用规范对照',
+      subheading:
+        '按出入境证件、公考报名、婚姻登记与职场简历的真实审核规范选择对应纯色或淡渐变背景。',
+      columns: ['底色预设', '参考色号', '主要适用场景', '合规与着装提示'],
+      rows: [
+        ['标准纯白底', '#FFFFFF', '护照、各国签证、身份证、驾驶证、社保卡与医保卡', '务必穿深色有领上衣，避免白衬衫与白底融合被拒'],
+        ['政务标准蓝底', '#438EDB', '公务员/教资报名、毕业证、工作证、简历与常规考试', '尽量避开纯蓝或浅蓝衣服，以免肩颈边缘对比度不足'],
+        ['证件标准红底', '#D92B2B', '结婚登记、党员资料、保险档案与部分职称证书', '换底时开启前景色去污染，防止发丝残留蓝白杂边'],
+        ['高级灰 / 简历淡渐变', '#E5E7EB', '职场求职简历、工牌头像及部分海外浅灰底护照要求', '官方人像核验请选纯色灰，淡渐变仅用于求职简历与工牌'],
+      ],
+    },
     steps: [
       {
         title: '导入现有证件照或普通正面生活照',
