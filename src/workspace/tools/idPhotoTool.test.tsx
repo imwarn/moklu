@@ -133,11 +133,15 @@ describe('IdPhotoQuickTool & IdPhotoPreviewStage', () => {
       trioZipBusy: false,
       sheetPaper: '4r-6inch' as const,
       onSheetPaperChange: vi.fn(),
+      sheetLayoutMode: 'auto' as const,
+      onSheetLayoutModeChange: vi.fn(),
       cropMarks: true,
       onCropMarksChange: vi.fn(),
-      sheetOutput: MOCK_SHEET,
+      sheetOutput: { ...MOCK_SHEET, count: 6, columns: 3, rows: 2, tightFit: true },
       sheetBusy: false,
+      sheetJpgBusy: false,
       sheetPdfBusy: false,
+      onDownloadSheetJpg: vi.fn(),
       onDownloadSheetPng: vi.fn(),
       onDownloadSheetPdf: vi.fn(),
       onFiles: vi.fn(),
@@ -158,12 +162,71 @@ describe('IdPhotoQuickTool & IdPhotoPreviewStage', () => {
     expect(trioHtml).toContain('data-testid="id-photo-trio-cta"')
     expect(trioHtml).toContain('data-testid="id-photo-trio-card-blue" aria-pressed="true"')
 
-    const sheetHtml = renderToStaticMarkup(<IdPhotoPreviewStage {...baseProps} activeTab="sheet" mattingStage={null} />)
+    const sheetHtml = renderToStaticMarkup(
+      <IdPhotoPreviewStage
+        {...baseProps}
+        activeTab="sheet"
+        mattingStage={null}
+        targetWidthPx={600}
+        targetHeightPx={600}
+        complianceProfile="print-sheet-4x6"
+      />,
+    )
     expect(sheetHtml).toContain('data-testid="id-photo-sheet-view"')
+    expect(sheetHtml).toContain('data-testid="id-photo-sheet-layout-toggle"')
+    expect(sheetHtml).toContain('6-Up Edge-to-Edge')
+    expect(sheetHtml).toContain('Safe Margin')
     expect(sheetHtml).toContain('data-testid="id-photo-sheet-count"')
-    expect(sheetHtml).toContain('8 photos · 300 DPI')
+    expect(sheetHtml).toContain('6 photos · 300 DPI')
+    expect(sheetHtml).toContain('data-testid="id-photo-sheet-jpg"')
+    expect(sheetHtml).toContain('Download JPEG (300 DPI)')
     expect(sheetHtml).toContain('data-testid="id-photo-sheet-png"')
     expect(sheetHtml).toContain('data-testid="id-photo-sheet-pdf"')
+    expect(sheetHtml).toContain('data-testid="compliance-bar-print-sheet-4x6"')
+    expect(sheetHtml).toContain('6× (2×2&quot;)')
+  })
+
+  it('renders DS-160 / DV Lottery compliance badges, 240KB cap pill, and trust microcopy on SSR', () => {
+    const ds160Html = renderToStaticMarkup(
+      <QuickWorkspace
+        preset={{
+          tool: 'id-photo',
+          idPhotoPreset: 'us-passport',
+          idPhotoTab: 'single',
+          idPhotoBg: '#FFFFFF',
+          targetSizeKb: 240,
+          complianceProfile: 'ds-160',
+        }}
+        locale="en"
+        theme="light"
+        onOpenInStudio={vi.fn()}
+      />,
+    )
+    expect(ds160Html).toContain('data-testid="compliance-bar-ds-160"')
+    expect(ds160Html).toContain('600×600px')
+    expect(ds160Html).toContain('&lt;=240KB')
+    expect(ds160Html).toContain('Pure White (#FFFFFF)')
+    expect(ds160Html).toContain('data-testid="id-photo-trust-microcopy"')
+    expect(ds160Html).toContain('Turn off your Wi-Fi to test.')
+
+    const dvHtml = renderToStaticMarkup(
+      <QuickWorkspace
+        preset={{
+          tool: 'id-photo',
+          idPhotoPreset: 'us-passport',
+          idPhotoTab: 'single',
+          idPhotoBg: '#FFFFFF',
+          targetSizeKb: 240,
+          complianceProfile: 'dv-lottery',
+        }}
+        locale="zh"
+        theme="dark"
+        onOpenInStudio={vi.fn()}
+      />,
+    )
+    expect(dvHtml).toContain('data-testid="compliance-bar-dv-lottery"')
+    expect(dvHtml).toContain('DV 抽签规格')
+    expect(dvHtml).toContain('data-testid="id-photo-trust-microcopy"')
   })
 
   it('creates a deterministic 720x960 demo portrait SVG tagged with isDemo', () => {

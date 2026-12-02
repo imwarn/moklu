@@ -1,6 +1,6 @@
 /**
  * [INPUT]: depends on IdPhotoRouteSlug and RouteCopy types from ../types.ts
- * [OUTPUT]: exports EN_ID_PHOTO_ROUTES containing English SEO copy for passport-photo-maker, id-photo-background-changer, and id-photo-print-sheet
+ * [OUTPUT]: exports EN_ID_PHOTO_ROUTES containing English SEO copy for passport-photo-maker, id-photo-background-changer, and id-photo-print-sheet (including 4x6 cost & spec comparison specTable)
  * [POS]: modular ID-photo route-copy chunk for en within src/seo/locales, spread into EN_GROWTH_ROUTES by ./enGrowthRoutes.ts to keep every file well under 800 lines
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
@@ -147,67 +147,79 @@ export const EN_ID_PHOTO_ROUTES: Record<IdPhotoRouteSlug, RouteCopy> = {
   },
   'id-photo-print-sheet': {
     navLabel: '4x6 ID Photo Print Sheet',
-    title: '4x6 Passport Photo Print Sheet Generator (300 DPI PNG & PDF) | Moklu',
+    title: 'Free 4x6 Passport Photo Print Sheet Maker (Save $16) | Moklu',
     metaDescription:
-      'Arrange 2x2 inch passport photos, 35x45mm visa photos, or 1-inch/2-inch IDs onto 300 DPI 4x6 inch (4R) and A4 print sheets with crop marks. 100% browser-local PNG and PDF export.',
-    badge: '300 DPI · 4x6 (4R) & A4 PDF',
-    h1: '4x6 & A4 Passport Photo Print Sheet Generator',
+      'Tile 6 official 2x2 inch passport photos onto a single 4x6 inch 300 DPI sheet (or 35x45mm / A4). Print at CVS, Walgreens, or Walmart for ~$0.40 instead of paying $16.',
+    badge: '4x6" @ 300 DPI · 6x (2x2") · JPEG/PNG/PDF',
+    h1: 'Free 4x6 Passport Photo Print Sheet',
     subtitle:
-      'Tile compliant 2x2 inch, 35x45mm, 1-inch, or 2-inch ID photos onto an exact 300 DPI 4x6 inch (4R / 102x152mm) photo lab sheet or A4 printable PDF with optional cutting marks and zero uploads.',
+      'Stop paying $16 at drugstores. Tile six 2x2 inch passport photos onto one 4x6 inch (300 DPI) sheet locally in your browser with tight-fit or safe-margin guides, export JPEG, PNG, or PDF, and print anywhere for ~$0.40.',
+    specTable: {
+      heading: 'Print Sheet Specifications & Cost Comparison',
+      subheading:
+        'See how printing your own local 300 DPI 4x6 sheet compares to drugstore passport packages.',
+      columns: ['Detail', 'Retail Drugstore (CVS / Walgreens)', 'Moklu 4x6 Print Sheet'],
+      rows: [
+        ['Total Cost', '$14.99 - $16.99 (for 2 photos)', '~$0.35 - $0.45 (for 6 photos)'],
+        ['Print Size', '2x2 inch (51x51 mm)', '4x6 inch sheet (six 2x2" photos)'],
+        ['Resolution & Export', 'Standard kiosk print', '300 DPI (1200x1800 px) JPEG / PNG / PDF'],
+        ['Privacy', 'Stored on kiosk or cloud', '100% Local in Browser'],
+      ],
+    },
     steps: [
       {
-        title: 'Prepare or drop your cropped ID photo',
+        title: 'Prepare or drop your cropped passport photo',
         description:
-          'Use the built-in local portrait matting and size presets, or load an already cropped passport photo directly into the Print Sheet tab.',
+          'Use the built-in local portrait matting and 2x2 inch or 35x45mm size presets, or load an already cropped ID photo straight into the Print Sheet tab.',
       },
       {
-        title: 'Select 4x6 inch (4R) or A4 paper at 300 DPI',
+        title: 'Pick 4x6 (6-up tight-fit or safe-margin) or A4 at 300 DPI',
         description:
-          'Preview exact physical layout counts (such as 2x 2x2 in photos or 8x 1-inch photos on a 4R sheet) and toggle clean corner crop lines for easy scissor trimming.',
+          'US 2x2 inch photos auto-tile into a 6-up 3x2 edge-to-edge layout on 4x6 inch (1200x1800px / 1800x1200px) with hairline cut dividers, or switch to Safe-Margin mode if your kiosk trims borders.',
       },
       {
-        title: 'Export print-ready PNG or PDF 1.4 locally',
+        title: 'Export 300 DPI JPEG, PNG, or PDF 1.4 locally',
         description:
-          'Download a crisp 300 DPI PNG for pharmacy and convenience-store kiosks (CVS, Walgreens, Boots, 7-Eleven) or an exact-scale A4 PDF 1.4 for home printing.',
+          'Download a kiosk-ready 300 DPI JPEG or PNG for CVS, Walgreens, and Walmart standard 4x6 prints, or save an exact-scale A4 PDF 1.4 for home printing.',
       },
     ],
     highlights: [
       {
-        title: 'True 300 DPI Physical Millimeter Accuracy',
+        title: '6-Up 2x2 Inch Tight-Fit Tiling + Safe-Margin Toggle',
         description:
-          'Every photo slot is calculated directly in millimeters at 300 DPI (1200x1800px for 4x6 in / 4R, 2480x3508px for A4) so printed cutouts match official rulers.',
+          'Maximize every 4x6 sheet with six 2x2 inch US passport photos in a 3x2 grid with interior hairline cut lines, or switch to Safe-Margin mode for borderless kiosks.',
       },
       {
-        title: 'Kiosk-Ready 4R PNG & Exact-Scale PDF 1.4',
+        title: '300 DPI JPEG, PNG & Exact-Scale PDF 1.4 Export',
         description:
-          'Export PNG for photo kiosks and drugstore 4x6 prints for pennies, or export a multi-copy PDF 1.4 sheet with embedded page dimensions for home inkjet printers.',
+          'Download 300 DPI JPEG for instant compatibility at CVS, Walgreens, and Walmart photo kiosks, lossless PNG for photo labs, or exact-scale PDF 1.4 for A4 home printers.',
       },
       {
-        title: 'Optional Hairline Cut Guides & Zero Platform Branding',
+        title: 'True Physical Millimeter Accuracy & Zero Branding',
         description:
-          'Add subtle corner or perimeter crop lines to guide straight cuts, with zero Moklu logos or forced margins cluttering your sheet.',
+          'Every canvas computes exact physical dimensions (4x6 in = 1200x1800px, A4 = 2480x3508px @ 300 DPI) with optional cut guides and zero Moklu watermarks.',
       },
     ],
     faqs: [
       {
-        question: 'How many passport or ID photos fit on a 4x6 inch (4R) print sheet?',
+        question: 'How do I print this 4x6 sheet at CVS, Walgreens, or Walmart?',
         answer:
-          'At exact 300 DPI physical dimensions, a 4x6 inch (102x152mm) sheet fits 2 to 6 US 2x2 inch photos (standard 2x3 or 2x2 with safe margins), 4 to 6 Schengen 35x45mm photos, 8 China 1-inch (25x35mm) photos, or 4 China 2-inch (35x49mm) photos automatically.',
+          'Download your 4x6 300 DPI JPEG from Moklu, upload it to your local pharmacy standard 4x6 photo print service (not the Passport Photo package), and select No Cropping or Fit to Paper on matte or glossy stock. Then trim along the faint cut guide lines at home.',
       },
       {
-        question: 'What print settings prevent scaling errors at kiosks or on home printers?',
+        question: 'Will the 2x2 inch dimensions be exact when printed?',
         answer:
-          'At photo kiosks, order a standard 4x6 inch print with Borderless or Fit-to-Page turned off if it crops edges. On a home printer with A4 PDF, always choose 100% scale ("Actual Size") instead of "Fit to Printable Area".',
+          'Yes. The output canvas is generated at exactly 1200x1800px (or 1800x1200px landscape), which is 4x6 inches at 300 DPI, the native standard for commercial photo printers. Turn off Auto-Crop or Borderless zoom at the kiosk, or toggle Safe-Margin mode if a kiosk forces edge bleed.',
       },
       {
-        question: 'Should I download PNG or PDF for my ID photo print sheet?',
+        question: 'Can I use this for non-US passport sizes like 35x45mm?',
         answer:
-          'Choose 300 DPI PNG when uploading to online photo labs or USB photo kiosks (like Walgreens, CVS, Walmart, or convenience stores). Choose PDF 1.4 when printing directly on A4 photo paper from a desktop printer.',
+          'Yes. While 2x2 inch (US and India) defaults to 6 copies on a 4x6 sheet, you can switch to 35x45mm (UK, Schengen, Australia, Japan, Korea), 30x40mm resume, 1-inch, or 2-inch in the size selector and Moklu automatically computes the optimal 4x6 or A4 layout.',
       },
       {
-        question: 'Does the print sheet generator upload my photo or add watermarks?',
+        question: 'Should I download JPEG, PNG, or PDF for my passport print sheet?',
         answer:
-          'No. The entire 300 DPI canvas layout and PDF 1.4 binary encoding run locally inside your browser tab with zero server uploads and zero watermarks.',
+          'Choose 300 DPI JPEG for CVS, Walgreens, Walmart, and retail photo kiosks that expect standard .jpg photo prints. Choose 300 DPI PNG for lossless photo labs, and choose A4 PDF 1.4 at 100% Actual Size when printing on a home desktop printer.',
       },
     ],
   },

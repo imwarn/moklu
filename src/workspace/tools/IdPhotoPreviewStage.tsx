@@ -1,17 +1,23 @@
 /**
- * [INPUT]: depends on react, formatBytes from ../canvasUtils, getWorkspaceStrings from ../i18n, ID_PHOTO_COMPARE_COLORS from ../locales/idPhotoLocale, getWorkspaceThemeTokens from ../themeTokens, UI primitives from ../uiPrimitives, and ID photo workspace types from ../types
- * [OUTPUT]: exports IdPhotoPreviewStage providing the 3-tab interactive ID photo preview stage (Single Photo with drag-to-pan and compliance guide SVG overlay, 2x2 Multi-Color Compare with 1-click Trio ZIP CTA, and 6-Inch/A4 300 DPI Print Sheet with PNG/PDF download)
- * [POS]: modular preview stage subcomponent extracted from src/workspace/tools/IdPhotoQuickTool.tsx to keep both files under 550 lines
+ * [INPUT]: depends on react, formatBytes from ../canvasUtils, ComplianceBadgeBar from ../ComplianceBadgeBar, buildIdPhotoComplianceBadges from ../complianceBadges, getWorkspaceStrings from ../i18n, ID_PHOTO_COMPARE_COLORS from ../locales/idPhotoLocale, computeExpectedSheetLayout from ../presetDraftMerge, getWorkspaceThemeTokens from ../themeTokens, UI primitives from ../uiPrimitives, and ID photo workspace types from ../types
+ * [OUTPUT]: exports IdPhotoPreviewStage providing the 3-tab interactive ID photo preview stage (Single Photo with drag-to-pan and compliance guide SVG overlay, 2x2 Multi-Color Compare with 1-click Trio ZIP CTA, and 6-Inch/A4 300 DPI Print Sheet with 4R edge-to-edge vs safe-margin toggle and JPEG/PNG/PDF download) plus live DS-160/DV-Lottery/4x6 compliance badges and local trust microcopy
+ * [POS]: modular preview stage subcomponent extracted from src/workspace/tools/IdPhotoQuickTool.tsx to keep both files under 650 lines
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
 import { useRef, useState, type PointerEvent } from 'react'
 import { formatBytes } from '../canvasUtils'
+import { ComplianceBadgeBar } from '../ComplianceBadgeBar'
+import { buildIdPhotoComplianceBadges } from '../complianceBadges'
 import { getWorkspaceStrings } from '../i18n'
 import { ID_PHOTO_COMPARE_COLORS } from '../locales/idPhotoLocale'
+import { computeExpectedSheetLayout } from '../presetDraftMerge'
 import { getWorkspaceThemeTokens } from '../themeTokens'
 import type {
+  ComplianceProfileId,
+  WorkspaceIdPhotoFormat,
   WorkspaceIdPhotoMattingStage,
   WorkspaceIdPhotoRenderOutput,
+  WorkspaceIdPhotoSheetLayoutMode,
   WorkspaceIdPhotoSheetOutput,
   WorkspaceIdPhotoSheetPaper,
   WorkspaceIdPhotoTab,
@@ -25,6 +31,8 @@ export interface IdPhotoPreviewStageProps {
   locale: WorkspaceLocale
   activeTab: WorkspaceIdPhotoTab
   onTabChange: (next: WorkspaceIdPhotoTab) => void
+  complianceProfile?: ComplianceProfileId
+  effectiveFormat?: WorkspaceIdPhotoFormat
   hasImage: boolean
   isBusy: boolean
   heicDecoding: boolean
@@ -45,11 +53,15 @@ export interface IdPhotoPreviewStageProps {
   trioZipBusy: boolean
   sheetPaper: WorkspaceIdPhotoSheetPaper
   onSheetPaperChange: (next: WorkspaceIdPhotoSheetPaper) => void
+  sheetLayoutMode?: WorkspaceIdPhotoSheetLayoutMode
+  onSheetLayoutModeChange?: (next: WorkspaceIdPhotoSheetLayoutMode) => void
   cropMarks: boolean
   onCropMarksChange: (next: boolean) => void
   sheetOutput: WorkspaceIdPhotoSheetOutput | null
   sheetBusy: boolean
+  sheetJpgBusy?: boolean
   sheetPdfBusy: boolean
+  onDownloadSheetJpg?: () => void
   onDownloadSheetPng: () => void
   onDownloadSheetPdf: () => void
   onFiles: (files: File[]) => void
@@ -100,6 +112,8 @@ export function IdPhotoPreviewStage({
   locale,
   activeTab,
   onTabChange,
+  complianceProfile,
+  effectiveFormat = 'image/jpeg',
   hasImage,
   isBusy,
   heicDecoding,
@@ -120,11 +134,15 @@ export function IdPhotoPreviewStage({
   trioZipBusy,
   sheetPaper,
   onSheetPaperChange,
+  sheetLayoutMode = 'auto',
+  onSheetLayoutModeChange,
   cropMarks,
   onCropMarksChange,
   sheetOutput,
   sheetBusy,
+  sheetJpgBusy = false,
   sheetPdfBusy,
+  onDownloadSheetJpg,
   onDownloadSheetPng,
   onDownloadSheetPdf,
   onFiles,
@@ -188,8 +206,45 @@ export function IdPhotoPreviewStage({
     { id: 'sheet', label: ip.tabSheet },
   ]
 
+  const idPhotoComplianceProfile =
+    complianceProfile === 'ds-160' ||
+    complianceProfile === 'dv-lottery' ||
+    complianceProfile === 'print-sheet-4x6'
+      ? complianceProfile
+      : null
+  const complianceData = idPhotoComplianceProfile
+    ? buildIdPhotoComplianceBadges({
+        profile: idPhotoComplianceProfile,
+        locale,
+        targetWidthPx,
+        targetHeightPx,
+        targetSizeKb,
+        background: activeBackground,
+        effectiveFormat,
+        renderedPhoto,
+        sheetPaper,
+        sheetLayoutMode,
+        sheetOutput,
+      })
+    : null
+
+  const expectedSheet = computeExpectedSheetLayout(targetWidthPx, targetHeightPx, sheetPaper, sheetLayoutMode)
+  const isTightSheetActive = sheetOutput?.tightFit ?? expectedSheet.tightFit
+  const isUs2x2Spec = targetWidthPx >= 550 && targetWidthPx <= 620 && targetHeightPx >= 550 && targetHeightPx <= 620
+
   return (
     <div className="flex flex-col gap-4">
+      {/* Live Spec Compliance Badges (SSR & interactive) */}
+      {idPhotoComplianceProfile && complianceData && (
+        <ComplianceBadgeBar
+          profile={idPhotoComplianceProfile}
+          title={complianceData.title}
+          badges={complianceData.badges}
+          locale={locale}
+          theme={theme}
+        />
+      )}
+
       {/* Top 3-Tab View Switcher */}
       <div
         role="tablist"
@@ -252,6 +307,9 @@ export function IdPhotoPreviewStage({
               decodingLabel={heicDecoding ? s.common.heicDecoding : null}
               onFiles={onFiles}
             />
+            <p data-testid="id-photo-trust-microcopy" className={`text-center text-[11px] ${tokens.textSubtle}`}>
+              {s.common.localTrustMicrocopy}
+            </p>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <button
                 type="button"
@@ -426,6 +484,21 @@ export function IdPhotoPreviewStage({
               )}
             </div>
 
+            {sheetPaper === '4r-6inch' && onSheetLayoutModeChange && (
+              <div data-testid="id-photo-sheet-layout-toggle">
+                <SegmentedControl
+                  theme={theme}
+                  label={ip.sheetLayoutLabel}
+                  value={isTightSheetActive ? 'tight' : 'safe-margin'}
+                  options={[
+                    { value: 'tight', label: isUs2x2Spec ? ip.sheetLayoutTight6Up : ip.sheetLayoutTight },
+                    { value: 'safe-margin', label: ip.sheetLayoutSafe },
+                  ]}
+                  onChange={onSheetLayoutModeChange}
+                />
+              </div>
+            )}
+
             <label className={`flex cursor-pointer items-center gap-2 text-xs font-medium ${tokens.textMuted}`}>
               <input
                 type="checkbox"
@@ -453,13 +526,26 @@ export function IdPhotoPreviewStage({
               )}
             </div>
 
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            <div className={`grid grid-cols-1 gap-2 ${onDownloadSheetJpg ? 'sm:grid-cols-3' : 'sm:grid-cols-2'}`}>
+              {onDownloadSheetJpg && (
+                <button
+                  type="button"
+                  data-testid="id-photo-sheet-jpg"
+                  disabled={!renderedPhoto || sheetJpgBusy || sheetBusy}
+                  onClick={onDownloadSheetJpg}
+                  className={`inline-flex min-h-9 items-center justify-center rounded-xl px-3.5 py-2 text-xs font-semibold transition-colors disabled:opacity-50 ${tokens.focusRing} ${tokens.buttonPrimary}`}
+                >
+                  {sheetJpgBusy ? s.common.downloading : ip.downloadSheetJpg}
+                </button>
+              )}
               <button
                 type="button"
                 data-testid="id-photo-sheet-png"
                 disabled={!sheetOutput || sheetBusy}
                 onClick={onDownloadSheetPng}
-                className={`inline-flex min-h-9 items-center justify-center rounded-xl px-4 py-2 text-xs font-semibold transition-colors disabled:opacity-50 ${tokens.focusRing} ${tokens.buttonPrimary}`}
+                className={`inline-flex min-h-9 items-center justify-center rounded-xl px-3.5 py-2 text-xs font-semibold transition-colors disabled:opacity-50 ${tokens.focusRing} ${
+                  onDownloadSheetJpg ? tokens.buttonSecondary : tokens.buttonPrimary
+                }`}
               >
                 {ip.downloadSheetPng}
               </button>
@@ -468,7 +554,7 @@ export function IdPhotoPreviewStage({
                 data-testid="id-photo-sheet-pdf"
                 disabled={!renderedPhoto || sheetPdfBusy}
                 onClick={onDownloadSheetPdf}
-                className={`inline-flex min-h-9 items-center justify-center rounded-xl px-4 py-2 text-xs font-semibold transition-colors disabled:opacity-50 ${tokens.focusRing} ${tokens.buttonSecondary}`}
+                className={`inline-flex min-h-9 items-center justify-center rounded-xl px-3.5 py-2 text-xs font-semibold transition-colors disabled:opacity-50 ${tokens.focusRing} ${tokens.buttonSecondary}`}
               >
                 {sheetPdfBusy ? s.common.downloading : ip.downloadSheetPdf}
               </button>

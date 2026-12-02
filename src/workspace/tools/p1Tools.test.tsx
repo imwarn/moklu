@@ -271,12 +271,53 @@ describe('CompressQuickTool Target-KB, EXIF Inspector, and BeforeAfterSlider', (
     )
     expect(html).toContain('限制最大文件体积')
     expect(html).toContain('data-testid="compress-target-kb-controls"')
+    expect(html).toContain('data-testid="compress-target-preset-50"')
     expect(html).toContain('data-testid="compress-target-preset-100"')
     expect(html).toContain('data-testid="compress-target-preset-200"')
     expect(html).toContain('data-testid="compress-target-preset-500"')
     expect(html).toContain('data-testid="compress-target-preset-1024"')
     expect(html).toContain('data-testid="compress-target-kb-input"')
     expect(html).toContain('value="200"')
+    expect(html).toContain('data-testid="compress-trust-microcopy"')
+  })
+
+  it('renders Live Compliance Badges for target-50kb and target-100kb presets with localized trust microcopy', () => {
+    const html50 = renderToStaticMarkup(
+      <QuickWorkspace
+        preset={{
+          tool: 'compress',
+          targetFormat: 'image/jpeg',
+          targetSizeKb: 50,
+          complianceProfile: 'target-50kb',
+        }}
+        locale="en"
+        theme="light"
+        onOpenInStudio={vi.fn()}
+      />,
+    )
+    expect(html50).toContain('data-testid="compliance-bar-target-50kb"')
+    expect(html50).toContain('Target: &lt;=50KB')
+    expect(html50).toContain('JPEG / WebP')
+    expect(html50).toContain('Batch Ready')
+    expect(html50).toContain('data-testid="compress-target-preset-50" aria-pressed="true"')
+    expect(html50).toContain('Turn off your Wi-Fi to test.')
+
+    const html100 = renderToStaticMarkup(
+      <QuickWorkspace
+        preset={{
+          tool: 'compress',
+          targetFormat: 'image/jpeg',
+          targetSizeKb: 100,
+          complianceProfile: 'target-100kb',
+        }}
+        locale="ja"
+        theme="dark"
+        onOpenInStudio={vi.fn()}
+      />,
+    )
+    expect(html100).toContain('data-testid="compliance-bar-target-100kb"')
+    expect(html100).toContain('100KB 目標上限')
+    expect(html100).toContain('data-testid="compress-target-preset-100" aria-pressed="true"')
   })
 
   it('auto-switches lossless PNG to WebP with an informative note when Target-KB preset is active', () => {

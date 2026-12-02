@@ -1,6 +1,6 @@
 /**
  * [INPUT]: depends on canvasHelpers for Canvas 2D creation/encoding/ZIP packing, refineCroppedBoundaryMatte from ./idPhotoBoundaryRefine, detectPortraitFramingFromAlpha from ./portraitMatting, print sheet helpers from ./idPhotoPrintSheet, and ID photo types from ./types
- * [OUTPUT]: exports detectPortraitFramingFromAlpha, computeIdPhotoCropSourceRect, renderIdPhoto, composeIdPhotoTrioZip, computeIdPhotoSheetLayout, and composeIdPhotoPrintSheet
+ * [OUTPUT]: exports detectPortraitFramingFromAlpha, computeIdPhotoCropSourceRect, renderIdPhoto, composeIdPhotoTrioZip, computeIdPhotoSheetLayout, composeIdPhotoPrintSheet, and print sheet type re-exports
  * [POS]: zero-halo 2x2-supersampled ID photo compositor, exact-dimension exam KB binary-search encoder, and multi-color trio ZIP builder in src/tools
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
@@ -30,6 +30,14 @@ import type {
 } from './types'
 
 export { composeIdPhotoPrintSheet, computeIdPhotoSheetLayout, detectPortraitFramingFromAlpha }
+export type {
+  IdPhotoPrintSheetFormat,
+  IdPhotoPrintSheetLayout,
+  IdPhotoPrintSheetOptions,
+  IdPhotoPrintSheetResult,
+  IdPhotoSheetFormat,
+  IdPhotoSheetLayoutMode,
+} from './types'
 
 const TARGET_KB_MIN_QUALITY = 0.12
 const TARGET_KB_MAX_QUALITY = 0.96

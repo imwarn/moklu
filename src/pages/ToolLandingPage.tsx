@@ -1,6 +1,6 @@
 /**
- * [INPUT]: depends on react (Suspense, lazy, useCallback, useEffect, useLayoutEffect, useMemo, useState), src/seo (InfoPageContent, NotFoundContent, SiteHeader, SeoLandingSections, SiteFooter, useSeoHead, getRouteCopy, buildLocalizedPath, ResolvedRoute), QuickWorkspace from @/workspace/QuickWorkspace, StudioHandoffPayload from @/workspace/types, lazy createToolsWorkspaceEngines from @/workspace/engineAdapter, dynamic import of @/bridge/studioHandoff (stageImagesIntoStudioAfterBootstrap), src/commercial/entitlements (isEffectivePro, useEntitlementStore), lazy-loaded @/commercial/PricingModal, src/theme/themeStore (applyDocumentTheme, useThemeStore), buildNotFoundTelemetryProps/trackFunnelEvent from @/utils/telemetry, and PhoneModel from @/types
- * [OUTPUT]: exports ToolLandingPage component rendering the zero-splash above-the-fold QuickWorkspace, editorial InfoPageContent on /about|/privacy|/terms, or 4-locale NotFoundContent on fallback routes (emitting privacy-safe not_found_view telemetry), plus localized SEO sections, pre-paint adaptive Light/Dark chrome sync, funnel telemetry, on-demand PricingModal, and lazy Studio handoff
+ * [INPUT]: depends on react (Suspense, lazy, useCallback, useEffect, useLayoutEffect, useMemo, useState), src/seo (InfoPageContent, NotFoundContent, SiteHeader, SeoLandingSections, SiteFooter, useSeoHead, getRouteCopy, getUiLabels, getHubQuickLinks, handleSpaLinkClick, buildLocalizedPath, ResolvedRoute), QuickWorkspace from @/workspace/QuickWorkspace, StudioHandoffPayload from @/workspace/types, lazy createToolsWorkspaceEngines from @/workspace/engineAdapter, dynamic import of @/bridge/studioHandoff (stageImagesIntoStudioAfterBootstrap), src/commercial/entitlements (isEffectivePro, useEntitlementStore), lazy-loaded @/commercial/PricingModal, src/theme/themeStore (applyDocumentTheme, useThemeStore), buildNotFoundTelemetryProps/trackFunnelEvent from @/utils/telemetry, and PhoneModel from @/types
+ * [OUTPUT]: exports ToolLandingPage component rendering the zero-splash above-the-fold QuickWorkspace + Hub & Spoke quick-links strip, editorial InfoPageContent on /about|/privacy|/terms, or 4-locale NotFoundContent on fallback routes (emitting privacy-safe not_found_view telemetry), plus localized SEO sections, pre-paint adaptive Light/Dark chrome sync, funnel telemetry, on-demand PricingModal, and lazy Studio handoff
  * [POS]: primary landing page in src/pages; serves '/', all SEO tool routes, /about|/privacy|/terms, and 404 fallback routes across en/zh/ja/ko without loading Konva, Studio stores, unused tool panels, or unused canvas engines
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
@@ -13,7 +13,10 @@ import {
   SiteFooter,
   SiteHeader,
   buildLocalizedPath,
+  getHubQuickLinks,
   getRouteCopy,
+  getUiLabels,
+  handleSpaLinkClick,
   useSeoHead,
   type ResolvedRoute,
 } from '@/seo'
@@ -70,6 +73,11 @@ export function ToolLandingPage({ route, onNavigate }: ToolLandingPageProps) {
   const [pricingOpen, setPricingOpen] = useState(false)
   const engines = useMemo(() => createToolsWorkspaceEngines(), [])
   const copy = getRouteCopy(route.locale, route.slug)
+  const ui = getUiLabels(route.locale)
+  const hubQuickLinks = useMemo(
+    () => getHubQuickLinks(route.slug, route.locale),
+    [route.locale, route.slug],
+  )
   const isDark = resolvedTheme === 'dark'
 
   // Sync Light/Dark document theme synchronously before paint so returning from dark /studio never flashes.
@@ -197,6 +205,41 @@ export function ToolLandingPage({ route, onNavigate }: ToolLandingPageProps) {
                 onOpenInStudio={handleOpenInStudio}
                 onOpenProModal={handleOpenProModal}
               />
+
+              {hubQuickLinks.length > 0 && (
+                <nav
+                  aria-label={ui.quickLinksLabel}
+                  data-testid="hub-quick-links"
+                  className="mt-4 flex items-center gap-2 overflow-x-auto pb-1"
+                >
+                  <span className="shrink-0 text-xs font-medium text-muted">
+                    {ui.quickLinksLabel}
+                  </span>
+                  <div className="flex shrink-0 items-center gap-1.5">
+                    {hubQuickLinks.map((target) => {
+                      const targetCopy = getRouteCopy(target.locale, target.slug)
+                      const isCurrent = target.slug === route.slug
+                      return (
+                        <a
+                          key={target.slug}
+                          href={target.path}
+                          aria-current={isCurrent ? 'page' : undefined}
+                          onClick={(event) => handleSpaLinkClick(event, target.path, onNavigate)}
+                          className={`inline-flex shrink-0 items-center whitespace-nowrap rounded-full border px-3 py-1 text-xs font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+                            isCurrent
+                              ? 'border-accent/50 bg-accent-soft text-accent-text'
+                              : isDark
+                                ? 'border-border bg-panel text-zinc-200 hover:border-accent/50 hover:bg-zinc-900 hover:text-white'
+                                : 'border-border bg-panel text-zinc-700 hover:border-accent/50 hover:bg-accent-soft/40 hover:text-zinc-950'
+                          }`}
+                        >
+                          {targetCopy.navLabel}
+                        </a>
+                      )
+                    })}
+                  </div>
+                </nav>
+              )}
             </section>
 
             <SeoLandingSections

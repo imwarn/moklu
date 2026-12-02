@@ -1,6 +1,6 @@
 /**
  * [INPUT]: depends on vitest, jszip, ./idPhotoSpecs, ./portraitMatting, ./idPhotoEngine, and ./testHelpers
- * [OUTPUT]: verifies ID photo presets, O(N) Guided Filter, border-connected studio backdrop matting, white-to-red anti-halo decontamination, portrait framing/cropping, exact-dimension exam target-KB binary search, trio ZIP, and 300 DPI 4R/A4 PNG & PDF 1.4 print sheets
+ * [OUTPUT]: verifies ID photo presets, O(N) Guided Filter, border-connected studio backdrop matting, white-to-red anti-halo decontamination, portrait framing/cropping, exact-dimension exam target-KB binary search, trio ZIP, and 300 DPI 4R (auto/tight/safe-margin) & A4 PNG/JPEG/PDF 1.4 print sheets
  * [POS]: unit test suite for the ID photo & portrait matting engine in src/tools
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
@@ -463,6 +463,109 @@ describe('idPhotoEngine', () => {
     const pdfText = new TextDecoder().decode(new Uint8Array(await pdfSheet.blob.arrayBuffer()))
     expect(pdfText.startsWith('%PDF-1.4\n')).toBe(true)
     expect(pdfText.trimEnd().endsWith('%%EOF')).toBe(true)
+    expect(pdfSheet.tightFit).toBe(false)
+  })
+
+  it('auto-tiles US 2x2" (600x600px) onto 4R 3x2 tight-fit (6 copies) with interior cut lines and JPEG export, while honoring safe-margin', async () => {
+    // Auto mode: 600x600 on 4R switches to 3x2 edge-to-edge (6 copies vs 2 in safe-margin)
+    const autoLayout = computeIdPhotoSheetLayout(600, 600, '4r-6inch')
+    expect(autoLayout.paperWidthPx).toBe(1800)
+    expect(autoLayout.paperHeightPx).toBe(1200)
+    expect(autoLayout.columns).toBe(3)
+    expect(autoLayout.rows).toBe(2)
+    expect(autoLayout.count).toBe(6)
+    expect(autoLayout.tightFit).toBe(true)
+    expect(autoLayout.slots[0]).toEqual({ x: 0, y: 0, width: 600, height: 600 })
+    expect(autoLayout.slots[5]).toEqual({ x: 1200, y: 600, width: 600, height: 600 })
+
+    // Explicit tight mode matches auto 3x2
+    const tightLayout = computeIdPhotoSheetLayout(600, 600, '4r-6inch', { layoutMode: 'tight' })
+    expect(tightLayout.count).toBe(6)
+    expect(tightLayout.tightFit).toBe(true)
+
+    // Explicit safe-margin mode keeps 48px margin + 28px gap -> 2x1 (2 copies)
+    const safeLayout = computeIdPhotoSheetLayout(600, 600, '4r-6inch', { layoutMode: 'safe-margin' })
+    expect(safeLayout.columns).toBe(2)
+    expect(safeLayout.rows).toBe(1)
+    expect(safeLayout.count).toBe(2)
+    expect(safeLayout.tightFit).toBe(false)
+
+    // Explicit margin/gap without layoutMode honors caller values
+    const explicitSafe = computeIdPhotoSheetLayout(600, 600, '4r-6inch', { gapPx: 28 })
+    expect(explicitSafe.count).toBe(2)
+    expect(explicitSafe.tightFit).toBe(false)
+
+    const explicitTight = computeIdPhotoSheetLayout(600, 600, '4r-6inch', { marginPx: 0, gapPx: 0 })
+    expect(explicitTight.count).toBe(6)
+    expect(explicitTight.tightFit).toBe(true)
+
+    // Smaller photo (295x413) stays safe-margin under auto, and A4 always stays tightFit=false
+    expect(computeIdPhotoSheetLayout(295, 413, '4r-6inch', { layoutMode: 'auto' }).tightFit).toBe(false)
+    expect(computeIdPhotoSheetLayout(295, 413, '4r-6inch', { layoutMode: 'tight' }).tightFit).toBe(true)
+    expect(computeIdPhotoSheetLayout(600, 600, 'a4').tightFit).toBe(false)
+
+    // Compose 6-up JPEG with interior hairline grid dividers
+    const factory = createRecordingCanvasFactory()
+    const usPhoto = { width: 600, height: 600, label: 'us-2x2' }
+
+    const jpgSheet = await composeIdPhotoPrintSheet({
+      photoDrawable: usPhoto,
+      photoWidthPx: 600,
+      photoHeightPx: 600,
+      paper: '4r-6inch',
+      cropMarks: true,
+      format: 'image/jpeg',
+      filenameStem: 'us-passport-4r',
+      createCanvas: factory.createCanvas,
+    })
+
+    expect(jpgSheet.format).toBe('image/jpeg')
+    expect(jpgSheet.filename).toBe('us-passport-4r.jpg')
+    expect(jpgSheet.count).toBe(6)
+    expect(jpgSheet.columns).toBe(3)
+    expect(jpgSheet.rows).toBe(2)
+    expect(jpgSheet.tightFit).toBe(true)
+
+    const tightCanvas = factory.canvases[0]
+    expect(tightCanvas.draws).toHaveLength(6)
+    expect(tightCanvas.encodedFormat).toBe('image/jpeg')
+    expect(tightCanvas.encodedQuality).toBe(0.95)
+    expect(tightCanvas.strokeCount).toBe(1)
+    expect(tightCanvas.strokes[0]).toEqual({
+      strokeStyle: '#cbd5e1',
+      lineWidth: 1,
+      lineDash: [6, 4],
+    })
+    // Exactly 2 interior vertical seams (x=600, x=1200) and 1 interior horizontal seam (y=600), zero exterior overflow
+    expect(tightCanvas.lineSegments).toEqual([
+      { x0: 600, y0: 0, x1: 600, y1: 1200 },
+      { x0: 1200, y0: 0, x1: 1200, y1: 1200 },
+      { x0: 0, y0: 600, x1: 1800, y1: 600 },
+    ])
+
+    // Compose safe-margin 2-up sheet with exterior L-shaped corner marks
+    const safeSheet = await composeIdPhotoPrintSheet({
+      photoDrawable: usPhoto,
+      photoWidthPx: 600,
+      photoHeightPx: 600,
+      paper: '4r-6inch',
+      layoutMode: 'safe-margin',
+      cropMarks: true,
+      format: 'image/png',
+      filenameStem: 'us-passport-safe',
+      createCanvas: factory.createCanvas,
+    })
+
+    expect(safeSheet.count).toBe(2)
+    expect(safeSheet.columns).toBe(2)
+    expect(safeSheet.rows).toBe(1)
+    expect(safeSheet.tightFit).toBe(false)
+    expect(factory.canvases[1].draws).toHaveLength(2)
+    expect(factory.canvases[1].strokeCount).toBe(2)
+    expect(factory.canvases[1].strokes[0]).toEqual({
+      strokeStyle: '#cbd5e1',
+      lineWidth: 1.5,
+    })
   })
 
   it('eliminates bloated soft-alpha halos under uneven wall shadows while protecting enclosed interior crevices', async () => {

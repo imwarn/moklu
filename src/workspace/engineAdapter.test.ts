@@ -527,4 +527,69 @@ describe('createToolsWorkspaceEngines', () => {
     expect(sheet.rows).toBe(2)
     expect(mockTools.disposeImageItems).toHaveBeenCalledTimes(2)
   })
+
+  it('forwards removeSolidBackdrop to transformImages and forwards layoutMode, image/jpeg, and tightFit on idPhotoSheet', async () => {
+    mockTools.transformImages.mockResolvedValue({
+      items: [
+        {
+          id: 't-bg',
+          blob: new Blob(['emoji'], { type: 'image/png' }),
+          width: 128,
+          height: 128,
+          filename: 'emoji.png',
+          format: 'image/png',
+        },
+      ],
+    })
+    mockTools.composeIdPhotoPrintSheet.mockResolvedValue({
+      blob: new Blob(['sheet-jpg'], { type: 'image/jpeg' }),
+      width: 1800,
+      height: 1200,
+      count: 6,
+      columns: 3,
+      rows: 2,
+      tightFit: true,
+      format: 'image/jpeg',
+      filename: 'us-passport-sheet-4r-6inch.jpg',
+    })
+
+    const engines = createToolsWorkspaceEngines()
+    const transformed = await engines.transform([SAMPLE_INPUT], {
+      mode: 'resize',
+      width: 128,
+      height: 128,
+      lockAspect: true,
+      aspectRatio: '1:1',
+      borderPx: 0,
+      background: '#ffffff',
+      borderRadius: 0,
+      shadow: false,
+      format: 'image/png',
+      quality: 0.94,
+      removeSolidBackdrop: true,
+    })
+    expect(mockTools.transformImages.mock.calls[0][1].removeSolidBackdrop).toBe(true)
+    expect(transformed[0].width).toBe(128)
+    expect(transformed[0].height).toBe(128)
+
+    const sheet = await engines.idPhotoSheet({
+      photoDataUrl: 'data:image/jpeg;base64,USPHOTO',
+      photoWidthPx: 600,
+      photoHeightPx: 600,
+      paper: '4r-6inch',
+      cropMarks: true,
+      layoutMode: 'tight',
+      format: 'image/jpeg',
+      filenameStem: 'us-passport-sheet',
+    })
+    expect(mockTools.composeIdPhotoPrintSheet.mock.calls[0][0].layoutMode).toBe('tight')
+    expect(mockTools.composeIdPhotoPrintSheet.mock.calls[0][0].format).toBe('image/jpeg')
+    expect(sheet.count).toBe(6)
+    expect(sheet.columns).toBe(3)
+    expect(sheet.rows).toBe(2)
+    expect(sheet.tightFit).toBe(true)
+    expect(sheet.mimeType).toBe('image/jpeg')
+    expect(sheet.filename).toBe('us-passport-sheet-4r-6inch.jpg')
+    expect(mockTools.disposeImageItems).toHaveBeenCalledTimes(2)
+  })
 })

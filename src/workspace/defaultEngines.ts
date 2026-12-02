@@ -1,6 +1,6 @@
 /**
- * [INPUT]: depends on dynamic jszip import, applySeamOverlapOverrides, createMultiPagePdfFromJpegs, and createSinglePagePdfFromJpeg from @/tools, canvas helpers from ./canvasUtils, ID photo fallbacks from ./defaultIdPhotoEngine, and workspace engine types from ./types
- * [OUTPUT]: exports createDefaultWorkspaceEngines providing standalone browser-native merge (PNG/JPEG/WebP/single-or-multipage PDF, seam overrides, rotation, borders, cross-axis alignment), split, compress (quality slider & target-KB binary search with auto-downscale and EXIF/original passthrough), transform, idCard, idPhoto (matte/render/trioZip/sheet), and on-demand packZip implementations
+ * [INPUT]: depends on dynamic jszip import, applySeamOverlapOverrides, createMultiPagePdfFromJpegs, and createSinglePagePdfFromJpeg from @/tools, canvas helpers from ./canvasUtils, ID photo & backdrop fallbacks from ./defaultIdPhotoEngine, and workspace engine types from ./types
+ * [OUTPUT]: exports createDefaultWorkspaceEngines providing standalone browser-native merge (PNG/JPEG/WebP/single-or-multipage PDF, seam overrides, rotation, borders, cross-axis alignment), split, compress (quality slider & target-KB binary search with auto-downscale and EXIF/original passthrough), transform (with aspect-locked fit and optional solid-backdrop removal), idCard, idPhoto (matte/render/trioZip/sheet), and on-demand packZip implementations
  * [POS]: default DIP fallback implementation for QuickWorkspace when concrete src/tools engines are not injected
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
@@ -15,6 +15,7 @@ import {
   idPhotoRenderFallback,
   idPhotoSheetFallback,
   idPhotoTrioZipFallback,
+  stripSolidBackdropFromCanvas,
 } from './defaultIdPhotoEngine'
 import {
   clampDimensions,
@@ -611,15 +612,33 @@ async function transformFallback(
     const targetAspect = aspectRatioValue(options.aspectRatio)
 
     if (options.mode === 'resize') {
-      const targetW = options.scale && options.scale > 0
-        ? Math.max(1, Math.round(sw * options.scale))
-        : options.width && options.width > 0 ? options.width : sw
-      const targetH = options.scale && options.scale > 0
-        ? Math.max(1, Math.round(sh * options.scale))
-        : options.height && options.height > 0 ? options.height : Math.max(1, Math.round((sh / sw) * targetW))
+      let targetW = sw
+      let targetH = sh
+      if (options.scale && options.scale > 0) {
+        targetW = Math.max(1, Math.round(sw * options.scale))
+        targetH = Math.max(1, Math.round(sh * options.scale))
+      } else if (options.width && options.width > 0 && options.height && options.height > 0) {
+        if (options.lockAspect) {
+          const fit = Math.min(options.width / sw, options.height / sh)
+          targetW = Math.max(1, Math.round(sw * fit))
+          targetH = Math.max(1, Math.round(sh * fit))
+        } else {
+          targetW = options.width
+          targetH = options.height
+        }
+      } else if (options.width && options.width > 0) {
+        targetW = options.width
+        targetH = options.lockAspect ? Math.max(1, Math.round((sh / sw) * targetW)) : sh
+      } else if (options.height && options.height > 0) {
+        targetH = options.height
+        targetW = options.lockAspect ? Math.max(1, Math.round((sw / sh) * targetH)) : sw
+      }
       const clamped = clampDimensions(targetW, targetH)
       const { canvas, ctx } = createCanvas2d(clamped.width, clamped.height)
       ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
+      if (options.removeSolidBackdrop && options.format !== 'image/jpeg') {
+        stripSolidBackdropFromCanvas(canvas, ctx)
+      }
       outputs.push(await finalizeCanvasOutput(canvas, `${stripExtension(item.name) || 'image'}-${canvas.width}x${canvas.height}.${ext}`, options.format, options.quality))
       continue
     }
@@ -631,6 +650,9 @@ async function transformFallback(
       const clamped = clampDimensions(cropW, cropH)
       const { canvas, ctx } = createCanvas2d(clamped.width, clamped.height)
       ctx.drawImage(img, Math.round((sw - cropW) / 2), Math.round((sh - cropH) / 2), cropW, cropH, 0, 0, canvas.width, canvas.height)
+      if (options.removeSolidBackdrop && options.format !== 'image/jpeg') {
+        stripSolidBackdropFromCanvas(canvas, ctx)
+      }
       outputs.push(await finalizeCanvasOutput(canvas, `${stripExtension(item.name) || 'image'}-crop.${ext}`, options.format, options.quality))
       continue
     }

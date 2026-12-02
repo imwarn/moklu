@@ -1,6 +1,6 @@
 /**
- * [INPUT]: depends on dynamic jszip import, createSinglePagePdfFromJpeg from @/tools, canvas helpers from ./canvasUtils, and ID photo types from ./types
- * [OUTPUT]: exports idPhotoMatteFallback, idPhotoRenderFallback, idPhotoTrioZipFallback, and idPhotoSheetFallback providing zero-ONNX pure-Canvas ID photo processing for standalone QuickWorkspace and unit tests
+ * [INPUT]: depends on dynamic jszip import, createSinglePagePdfFromJpeg from @/tools, canvas helpers from ./canvasUtils, computeExpectedSheetLayout from ./presetDraftMerge, and ID photo types from ./types
+ * [OUTPUT]: exports stripSolidBackdropFromCanvas, idPhotoMatteFallback, idPhotoRenderFallback, idPhotoTrioZipFallback, and idPhotoSheetFallback providing zero-ONNX pure-Canvas ID photo processing (including 4R tight-fit 6-up / safe-margin tiling and JPEG/PNG/PDF sheets) for standalone QuickWorkspace and unit tests
  * [POS]: standalone DIP fallback helper paired with src/workspace/defaultEngines.ts; executes without onnxruntime-web or network requests
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
@@ -13,6 +13,7 @@ import {
   loadHtmlImage,
   stripExtension,
 } from './canvasUtils'
+import { computeExpectedSheetLayout } from './presetDraftMerge'
 import type {
   WorkspaceIdPhotoMatteHandle,
   WorkspaceIdPhotoMatteOptions,
@@ -66,28 +67,36 @@ function computeCropRect(
 }
 
 /**
- * Simple border-keyed foreground extraction for standalone fallback previews so
- * solid-backdrop portraits (including the built-in demo portrait) visibly swap colors.
+ * Border-connected solid backdrop removal for standalone fallback rendering.
+ * Preserves already-transparent edges and degrades safely when getImageData is unavailable.
  */
-function buildFallbackForegroundCanvas(
-  img: HTMLImageElement,
-  sx: number,
-  sy: number,
-  sw: number,
-  sh: number,
-  width: number,
-  height: number,
-): HTMLCanvasElement {
-  const { canvas, ctx } = createCanvas2d(width, height)
-  ctx.drawImage(img, sx, sy, sw, sh, 0, 0, width, height)
+export function stripSolidBackdropFromCanvas(
+  canvas: HTMLCanvasElement,
+  ctx: CanvasRenderingContext2D,
+): void {
   if (typeof ctx.getImageData !== 'function' || typeof ctx.putImageData !== 'function') {
-    return canvas
+    return
   }
+  const width = canvas.width
+  const height = canvas.height
+  if (width <= 0 || height <= 0) return
+
   const imageData = ctx.getImageData(0, 0, width, height)
   const data = imageData.data
-  const bgR = data[0]
-  const bgG = data[1]
-  const bgB = data[2]
+  // Sample an opaque corner pixel as the uniform backdrop seed; skip if all corners are already transparent.
+  const cornerIndices = [0, width - 1, (height - 1) * width, height * width - 1]
+  let seedOffset = -1
+  for (const idx of cornerIndices) {
+    if (data[idx * 4 + 3] > 20) {
+      seedOffset = idx * 4
+      break
+    }
+  }
+  if (seedOffset < 0) return
+
+  const bgR = data[seedOffset]
+  const bgG = data[seedOffset + 1]
+  const bgB = data[seedOffset + 2]
   const total = width * height
   const visited = new Uint8Array(total)
   const queue = new Int32Array(total)
@@ -96,6 +105,7 @@ function buildFallbackForegroundCanvas(
 
   const isBg = (idx: number): boolean => {
     const off = idx * 4
+    if (data[off + 3] === 0) return true
     const dr = data[off] - bgR
     const dg = data[off + 1] - bgG
     const db = data[off + 2] - bgB
@@ -129,6 +139,24 @@ function buildFallbackForegroundCanvas(
   }
 
   ctx.putImageData(imageData, 0, 0)
+}
+
+/**
+ * Simple border-keyed foreground extraction for standalone fallback previews so
+ * solid-backdrop portraits (including the built-in demo portrait) visibly swap colors.
+ */
+function buildFallbackForegroundCanvas(
+  img: HTMLImageElement,
+  sx: number,
+  sy: number,
+  sw: number,
+  sh: number,
+  width: number,
+  height: number,
+): HTMLCanvasElement {
+  const { canvas, ctx } = createCanvas2d(width, height)
+  ctx.drawImage(img, sx, sy, sw, sh, 0, 0, width, height)
+  stripSolidBackdropFromCanvas(canvas, ctx)
   return canvas
 }
 
@@ -256,43 +284,24 @@ export async function idPhotoSheetFallback(
   const photo = await loadHtmlImage(options.photoDataUrl)
   const pw = Math.max(1, Math.round(options.photoWidthPx))
   const ph = Math.max(1, Math.round(options.photoHeightPx))
-  const margin = options.paper === 'a4' ? 90 : 48
-  const gap = options.paper === 'a4' ? 36 : 28
+  const layout = computeExpectedSheetLayout(pw, ph, options.paper, options.layoutMode ?? 'auto')
 
-  const candidates =
-    options.paper === 'a4'
-      ? [{ w: 2480, h: 3508 }]
-      : [
-          { w: 1800, h: 1200 },
-          { w: 1200, h: 1800 },
-        ]
-
-  let best = { w: candidates[0].w, h: candidates[0].h, cols: 1, rows: 1, count: 1 }
-  for (const c of candidates) {
-    const cols = Math.max(1, Math.floor((c.w - margin * 2 + gap) / (pw + gap)))
-    const rows = Math.max(1, Math.floor((c.h - margin * 2 + gap) / (ph + gap)))
-    const count = cols * rows
-    if (count > best.count) {
-      best = { w: c.w, h: c.h, cols, rows, count }
-    }
-  }
-
-  const { canvas, ctx } = createCanvas2d(best.w, best.h)
+  const { canvas, ctx } = createCanvas2d(layout.sheetWidthPx, layout.sheetHeightPx)
   ctx.fillStyle = '#ffffff'
-  ctx.fillRect(0, 0, best.w, best.h)
+  ctx.fillRect(0, 0, layout.sheetWidthPx, layout.sheetHeightPx)
 
-  const gridW = best.cols * pw + (best.cols - 1) * gap
-  const gridH = best.rows * ph + (best.rows - 1) * gap
-  const startX = Math.round((best.w - gridW) / 2)
-  const startY = Math.round((best.h - gridH) / 2)
+  const gridW = layout.columns * pw + (layout.columns - 1) * layout.gapPx
+  const gridH = layout.rows * ph + (layout.rows - 1) * layout.gapPx
+  const startX = Math.round((layout.sheetWidthPx - gridW) / 2)
+  const startY = Math.round((layout.sheetHeightPx - gridH) / 2)
   const drawMarks = options.cropMarks !== false
 
-  for (let r = 0; r < best.rows; r += 1) {
-    for (let c = 0; c < best.cols; c += 1) {
-      const x = startX + c * (pw + gap)
-      const y = startY + r * (ph + gap)
+  for (let r = 0; r < layout.rows; r += 1) {
+    for (let c = 0; c < layout.columns; c += 1) {
+      const x = startX + c * (pw + layout.gapPx)
+      const y = startY + r * (ph + layout.gapPx)
       ctx.drawImage(photo, x, y, pw, ph)
-      if (drawMarks) {
+      if (drawMarks && !layout.tightFit) {
         ctx.save()
         ctx.strokeStyle = '#cbd5e1'
         ctx.lineWidth = 1.5
@@ -321,29 +330,68 @@ export async function idPhotoSheetFallback(
     }
   }
 
+  if (drawMarks && layout.tightFit) {
+    ctx.save()
+    ctx.strokeStyle = '#cbd5e1'
+    ctx.lineWidth = 1
+    if (typeof ctx.setLineDash === 'function') {
+      ctx.setLineDash([6, 4])
+    }
+    ctx.beginPath()
+    for (let c = 1; c < layout.columns; c += 1) {
+      const x = startX + c * pw
+      ctx.moveTo(x, startY)
+      ctx.lineTo(x, startY + gridH)
+    }
+    for (let r = 1; r < layout.rows; r += 1) {
+      const y = startY + r * ph
+      ctx.moveTo(startX, y)
+      ctx.lineTo(startX + gridW, y)
+    }
+    ctx.stroke()
+    ctx.restore()
+  }
+
   const stem = options.filenameStem || 'moklu-id-photo-sheet'
   if (options.format === 'application/pdf') {
     const jpegOut = await finalizeCanvasOutput(canvas, `${stem}.jpg`, 'image/jpeg', 0.94)
-    const pdfBlob = createSinglePagePdfFromJpeg(new Uint8Array(await jpegOut.blob.arrayBuffer()), best.w, best.h)
+    const pdfBlob = createSinglePagePdfFromJpeg(
+      new Uint8Array(await jpegOut.blob.arrayBuffer()),
+      layout.sheetWidthPx,
+      layout.sheetHeightPx,
+    )
     return {
       blob: pdfBlob,
       dataUrl: jpegOut.dataUrl,
-      width: best.w,
-      height: best.h,
+      width: layout.sheetWidthPx,
+      height: layout.sheetHeightPx,
       filename: `${stem}-${options.paper}.pdf`,
       sizeBytes: pdfBlob.size,
       mimeType: 'application/pdf',
-      count: best.count,
-      columns: best.cols,
-      rows: best.rows,
+      count: layout.count,
+      columns: layout.columns,
+      rows: layout.rows,
+      tightFit: layout.tightFit,
+    }
+  }
+
+  if (options.format === 'image/jpeg') {
+    const jpgOut = await finalizeCanvasOutput(canvas, `${stem}-${options.paper}.jpg`, 'image/jpeg', 0.95)
+    return {
+      ...jpgOut,
+      count: layout.count,
+      columns: layout.columns,
+      rows: layout.rows,
+      tightFit: layout.tightFit,
     }
   }
 
   const pngOut = await finalizeCanvasOutput(canvas, `${stem}-${options.paper}.png`, 'image/png', 1)
   return {
     ...pngOut,
-    count: best.count,
-    columns: best.cols,
-    rows: best.rows,
+    count: layout.count,
+    columns: layout.columns,
+    rows: layout.rows,
+    tightFit: layout.tightFit,
   }
 }

@@ -68,8 +68,13 @@ export interface IdPhotoLocaleStrings {
   sheetPaperLabel: string
   paper4r: string
   paperA4: string
+  sheetLayoutLabel: string
+  sheetLayoutTight: string
+  sheetLayoutTight6Up: string
+  sheetLayoutSafe: string
   cropMarksLabel: string
   sheetPhotosCount: string
+  downloadSheetJpg: string
   downloadSheetPng: string
   downloadSheetPdf: string
   downloadPhoto: string
@@ -144,8 +149,13 @@ export const ID_PHOTO_LOCALE_EN: IdPhotoLocaleStrings = {
   sheetPaperLabel: 'Photo Paper Size',
   paper4r: '6-Inch Photo Paper (4R · 102x152mm)',
   paperA4: 'A4 Sheet (210x297mm)',
+  sheetLayoutLabel: '4R Sheet Layout',
+  sheetLayoutTight: 'Edge-to-Edge (Max)',
+  sheetLayoutTight6Up: '6-Up Edge-to-Edge',
+  sheetLayoutSafe: 'Safe Margin',
   cropMarksLabel: 'Exterior corner crop marks',
   sheetPhotosCount: 'photos · 300 DPI',
+  downloadSheetJpg: 'Download JPEG (300 DPI)',
   downloadSheetPng: 'Download Print PNG',
   downloadSheetPdf: 'Download Print PDF',
   downloadPhoto: 'Download ID Photo',
@@ -234,8 +244,13 @@ export const ID_PHOTO_LOCALE_ZH: IdPhotoLocaleStrings = {
   sheetPaperLabel: '冲印相纸规格',
   paper4r: '六寸相纸 (4R · 102x152mm)',
   paperA4: 'A4 打印纸 (210x297mm)',
+  sheetLayoutLabel: '六寸排版方式',
+  sheetLayoutTight: '无缝满排（最多张）',
+  sheetLayoutTight6Up: '6 张满排（无缝）',
+  sheetLayoutSafe: '安全裁切留白',
   cropMarksLabel: '添加外侧裁切参考线（不污染照片内侧）',
   sheetPhotosCount: '张连版 · 300 DPI',
+  downloadSheetJpg: '下载冲印 JPEG (300 DPI)',
   downloadSheetPng: '下载冲印排版 PNG',
   downloadSheetPdf: '下载打印 PDF',
   downloadPhoto: '下载证件照',
@@ -324,8 +339,13 @@ export const ID_PHOTO_LOCALE_JA: IdPhotoLocaleStrings = {
   sheetPaperLabel: '印刷用紙サイズ',
   paper4r: '4R / 6インチ写真用紙 (102x152mm)',
   paperA4: 'A4 用紙 (210x297mm)',
+  sheetLayoutLabel: '4R 配置モード',
+  sheetLayoutTight: 'フチなし最大配置',
+  sheetLayoutTight6Up: '6枚フル配置（余白なし）',
+  sheetLayoutSafe: '安全余白あり',
   cropMarksLabel: '外側のカットガイド線を追加',
   sheetPhotosCount: '枚配置 · 300 DPI',
+  downloadSheetJpg: '印刷用 JPEG (300 DPI)',
   downloadSheetPng: '印刷用 PNG を保存',
   downloadSheetPdf: '印刷用 PDF を保存',
   downloadPhoto: '証明写真を保存',
@@ -414,8 +434,13 @@ export const ID_PHOTO_LOCALE_KO: IdPhotoLocaleStrings = {
   sheetPaperLabel: '인화 용지 크기',
   paper4r: '4x6 인치 사진 용지 (4R · 102x152mm)',
   paperA4: 'A4 용지 (210x297mm)',
+  sheetLayoutLabel: '4R 배열 방식',
+  sheetLayoutTight: '여백 없음 (최대 배열)',
+  sheetLayoutTight6Up: '6컷 꽉 채움 (여백 없음)',
+  sheetLayoutSafe: '안전 여백 유지',
   cropMarksLabel: '사진 바깥쪽 재단선 표시',
   sheetPhotosCount: '매 배열 · 300 DPI',
+  downloadSheetJpg: '인화용 JPEG (300 DPI)',
   downloadSheetPng: '인화용 PNG 다운로드',
   downloadSheetPdf: '인쇄용 PDF 다운로드',
   downloadPhoto: '증명사진 다운로드',

@@ -1,5 +1,5 @@
 /**
- * [INPUT]: none (zero-dependency edge HTTP header, 140-route SSG matcher, explicit /en redirector, static-asset HTML-fallback detector, HTML navigation & 4-locale 404.html resolver, CDN-Cache-Control, and crawl-hygiene contract mirrored with public/_headers and src/seo/routes.ts; verified in index.test.ts)
+ * [INPUT]: none (zero-dependency edge HTTP header, 160-route SSG matcher, explicit /en redirector, static-asset HTML-fallback detector, HTML navigation & 4-locale 404.html resolver, CDN-Cache-Control, and crawl-hygiene contract mirrored with public/_headers and src/seo/routes.ts; verified in index.test.ts)
  * [OUTPUT]: exports EdgeLocaleCode, EDGE_SECURITY_HEADERS, isStaticNonHtmlAssetPath, isUnexpectedHtmlAssetFallback, isHtmlDocumentNavigation, resolveEdgeNotFoundLocale, resolveOriginNotFoundHtmlPath, resolveExplicitEnRedirectPath, isKnownSsgHtmlPath, isUnknownNonAssetPath, resolveCanonicalStaticContentType, resolveEdgeCacheControl, resolveEdgeCdnCacheControl, resolveEdgeCacheTtlSeconds, and applyMokluEdgeHeaders
  * [POS]: single edge response-header, redirect, content-negotiated 404, MIME normalization, and cache-policy module of workers/telemetry/src; attaches CSP, COOP, strict module/WASM Content-Type fixes, bfcache-safe Cache-Control, immutable /assets/* & /models/* caching, CDN-Cache-Control, static-asset soft-200 guards, and localized 404 HTML resolution onto Coolify origin responses
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
@@ -34,7 +34,7 @@ const SHORT_TTL_EXACT_PATHS = new Set([
 ])
 
 const LOCALIZED_PREFIXES = new Set(['zh', 'ja', 'ko'])
-// Mirrors the 34 non-root slugs in src/seo/routes.ts (plus root '' across 4 locales = 140 SSG routes).
+// Mirrors the 39 non-root slugs in src/seo/routes.ts (plus root '' across 4 locales = 160 SSG routes).
 const KNOWN_ROUTE_SLUGS = new Set([
   'studio',
   'browser-mockup',
@@ -55,15 +55,20 @@ const KNOWN_ROUTE_SLUGS = new Set([
   'carousel-splitter',
   'image-grid-splitter',
   'compress-image',
+  'compress-image-to-50kb',
+  'compress-image-to-100kb',
   'compress-image-to-200kb',
   'heic-to-jpg',
   'remove-exif',
   'convert-image-format',
   'png-to-webp',
   'resize-image',
+  'discord-emoji-resizer',
   'crop-image',
   'add-border-to-photo',
   'passport-photo-maker',
+  'ds-160-photo-tool',
+  'dv-lottery-photo-tool',
   'id-photo-background-changer',
   'id-photo-print-sheet',
   'id-card-watermark',

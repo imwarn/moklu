@@ -1,6 +1,6 @@
 /**
  * [INPUT]: depends on vitest, node:fs/promises, node:path, react, react-dom/server, src/seo/* exports, and @/i18n getStudioDictionary
- * [OUTPUT]: automated GEO verification suite covering llms.txt non-HTML contract, native <details>/<summary> FAQ DOM parity, 9 Merge FAQs, Quick Facts & capability boundaries, /about /privacy /terms pages with visible breadcrumbs, route-archetype JSON-LD compliance, zh-CN/zh-Hans tags, /merge-photos-to-pdf preset, and cross-file em-dash bans
+ * [OUTPUT]: automated GEO verification suite covering 40-route / 160-URL llms.txt non-HTML contract, semantic specTable & Hub/Spoke quick-links strip rendering, native <details>/<summary> FAQ DOM parity, 9 Merge FAQs, Quick Facts & capability boundaries, /about /privacy /terms pages with visible breadcrumbs, route-archetype JSON-LD compliance, zh-CN/zh-Hans tags, /merge-photos-to-pdf preset, and cross-file em-dash bans
  * [POS]: dedicated GEO and E-E-A-T regression test suite within src/seo alongside seo.test.ts
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
@@ -20,8 +20,10 @@ import {
   buildRouteSchemas,
   getHreflangCode,
   getHtmlLang,
+  getHubQuickLinks,
   getRouteCopy,
   getToolQuickFacts,
+  getUiLabels,
   resolveApplicationCategory,
   resolvePathname,
 } from './index.ts'
@@ -53,11 +55,18 @@ describe('GEO deliverables: llms.txt, native details FAQ, Quick Facts, trust pag
     expect(llms).toContain('https://moklu.app/stitch-screenshots/')
     expect(llms).toContain('https://moklu.app/heic-to-jpg/')
     expect(llms).toContain('https://moklu.app/remove-exif/')
+    expect(llms).toContain('40 dedicated routes')
+    expect(llms).toContain('160 localized SSG URLs')
+    expect(llms).toContain('https://moklu.app/compress-image-to-50kb/')
+    expect(llms).toContain('https://moklu.app/compress-image-to-100kb/')
     expect(llms).toContain('https://moklu.app/compress-image-to-200kb/')
+    expect(llms).toContain('https://moklu.app/discord-emoji-resizer/')
     expect(llms).toContain('https://moklu.app/redact-screenshot/')
     expect(llms).toContain('https://moklu.app/annotate-image/')
     expect(llms).toContain('https://moklu.app/draw-on-image/')
     expect(llms).toContain('https://moklu.app/passport-photo-maker/')
+    expect(llms).toContain('https://moklu.app/ds-160-photo-tool/')
+    expect(llms).toContain('https://moklu.app/dv-lottery-photo-tool/')
     expect(llms).toContain('https://moklu.app/id-photo-background-changer/')
     expect(llms).toContain('https://moklu.app/id-photo-print-sheet/')
     expect(llms).toContain('https://moklu.app/about/')
@@ -65,6 +74,11 @@ describe('GEO deliverables: llms.txt, native details FAQ, Quick Facts, trust pag
     expect(llms).toContain('https://moklu.app/ja/terms/')
     expect(llms).toContain(MOKLU_GITHUB_URL)
     expect(llms).toContain('MODNet FP16')
+    expect(llms).toContain('DS-160')
+    expect(llms).toContain('DV Lottery')
+    expect(llms).toContain('50KB / 100KB / 200KB')
+    expect(llms).toContain('Discord Emoji Resizer')
+    expect(llms).toContain('6-up')
     expect(llms).toContain('300 DPI')
     expect(llms).toContain('overlap removal')
     expect(llms).toContain('multi-layer handoff')
@@ -337,6 +351,80 @@ describe('GEO deliverables: llms.txt, native details FAQ, Quick Facts, trust pag
       const aboutMarkup = renderRouteMarkup(aboutRoute)
       expect(aboutMarkup).toContain('https://github.com/Pr0xS/PixelDeck')
       expect(aboutMarkup).toContain('https://github.com/imwarn/moklu')
+    }
+  })
+
+  it('renders semantic specTable and Hub & Spoke quick-links strip across all 6 long-tail & print-sheet routes in 4 locales', () => {
+    const noop = () => {}
+    const specSlugs = [
+      'ds-160-photo-tool',
+      'dv-lottery-photo-tool',
+      'compress-image-to-50kb',
+      'compress-image-to-100kb',
+      'discord-emoji-resizer',
+      'id-photo-print-sheet',
+    ] as const
+
+    // Verify Hub & Spoke quick-link cluster mappings
+    expect(getHubQuickLinks('compress-image', 'en').map((r) => r.slug)).toEqual([
+      'compress-image',
+      'compress-image-to-50kb',
+      'compress-image-to-100kb',
+      'compress-image-to-200kb',
+      'discord-emoji-resizer',
+    ])
+    expect(getHubQuickLinks('ds-160-photo-tool', 'zh').map((r) => r.slug)).toEqual([
+      'passport-photo-maker',
+      'ds-160-photo-tool',
+      'dv-lottery-photo-tool',
+      'id-photo-print-sheet',
+      'id-photo-background-changer',
+    ])
+    expect(getHubQuickLinks('discord-emoji-resizer', 'ja').map((r) => r.slug)).toEqual([
+      'resize-image',
+      'discord-emoji-resizer',
+      'crop-image',
+      'compress-image-to-50kb',
+      'compress-image-to-100kb',
+    ])
+    expect(getHubQuickLinks('browser-mockup', 'en')).toEqual([])
+    expect(renderRouteMarkup(resolvePathname('/browser-mockup'))).not.toContain('data-testid="hub-quick-links"')
+
+    for (const locale of LOCALE_CODES) {
+      const ui = getUiLabels(locale)
+      for (const slug of specSlugs) {
+        const route = resolvePathname(locale === 'en' ? `/${slug}` : `/${locale}/${slug}`)
+        const copy = getRouteCopy(locale, slug)
+
+        expect(copy.specTable, `${locale}/${slug} must define specTable`).toBeDefined()
+        expect(copy.specTable!.columns.length).toBeGreaterThanOrEqual(2)
+        expect(copy.specTable!.rows.length).toBeGreaterThanOrEqual(3)
+
+        const theme = locale === 'zh' || locale === 'ko' ? 'dark' : 'light'
+        const sectionsHtml = renderToStaticMarkup(
+          createElement(SeoLandingSections, {
+            route,
+            theme,
+            onNavigate: noop,
+          }),
+        )
+        expect(sectionsHtml).toContain('data-testid="seo-spec-table"')
+        expect(sectionsHtml).toContain('<table')
+        expect(sectionsHtml).toContain('<thead')
+        expect(sectionsHtml).toContain('<tbody')
+        expect(sectionsHtml).toContain(escapeHtml(copy.specTable!.heading))
+        expect(sectionsHtml).toContain(escapeHtml(copy.specTable!.columns[0]))
+        expect(sectionsHtml).toContain(escapeHtml(copy.specTable!.rows[0][0]))
+        // Spec table appears before Quick Facts for crawler & AI Overview priority
+        expect(sectionsHtml.indexOf('data-testid="seo-spec-table"')).toBeLessThan(
+          sectionsHtml.indexOf('id="seo-quick-facts-heading"'),
+        )
+
+        const fullPageHtml = renderRouteMarkup(route)
+        expect(fullPageHtml).toContain('data-testid="hub-quick-links"')
+        expect(fullPageHtml).toContain(`aria-label="${escapeHtml(ui.quickLinksLabel)}"`)
+        expect(fullPageHtml).not.toContain('—')
+      }
     }
   })
 })

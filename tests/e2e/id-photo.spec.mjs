@@ -1,6 +1,6 @@
 /**
  * [INPUT]: depends on @playwright/test and node:fs/promises
- * [OUTPUT]: Playwright E2E test suite verifying 100% browser-local AI MODNet FP16 ID Photo Maker, zero desktop nav overflow across 8 tools, single-photo KB cap, 4-color compare & Trio ZIP download, 6-inch 300 DPI PNG/PDF print sheets, and 2-layer Studio handoff
+ * [OUTPUT]: Playwright E2E test suite verifying 100% browser-local AI MODNet FP16 ID Photo Maker, zero desktop nav overflow across 8 tools, single-photo KB cap, 4-color compare & Trio ZIP download, 6-inch 300 DPI JPEG/PNG/PDF print sheets (including 4R tight vs safe-margin toggle), and 2-layer Studio handoff
  * [POS]: end-to-end browser verification spec for the ID Photo Maker tool inside tests/e2e
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
@@ -66,11 +66,18 @@ test('ID Photo Maker (/zh/passport-photo-maker/) runs real local MODNet FP16 mat
   expect(trioBytes.subarray(0, 4).equals(ZIP_SIGNATURE)).toBe(true)
   expect(trioBytes.byteLength).toBeGreaterThan(2000)
 
-  // 5. Switch to Print Sheet tab -> verify 6-inch 4R photo count -> download PNG & 300 DPI PDF 1.4
+  // 5. Switch to Print Sheet tab -> verify 6-inch 4R photo count & layout toggle -> download JPEG, PNG & 300 DPI PDF 1.4
   await workspace.getByTestId('id-photo-tab-sheet').click()
   await expect(workspace.getByTestId('id-photo-sheet-view')).toBeVisible()
   await expect(workspace.getByTestId('id-photo-sheet-preview')).toBeVisible({ timeout: 20_000 })
+  await expect(workspace.getByTestId('id-photo-sheet-layout-toggle')).toBeVisible()
   await expect(workspace.getByTestId('id-photo-sheet-count')).toContainText(/(?:8|9|10)/)
+
+  const sheetJpgPromise = page.waitForEvent('download')
+  await workspace.getByTestId('id-photo-sheet-jpg').click()
+  const sheetJpgDl = await sheetJpgPromise
+  const sheetJpgBytes = await readFile(await sheetJpgDl.path())
+  expect(sheetJpgBytes.subarray(0, 3).equals(JPEG_SIGNATURE)).toBe(true)
 
   const sheetPngPromise = page.waitForEvent('download')
   await workspace.getByTestId('id-photo-sheet-png').click()

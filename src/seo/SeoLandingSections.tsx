@@ -1,7 +1,7 @@
 /**
  * [INPUT]: depends on ResolvedRoute from ./types.ts; depends on TOOL_ROUTE_DEFINITIONS, buildLocalizedPath, and getRelatedRoutes from ./routes.ts; depends on getRouteCopy and getUiLabels from ./i18n.ts; depends on NAV_TOOL_ORDER and handleSpaLinkClick from ./navHelpers.ts; depends on getToolQuickFacts from ./quickFacts.ts
  * [OUTPUT]: exports SeoLandingSections component and SeoLandingSectionsProps type
- * [POS]: below-the-fold crawlable editorial and conversion sections within src/seo, rendering subpage accessible breadcrumbs, content-visibility-deferred privacy proof banner, Quick Facts & capability boundaries, 4/8 vertical-rail How-To timeline, 1+2 asymmetric workflow bento, Studio + Pro conversion strip, 2-column related-tools index, category-grouped tool directory, and native details/summary FAQ accordion
+ * [POS]: below-the-fold crawlable editorial and conversion sections within src/seo, rendering subpage accessible breadcrumbs, content-visibility-deferred privacy proof banner, optional scenario spec/cost comparison table, Quick Facts & capability boundaries, 4/8 vertical-rail How-To timeline, 1+2 asymmetric workflow bento, Studio + Pro conversion strip, 2-column related-tools index, category-grouped tool directory, and native details/summary FAQ accordion
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
 
@@ -164,6 +164,77 @@ export function SeoLandingSections({
           </ul>
         </div>
       </section>
+
+      {/* 1.25. Scenario Specification / Comparison Table (semantic HTML table for search crawlers & AI Overviews) */}
+      {copy.specTable && copy.specTable.columns.length > 0 && copy.specTable.rows.length > 0 && (
+        <section
+          aria-labelledby="seo-spec-table-heading"
+          data-testid="seo-spec-table"
+          className={`${deferredSectionCls} space-y-5`}
+        >
+          <div className="max-w-3xl space-y-1.5">
+            <h2 id="seo-spec-table-heading" className={`text-2xl font-bold tracking-tight ${headingCls}`}>
+              {copy.specTable.heading}
+            </h2>
+            {copy.specTable.subheading && (
+              <p className={`text-sm sm:text-base ${mutedCls}`}>
+                {copy.specTable.subheading}
+              </p>
+            )}
+          </div>
+
+          <div className={`overflow-x-auto rounded-2xl border ${cardCls}`}>
+            <table className="w-full min-w-[540px] border-collapse text-left text-sm tabular-nums">
+              <thead
+                className={
+                  isDark
+                    ? 'border-b border-white/10 bg-surface/80 text-zinc-200'
+                    : 'border-b border-zinc-200/80 bg-zinc-50 text-zinc-900'
+                }
+              >
+                <tr>
+                  {copy.specTable.columns.map((col, colIdx) => (
+                    <th
+                      key={`${col}-${colIdx}`}
+                      scope="col"
+                      className="px-4 py-3.5 text-xs font-semibold tracking-tight sm:px-5 sm:text-sm"
+                    >
+                      {col}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody className={`divide-y ${isDark ? 'divide-white/10' : 'divide-zinc-200/70'}`}>
+                {copy.specTable.rows.map((row, rowIdx) => (
+                  <tr
+                    key={`${row[0] ?? 'row'}-${rowIdx}`}
+                    className={
+                      isDark
+                        ? 'transition-colors hover:bg-white/[0.02]'
+                        : 'transition-colors hover:bg-zinc-50/70'
+                    }
+                  >
+                    {row.map((cell, cellIdx) => (
+                      <td
+                        key={`${rowIdx}-${cellIdx}`}
+                        className={`px-4 py-3.5 align-top leading-relaxed sm:px-5 ${
+                          cellIdx === 0
+                            ? `font-semibold ${headingCls}`
+                            : isDark
+                              ? 'text-zinc-300'
+                              : 'text-zinc-700'
+                        }`}
+                      >
+                        {cell}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
 
       {/* 1.5. Quick Facts & Capability Boundaries (2-col/3-col spec cards + boundary callout; 1-col < 768px) */}
       <section aria-labelledby="seo-quick-facts-heading" className={`${deferredSectionCls} space-y-6`}>

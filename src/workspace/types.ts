@@ -1,10 +1,18 @@
 /**
  * [INPUT]: depends on ResolvedTheme from @/theme/themeStore
- * [OUTPUT]: exports dependency-inverted workspace contracts (WorkspaceToolId, WorkspacePreset, WorkspaceLocale, WorkspaceEngines, WorkspaceRect, WorkspaceMergeSeamInfo, WorkspaceMergePlacement, WorkspaceMergeLayout, WorkspaceMergeOutput, WorkspaceExifSummary, WorkspaceRedactionRegion, WorkspaceQuickTheme, WorkspaceScreenshotFit, WorkspaceBrowserChromeOptions, WorkspaceIdPhotoMatteHandle, WorkspaceIdPhotoRenderOptions, WorkspaceIdPhotoRenderOutput, WorkspaceIdPhotoTrioResult, WorkspaceIdPhotoSheetOptions, WorkspaceIdPhotoSheetOutput, StudioHandoffLayer, StudioHandoffPayload, QuickWorkspaceProps, WorkspaceToolPanelProps)
+ * [OUTPUT]: exports dependency-inverted workspace contracts (ComplianceProfileId, WorkspaceToolId, WorkspacePreset, WorkspaceLocale, WorkspaceEngines, WorkspaceRect, WorkspaceMergeSeamInfo, WorkspaceMergePlacement, WorkspaceMergeLayout, WorkspaceMergeOutput, WorkspaceExifSummary, WorkspaceRedactionRegion, WorkspaceQuickTheme, WorkspaceScreenshotFit, WorkspaceBrowserChromeOptions, WorkspaceIdPhotoMatteHandle, WorkspaceIdPhotoRenderOptions, WorkspaceIdPhotoRenderOutput, WorkspaceIdPhotoTrioResult, WorkspaceIdPhotoSheetFormat, WorkspaceIdPhotoSheetLayoutMode, WorkspaceIdPhotoSheetOptions, WorkspaceIdPhotoSheetOutput, StudioHandoffLayer, StudioHandoffPayload, QuickWorkspaceProps, WorkspaceToolPanelProps)
  * [POS]: contract layer of src/workspace; isolates all UI panels from concrete image processing engines in src/tools and routing in src/seo
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
 import type { ResolvedTheme } from '@/theme/themeStore'
+
+export type ComplianceProfileId =
+  | 'ds-160'
+  | 'dv-lottery'
+  | 'target-50kb'
+  | 'target-100kb'
+  | 'discord-emoji'
+  | 'print-sheet-4x6'
 
 export type WorkspaceToolId = 'mockup' | 'merge' | 'split' | 'compress' | 'resize' | 'annotate' | 'id-photo' | 'id-card'
 
@@ -26,6 +34,10 @@ export interface WorkspacePreset {
   splitMode?: 'carousel' | 'grid'
   targetFormat?: WorkspaceImageFormat
   resizeMode?: 'resize' | 'crop' | 'pad'
+  resizeWidth?: number
+  resizeHeight?: number
+  enableSolidBgRemoval?: boolean
+  complianceProfile?: ComplianceProfileId
   annotateTool?: 'select' | 'brush' | 'rect' | 'arrow' | 'text'
   removeOverlap?: boolean
   pdfMode?: 'multipage' | 'single'
@@ -255,6 +267,7 @@ export interface WorkspaceTransformOptions {
   shadow: boolean
   format: WorkspaceImageFormat
   quality: number
+  removeSolidBackdrop?: boolean
 }
 
 export interface WorkspaceIdCardOptions {
@@ -272,7 +285,8 @@ export type WorkspaceIdPhotoMattingMode = 'ai' | 'pure-backdrop'
 export type WorkspaceIdPhotoTab = 'single' | 'trio' | 'sheet'
 export type WorkspaceIdPhotoFormat = 'image/jpeg' | 'image/png'
 export type WorkspaceIdPhotoSheetPaper = '4r-6inch' | 'a4'
-export type WorkspaceIdPhotoSheetFormat = 'image/png' | 'application/pdf'
+export type WorkspaceIdPhotoSheetFormat = 'image/png' | 'image/jpeg' | 'application/pdf'
+export type WorkspaceIdPhotoSheetLayoutMode = 'auto' | 'tight' | 'safe-margin'
 export type WorkspaceIdPhotoMattingStage = 'downloading' | 'inferring' | 'refining'
 
 export interface WorkspaceIdPhotoFraming {
@@ -337,6 +351,7 @@ export interface WorkspaceIdPhotoSheetOptions {
   paper: WorkspaceIdPhotoSheetPaper
   dpi?: 300
   cropMarks?: boolean
+  layoutMode?: WorkspaceIdPhotoSheetLayoutMode
   format?: WorkspaceIdPhotoSheetFormat
   filenameStem?: string
 }
@@ -345,6 +360,7 @@ export interface WorkspaceIdPhotoSheetOutput extends WorkspaceBlobOutput {
   count: number
   columns: number
   rows: number
+  tightFit?: boolean
 }
 
 export interface WorkspaceEngines {

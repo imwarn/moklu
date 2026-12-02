@@ -1,6 +1,6 @@
 /**
  * [INPUT]: depends on type contracts from @/tools/types and ./types, plus on-demand dynamic imports of @/tools/canvasHelpers, @/tools/mergeEngine, @/tools/splitEngine, @/tools/compressEngine, @/tools/transformEngine, @/tools/idCardEngine, @/tools/portraitMatting, and @/tools/idPhotoEngine
- * [OUTPUT]: exports parseBackgroundFill, formatSuffixedFilename, and createToolsWorkspaceEngines lazily adapting src/tools pure canvas and portrait matting engines (including seam overrides, multipage PDF, target-KB compression, ID photo matting/trio/sheets, and EXIF/original metadata passthrough) to the WorkspaceEngines DIP contract with guaranteed LoadedImageItem disposal
+ * [OUTPUT]: exports parseBackgroundFill, formatSuffixedFilename, and createToolsWorkspaceEngines lazily adapting src/tools pure canvas and portrait matting engines (including seam overrides, multipage PDF, target-KB compression, solid-backdrop removal, ID photo matting/trio/sheets with layoutMode/tightFit/JPEG, and EXIF/original metadata passthrough) to the WorkspaceEngines DIP contract with guaranteed LoadedImageItem disposal
  * [POS]: concrete lazy integration adapter inside src/workspace; keeps pure canvas and ONNX matting engines out of initial landing JS while bridging UI panels in src/workspace/tools to src/tools
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
@@ -408,6 +408,7 @@ export function createToolsWorkspaceEngines(): WorkspaceEngines {
             : undefined,
           format: options.format,
           quality: options.quality,
+          ...(options.removeSolidBackdrop !== undefined ? { removeSolidBackdrop: options.removeSolidBackdrop } : {}),
           includeZip: false,
         })
 
@@ -538,9 +539,20 @@ export function createToolsWorkspaceEngines(): WorkspaceEngines {
       }
 
       return withLoadedImages([sheetInput], async ([loaded]) => {
-        const result = await composeIdPhotoPrintSheet({ ...options, photoDrawable: loaded.source, dpi: options.dpi ?? 300 })
+        const result = await composeIdPhotoPrintSheet({
+          ...options,
+          photoDrawable: loaded.source,
+          dpi: options.dpi ?? 300,
+          ...(options.layoutMode !== undefined ? { layoutMode: options.layoutMode } : {}),
+        })
         const base = await toBlobOutput(result.blob, result.width, result.height, result.filename, result.format)
-        return { ...base, count: result.count, columns: result.columns, rows: result.rows }
+        return {
+          ...base,
+          count: result.count,
+          columns: result.columns,
+          rows: result.rows,
+          ...(result.tightFit !== undefined ? { tightFit: result.tightFit } : {}),
+        }
       })
     },
 

@@ -1,7 +1,7 @@
 /**
  * [INPUT]: depends on CanvasContextLike, CanvasFactory, CanvasLike, and LoadedImageItem from ./types
- * [OUTPUT]: exports createRecordingCanvasFactory, makeMockImageItem, and RecordedCanvasCall types
- * [POS]: deterministic Node-environment Canvas 2D spy and mock image fixture shared by src/tools tests
+ * [OUTPUT]: exports createRecordingCanvasFactory, makeMockImageItem, RecordedLineSegment, and RecordedCanvasCall types
+ * [POS]: deterministic Node-environment Canvas 2D spy (with optional pixelBacked RGBA buffer, lineDash, and segment tracking) and mock image fixture shared by src/tools tests
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
 
@@ -32,6 +32,14 @@ export interface RecordedDrawImageCall {
 export interface RecordedStrokeCall {
   strokeStyle: string | CanvasGradientLike
   lineWidth: number
+  lineDash?: number[]
+}
+
+export interface RecordedLineSegment {
+  x0: number
+  y0: number
+  x1: number
+  y1: number
 }
 
 export interface RecordedFillTextCall {
@@ -63,6 +71,7 @@ export interface RecordedCanvas {
   clipCount: number
   strokeCount: number
   strokes: RecordedStrokeCall[]
+  lineSegments: RecordedLineSegment[]
   shadowFills: number
   pixels?: Uint8ClampedArray
   encodedFormat?: string
@@ -97,6 +106,7 @@ interface TransformState {
   fillStyle: string | CanvasGradientLike
   strokeStyle: string | CanvasGradientLike
   lineWidth: number
+  lineDash: number[]
   font: string
   shadowBlur: number
 }
@@ -122,6 +132,7 @@ export function createRecordingCanvasFactory(options?: {
       clipCount: 0,
       strokeCount: 0,
       strokes: [],
+      lineSegments: [],
       shadowFills: 0,
       pixels: pixelBuffer,
     }
@@ -136,10 +147,13 @@ export function createRecordingCanvasFactory(options?: {
       fillStyle: '#000000',
       strokeStyle: '#000000',
       lineWidth: 1,
+      lineDash: [],
       font: '10px sans-serif',
       shadowBlur: 0,
     }
     const stack: TransformState[] = []
+    let cursorX = 0
+    let cursorY = 0
 
     const ctx: CanvasContextLike = {
       get fillStyle() {
@@ -192,7 +206,7 @@ export function createRecordingCanvasFactory(options?: {
       imageSmoothingEnabled: true,
       imageSmoothingQuality: 'high',
       save() {
-        stack.push({ ...state })
+        stack.push({ ...state, lineDash: [...state.lineDash] })
       },
       restore() {
         const prev = stack.pop()
@@ -200,8 +214,15 @@ export function createRecordingCanvasFactory(options?: {
       },
       beginPath() {},
       closePath() {},
-      moveTo() {},
-      lineTo() {},
+      moveTo(x, y) {
+        cursorX = x
+        cursorY = y
+      },
+      lineTo(x, y) {
+        record.lineSegments.push({ x0: cursorX, y0: cursorY, x1: x, y1: y })
+        cursorX = x
+        cursorY = y
+      },
       arcTo() {},
       rect() {},
       clip() {
@@ -231,7 +252,11 @@ export function createRecordingCanvasFactory(options?: {
       },
       strokeRect() {
         record.strokeCount += 1
-        record.strokes.push({ strokeStyle: state.strokeStyle, lineWidth: state.lineWidth })
+        record.strokes.push({
+          strokeStyle: state.strokeStyle,
+          lineWidth: state.lineWidth,
+          ...(state.lineDash.length > 0 ? { lineDash: [...state.lineDash] } : {}),
+        })
       },
       fill() {
         if (state.shadowBlur > 0) {
@@ -240,7 +265,14 @@ export function createRecordingCanvasFactory(options?: {
       },
       stroke() {
         record.strokeCount += 1
-        record.strokes.push({ strokeStyle: state.strokeStyle, lineWidth: state.lineWidth })
+        record.strokes.push({
+          strokeStyle: state.strokeStyle,
+          lineWidth: state.lineWidth,
+          ...(state.lineDash.length > 0 ? { lineDash: [...state.lineDash] } : {}),
+        })
+      },
+      setLineDash(segments) {
+        state.lineDash = [...segments]
       },
       translate(x, y) {
         state.tx += x

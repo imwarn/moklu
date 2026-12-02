@@ -1,6 +1,6 @@
 /**
  * [INPUT]: depends on vitest, node:child_process, node:fs/promises, node:os, node:path, and node:util; depends on src/seo/* exports, ./ssg.ts, ./ssrEntry.ts, and scripts/prerender-seo.mjs
- * [OUTPUT]: automated integration test suite verifying build-time SSG HTML prerendering, 4-locale 404.html generation, 140-URL sitemap.xml, git lastmod resolution, robots.txt, llms.txt, and strict CSP zero-inline-script safety
+ * [OUTPUT]: automated integration test suite verifying build-time SSG HTML prerendering, 4-locale 404.html generation, 160-URL sitemap.xml, git lastmod resolution, robots.txt, llms.txt, and strict CSP zero-inline-script safety
  * [POS]: post-build SSG & artifact verification suite within src/seo alongside seo.test.ts
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
@@ -111,7 +111,7 @@ describe('Build-time SSG prerenderer, sitemap.xml, robots.txt, and CSP safety', 
     expect(rerendered.match(/data-testid="tool-landing-page"/g)?.length).toBe(1)
   })
 
-  it('executes scripts/prerender-seo.mjs via Node ESM and writes all 140 static HTML files, sitemap.xml, robots.txt, and llms.txt', async () => {
+  it('executes scripts/prerender-seo.mjs via Node ESM and writes all 160 static HTML files, sitemap.xml, robots.txt, and llms.txt', async () => {
     const tmpDir = await mkdtemp(path.join(os.tmpdir(), 'moklu-ssg-test-'))
     try {
       await writeFile(path.join(tmpDir, 'index.html'), SAMPLE_DIST_TEMPLATE, 'utf8')
@@ -138,8 +138,8 @@ describe('Build-time SSG prerenderer, sitemap.xml, robots.txt, and CSP safety', 
 
       expect(report.ok).toBe(true)
       expect(report.siteUrl).toBe('https://moklu.app')
-      expect(report.routesWritten).toBe(140)
-      expect(report.sitemapUrls).toBe(140)
+      expect(report.routesWritten).toBe(160)
+      expect(report.sitemapUrls).toBe(160)
       expect(report.notFoundPaths).toHaveLength(4)
 
       const spotChecks = [
@@ -147,23 +147,34 @@ describe('Build-time SSG prerenderer, sitemap.xml, robots.txt, and CSP safety', 
         { route: resolvePathname('/merge-images'), expectedRel: path.join('merge-images', 'index.html'), expectedLang: 'en' },
         { route: resolvePathname('/merge-photos-to-pdf'), expectedRel: path.join('merge-photos-to-pdf', 'index.html'), expectedLang: 'en' },
         { route: resolvePathname('/heic-to-jpg'), expectedRel: path.join('heic-to-jpg', 'index.html'), expectedLang: 'en' },
+        { route: resolvePathname('/compress-image-to-50kb'), expectedRel: path.join('compress-image-to-50kb', 'index.html'), expectedLang: 'en' },
+        { route: resolvePathname('/compress-image-to-100kb'), expectedRel: path.join('compress-image-to-100kb', 'index.html'), expectedLang: 'en' },
         { route: resolvePathname('/compress-image-to-200kb'), expectedRel: path.join('compress-image-to-200kb', 'index.html'), expectedLang: 'en' },
+        { route: resolvePathname('/discord-emoji-resizer'), expectedRel: path.join('discord-emoji-resizer', 'index.html'), expectedLang: 'en' },
         { route: resolvePathname('/redact-screenshot'), expectedRel: path.join('redact-screenshot', 'index.html'), expectedLang: 'en' },
         { route: resolvePathname('/annotate-image'), expectedRel: path.join('annotate-image', 'index.html'), expectedLang: 'en' },
         { route: resolvePathname('/draw-on-image'), expectedRel: path.join('draw-on-image', 'index.html'), expectedLang: 'en' },
         { route: resolvePathname('/passport-photo-maker'), expectedRel: path.join('passport-photo-maker', 'index.html'), expectedLang: 'en' },
+        { route: resolvePathname('/ds-160-photo-tool'), expectedRel: path.join('ds-160-photo-tool', 'index.html'), expectedLang: 'en' },
+        { route: resolvePathname('/dv-lottery-photo-tool'), expectedRel: path.join('dv-lottery-photo-tool', 'index.html'), expectedLang: 'en' },
+        { route: resolvePathname('/id-photo-print-sheet'), expectedRel: path.join('id-photo-print-sheet', 'index.html'), expectedLang: 'en' },
         { route: resolvePathname('/studio'), expectedRel: path.join('studio', 'index.html'), expectedLang: 'en' },
         { route: resolvePathname('/zh'), expectedRel: path.join('zh', 'index.html'), expectedLang: 'zh-CN' },
         { route: resolvePathname('/zh/stitch-screenshots'), expectedRel: path.join('zh', 'stitch-screenshots', 'index.html'), expectedLang: 'zh-CN' },
         { route: resolvePathname('/zh/remove-exif'), expectedRel: path.join('zh', 'remove-exif', 'index.html'), expectedLang: 'zh-CN' },
+        { route: resolvePathname('/zh/compress-image-to-50kb'), expectedRel: path.join('zh', 'compress-image-to-50kb', 'index.html'), expectedLang: 'zh-CN' },
+        { route: resolvePathname('/zh/ds-160-photo-tool'), expectedRel: path.join('zh', 'ds-160-photo-tool', 'index.html'), expectedLang: 'zh-CN' },
         { route: resolvePathname('/zh/annotate-image'), expectedRel: path.join('zh', 'annotate-image', 'index.html'), expectedLang: 'zh-CN' },
         { route: resolvePathname('/zh/id-photo-background-changer'), expectedRel: path.join('zh', 'id-photo-background-changer', 'index.html'), expectedLang: 'zh-CN' },
         { route: resolvePathname('/zh/id-card-watermark'), expectedRel: path.join('zh', 'id-card-watermark', 'index.html'), expectedLang: 'zh-CN' },
         { route: resolvePathname('/zh/privacy'), expectedRel: path.join('zh', 'privacy', 'index.html'), expectedLang: 'zh-CN' },
         { route: resolvePathname('/ja/ipad-mockup'), expectedRel: path.join('ja', 'ipad-mockup', 'index.html'), expectedLang: 'ja' },
+        { route: resolvePathname('/ja/compress-image-to-100kb'), expectedRel: path.join('ja', 'compress-image-to-100kb', 'index.html'), expectedLang: 'ja' },
         { route: resolvePathname('/ja/draw-on-image'), expectedRel: path.join('ja', 'draw-on-image', 'index.html'), expectedLang: 'ja' },
         { route: resolvePathname('/ja/id-photo-print-sheet'), expectedRel: path.join('ja', 'id-photo-print-sheet', 'index.html'), expectedLang: 'ja' },
         { route: resolvePathname('/ko/watch-mockup'), expectedRel: path.join('ko', 'watch-mockup', 'index.html'), expectedLang: 'ko' },
+        { route: resolvePathname('/ko/discord-emoji-resizer'), expectedRel: path.join('ko', 'discord-emoji-resizer', 'index.html'), expectedLang: 'ko' },
+        { route: resolvePathname('/ko/dv-lottery-photo-tool'), expectedRel: path.join('ko', 'dv-lottery-photo-tool', 'index.html'), expectedLang: 'ko' },
         { route: resolvePathname('/ko/browser-mockup'), expectedRel: path.join('ko', 'browser-mockup', 'index.html'), expectedLang: 'ko' },
         { route: resolvePathname('/ko/passport-photo-maker'), expectedRel: path.join('ko', 'passport-photo-maker', 'index.html'), expectedLang: 'ko' },
       ]
@@ -186,9 +197,25 @@ describe('Build-time SSG prerenderer, sitemap.xml, robots.txt, and CSP safety', 
         }
       }
 
+      // Long-tail pages include semantic spec table & Hub/Spoke quick links in SSG HTML
+      for (const relPath of [
+        path.join('ds-160-photo-tool', 'index.html'),
+        path.join('dv-lottery-photo-tool', 'index.html'),
+        path.join('compress-image-to-50kb', 'index.html'),
+        path.join('compress-image-to-100kb', 'index.html'),
+        path.join('discord-emoji-resizer', 'index.html'),
+        path.join('id-photo-print-sheet', 'index.html'),
+      ]) {
+        const html = await readFile(path.join(tmpDir, relPath), 'utf8')
+        expect(html).toContain('data-testid="seo-spec-table"')
+        expect(html).toContain('<table')
+        expect(html).toContain('data-testid="hub-quick-links"')
+        expect(html).not.toContain('—')
+      }
+
       const sitemap = await readFile(path.join(tmpDir, 'sitemap.xml'), 'utf8')
       expect(sitemap).toBe(generateSitemapXml('https://moklu.app', '2026-11-23'))
-      expect(sitemap.match(/<url>/g)?.length).toBe(140)
+      expect(sitemap.match(/<url>/g)?.length).toBe(160)
       expect(sitemap).not.toContain('/404')
       expect(sitemap).not.toContain('<changefreq>')
       expect(sitemap).not.toContain('<priority>')
@@ -233,6 +260,14 @@ describe('Build-time SSG prerenderer, sitemap.xml, robots.txt, and CSP safety', 
       expect(sitemap).toContain('<loc>https://moklu.app/draw-on-image/</loc>')
       expect(sitemap).toContain('<loc>https://moklu.app/zh/annotate-image/</loc>')
       expect(sitemap).toContain('<loc>https://moklu.app/passport-photo-maker/</loc>')
+      expect(sitemap).toContain('<loc>https://moklu.app/ds-160-photo-tool/</loc>')
+      expect(sitemap).toContain('<loc>https://moklu.app/dv-lottery-photo-tool/</loc>')
+      expect(sitemap).toContain('<loc>https://moklu.app/compress-image-to-50kb/</loc>')
+      expect(sitemap).toContain('<loc>https://moklu.app/compress-image-to-100kb/</loc>')
+      expect(sitemap).toContain('<loc>https://moklu.app/discord-emoji-resizer/</loc>')
+      expect(sitemap).toContain('<loc>https://moklu.app/zh/ds-160-photo-tool/</loc>')
+      expect(sitemap).toContain('<loc>https://moklu.app/ja/compress-image-to-100kb/</loc>')
+      expect(sitemap).toContain('<loc>https://moklu.app/ko/discord-emoji-resizer/</loc>')
       expect(sitemap).toContain('<loc>https://moklu.app/zh/id-photo-background-changer/</loc>')
       expect(sitemap).toContain('<loc>https://moklu.app/ja/id-photo-print-sheet/</loc>')
       expect(sitemap).toContain('<loc>https://moklu.app/ko/passport-photo-maker/</loc>')
@@ -262,7 +297,7 @@ describe('Build-time SSG prerenderer, sitemap.xml, robots.txt, and CSP safety', 
         `import { resolveRouteLastmodMap } from ${JSON.stringify(path.resolve('scripts/prerender-seo.mjs'))}; console.log(JSON.stringify(Object.fromEntries(resolveRouteLastmodMap())));`,
       ])
       const gitLastmodRecord = JSON.parse(gitLastmodJson) as Record<string, string>
-      expect(Object.keys(gitLastmodRecord)).toHaveLength(140)
+      expect(Object.keys(gitLastmodRecord)).toHaveLength(160)
       for (const dateValue of Object.values(gitLastmodRecord)) {
         expect(dateValue).toMatch(/^\d{4}-\d{2}-\d{2}$/)
       }

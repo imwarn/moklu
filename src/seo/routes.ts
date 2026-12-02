@@ -1,7 +1,7 @@
 /**
  * [INPUT]: depends on RouteDefinition, RouteSlug, LocaleCode, HtmlLangCode, HreflangCode, ResolvedRoute, HreflangLink, and ToolId types from ./types.ts
- * [OUTPUT]: exports LOCALE_CODES, DEFAULT_LOCALE, DEFAULT_SITE_URL, ROUTE_SLUGS, ROUTE_DEFINITIONS, ALL_ROUTES, TOOL_ROUTE_DEFINITIONS, INFO_ROUTE_DEFINITIONS, PRIMARY_TOOL_SLUGS, getHtmlLang, getHreflangCode, getSiteUrl, isLocaleCode, isRouteSlug, getRouteDefinition, buildLocalizedPath, buildCanonicalUrl, getHreflangLinks, resolvePathname, and getRelatedRoutes
- * [POS]: single source of truth for all 35 intent/info slugs (140 trailing-slash localized URLs), BCP-47 lang/hreflang tags (`zh-CN`/`zh-Hans`), URL normalization, preset mapping, and internal link graphs across client routing and build-time SSG
+ * [OUTPUT]: exports LOCALE_CODES, DEFAULT_LOCALE, DEFAULT_SITE_URL, ROUTE_SLUGS, ROUTE_DEFINITIONS, ALL_ROUTES, TOOL_ROUTE_DEFINITIONS, INFO_ROUTE_DEFINITIONS, PRIMARY_TOOL_SLUGS, getHtmlLang, getHreflangCode, getSiteUrl, isLocaleCode, isRouteSlug, getRouteDefinition, buildLocalizedPath, buildCanonicalUrl, getHreflangLinks, resolvePathname, getRelatedRoutes, and getHubQuickLinks
+ * [POS]: single source of truth for all 40 intent/info slugs (160 trailing-slash localized URLs), BCP-47 lang/hreflang tags (`zh-CN`/`zh-Hans`), URL normalization, preset mapping, Hub & Spoke quick-links, and internal link graphs across client routing and build-time SSG
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
 
@@ -216,7 +216,23 @@ export const ROUTE_DEFINITIONS: readonly RouteDefinition[] = [
     isStudio: false,
     priority: 0.95,
     preset: { tool: 'compress', targetFormat: 'image/webp' },
-    relatedSlugs: ['compress-image-to-200kb', 'heic-to-jpg', 'remove-exif', 'convert-image-format', 'png-to-webp', 'resize-image'],
+    relatedSlugs: ['compress-image-to-50kb', 'compress-image-to-100kb', 'compress-image-to-200kb', 'heic-to-jpg', 'remove-exif', 'png-to-webp'],
+  },
+  {
+    slug: 'compress-image-to-50kb',
+    category: 'compress',
+    isStudio: false,
+    priority: 0.93,
+    preset: { tool: 'compress', targetFormat: 'image/jpeg', targetSizeKb: 50, complianceProfile: 'target-50kb' },
+    relatedSlugs: ['compress-image-to-100kb', 'compress-image-to-200kb', 'compress-image', 'passport-photo-maker', 'resize-image', 'remove-exif'],
+  },
+  {
+    slug: 'compress-image-to-100kb',
+    category: 'compress',
+    isStudio: false,
+    priority: 0.93,
+    preset: { tool: 'compress', targetFormat: 'image/jpeg', targetSizeKb: 100, complianceProfile: 'target-100kb' },
+    relatedSlugs: ['compress-image-to-50kb', 'compress-image-to-200kb', 'compress-image', 'heic-to-jpg', 'resize-image', 'id-card-watermark'],
   },
   {
     slug: 'compress-image-to-200kb',
@@ -224,7 +240,7 @@ export const ROUTE_DEFINITIONS: readonly RouteDefinition[] = [
     isStudio: false,
     priority: 0.92,
     preset: { tool: 'compress', targetFormat: 'image/webp', targetSizeKb: 200 },
-    relatedSlugs: ['passport-photo-maker', 'compress-image', 'heic-to-jpg', 'remove-exif', 'resize-image', 'id-card-watermark'],
+    relatedSlugs: ['compress-image-to-50kb', 'compress-image-to-100kb', 'compress-image', 'ds-160-photo-tool', 'passport-photo-maker', 'resize-image'],
   },
   {
     slug: 'heic-to-jpg',
@@ -265,7 +281,23 @@ export const ROUTE_DEFINITIONS: readonly RouteDefinition[] = [
     isStudio: false,
     priority: 0.95,
     preset: { tool: 'resize', resizeMode: 'resize' },
-    relatedSlugs: ['crop-image', 'add-border-to-photo', 'compress-image-to-200kb', 'compress-image', 'convert-image-format', 'app-store-screenshots'],
+    relatedSlugs: ['discord-emoji-resizer', 'crop-image', 'add-border-to-photo', 'compress-image-to-50kb', 'compress-image-to-100kb', 'compress-image'],
+  },
+  {
+    slug: 'discord-emoji-resizer',
+    category: 'resize',
+    isStudio: false,
+    priority: 0.92,
+    preset: {
+      tool: 'resize',
+      resizeMode: 'resize',
+      resizeWidth: 128,
+      resizeHeight: 128,
+      targetSizeKb: 256,
+      enableSolidBgRemoval: true,
+      complianceProfile: 'discord-emoji',
+    },
+    relatedSlugs: ['resize-image', 'crop-image', 'compress-image-to-200kb', 'compress-image', 'png-to-webp', 'add-border-to-photo'],
   },
   {
     slug: 'crop-image',
@@ -307,7 +339,37 @@ export const ROUTE_DEFINITIONS: readonly RouteDefinition[] = [
     isStudio: false,
     priority: 0.95,
     preset: { tool: 'id-photo', idPhotoTab: 'single' },
-    relatedSlugs: ['id-photo-background-changer', 'id-photo-print-sheet', 'compress-image-to-200kb', 'id-card-watermark', 'remove-exif', 'crop-image'],
+    relatedSlugs: ['ds-160-photo-tool', 'dv-lottery-photo-tool', 'id-photo-print-sheet', 'id-photo-background-changer', 'compress-image-to-200kb', 'id-card-watermark'],
+  },
+  {
+    slug: 'ds-160-photo-tool',
+    category: 'id-photo',
+    isStudio: false,
+    priority: 0.94,
+    preset: {
+      tool: 'id-photo',
+      idPhotoPreset: 'us-passport',
+      idPhotoTab: 'single',
+      idPhotoBg: '#FFFFFF',
+      targetSizeKb: 240,
+      complianceProfile: 'ds-160',
+    },
+    relatedSlugs: ['dv-lottery-photo-tool', 'id-photo-print-sheet', 'passport-photo-maker', 'id-photo-background-changer', 'compress-image-to-200kb', 'remove-exif'],
+  },
+  {
+    slug: 'dv-lottery-photo-tool',
+    category: 'id-photo',
+    isStudio: false,
+    priority: 0.93,
+    preset: {
+      tool: 'id-photo',
+      idPhotoPreset: 'us-passport',
+      idPhotoTab: 'single',
+      idPhotoBg: '#FFFFFF',
+      targetSizeKb: 240,
+      complianceProfile: 'dv-lottery',
+    },
+    relatedSlugs: ['ds-160-photo-tool', 'id-photo-print-sheet', 'passport-photo-maker', 'heic-to-jpg', 'id-photo-background-changer', 'remove-exif'],
   },
   {
     slug: 'id-photo-background-changer',
@@ -322,8 +384,8 @@ export const ROUTE_DEFINITIONS: readonly RouteDefinition[] = [
     category: 'id-photo',
     isStudio: false,
     priority: 0.92,
-    preset: { tool: 'id-photo', idPhotoTab: 'sheet' },
-    relatedSlugs: ['passport-photo-maker', 'id-photo-background-changer', 'id-card-watermark', 'merge-photos-to-pdf', 'compress-image-to-200kb', 'crop-image'],
+    preset: { tool: 'id-photo', idPhotoTab: 'sheet', complianceProfile: 'print-sheet-4x6' },
+    relatedSlugs: ['ds-160-photo-tool', 'dv-lottery-photo-tool', 'passport-photo-maker', 'id-photo-background-changer', 'id-card-watermark', 'merge-photos-to-pdf'],
   },
   // ID Card / Document family
   {
@@ -494,10 +556,56 @@ export function resolvePathname(pathname: string): ResolvedRoute {
   return toResolvedRoute(locale, getRouteDefinition(''), true)
 }
 
+const COMPRESS_HUB_QUICK_LINKS: readonly RouteSlug[] = [
+  'compress-image',
+  'compress-image-to-50kb',
+  'compress-image-to-100kb',
+  'compress-image-to-200kb',
+  'discord-emoji-resizer',
+]
+
+const ID_PHOTO_HUB_QUICK_LINKS: readonly RouteSlug[] = [
+  'passport-photo-maker',
+  'ds-160-photo-tool',
+  'dv-lottery-photo-tool',
+  'id-photo-print-sheet',
+  'id-photo-background-changer',
+]
+
+const RESIZE_HUB_QUICK_LINKS: readonly RouteSlug[] = [
+  'resize-image',
+  'discord-emoji-resizer',
+  'crop-image',
+  'compress-image-to-50kb',
+  'compress-image-to-100kb',
+]
+
+const HUB_QUICK_LINK_MAP: Partial<Record<RouteSlug, readonly RouteSlug[]>> = {
+  'compress-image': COMPRESS_HUB_QUICK_LINKS,
+  'compress-image-to-50kb': COMPRESS_HUB_QUICK_LINKS,
+  'compress-image-to-100kb': COMPRESS_HUB_QUICK_LINKS,
+  'compress-image-to-200kb': COMPRESS_HUB_QUICK_LINKS,
+  'passport-photo-maker': ID_PHOTO_HUB_QUICK_LINKS,
+  'ds-160-photo-tool': ID_PHOTO_HUB_QUICK_LINKS,
+  'dv-lottery-photo-tool': ID_PHOTO_HUB_QUICK_LINKS,
+  'id-photo-print-sheet': ID_PHOTO_HUB_QUICK_LINKS,
+  'id-photo-background-changer': ID_PHOTO_HUB_QUICK_LINKS,
+  'resize-image': RESIZE_HUB_QUICK_LINKS,
+  'discord-emoji-resizer': RESIZE_HUB_QUICK_LINKS,
+}
+
 export function getRelatedRoutes(slug: RouteSlug, locale: LocaleCode): ResolvedRoute[] {
   const def = getRouteDefinition(slug)
   return def.relatedSlugs.map((relatedSlug) =>
     toResolvedRoute(locale, getRouteDefinition(relatedSlug), false),
+  )
+}
+
+export function getHubQuickLinks(slug: RouteSlug, locale: LocaleCode): ResolvedRoute[] {
+  const targets = HUB_QUICK_LINK_MAP[slug]
+  if (!targets) return []
+  return targets.map((targetSlug) =>
+    toResolvedRoute(locale, getRouteDefinition(targetSlug), false),
   )
 }
 

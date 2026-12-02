@@ -1,6 +1,6 @@
 /**
  * [INPUT]: none (leaf domain contract for the SEO, i18n, and SSG subsystem)
- * [OUTPUT]: exports LocaleCode, HtmlLangCode, HreflangCode, ToolId, RouteCategory, InfoPageSlug, RouteSlug, SecondaryToolSlug, IdPhotoRouteSlug, GrowthRouteSlug, RoutePreset, RouteDefinition, ResolvedRoute, HreflangLink, RouteCopy, UiLabels, and LocaleBundle types
+ * [OUTPUT]: exports LocaleCode, HtmlLangCode, HreflangCode, ToolId, RouteCategory, InfoPageSlug, RouteSlug, SecondaryToolSlug, IdPhotoRouteSlug, LongTailRouteSlug, GrowthRouteSlug, ComplianceProfileId, RoutePreset, RouteDefinition, ResolvedRoute, HreflangLink, RouteSpecTable, RouteCopy, UiLabels, and LocaleBundle types
  * [POS]: foundational type contract within src/seo, imported by routes.ts, locales/*.ts, i18n.ts, schema.ts, useSeoHead.ts, UI chrome, and prerender-seo.mjs
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
@@ -36,17 +36,22 @@ export type RouteSlug =
   | 'carousel-splitter'
   | 'image-grid-splitter'
   | 'compress-image'
+  | 'compress-image-to-50kb'
+  | 'compress-image-to-100kb'
   | 'compress-image-to-200kb'
   | 'heic-to-jpg'
   | 'remove-exif'
   | 'convert-image-format'
   | 'png-to-webp'
   | 'resize-image'
+  | 'discord-emoji-resizer'
   | 'crop-image'
   | 'add-border-to-photo'
   | 'annotate-image'
   | 'draw-on-image'
   | 'passport-photo-maker'
+  | 'ds-160-photo-tool'
+  | 'dv-lottery-photo-tool'
   | 'id-photo-background-changer'
   | 'id-photo-print-sheet'
   | 'id-card-watermark'
@@ -73,6 +78,15 @@ export type IdPhotoRouteSlug = Extract<
   | 'id-photo-print-sheet'
 >
 
+export type LongTailRouteSlug = Extract<
+  RouteSlug,
+  | 'ds-160-photo-tool'
+  | 'dv-lottery-photo-tool'
+  | 'compress-image-to-50kb'
+  | 'compress-image-to-100kb'
+  | 'discord-emoji-resizer'
+>
+
 export type GrowthRouteSlug = Extract<
   RouteSlug,
   | 'ipad-mockup'
@@ -85,7 +99,16 @@ export type GrowthRouteSlug = Extract<
   | 'annotate-image'
   | 'draw-on-image'
   | IdPhotoRouteSlug
+  | LongTailRouteSlug
 >
+
+export type ComplianceProfileId =
+  | 'ds-160'
+  | 'dv-lottery'
+  | 'target-50kb'
+  | 'target-100kb'
+  | 'discord-emoji'
+  | 'print-sheet-4x6'
 
 export interface RoutePreset {
   tool: ToolId
@@ -101,10 +124,14 @@ export interface RoutePreset {
   inspectExif?: boolean
   enableRedact?: boolean
   resizeMode?: 'resize' | 'crop' | 'pad'
+  resizeWidth?: number
+  resizeHeight?: number
+  enableSolidBgRemoval?: boolean
   annotateTool?: 'select' | 'brush' | 'rect' | 'arrow' | 'text'
   idPhotoPreset?: string
   idPhotoTab?: 'single' | 'trio' | 'sheet'
   idPhotoBg?: string
+  complianceProfile?: ComplianceProfileId
 }
 
 export interface RouteDefinition {
@@ -151,6 +178,13 @@ export interface FaqItemCopy {
   answer: string
 }
 
+export interface RouteSpecTable {
+  heading: string
+  subheading?: string
+  columns: readonly string[]
+  rows: readonly (readonly string[])[]
+}
+
 export interface RouteCopy {
   navLabel: string
   title: string
@@ -158,6 +192,7 @@ export interface RouteCopy {
   badge: string
   h1: string
   subtitle: string
+  specTable?: RouteSpecTable
   steps: readonly [HowToStepCopy, HowToStepCopy, HowToStepCopy]
   highlights: readonly [HighlightCopy, HighlightCopy, HighlightCopy]
   faqs: readonly FaqItemCopy[]
@@ -180,6 +215,7 @@ export interface UiLabels {
   menuToggleAria: string
   primaryNavAria: string
   mobileNavAria: string
+  quickLinksLabel: string
   navCategories: Record<ToolId, string>
   dropzoneTitle: string
   dropzoneSubtitle: string

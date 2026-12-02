@@ -1,6 +1,6 @@
 /**
  * [INPUT]: depends on LocaleBundle type from ../types.ts; depends on EN_TOOL_ROUTES from ./enTools.ts, EN_GROWTH_ROUTES from ./enGrowthRoutes.ts, and INFO_PAGE_ROUTES from ./infoRoutes.ts
- * [OUTPUT]: exports EN_LOCALE complete English UI labels and 35 intent/info route copy entries
+ * [OUTPUT]: exports EN_LOCALE complete English UI labels and 40 intent/info route copy entries
  * [POS]: default (root `/`) English language pack within src/seo/locales, loaded by src/seo/i18n.ts
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
@@ -59,6 +59,7 @@ export const EN_LOCALE: LocaleBundle = {
     highlightsSubheading: 'Purpose-built defaults tailored to the exact output format you need.',
     relatedToolsHeading: 'Continue with related tools',
     relatedToolsSubheading: 'Chain local workflows or jump straight into Moklu Studio for full multi-layer control.',
+    quickLinksLabel: 'Popular presets',
     directoryHeading: 'All Moklu local image tools',
     directorySubheading: 'Every tool below runs 100% client-side with zero watermarks on standard exports.',
     faqHeading: 'Frequently asked questions',

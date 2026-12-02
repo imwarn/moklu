@@ -1,6 +1,6 @@
 /**
  * [INPUT]: depends on vitest, node:fs/promises, node:path, react, and react-dom/server; depends on src/seo/* exports, ./navHelpers.ts, and ./notFoundCopy.ts
- * [OUTPUT]: automated unit test suite for routing, 4-language copy uniqueness, 404 NotFoundContent, unprefixed fallback locale detection, fallback head hygiene, active JSON-LD schemas, OG/Twitter head management, exact aria-current nav, subpage breadcrumbs, and content-visibility sections
+ * [OUTPUT]: automated unit test suite for 40-slug / 160-route registry, 4-language copy & specTable uniqueness, 404 NotFoundContent, unprefixed fallback locale detection, fallback head hygiene, active JSON-LD schemas, OG/Twitter head management, exact aria-current nav, subpage breadcrumbs, and content-visibility sections
  * [POS]: runtime SEO, routing, and UI chrome verification suite within src/seo alongside seoSsg.test.ts
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
@@ -44,13 +44,13 @@ import { escapeHtml } from './ssg.ts'
 import { renderRouteMarkup } from './ssrEntry.ts'
 
 describe('SEO route registry and pathname resolution', () => {
-  it('defines all 35 route slugs and 140 localized static routes', () => {
-    expect(ROUTE_SLUGS).toHaveLength(35)
-    expect(ROUTE_DEFINITIONS).toHaveLength(35)
-    expect(ALL_ROUTES).toHaveLength(140)
+  it('defines all 40 route slugs and 160 localized static routes', () => {
+    expect(ROUTE_SLUGS).toHaveLength(40)
+    expect(ROUTE_DEFINITIONS).toHaveLength(40)
+    expect(ALL_ROUTES).toHaveLength(160)
 
     const uniquePaths = new Set(ALL_ROUTES.map((r) => r.path))
-    expect(uniquePaths.size).toBe(140)
+    expect(uniquePaths.size).toBe(160)
   })
 
   it('builds root paths for English and trailing-slash paths for all subroutes', () => {
@@ -88,17 +88,22 @@ describe('SEO route registry and pathname resolution', () => {
       ['/ko/image-grid-splitter/', { locale: 'ko', slug: 'image-grid-splitter', tool: 'split', check: (r) => expect(r.preset.splitMode).toBe('grid') }],
       ['/heic-to-jpg', { locale: 'en', slug: 'heic-to-jpg', tool: 'compress', check: (r) => expect(r.preset.targetFormat).toBe('image/jpeg') }],
       ['/remove-exif', { locale: 'en', slug: 'remove-exif', tool: 'compress', check: (r) => { expect(r.preset.targetFormat).toBe('image/jpeg'); expect(r.preset.inspectExif).toBe(true) } }],
+      ['/compress-image-to-50kb', { locale: 'en', slug: 'compress-image-to-50kb', tool: 'compress', check: (r) => { expect(r.preset.targetFormat).toBe('image/jpeg'); expect(r.preset.targetSizeKb).toBe(50); expect(r.preset.complianceProfile).toBe('target-50kb') } }],
+      ['/compress-image-to-100kb', { locale: 'en', slug: 'compress-image-to-100kb', tool: 'compress', check: (r) => { expect(r.preset.targetFormat).toBe('image/jpeg'); expect(r.preset.targetSizeKb).toBe(100); expect(r.preset.complianceProfile).toBe('target-100kb') } }],
       ['/compress-image-to-200kb', { locale: 'en', slug: 'compress-image-to-200kb', tool: 'compress', check: (r) => { expect(r.preset.targetFormat).toBe('image/webp'); expect(r.preset.targetSizeKb).toBe(200) } }],
       ['/png-to-webp', { locale: 'en', slug: 'png-to-webp', tool: 'compress', check: (r) => expect(r.preset.targetFormat).toBe('image/webp') }],
       ['/resize-image', { locale: 'en', slug: 'resize-image', tool: 'resize', check: (r) => expect(r.preset.resizeMode).toBe('resize') }],
+      ['/discord-emoji-resizer', { locale: 'en', slug: 'discord-emoji-resizer', tool: 'resize', check: (r) => { expect(r.preset.resizeMode).toBe('resize'); expect(r.preset.resizeWidth).toBe(128); expect(r.preset.resizeHeight).toBe(128); expect(r.preset.targetSizeKb).toBe(256); expect(r.preset.enableSolidBgRemoval).toBe(true); expect(r.preset.complianceProfile).toBe('discord-emoji') } }],
       ['/crop-image', { locale: 'en', slug: 'crop-image', tool: 'resize', check: (r) => expect(r.preset.resizeMode).toBe('crop') }],
       ['/add-border-to-photo', { locale: 'en', slug: 'add-border-to-photo', tool: 'resize', check: (r) => expect(r.preset.resizeMode).toBe('pad') }],
       ['/annotate-image', { locale: 'en', slug: 'annotate-image', tool: 'annotate', check: (r) => expect(r.preset.annotateTool).toBe('rect') }],
       ['/draw-on-image', { locale: 'en', slug: 'draw-on-image', tool: 'annotate', check: (r) => expect(r.preset.annotateTool).toBe('brush') }],
       ['/zh/annotate-image', { locale: 'zh', slug: 'annotate-image', tool: 'annotate', check: (r) => expect(r.preset.annotateTool).toBe('rect') }],
       ['/passport-photo-maker', { locale: 'en', slug: 'passport-photo-maker', tool: 'id-photo', check: (r) => expect(r.preset.idPhotoTab).toBe('single') }],
+      ['/ds-160-photo-tool', { locale: 'en', slug: 'ds-160-photo-tool', tool: 'id-photo', check: (r) => { expect(r.preset.idPhotoPreset).toBe('us-passport'); expect(r.preset.idPhotoTab).toBe('single'); expect(r.preset.idPhotoBg).toBe('#FFFFFF'); expect(r.preset.targetSizeKb).toBe(240); expect(r.preset.complianceProfile).toBe('ds-160') } }],
+      ['/dv-lottery-photo-tool', { locale: 'en', slug: 'dv-lottery-photo-tool', tool: 'id-photo', check: (r) => { expect(r.preset.idPhotoPreset).toBe('us-passport'); expect(r.preset.idPhotoTab).toBe('single'); expect(r.preset.idPhotoBg).toBe('#FFFFFF'); expect(r.preset.targetSizeKb).toBe(240); expect(r.preset.complianceProfile).toBe('dv-lottery') } }],
       ['/zh/id-photo-background-changer', { locale: 'zh', slug: 'id-photo-background-changer', tool: 'id-photo', check: (r) => expect(r.preset.idPhotoTab).toBe('trio') }],
-      ['/ja/id-photo-print-sheet/', { locale: 'ja', slug: 'id-photo-print-sheet', tool: 'id-photo', check: (r) => expect(r.preset.idPhotoTab).toBe('sheet') }],
+      ['/ja/id-photo-print-sheet/', { locale: 'ja', slug: 'id-photo-print-sheet', tool: 'id-photo', check: (r) => { expect(r.preset.idPhotoTab).toBe('sheet'); expect(r.preset.complianceProfile).toBe('print-sheet-4x6') } }],
       ['/ko/passport-photo-maker', { locale: 'ko', slug: 'passport-photo-maker', tool: 'id-photo', check: (r) => expect(r.preset.idPhotoTab).toBe('single') }],
       ['/zh/id-card-watermark', { locale: 'zh', slug: 'id-card-watermark', tool: 'id-card', check: (r) => expect(r.isFallback).toBe(false) }],
     ]
@@ -199,8 +204,13 @@ describe('SEO route registry and pathname resolution', () => {
       'annotate-image',
       'draw-on-image',
       'passport-photo-maker',
+      'ds-160-photo-tool',
+      'dv-lottery-photo-tool',
       'id-photo-background-changer',
       'id-photo-print-sheet',
+      'compress-image-to-50kb',
+      'compress-image-to-100kb',
+      'discord-emoji-resizer',
     ] as const) {
       const growthLinks = getHreflangLinks(growthSlug, 'https://moklu.app')
       expect(growthLinks).toHaveLength(5)
@@ -218,6 +228,7 @@ describe('4-language SEO content uniqueness and completeness', () => {
     for (const locale of LOCALE_CODES) {
       const ui = getUiLabels(locale)
       expect(ui.brandName).toBe('Moklu')
+      expect(ui.quickLinksLabel.trim().length).toBeGreaterThan(2)
       expect(ui.privacyProofPoints).toHaveLength(3)
 
       const titles = new Set<string>()
@@ -272,6 +283,7 @@ describe('4-language SEO content uniqueness and completeness', () => {
         ui.proBadge,
         ui.proUpgrade,
         ui.proActive,
+        ui.quickLinksLabel,
         ui.dropzoneTitle,
         ui.dropzoneSubtitle,
         ui.privacyBadge,
@@ -312,6 +324,14 @@ describe('4-language SEO content uniqueness and completeness', () => {
           ...copy.steps.flatMap((s) => [s.title, s.description]),
           ...copy.highlights.flatMap((h) => [h.title, h.description]),
           ...copy.faqs.flatMap((f) => [f.question, f.answer]),
+          ...(copy.specTable
+            ? [
+                copy.specTable.heading,
+                ...(copy.specTable.subheading ? [copy.specTable.subheading] : []),
+                ...copy.specTable.columns,
+                ...copy.specTable.rows.flat(),
+              ]
+            : []),
         ]
         for (const value of routeStrings) {
           expect(value, `${locale}/${slug} copy contains em-dash: ${value}`).not.toContain('—')

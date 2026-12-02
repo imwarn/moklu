@@ -1,7 +1,7 @@
 /**
- * [INPUT]: depends on canvas & ZIP helpers from ./canvasHelpers and Transform* types from ./types
+ * [INPUT]: depends on canvas & ZIP helpers from ./canvasHelpers, solid-backdrop matting math from ./portraitMattingMath, and Transform* types from ./types
  * [OUTPUT]: exports ASPECT_RATIOS, computeResizeGeometry, computeCropGeometry, computePadGeometry, computeTransformGeometry, transformImage, and transformImages
- * [POS]: batch resize, normalized/preset crop, and non-cropping border/pad engine within src/tools
+ * [POS]: batch resize, normalized/preset crop, non-cropping border/pad, and optional local solid-backdrop removal engine within src/tools
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
 
@@ -17,9 +17,16 @@ import {
   replaceFileExtension,
   traceRoundedRectPath,
 } from './canvasHelpers'
+import {
+  computePureBackdropAlpha,
+  decontaminatePixelRgb,
+  estimateOuterBackgroundRgb,
+} from './portraitMattingMath'
 import type {
   AspectPreset,
+  CanvasContextLike,
   Dimensions,
+  ImageDataLike,
   LoadedImageItem,
   TransformBatchResult,
   TransformCropOptions,
@@ -220,6 +227,77 @@ export function computeTransformGeometry(
   }
 }
 
+function applySolidBackdropRemoval(
+  ctx: CanvasContextLike,
+  width: number,
+  height: number,
+): void {
+  if (typeof ctx.getImageData !== 'function' || typeof ctx.putImageData !== 'function') {
+    return
+  }
+
+  let imageData: ImageDataLike
+  try {
+    imageData = ctx.getImageData(0, 0, width, height)
+  } catch {
+    return
+  }
+
+  const { data } = imageData
+  const n = width * height
+  if (n === 0 || data.length < n * 4) return
+
+  // Skip images whose outer perimeter is already overwhelmingly transparent.
+  let borderSamples = 0
+  let transparentBorderSamples = 0
+  for (let x = 0; x < width; x += 1) {
+    borderSamples += 1
+    if (data[x * 4 + 3] < 16) transparentBorderSamples += 1
+    if (height > 1) {
+      borderSamples += 1
+      if (data[((height - 1) * width + x) * 4 + 3] < 16) transparentBorderSamples += 1
+    }
+  }
+  for (let y = 1; y < height - 1; y += 1) {
+    borderSamples += 1
+    if (data[y * width * 4 + 3] < 16) transparentBorderSamples += 1
+    if (width > 1) {
+      borderSamples += 1
+      if (data[(y * width + (width - 1)) * 4 + 3] < 16) transparentBorderSamples += 1
+    }
+  }
+  if (borderSamples > 0 && transparentBorderSamples / borderSamples > 0.85) {
+    return
+  }
+
+  const bgRgb = estimateOuterBackgroundRgb(data, width, height)
+  const matteAlpha = computePureBackdropAlpha(data, width, height)
+
+  for (let i = 0; i < n; i += 1) {
+    const idx = i * 4
+    const existingAlpha = data[idx + 3]
+    if (existingAlpha === 0) continue
+
+    const a = matteAlpha[i]
+    if (a > 0.015 && a < 0.985) {
+      const [dr, dg, db] = decontaminatePixelRgb(
+        data[idx],
+        data[idx + 1],
+        data[idx + 2],
+        a,
+        bgRgb,
+        0.85,
+      )
+      data[idx] = Math.round(dr)
+      data[idx + 1] = Math.round(dg)
+      data[idx + 2] = Math.round(db)
+    }
+    data[idx + 3] = Math.round(existingAlpha * a)
+  }
+
+  ctx.putImageData(imageData, 0, 0)
+}
+
 /**
  * Execute resize, crop, or border/pad transformation on a single loaded image locally.
  */
@@ -276,6 +354,10 @@ export async function transformImage(
     destRect.height,
   )
   ctx.restore()
+
+  if (options.removeSolidBackdrop && format !== 'image/jpeg') {
+    applySolidBackdropRemoval(ctx, geometry.outputWidth, geometry.outputHeight)
+  }
 
   const blob = await canvasToBlob(canvas, format, options.quality)
   const filename = replaceFileExtension(item.name, format, `${options.mode}-${item.id}`)

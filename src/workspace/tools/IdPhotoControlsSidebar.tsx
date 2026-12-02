@@ -25,7 +25,7 @@ import {
 
 export const ID_PHOTO_CUSTOM_PRESET_ID = 'custom'
 const RESUME_GRADIENT = 'linear-gradient(180deg, #dbeafe 0%, #eff6ff 100%)'
-const KB_CAP_OPTIONS = [0, 200, 100, 50, 30] as const
+const KB_CAP_OPTIONS = [0, 240, 200, 100, 50, 30] as const
 
 export interface IdPhotoControlsSidebarProps {
   theme: WorkspaceTheme

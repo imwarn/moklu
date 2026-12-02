@@ -1,6 +1,6 @@
 /**
  * [INPUT]: depends on LocaleBundle type from ../types.ts; depends on JA_TOOL_ROUTES from ./jaTools.ts, JA_GROWTH_ROUTES from ./jaGrowthRoutes.ts, and INFO_PAGE_ROUTES from ./infoRoutes.ts
- * [OUTPUT]: exports JA_LOCALE complete Japanese UI labels and 35 intent/info route copy entries
+ * [OUTPUT]: exports JA_LOCALE complete Japanese UI labels and 40 intent/info route copy entries
  * [POS]: Japanese (`/ja/...`) language pack within src/seo/locales, loaded by src/seo/i18n.ts
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
@@ -59,6 +59,7 @@ export const JA_LOCALE: LocaleBundle = {
     highlightsSubheading: '用途ごとの黄金比や出力設定をあらかじめプリセットしています。',
     relatedToolsHeading: '関連ツールで続けて編集',
     relatedToolsSubheading: '別のローカル画像処理へつなげるか、Studio で多層デザインに仕上げられます。',
+    quickLinksLabel: '人気のプリセット',
     directoryHeading: 'Moklu のローカル画像ツール一覧',
     directorySubheading: 'すべてのツールがクライアント側で完結し、通常出力に強制透かしは入りません。',
     faqHeading: 'よくある質問',

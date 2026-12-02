@@ -1,15 +1,17 @@
 /**
- * [INPUT]: depends on GrowthRouteSlug and RouteCopy types from ../types.ts; depends on JA_ID_PHOTO_ROUTES from ./jaIdPhotoRoutes.ts
- * [OUTPUT]: exports JA_GROWTH_ROUTES containing Japanese SEO copy for the 12 high-intent growth slugs (ipad-mockup, watch-mockup, stitch-screenshots, heic-to-jpg, remove-exif, compress-image-to-200kb, redact-screenshot, annotate-image, draw-on-image, passport-photo-maker, id-photo-background-changer, id-photo-print-sheet)
+ * [INPUT]: depends on GrowthRouteSlug and RouteCopy types from ../types.ts; depends on JA_ID_PHOTO_ROUTES from ./jaIdPhotoRoutes.ts and JA_LONG_TAIL_ROUTES from ./jaLongTailRoutes.ts
+ * [OUTPUT]: exports JA_GROWTH_ROUTES containing Japanese SEO copy for the 17 high-intent growth and long-tail slugs (ipad-mockup, watch-mockup, stitch-screenshots, heic-to-jpg, remove-exif, compress-image-to-200kb, redact-screenshot, annotate-image, draw-on-image, passport-photo-maker, id-photo-background-changer, id-photo-print-sheet, ds-160-photo-tool, dv-lottery-photo-tool, compress-image-to-50kb, compress-image-to-100kb, discord-emoji-resizer)
  * [POS]: growth route-copy chunk for ja within src/seo/locales, merged into JA_LOCALE by ./ja.ts to keep every file <= 800 lines
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
 
 import type { GrowthRouteSlug, RouteCopy } from '../types.ts'
 import { JA_ID_PHOTO_ROUTES } from './jaIdPhotoRoutes.ts'
+import { JA_LONG_TAIL_ROUTES } from './jaLongTailRoutes.ts'
 
 export const JA_GROWTH_ROUTES: Record<GrowthRouteSlug, RouteCopy> = {
   ...JA_ID_PHOTO_ROUTES,
+  ...JA_LONG_TAIL_ROUTES,
   'ipad-mockup': {
     navLabel: 'iPad モックアップ',
     title: '無料 iPad Pro 13 タブレットモックアップ生成（ローカル）| Moklu',

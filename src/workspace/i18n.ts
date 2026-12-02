@@ -62,6 +62,7 @@ export interface WorkspaceStrings {
     zipError: string
     draftSaved: string
     clearDraft: string
+    localTrustMicrocopy: string
   }
   swatches: {
     white: string
@@ -206,7 +207,29 @@ export interface WorkspaceStrings {
     shadowLabel: string
     batchReady: string
     batchStripLabel: string
+    removeSolidBackdropLabel: string
+    removeSolidBackdropHint: string
     transformError: string
+  }
+  compliance: {
+    barAriaLabel: string
+    ds160Title: string
+    dvLotteryTitle: string
+    printSheetTitle: string
+    discordTitle: string
+    target50kbTitle: string
+    target100kbTitle: string
+    pureWhiteBg: string
+    jpegFormat: string
+    jpegWebp: string
+    transparentPng: string
+    batchReady: string
+    noWatermark: string
+    browserLocal: string
+    printReady: string
+    photosPerSheet: string
+    targetPrefix: string
+    actualPrefix: string
   }
   annotate: {
     title: string

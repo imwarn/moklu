@@ -1,6 +1,6 @@
 /**
  * [INPUT]: depends on IdPhotoRouteSlug and RouteCopy types from ../types.ts
- * [OUTPUT]: exports KO_ID_PHOTO_ROUTES containing Korean SEO copy for passport-photo-maker, id-photo-background-changer, and id-photo-print-sheet
+ * [OUTPUT]: exports KO_ID_PHOTO_ROUTES containing Korean SEO copy for passport-photo-maker, id-photo-background-changer, and id-photo-print-sheet (including 4x6 print cost & spec comparison specTable)
  * [POS]: modular ID-photo route-copy chunk for ko within src/seo/locales, spread into KO_GROWTH_ROUTES by ./koGrowthRoutes.ts to keep every file well under 800 lines
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
@@ -147,13 +147,24 @@ export const KO_ID_PHOTO_ROUTES: Record<IdPhotoRouteSlug, RouteCopy> = {
   },
   'id-photo-print-sheet': {
     navLabel: '증명사진 인화 배열',
-    title: '증명사진 인화 배열 만들기 (4x6인치 8분할·A4 300DPI PNG/PDF) | Moklu',
+    title: '무료 4x6 증명사진 인화 배열 만들기 (약 500원 출력 · 300 DPI JPEG/PNG/PDF) | Moklu',
     metaDescription:
-      '여권사진(3.5×4.5cm), 반명함(3×4cm), 1인치/2인치 증명사진을 300 DPI 4×6인치(4R) 사진 인화지와 A4 PDF로 자동 배열. 재단선 포함, 100% 브라우저 로컬 무료 생성.',
-    badge: '300 DPI · 4×6(4R) & A4 PDF',
-    h1: '증명사진 인화 배열 만들기 (4×6인치 4R · A4 300DPI)',
+      '사진관 15,000원-20,000원 대신 여권(35×45mm)·반명함(30×40mm)·미국 비자 2×2인치 6컷을 300 DPI 4×6인치(4R) 또는 A4 시트로 로컬 배열. JPEG/PNG/PDF 저장으로 약 500원에 출력하세요.',
+    badge: '300 DPI · 4×6 6컷 배열 · JPEG/PNG/PDF',
+    h1: '무료 4×6(4R) · A4 증명사진 인화 배열 만들기',
     subtitle:
-      '완성한 여권사진·반명함 증명사진을 300 DPI 실물 밀리미터 규격 그대로 4×6인치(4R, 102×152mm) 사진 인화 배열이나 A4 PDF로 자동 배치해 사진관·온라인 인화·가정용 프린터에서 합리적으로 출력하세요.',
+      '사진관에서 15,000원-20,000원씩 낼 필요 없습니다. 여권사진(35×45mm), 반명함(30×40mm), 미국 비자 2×2인치 6컷을 300 DPI 4×6인치 인화지나 A4 PDF로 로컬 배열해 JPEG/PNG/PDF로 저장하고 약 500원에 출력하세요.',
+    specTable: {
+      heading: '4×6 인화 배열 규격 및 출력 비용 비교',
+      subheading: '오프라인 사진관 인화 비용과 Moklu 로컬 300 DPI 4×6 인화지 출력 비교입니다.',
+      columns: ['비교 항목', '오프라인 사진관', 'Moklu 4×6 인화지 300 DPI 배열'],
+      rows: [
+        ['출력 비용', '15,000원 - 20,000원', '약 500원 (일반 4×6 사진 인화 1장)'],
+        ['한 장 배열 구성', '규격별 추가 요금 발생', '여권 35×45mm · 반명함 · 미국 비자 2×2" 6컷'],
+        ['해상도 및 파일 형식', '원본 파일 별도 구매', '300 DPI (1200×1800px) JPEG / PNG / PDF'],
+        ['개인정보 보안', '매장 PC·클라우드 보관', '100% 브라우저 로컬 생성, 업로드 제로'],
+      ],
+    },
     steps: [
       {
         title: '증명사진 제작 또는 기존 파일 불러오기',
@@ -161,53 +172,53 @@ export const KO_ID_PHOTO_ROUTES: Record<IdPhotoRouteSlug, RouteCopy> = {
           '로컬 배경 교체와 규격 크롭을 마친 사진을 그대로 넘기거나, 이미 가지고 있는 증명사진 파일을 인화 배열 탭에 바로 드롭하세요.',
       },
       {
-        title: '4×6인치(4R) 또는 A4 용지와 재단 가이드선 설정',
+        title: '4×6인치(6컷 밀착 / 안전 여백) 또는 A4와 재단선 선택',
         description:
-          '실물 mm 기준으로 한 장에 들어가는 최적 분할 수(예: 1인치 8분할, 반명함·여권 4~6분할)를 자동 계산하고 가위·칼 절단용 얇은 재단선을 선택합니다.',
+          '미국 비자 2×2인치는 4×6 인화지에 3×2 밀착 6컷과 내부 절단선을 자동 구성하며, 여권(35×45mm)·반명함(30×40mm) 분할과 안전 여백 모드 전환도 지원합니다.',
       },
       {
-        title: '300 DPI 인화용 PNG 또는 실물 A4 PDF 1.4 저장',
+        title: '300 DPI JPEG, PNG 또는 실물 A4 PDF 1.4 저장',
         description:
-          '온라인 사진 인화·키오스크용 1200×1800px PNG 또는 가정용 포토용지 실물 출력을 위한 A4 PDF 1.4를 워터마크 없이 즉시 저장합니다.',
+          '온라인 사진 인화 앱과 무인 키오스크 호환성이 뛰어난 300 DPI JPEG/PNG, 또는 가정용 프린터 실물 인쇄용 A4 PDF 1.4를 워터마크 없이 저장하세요.',
       },
     ],
     highlights: [
       {
-        title: '300 DPI 실물 밀리미터 정밀 배치',
+        title: '미국 비자 2×2인치 6컷 밀착 배열 + 안전 여백 전환',
         description:
-          '4R(102×152mm / 1200×1800px)과 A4(210×297mm / 2480×3508px)를 300 DPI 물리 치수로 정확히 계산해 출력 후 자로 재도 규격 오차가 없습니다.',
+          '4×6 인화지 한 장에 2×2인치 사진 6컷을 내부 점선 절단선과 함께 꽉 채워 배열하며, 인화기 테두리 잘림이 걱정될 때는 안전 여백 모드로 즉시 전환할 수 있습니다.',
       },
       {
-        title: '온라인 4×6 사진 인화(PNG) & 가정용 A4 PDF 동시 지원',
+        title: '300 DPI JPEG · PNG · 실물 A4 PDF 1.4 동시 지원',
         description:
-          '저렴한 4×6인치 사진 인화 서비스나 무인 사진 인화기에 바로 올리는 PNG와, 집 프린터에서 A4 포토용지로 출력하는 PDF 1.4를 모두 제공합니다.',
+          '사진 인화 앱과 무인 사진기에서 바로 인식되는 300 DPI JPEG, 무손실 PNG, 집에서 100% 실제 크기로 뽑는 A4 PDF 1.4를 모두 로컬에서 생성합니다.',
       },
       {
-        title: '깔끔한 재단선과 무워터마크 출력',
+        title: '오차 없는 300 DPI 실물 mm 규격과 완전 로컬 보안',
         description:
-          '직선 절단을 돕는 얇은 재단 가이드선을 켜고 끌 수 있으며 Moklu 로고나 불필요한 홍보 여백이 전혀 들어가지 않습니다.',
+          '4R(102×152mm / 1200×1800px)과 A4(210×297mm / 2480×3508px)를 300 DPI 실물 규격으로 계산하며 서버 업로드나 워터마크가 전혀 없습니다.',
       },
     ],
     faqs: [
       {
-        question: '4×6인치(4R, 102×152mm) 인화지 한 장에 증명사진이 몇 장 들어가나요?',
+        question: '4×6인치(4R, 102×152mm) 인화지 한 장에 증명사진이 몇 컷 들어가나요?',
         answer:
-          '300 DPI 실물 규격 기준으로 1인치(25×35mm)는 8장, 반명함(30×40mm) 및 여권사진(35×45mm)은 안전 여백을 포함해 4~6장, 2인치(35×49mm)는 4장이 자동 배열됩니다.',
+          '300 DPI 실물 규격 기준으로 미국 비자 2×2인치(600×600px)는 밀착 배열 6컷(안전 여백 모드 2컷), 여권사진(35×45mm) 및 반명함(30×40mm)은 4~6컷, 1인치(25×35mm)는 8컷이 자동 배치됩니다.',
       },
       {
-        question: '온라인 사진 인화나 집 프린터에서 크기가 줄어들지 않게 출력하려면?',
+        question: '온라인 사진 인화 앱이나 키오스크, 집 프린터에서 정확한 크기로 출력하려면?',
         answer:
-          '온라인 사진 인화 시 4×6(4R) 무테 확대나 자동 자르기를 끄고 "이미지 전체 출력(풀프레임)"으로 주문하세요. 가정용 프린터에서 A4 PDF를 인쇄할 때는 반드시 "용지에 맞춤" 대신 "실제 크기(100%)"를 선택해야 합니다.',
+          '온라인 사진 인화나 무인 키오스크에서는 증명사진 상품 대신 일반 4×6(4R) 사진 인화를 고르고 "무테 확대 / 자동 자르기"를 끈 "이미지 전체 출력(풀프레임)"으로 주문하세요. 집 프린터 A4 PDF 인쇄 시에는 반드시 "실제 크기(100%)"를 선택해야 합니다.',
       },
       {
-        question: 'PNG와 PDF 중 어떤 형식으로 저장해야 하나요?',
+        question: 'JPEG, PNG, PDF 중 어떤 형식으로 저장하는 것이 좋나요?',
         answer:
-          '사진관, 온라인 사진 인화 앱, 무인 키오스크에서 4×6인치 인화지로 뽑을 때는 300 DPI PNG가 가장 호환성이 좋습니다. 집이나 사무실 프린터로 A4 포토용지에 인쇄할 때는 A4 PDF 1.4를 선택하세요.',
+          '온라인 인화 앱(스냅스·찍스 등)과 무인 키오스크에 올릴 때는 가장 호환성이 높은 300 DPI JPEG를 권장합니다. 무손실 사진 현상소는 300 DPI PNG, 집에서 A4 포토용지로 출력할 때는 A4 PDF 1.4를 선택하세요.',
       },
       {
-        question: '인화 배열 파일을 만들 때 사진이 서버에 저장되거나 화질이 떨어지나요?',
+        question: '밀착 배열(Tight-Fit)과 안전 여백(Safe-Margin) 모드는 어떤 차이가 있나요?',
         answer:
-          '아니요. 300 DPI 배열 합성과 PDF 1.4 인코딩이 모두 브라우저 로컬에서 직접 실행되므로 서버 업로드가 없고 원본 해상도 손실이나 워터마크도 없습니다.',
+          '밀착 배열은 2×2인치 사진 6컷을 4×6 인화지에 여백 없이 꽉 채우고 내부 절단선을 표시해 가장 경제적입니다. 인화 업체가 가장자리를 자동 크롭하는 경우 안전 여백 모드로 바꾸면 바깥 여백을 확보해 사진 잘림을 방지할 수 있습니다.',
       },
     ],
   },

@@ -1,6 +1,6 @@
 /**
  * [INPUT]: depends on IdPhotoRouteSlug and RouteCopy types from ../types.ts
- * [OUTPUT]: exports ZH_ID_PHOTO_ROUTES containing Simplified Chinese SEO copy for passport-photo-maker, id-photo-background-changer, and id-photo-print-sheet
+ * [OUTPUT]: exports ZH_ID_PHOTO_ROUTES containing Simplified Chinese SEO copy for passport-photo-maker, id-photo-background-changer, and id-photo-print-sheet (including 4R print-sheet cost & spec comparison specTable)
  * [POS]: modular ID-photo route-copy chunk for zh within src/seo/locales, spread into ZH_GROWTH_ROUTES by ./zhGrowthRoutes.ts to keep every file well under 800 lines
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
@@ -147,67 +147,78 @@ export const ZH_ID_PHOTO_ROUTES: Record<IdPhotoRouteSlug, RouteCopy> = {
   },
   'id-photo-print-sheet': {
     navLabel: '六寸证件照排版',
-    title: '六寸证件照排版冲印生成（102×152mm 300DPI 八连版/A4 PDF）| Moklu',
+    title: '免费六寸证件照排版冲印生成 (省下 ¥40 · 300DPI JPEG/PNG/PDF) | Moklu',
     metaDescription:
-      '免费在线六寸（4R / 102×152mm）与 A4 证件照冲印排版生成器，按 300 DPI 物理毫米精准排列一寸八连版、二寸四连版及签证照，带裁剪线，纯本地导出 PNG 与 PDF。',
-    badge: '300 DPI · 六寸八连版 & A4 PDF',
-    h1: '六寸（4R）与 A4 证件照排版冲印生成器',
+      '告别照相馆 ¥30-¥50 收费：一键将一寸 8 张、二寸 4 张或美签 2×2 寸 6 张满排至 300 DPI 六寸（4R）与 A4 冲印版，纯本地导出 JPEG/PNG/PDF，线上晒图约 ¥1 搞定。',
+    badge: '300 DPI · 六寸 6张/8张满排 · JPEG/PNG/PDF',
+    h1: '免费六寸（4R）与 A4 证件照冲印排版生成器',
     subtitle:
-      '将一寸、二寸或护照签证照按 300 DPI 真实毫米比例自动排入标准六寸照片纸（4R，102×152mm）八连版或 A4 打印 PDF，可选裁切参考线，线上几毛钱冲印或家用打印机直接出片。',
+      '无需花 ¥30-¥50 去照相馆冲洗。按 300 DPI 真实毫米比例将一寸 8 张、二寸 4 张、护照 35×45mm 或美签 2×2 英寸 6 张满排到一张六寸（4R）相纸或 A4 PDF，本地导出 JPEG/PNG/PDF，网冲约 ¥1 印多张。',
+    specTable: {
+      heading: '六寸冲印排版规格与成本对比',
+      subheading: '对比线下照相馆套餐与 Moklu 本地 300 DPI 六寸拼版网冲方案。',
+      columns: ['对比项', '线下照相馆 / 实体冲印店', 'Moklu 六寸（4R）300 DPI 排版'],
+      rows: [
+        ['单次总花费', '¥30 - ¥50（通常仅给 4-8 张）', '约 ¥1 网冲（1 张六寸印多张）'],
+        ['单张可排数量', '按套餐加价加印', '一寸 8 张 / 二寸 4 张 / 美签 2×2 寸 6 张满排'],
+        ['精度与格式', '门店留存底片', '300 DPI（1200×1800px）JPEG / PNG / PDF'],
+        ['人脸隐私安全', '需留存门店电脑或云端', '100% 浏览器本地合成，零上传'],
+      ],
+    },
     steps: [
       {
         title: '制作或直接导入已裁切好的证件照',
         description:
-          '可在同一工作台先完成本地抠图换底与裁切，也可直接载入已有电子证件照切换到“冲印排版”标签页。',
+          '在同一工作台先完成本地抠图换底与尺寸裁切，或直接载入已有电子证件照切换到“冲印排版”标签页。',
       },
       {
-        title: '选择六寸（4R）或 A4 纸张并开启裁剪线',
+        title: '选择六寸（满排/安全留白）或 A4 纸张并开启裁剪线',
         description:
-          '自动按物理毫米计算最大排布张数（如六寸排 8 张一寸或 4 张二寸），实时预览边距并按需勾选淡灰裁剪引导线。',
+          '美签 2×2 英寸自动按 3×2 满排 6 张并附带内部细虚线裁剪线，也可切换“安全留白模式”防止冲印机裁边；一寸自动 8 连版、二寸 4 连版。',
       },
       {
-        title: '本地导出 300 DPI 高清 PNG 或 A4 PDF',
+        title: '本地导出 300 DPI JPEG、PNG 或 A4 PDF 1.4',
         description:
-          '导出 1200×1800px 六寸 PNG 直接发给网店冲印或自助照相机，或导出带精确页面尺寸的 A4 PDF 1.4 用家用相片纸 100% 原比例打印。',
+          '下载兼容所有网店晒图与自助机的 300 DPI JPEG 或无损 PNG，或导出带精确物理页面尺寸的 A4 PDF 1.4 家用相片纸直打。',
       },
     ],
     highlights: [
       {
-        title: '严格 300 DPI 毫米级精准尺寸不跑偏',
+        title: '美签 2×2 寸 6 张满排 + 安全留白双模式切换',
         description:
-          '六寸 4R 画布严格按 102×152mm（1200×1800px @ 300 DPI）、A4 按 210×297mm（2480×3508px @ 300 DPI）计算，印出来用尺子量分毫不差。',
+          '六寸 4R 画布支持 3×2 无缝满排 6 张美签/护照 2×2 英寸照片并绘制内部虚线分割线，遇到强制裁边机器可一键切回安全留白布局。',
       },
       {
-        title: '省钱冲印方案：网店 6 寸晒图与家用 A4 PDF 双支持',
+        title: '300 DPI JPEG / PNG / PDF 1.4 全格式本地直出',
         description:
-          '一张六寸相纸就能拼出 8 张一寸或 4 张二寸照，直接传给线上冲印店或便利店自助机即可低成本冲印；也可输出 PDF 1.4 在家用彩色打印机自印。',
+          '新增 300 DPI JPEG 导出直连淘宝/拼多多网冲与便利店自助机，同时保留无损 PNG 与家用打印机 100% 原比例 A4 PDF 1.4。',
       },
       {
-        title: '清晰裁切引导线，零平台水印与广告边',
+        title: '严格毫米级物理比例，零平台水印与广告边',
         description:
-          '可选细微四边裁剪标线方便直尺美工刀对齐裁切，成品画面干净纯粹，绝不附加任何平台 Logo 或多余白框。',
+          '六寸 4R（102×152mm / 1200×1800px）与 A4（210×297mm / 2480×3508px）均按 300 DPI 精确计算，剪开后实测分毫不差。',
       },
     ],
     faqs: [
       {
-        question: '一张标准六寸（4R / 102×152mm）相纸能排几张一寸或二寸证件照？',
+        question: '一张标准六寸（4R / 102×152mm）相纸能排几张一寸、二寸或美签 2×2 寸照片？',
         answer:
-          '在 300 DPI 真实物理比例下，标准六寸相纸可自动排布 8 张标准一寸（25×35mm）、4 张标准二寸（35×49mm）、4 至 6 张 35×45mm 护照签证照或 2 至 6 张美签 2×2 英寸照片。',
+          '在 300 DPI 真实物理比例下，六寸相纸支持美签 2×2 英寸（600×600px）满排 6 张（3×2 含内部裁剪虚线，亦可切换 2 张安全留白版）、标准一寸（25×35mm）8 张、二寸（35×49mm）4 张，以及申根/日韩 35×45mm 护照照 4 至 6 张。',
       },
       {
-        question: '拿六寸排版图去淘宝冲印或照相馆打印需要注意什么？',
+        question: '拿六寸排版图去淘宝网冲或实体照相馆晒图应该怎么下单不走样？',
         answer:
-          '请直接上传导出的 300 DPI PNG 文件，在冲印下单时选择“标准 6 寸（4R）”、“不裁剪 / 留白完整输出”并关闭店家的自动美颜调色，即可保证每张证件照的物理毫米比例与底色准确无误。',
+          '推荐直接导出 300 DPI JPEG 文件，在网冲页面选择普通的“标准 6 寸（4R）照片冲印”（而非高价证件照套餐），勾选“不裁剪 / 留白完整输出”并关闭自动调色，拿到后沿细裁剪线剪开即可。',
       },
       {
-        question: '用家用打印机打印 A4 证件照 PDF 时怎样防止被自动缩放？',
+        question: '应该下载 JPEG、PNG 还是 A4 PDF 格式？',
         answer:
-          '在浏览器或 PDF 阅读器的打印设置窗口中，将缩放比例明确选为“实际大小 / 100%”，切勿勾选“适合页面大小”，即可确保打印尺寸与真实毫米一致。',
+          '线上冲印小程序、淘宝晒图和线下自助照片机优先选 300 DPI JPEG（兼容性最广、几乎不拒收）；专业冲印店可选无损 300 DPI PNG；使用家用彩色打印机打相片纸时请选 A4 PDF 1.4 并设为“实际大小 100%”。',
       },
       {
-        question: '六寸排版生成会压缩清晰度或把照片传到服务器吗？',
+        question: '满排模式和安全留白模式有什么区别？什么时候需要切换？',
         answer:
-          '不会。排版拼图与 PDF 1.4 封装均在浏览器本地以 300 DPI 全像素直接合成，不经过任何服务器，且不添加任何水印。',
+          '满排模式（Tight-Fit）让 6 张 2×2 英寸照片铺满 4×6 英寸画布，单张纸出片最多最省钱；如果你的冲印渠道会强制做无边距四周裁切，可切换安全留白模式（Safe-Margin）保留外圈白边避免切掉照片边缘。',
       },
     ],
   },

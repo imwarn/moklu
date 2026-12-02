@@ -223,7 +223,7 @@ test('4-locale SEO routes sync lang, canonical, hreflang, JSON-LD, and tool pres
   }
 })
 
-test('Pre-rendered SSG HTML, sitemap.xml, and llms.txt contain all 140 routes with full React UI and zero inline executable scripts', async ({ browserName }) => {
+test('Pre-rendered SSG HTML, sitemap.xml, and llms.txt contain all 160 routes with full React UI and zero inline executable scripts', async ({ browserName }) => {
   test.skip(browserName !== 'chromium', 'Filesystem SSG artifact check runs once on Chromium')
   const distDir = path.resolve('dist')
   try {
@@ -235,9 +235,15 @@ test('Pre-rendered SSG HTML, sitemap.xml, and llms.txt contain all 140 routes wi
 
   const sitemap = await readFile(path.join(distDir, 'sitemap.xml'), 'utf8')
   const urlMatches = sitemap.match(/<url>/g) ?? []
-  expect(urlMatches.length).toBe(140)
+  expect(urlMatches.length).toBe(160)
   expect(sitemap).toContain('https://moklu.app/passport-photo-maker/')
   expect(sitemap).toContain('https://moklu.app/zh/passport-photo-maker/')
+  expect(sitemap).toContain('https://moklu.app/ds-160-photo-tool/')
+  expect(sitemap).toContain('https://moklu.app/dv-lottery-photo-tool/')
+  expect(sitemap).toContain('https://moklu.app/compress-image-to-50kb/')
+  expect(sitemap).toContain('https://moklu.app/zh/compress-image-to-50kb/')
+  expect(sitemap).toContain('https://moklu.app/compress-image-to-100kb/')
+  expect(sitemap).toContain('https://moklu.app/discord-emoji-resizer/')
   expect(sitemap).toContain('https://moklu.app/zh/id-photo-background-changer/')
   expect(sitemap).toContain('https://moklu.app/zh/id-photo-print-sheet/')
   expect(sitemap).toContain('https://moklu.app/zh/id-card-watermark/')
@@ -256,14 +262,20 @@ test('Pre-rendered SSG HTML, sitemap.xml, and llms.txt contain all 140 routes wi
   expect(llms.startsWith('# Moklu')).toBe(true)
   expect(llms).not.toMatch(/<!doctype html|<html/i)
   expect(llms).toContain('在线图片拼接')
-  expect(llms).toContain('140 localized SSG URLs')
+  expect(llms).toContain('160 localized SSG URLs')
   expect(llms).toContain('https://moklu.app/passport-photo-maker/')
+  expect(llms).toContain('https://moklu.app/ds-160-photo-tool/')
+  expect(llms).toContain('https://moklu.app/compress-image-to-50kb/')
+  expect(llms).toContain('https://moklu.app/discord-emoji-resizer/')
   expect(llms).toContain('https://moklu.app/annotate-image/')
 
   const landingPages = [
     path.join(distDir, 'index.html'),
     path.join(distDir, 'passport-photo-maker', 'index.html'),
     path.join(distDir, 'zh', 'passport-photo-maker', 'index.html'),
+    path.join(distDir, 'ds-160-photo-tool', 'index.html'),
+    path.join(distDir, 'compress-image-to-50kb', 'index.html'),
+    path.join(distDir, 'discord-emoji-resizer', 'index.html'),
     path.join(distDir, 'annotate-image', 'index.html'),
     path.join(distDir, 'zh', 'annotate-image', 'index.html'),
     path.join(distDir, 'zh', 'id-card-watermark', 'index.html'),

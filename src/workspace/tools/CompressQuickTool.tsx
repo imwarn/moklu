@@ -1,6 +1,6 @@
 /**
- * [INPUT]: depends on react, ModalShell from @/components/ui/ModalShell, isHeicFile from @/tools, trackFunnelEvent from @/utils/telemetry, BeforeAfterSlider from ./BeforeAfterSlider, p1ToolsLocale from ../locales/p1ToolsLocale, canvasUtils, draftStorage, i18n, themeTokens, uiPrimitives, useDebouncedValue, useToolDraft, and workspace types
- * [OUTPUT]: exports ExifPrivacyBanner, CompressPreviewModal, and CompressQuickTool supporting quality-slider vs target-KB binary-search compression, lazy WASM WebP encoding with JPEG fallback notice on error, container-query responsive item cards, auto-downscale fallback toggle, HEIC/EXIF ingestion & inspector banner, interactive Before/After split slider with 200% zoom, clipboard copy, telemetry, draft auto-save, and ZIP download
+ * [INPUT]: depends on react, ModalShell from @/components/ui/ModalShell, isHeicFile from @/tools, trackFunnelEvent from @/utils/telemetry, BeforeAfterSlider from ./BeforeAfterSlider, ComplianceBadgeBar from ../ComplianceBadgeBar, buildCompressComplianceBadges from ../complianceBadges, mergeCompressDraftWithPreset from ../presetDraftMerge, p1ToolsLocale from ../locales/p1ToolsLocale, canvasUtils, draftStorage, i18n, themeTokens, uiPrimitives, useDebouncedValue, useToolDraft, and workspace types
+ * [OUTPUT]: exports ExifPrivacyBanner, CompressPreviewModal, and CompressQuickTool supporting quality-slider vs target-KB binary-search compression (50KB/100KB/200KB/500KB/1MB), live target-KB compliance badges, preset-priority draft restoration, lazy WASM WebP encoding with JPEG fallback notice on error, container-query responsive item cards, auto-downscale fallback toggle, HEIC/EXIF ingestion & inspector banner, interactive Before/After split slider with 200% zoom, clipboard copy, trust microcopy, telemetry, draft auto-save, and ZIP download
  * [POS]: local batch image compressor, target-KB optimizer, and EXIF stripper panel inside src/workspace/tools; delegates encoding to injected engines.compress
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
@@ -12,9 +12,12 @@ import {
   copyImageToClipboard, createDemoImageInput, formatBytes, loadHtmlImage,
   readFileAsImageInput, triggerBlobDownload, type DemoVariant,
 } from '../canvasUtils'
+import { ComplianceBadgeBar } from '../ComplianceBadgeBar'
+import { buildCompressComplianceBadges } from '../complianceBadges'
 import { deserializeDraftImages, type WorkspaceToolDraft } from '../draftStorage'
 import { getWorkspaceStrings } from '../i18n'
 import { getP1ToolsStrings } from '../locales/p1ToolsLocale'
+import { mergeCompressDraftWithPreset } from '../presetDraftMerge'
 import { getWorkspaceThemeTokens } from '../themeTokens'
 import type {
   WorkspaceCompressItem, WorkspaceExifSummary, WorkspaceImageFormat,
@@ -44,6 +47,7 @@ const MAX_WIDTH_OPTIONS = [
 ]
 
 const TARGET_KB_PRESETS = [
+  { value: 50, label: '50 KB' },
   { value: 100, label: '100 KB' },
   { value: 200, label: '200 KB' },
   { value: 500, label: '500 KB' },
@@ -294,20 +298,14 @@ export function CompressQuickTool({ preset, locale, theme, engines }: WorkspaceT
   const handleRestoreDraft = (draft: WorkspaceToolDraft<CompressDraftSettings>) => {
     const restored = deserializeDraftImages(draft.images)
     if (restored.length > 0) setImages(restored)
-    const cfg = draft.settings
-    if (cfg.compressMode === 'quality' || cfg.compressMode === 'target-kb') setCompressMode(cfg.compressMode)
-    if (typeof cfg.targetKb === 'number' && Number.isFinite(cfg.targetKb)) setTargetKb(clampTargetKb(cfg.targetKb))
-    if (typeof cfg.preserveOriginalDimensions === 'boolean') setPreserveOriginalDimensions(cfg.preserveOriginalDimensions)
-    if (cfg.format === 'image/png' || cfg.format === 'image/jpeg' || cfg.format === 'image/webp') {
-      if (cfg.compressMode === 'target-kb' && cfg.format === 'image/png') {
-        setFormat('image/webp')
-        setPngAutoSwitched(true)
-      } else {
-        setFormat(cfg.format)
-      }
-    }
-    if (typeof cfg.qualityPercent === 'number' && Number.isFinite(cfg.qualityPercent)) setQualityPercent(Math.max(10, Math.min(100, Math.round(cfg.qualityPercent))))
-    if (typeof cfg.maxWidthKey === 'string' && MAX_WIDTH_OPTIONS.some((o) => o.value === cfg.maxWidthKey)) setMaxWidthKey(cfg.maxWidthKey)
+    const patch = mergeCompressDraftWithPreset(draft.settings, preset)
+    if (patch.compressMode !== undefined) setCompressMode(patch.compressMode)
+    if (patch.targetKb !== undefined) setTargetKb(patch.targetKb)
+    if (patch.preserveOriginalDimensions !== undefined) setPreserveOriginalDimensions(patch.preserveOriginalDimensions)
+    if (patch.format !== undefined) setFormat(patch.format)
+    if (patch.pngAutoSwitched !== undefined) setPngAutoSwitched(patch.pngAutoSwitched)
+    if (patch.qualityPercent !== undefined) setQualityPercent(patch.qualityPercent)
+    if (patch.maxWidthKey !== undefined) setMaxWidthKey(patch.maxWidthKey)
   }
 
   const { hasDraft, clearDraft } = useToolDraft<CompressDraftSettings>({
@@ -417,6 +415,20 @@ export function CompressQuickTool({ preset, locale, theme, engines }: WorkspaceT
   const anyExif = images.some((item) => Boolean(item.exif?.hasExif))
   const singleResult = activeResults.length === 1 ? activeResults[0] : null
   const singleOriginalSrc = singleResult?.originalDataUrl ?? images[0]?.dataUrl ?? singleResult?.dataUrl
+  const compressComplianceProfile =
+    preset.complianceProfile === 'target-50kb' || preset.complianceProfile === 'target-100kb'
+      ? preset.complianceProfile
+      : null
+  const compressCompliance = compressComplianceProfile
+    ? buildCompressComplianceBadges({
+        profile: compressComplianceProfile,
+        locale,
+        compressMode,
+        targetKb,
+        format,
+        results: activeResults,
+      })
+    : null
 
   const handleDownloadItem = (item: WorkspaceCompressItem) => {
     triggerBlobDownload(item.blob, item.filename)
@@ -482,6 +494,17 @@ export function CompressQuickTool({ preset, locale, theme, engines }: WorkspaceT
               )}
             </div>
           </div>
+
+          {compressComplianceProfile && compressCompliance && (
+            <ComplianceBadgeBar
+              profile={compressComplianceProfile}
+              title={compressCompliance.title}
+              badges={compressCompliance.badges}
+              locale={locale}
+              theme={theme}
+              className="mb-3"
+            />
+          )}
 
           <ExifPrivacyBanner items={images} locale={locale} theme={theme} defaultExpanded={Boolean(preset.inspectExif)} />
 
@@ -618,6 +641,9 @@ export function CompressQuickTool({ preset, locale, theme, engines }: WorkspaceT
               invalidFileMessage={s.common.invalidFileError}
               onFiles={handleFiles}
             />
+            <p data-testid="compress-trust-microcopy" className={`mt-2 text-center text-[11px] ${tokens.textSubtle}`}>
+              {s.common.localTrustMicrocopy}
+            </p>
           </div>
           {hasDraft && (
             <DraftStatusBar theme={theme} toolId="compress" savedLabel={s.common.draftSaved} clearLabel={s.common.clearDraft} onClear={handleClearAll} />

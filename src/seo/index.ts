@@ -1,6 +1,6 @@
 /**
- * [INPUT]: depends on types, routes, i18n, notFoundCopy, schema, useSeoHead, quickFacts, InfoPageContent, NotFoundContent, SiteHeader, SeoLandingSections, and SiteFooter within src/seo
- * [OUTPUT]: re-exports the complete public SEO, i18n, schema, head-management, Quick Facts, trust info page, 404 Not Found view, and UI chrome API for src/App.tsx and src/pages/*
+ * [INPUT]: depends on types, routes, i18n, notFoundCopy, navHelpers, schema, useSeoHead, quickFacts, InfoPageContent, NotFoundContent, SiteHeader, SeoLandingSections, and SiteFooter within src/seo
+ * [OUTPUT]: re-exports the complete public SEO, i18n, nav-helper, schema, head-management, Quick Facts, trust info page, 404 Not Found view, and UI chrome API for src/App.tsx and src/pages/*
  * [POS]: sole external entry barrel for the src/seo module
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
@@ -15,7 +15,9 @@ export type {
   RouteSlug,
   SecondaryToolSlug,
   IdPhotoRouteSlug,
+  LongTailRouteSlug,
   GrowthRouteSlug,
+  ComplianceProfileId,
   RoutePreset,
   RouteDefinition,
   ResolvedRoute,
@@ -23,6 +25,7 @@ export type {
   HowToStepCopy,
   HighlightCopy,
   FaqItemCopy,
+  RouteSpecTable,
   RouteCopy,
   UiLabels,
   LocaleBundle,
@@ -49,7 +52,10 @@ export {
   getHreflangLinks,
   resolvePathname,
   getRelatedRoutes,
+  getHubQuickLinks,
 } from './routes.ts'
+
+export { handleSpaLinkClick } from './navHelpers.ts'
 
 export {
   LOCALE_BUNDLES,

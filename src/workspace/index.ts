@@ -1,10 +1,24 @@
 /**
- * [INPUT]: depends on QuickWorkspace, AnnotateModal, AnnotateOverlay, batchHelpers, mergeHandoff, draftStorage, useToolDraft, types, i18n, themeTokens, canvasUtils, demoAssets, and defaultEngines within src/workspace
- * [OUTPUT]: barrel re-exports for QuickWorkspace, AnnotateModal, AnnotateToolbar, AnnotateCanvas, DIP contracts, i18n dictionary, multi-layer merge handoff, IndexedDB draft storage, demo generators, and default engines
+ * [INPUT]: depends on QuickWorkspace, AnnotateModal, AnnotateOverlay, ComplianceBadgeBar, complianceBadges, presetDraftMerge, batchHelpers, mergeHandoff, draftStorage, useToolDraft, types, i18n, themeTokens, canvasUtils, demoAssets, and defaultEngines within src/workspace
+ * [OUTPUT]: barrel re-exports for QuickWorkspace, AnnotateModal, AnnotateToolbar, AnnotateCanvas, ComplianceBadgeBar, compliance badge evaluators, preset-draft merge helpers, DIP contracts, i18n dictionary, multi-layer merge handoff, IndexedDB draft storage, demo generators, and default engines
  * [POS]: public API entry point of src/workspace consumed by ToolLandingPage and engineAdapter
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
 export { QuickWorkspace } from './QuickWorkspace'
+export { ComplianceBadgeBar, type ComplianceBadgeBarProps } from './ComplianceBadgeBar'
+export {
+  buildCompressComplianceBadges,
+  buildDiscordEmojiComplianceBadges,
+  buildIdPhotoComplianceBadges,
+  type ComplianceBadgeItem,
+  type ComplianceBadgeStatus,
+} from './complianceBadges'
+export {
+  computeExpectedSheetLayout,
+  mergeCompressDraftWithPreset,
+  mergeIdPhotoDraftWithPreset,
+  mergeResizeDraftWithPreset,
+} from './presetDraftMerge'
 export { AnnotateModal, type AnnotateModalProps } from './AnnotateModal'
 export {
   AnnotateCanvas,
@@ -67,6 +81,7 @@ export {
   type MockupRenderParams,
 } from './canvasUtils'
 export type {
+  ComplianceProfileId,
   QuickWorkspaceProps,
   StudioHandoffImage,
   StudioHandoffLayer,
@@ -87,6 +102,7 @@ export type {
   WorkspaceIdPhotoRenderOptions,
   WorkspaceIdPhotoRenderOutput,
   WorkspaceIdPhotoSheetFormat,
+  WorkspaceIdPhotoSheetLayoutMode,
   WorkspaceIdPhotoSheetOptions,
   WorkspaceIdPhotoSheetOutput,
   WorkspaceIdPhotoSheetPaper,

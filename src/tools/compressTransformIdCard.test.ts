@@ -1,6 +1,6 @@
 /**
  * [INPUT]: depends on vitest, jszip, ./compressEngine, ./transformEngine, ./idCardEngine, ./webpEncoder, and ./testHelpers
- * [OUTPUT]: unit tests verifying batch compression savings, Safari WASM WebP and JPEG fallback encoding, target-KB binary-search compression and auto-downscaling, resize/crop/pad geometry, A4 ID-1 card scaling, watermarks, and ZIP output
+ * [OUTPUT]: unit tests verifying batch compression savings, Safari WASM WebP and JPEG fallback encoding, target-KB binary-search compression and auto-downscaling, resize/crop/pad geometry, local solid-backdrop removal, A4 ID-1 card scaling, watermarks, and ZIP output
  * [POS]: unit test suite for compressEngine.ts, transformEngine.ts, and idCardEngine.ts
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
@@ -19,8 +19,10 @@ import {
   computeCropGeometry,
   computePadGeometry,
   computeResizeGeometry,
+  transformImage,
   transformImages,
 } from './transformEngine'
+import type { CanvasContextLike, CanvasFactory, CanvasLike } from './types'
 import { resetWebpWasmEncoderCache, setWebpWasmEncoderOverride } from './webpEncoder'
 
 describe('compressEngine', () => {
@@ -310,6 +312,173 @@ describe('transformEngine', () => {
     expect(canvases[0].shadowFills).toBe(1)
     expect(canvases[0].clipCount).toBe(1)
     expect(batch.zipBlob).toBeDefined()
+  })
+
+  it('removes outer solid backdrop to transparent PNG while preserving opaque subject, enclosed white detail, and existing alpha', async () => {
+    const w = 32
+    const h = 32
+    const sourcePixels = new Uint8ClampedArray(w * h * 4)
+
+    for (let y = 0; y < h; y += 1) {
+      for (let x = 0; x < w; x += 1) {
+        const p = (y * w + x) * 4
+        const inSubject = x >= 8 && x <= 23 && y >= 8 && y <= 23
+        const inWhiteEye = x >= 14 && x <= 17 && y >= 14 && y <= 17
+        if (inWhiteEye) {
+          sourcePixels[p] = 255
+          sourcePixels[p + 1] = 255
+          sourcePixels[p + 2] = 255
+          sourcePixels[p + 3] = 255
+        } else if (inSubject) {
+          sourcePixels[p] = 30
+          sourcePixels[p + 1] = 80
+          sourcePixels[p + 2] = 220
+          // Keep one interior semi-transparent pixel to verify existing alpha preservation
+          sourcePixels[p + 3] = x === 11 && y === 11 ? 128 : 255
+        } else {
+          // Solid white outer backdrop
+          sourcePixels[p] = 255
+          sourcePixels[p + 1] = 255
+          sourcePixels[p + 2] = 255
+          sourcePixels[p + 3] = 255
+        }
+      }
+    }
+
+    const createBlitCanvasFactory = (pixelsIn: Uint8ClampedArray): {
+      createCanvas: CanvasFactory
+      buffers: Uint8ClampedArray[]
+    } => {
+      const buffers: Uint8ClampedArray[] = []
+      const createCanvas: CanvasFactory = (cw, ch): CanvasLike => {
+        const buf = new Uint8ClampedArray(cw * ch * 4)
+        buffers.push(buf)
+        const ctx: CanvasContextLike = {
+          fillStyle: '#000000',
+          strokeStyle: '#000000',
+          lineWidth: 1,
+          globalAlpha: 1,
+          font: '10px sans-serif',
+          textAlign: 'start',
+          textBaseline: 'alphabetic',
+          filter: 'none',
+          shadowColor: 'rgba(0,0,0,0)',
+          shadowBlur: 0,
+          shadowOffsetX: 0,
+          shadowOffsetY: 0,
+          imageSmoothingEnabled: true,
+          save() {},
+          restore() {},
+          beginPath() {},
+          closePath() {},
+          moveTo() {},
+          lineTo() {},
+          arcTo() {},
+          rect() {},
+          clip() {},
+          clearRect() {},
+          fillRect() {},
+          strokeRect() {},
+          fill() {},
+          stroke() {},
+          translate() {},
+          rotate() {},
+          scale() {},
+          createLinearGradient: () => ({ addColorStop() {} }),
+          drawImage() {
+            buf.set(pixelsIn)
+          },
+          fillText() {},
+          getImageData: (_sx, _sy, sw, sh) => ({
+            width: sw,
+            height: sh,
+            data: new Uint8ClampedArray(buf),
+          }),
+          putImageData: (imgData) => {
+            buf.set(imgData.data)
+          },
+        }
+        return {
+          width: cw,
+          height: ch,
+          getContext: (id) => (id === '2d' ? ctx : null),
+          convertToBlob: async (opts) => new Blob([new Uint8Array(128)], { type: opts?.type ?? 'image/png' }),
+        }
+      }
+      return { createCanvas, buffers }
+    }
+
+    const pngHarness = createBlitCanvasFactory(sourcePixels)
+    const item = makeMockImageItem({ id: 'emoji', name: 'sticker.png', width: w, height: h })
+
+    const pngResult = await transformImage(item, {
+      mode: 'resize',
+      resize: { width: w, height: h },
+      format: 'image/png',
+      removeSolidBackdrop: true,
+      createCanvas: pngHarness.createCanvas,
+    })
+    expect(pngResult.format).toBe('image/png')
+    const out = pngHarness.buffers[0]
+
+    // Solid white outer corners & border become transparent
+    expect(out[(0 * w + 0) * 4 + 3]).toBeLessThan(10)
+    expect(out[(0 * w + (w - 1)) * 4 + 3]).toBeLessThan(10)
+    expect(out[((h - 1) * w + 0) * 4 + 3]).toBeLessThan(10)
+    expect(out[((h - 1) * w + (w - 1)) * 4 + 3]).toBeLessThan(10)
+
+    // Opaque blue subject center stays opaque
+    expect(out[(12 * w + 12) * 4 + 3]).toBeGreaterThanOrEqual(250)
+    // Enclosed white interior highlight stays opaque (protected by border-connected flood fill)
+    expect(out[(15 * w + 15) * 4 + 3]).toBeGreaterThanOrEqual(250)
+    // Pre-existing semi-transparent pixel preserves its reduced alpha
+    expect(out[(11 * w + 11) * 4 + 3]).toBeGreaterThanOrEqual(120)
+    expect(out[(11 * w + 11) * 4 + 3]).toBeLessThanOrEqual(136)
+
+    // JPEG export skips backdrop removal so outer border stays opaque
+    const jpgHarness = createBlitCanvasFactory(sourcePixels)
+    await transformImage(item, {
+      mode: 'resize',
+      resize: { width: w, height: h },
+      format: 'image/jpeg',
+      removeSolidBackdrop: true,
+      createCanvas: jpgHarness.createCanvas,
+    })
+    expect(jpgHarness.buffers[0][(0 * w + 0) * 4 + 3]).toBe(255)
+
+    // Already-transparent PNG border is preserved without eroding a dark subject
+    const alreadyTransparent = new Uint8ClampedArray(w * h * 4)
+    for (let y = 10; y <= 21; y += 1) {
+      for (let x = 10; x <= 21; x += 1) {
+        const p = (y * w + x) * 4
+        alreadyTransparent[p] = 10
+        alreadyTransparent[p + 1] = 10
+        alreadyTransparent[p + 2] = 10
+        alreadyTransparent[p + 3] = 255
+      }
+    }
+    const transHarness = createBlitCanvasFactory(alreadyTransparent)
+    await transformImage(item, {
+      mode: 'resize',
+      resize: { width: w, height: h },
+      format: 'image/png',
+      removeSolidBackdrop: true,
+      createCanvas: transHarness.createCanvas,
+    })
+    expect(transHarness.buffers[0][(0 * w + 0) * 4 + 3]).toBe(0)
+    expect(transHarness.buffers[0][(15 * w + 15) * 4 + 3]).toBe(255)
+
+    // Node fake canvas lacking getImageData/putImageData succeeds without crashing
+    const fakeFactory = createRecordingCanvasFactory()
+    const safeRes = await transformImage(item, {
+      mode: 'resize',
+      resize: { width: 128, height: 128 },
+      format: 'image/png',
+      removeSolidBackdrop: true,
+      createCanvas: fakeFactory.createCanvas,
+    })
+    expect(safeRes.width).toBe(128)
+    expect(safeRes.height).toBe(128)
   })
 })
 

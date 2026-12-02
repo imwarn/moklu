@@ -86,6 +86,7 @@ export interface CanvasContextLike {
   strokeRect(x: number, y: number, w: number, h: number): void
   fill(): void
   stroke(): void
+  setLineDash?(segments: number[]): void
   translate(x: number, y: number): void
   rotate(angle: number): void
   scale(x: number, y: number): void
@@ -443,6 +444,8 @@ export interface TransformOptions extends EngineRuntimeOptions {
   resize?: TransformResizeOptions
   crop?: TransformCropOptions
   pad?: TransformPadOptions
+  /** Remove a uniform outer solid backdrop to transparent alpha (ignored for JPEG). */
+  removeSolidBackdrop?: boolean
   format?: ImageFormat
   quality?: number
   includeZip?: boolean
@@ -568,11 +571,13 @@ export type {
   IdPhotoBackgroundPreset,
   IdPhotoMattingMode,
   IdPhotoOutputFormat,
+  IdPhotoPrintSheetFormat,
   IdPhotoPrintSheetLayout,
   IdPhotoPrintSheetOptions,
   IdPhotoPrintSheetResult,
   IdPhotoRenderResult,
   IdPhotoSheetFormat,
+  IdPhotoSheetLayoutMode,
   IdPhotoSheetPaper,
   IdPhotoSpecPreset,
   LocalBackgroundGrid,

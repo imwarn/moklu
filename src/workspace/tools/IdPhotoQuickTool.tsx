@@ -1,6 +1,6 @@
 /**
- * [INPUT]: depends on react, isHeicFile from @/tools, findIdPhotoSpec/getOrderedIdPhotoSpecs/mmToPixels from @/tools/idPhotoSpecs, trackFunnelEvent from @/utils/telemetry, canvasUtils from ../canvasUtils, draftStorage from ../draftStorage, ExifPrivacyBanner from ../ExifPrivacyBanner, getWorkspaceStrings from ../i18n, useDebouncedValue from ../useDebouncedValue, useToolDraft from ../useToolDraft, IdPhotoControlsSidebar, IdPhotoPreviewStage, and types from ../types
- * [OUTPUT]: exports IdPhotoQuickTool component orchestrating local AI/pure-backdrop portrait matting with zero re-inference caching, debounced compositing, 4-color compare & Trio ZIP, 6-inch/A4 300 DPI print sheets, IndexedDB draft persistence, clipboard copy, and 2-layer Studio handoff
+ * [INPUT]: depends on react, isHeicFile from @/tools, findIdPhotoSpec/getOrderedIdPhotoSpecs/mmToPixels from @/tools/idPhotoSpecs, trackFunnelEvent from @/utils/telemetry, canvasUtils from ../canvasUtils, draftStorage from ../draftStorage, ExifPrivacyBanner from ../ExifPrivacyBanner, getWorkspaceStrings from ../i18n, mergeIdPhotoDraftWithPreset from ../presetDraftMerge, useDebouncedValue from ../useDebouncedValue, useToolDraft from ../useToolDraft, IdPhotoControlsSidebar, IdPhotoPreviewStage, and types from ../types
+ * [OUTPUT]: exports IdPhotoQuickTool component orchestrating local AI/pure-backdrop portrait matting with zero re-inference caching, preset-priority draft restoration, debounced compositing, 4-color compare & Trio ZIP, 6-inch/A4 300 DPI print sheets (4R tight-fit 6-up / safe-margin + JPEG/PNG/PDF), live compliance badges, IndexedDB draft persistence, clipboard copy, and 2-layer Studio handoff
  * [POS]: 8th flagship QuickWorkspace tool panel inside src/workspace/tools; delegates matting, compositing, trio ZIP, and sheet synthesis to injected WorkspaceEngines
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
@@ -17,12 +17,14 @@ import {
 import { deserializeDraftImages, type WorkspaceToolDraft } from '../draftStorage'
 import { ExifPrivacyBanner } from '../ExifPrivacyBanner'
 import { getWorkspaceStrings } from '../i18n'
+import { mergeIdPhotoDraftWithPreset } from '../presetDraftMerge'
 import type {
   WorkspaceIdPhotoFormat,
   WorkspaceIdPhotoMatteHandle,
   WorkspaceIdPhotoMattingMode,
   WorkspaceIdPhotoMattingStage,
   WorkspaceIdPhotoRenderOutput,
+  WorkspaceIdPhotoSheetLayoutMode,
   WorkspaceIdPhotoSheetOutput,
   WorkspaceIdPhotoSheetPaper,
   WorkspaceIdPhotoTab,
@@ -98,10 +100,22 @@ export function IdPhotoQuickTool({
     centerY: 0.44,
     zoom: 1,
   })
+  const initialTargetSizeKb =
+    typeof preset.targetSizeKb === 'number' && Number.isFinite(preset.targetSizeKb) && preset.targetSizeKb > 0
+      ? Math.round(preset.targetSizeKb)
+      : (initialSpec?.recommendedMaxKb ?? 0)
+  const initialFormat: WorkspaceIdPhotoFormat =
+    initialTargetSizeKb > 0
+      ? 'image/jpeg'
+      : preset.targetFormat === 'image/png'
+        ? 'image/png'
+        : 'image/jpeg'
+
   const [showGuides, setShowGuides] = useState<boolean>(true)
-  const [format, setFormat] = useState<WorkspaceIdPhotoFormat>('image/jpeg')
-  const [targetSizeKb, setTargetSizeKb] = useState<number>(initialSpec?.recommendedMaxKb ?? 0)
+  const [format, setFormat] = useState<WorkspaceIdPhotoFormat>(initialFormat)
+  const [targetSizeKb, setTargetSizeKb] = useState<number>(initialTargetSizeKb)
   const [sheetPaper, setSheetPaper] = useState<WorkspaceIdPhotoSheetPaper>('4r-6inch')
+  const [sheetLayoutMode, setSheetLayoutMode] = useState<WorkspaceIdPhotoSheetLayoutMode>('auto')
   const [cropMarks, setCropMarks] = useState<boolean>(true)
 
   const [matte, setMatte] = useState<WorkspaceIdPhotoMatteHandle | null>(null)
@@ -114,6 +128,7 @@ export function IdPhotoQuickTool({
   const [heicDecoding, setHeicDecoding] = useState(false)
   const [rendering, setRendering] = useState(false)
   const [sheetBusy, setSheetBusy] = useState(false)
+  const [sheetJpgBusy, setSheetJpgBusy] = useState(false)
   const [sheetPdfBusy, setSheetPdfBusy] = useState(false)
   const [trioZipBusy, setTrioZipBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -164,22 +179,22 @@ export function IdPhotoQuickTool({
   const handleRestoreDraft = useCallback((draft: WorkspaceToolDraft<IdPhotoDraftSettings>) => {
     const restored = deserializeDraftImages(draft.images)
     if (restored[0]) setImage(restored[0])
-    const cfg = draft.settings
-    if (typeof cfg.presetId === 'string' && cfg.presetId) setPresetId(cfg.presetId)
-    if (cfg.customUnit === 'mm' || cfg.customUnit === 'px') setCustomUnit(cfg.customUnit)
-    if (typeof cfg.customWidthMm === 'number' && Number.isFinite(cfg.customWidthMm)) setCustomWidthMm(cfg.customWidthMm)
-    if (typeof cfg.customHeightMm === 'number' && Number.isFinite(cfg.customHeightMm)) setCustomHeightMm(cfg.customHeightMm)
-    if (typeof cfg.customWidthPx === 'number' && Number.isFinite(cfg.customWidthPx)) setCustomWidthPx(cfg.customWidthPx)
-    if (typeof cfg.customHeightPx === 'number' && Number.isFinite(cfg.customHeightPx)) setCustomHeightPx(cfg.customHeightPx)
-    if (typeof cfg.background === 'string' && cfg.background) setBackground(cfg.background)
-    if (cfg.mattingMode === 'ai' || cfg.mattingMode === 'pure-backdrop') setMattingMode(cfg.mattingMode)
-    if (typeof cfg.edgeShift === 'number' && Number.isFinite(cfg.edgeShift)) setEdgeShift(cfg.edgeShift)
-    if (typeof cfg.edgeFeather === 'number' && Number.isFinite(cfg.edgeFeather)) setEdgeFeather(cfg.edgeFeather)
-    if (cfg.format === 'image/jpeg' || cfg.format === 'image/png') setFormat(cfg.format)
-    if (typeof cfg.targetSizeKb === 'number' && Number.isFinite(cfg.targetSizeKb)) setTargetSizeKb(cfg.targetSizeKb)
-    if (cfg.sheetPaper === '4r-6inch' || cfg.sheetPaper === 'a4') setSheetPaper(cfg.sheetPaper)
-    if (typeof cfg.cropMarks === 'boolean') setCropMarks(cfg.cropMarks)
-  }, [])
+    const patch = mergeIdPhotoDraftWithPreset(draft.settings, preset)
+    if (patch.presetId !== undefined) setPresetId(patch.presetId)
+    if (patch.customUnit !== undefined) setCustomUnit(patch.customUnit)
+    if (patch.customWidthMm !== undefined) setCustomWidthMm(patch.customWidthMm)
+    if (patch.customHeightMm !== undefined) setCustomHeightMm(patch.customHeightMm)
+    if (patch.customWidthPx !== undefined) setCustomWidthPx(patch.customWidthPx)
+    if (patch.customHeightPx !== undefined) setCustomHeightPx(patch.customHeightPx)
+    if (patch.background !== undefined) setBackground(patch.background)
+    if (patch.mattingMode !== undefined) setMattingMode(patch.mattingMode)
+    if (patch.edgeShift !== undefined) setEdgeShift(patch.edgeShift)
+    if (patch.edgeFeather !== undefined) setEdgeFeather(patch.edgeFeather)
+    if (patch.format !== undefined) setFormat(patch.format)
+    if (patch.targetSizeKb !== undefined) setTargetSizeKb(patch.targetSizeKb)
+    if (patch.sheetPaper !== undefined) setSheetPaper(patch.sheetPaper)
+    if (patch.cropMarks !== undefined) setCropMarks(patch.cropMarks)
+  }, [preset])
 
   const { hasDraft, clearDraft } = useToolDraft<IdPhotoDraftSettings>({
     toolId: 'id-photo',
@@ -367,6 +382,7 @@ export function IdPhotoQuickTool({
           paper: sheetPaper,
           dpi: 300,
           cropMarks,
+          layoutMode: sheetLayoutMode,
           format: 'image/png',
           filenameStem: `${filenameStem}-sheet`,
         })
@@ -381,7 +397,7 @@ export function IdPhotoQuickTool({
     return () => {
       cancelled = true
     }
-  }, [activeRenderedPhoto, activeTab, sheetPaper, cropMarks, filenameStem, engines, ip.sheetError])
+  }, [activeRenderedPhoto, activeTab, sheetPaper, sheetLayoutMode, cropMarks, filenameStem, engines, ip.sheetError])
 
   const handlePanDelta = useCallback((deltaX: number, deltaY: number) => {
     setCrop((prev) => ({
@@ -429,6 +445,31 @@ export function IdPhotoQuickTool({
     }
   }, [activeMatte, engines, targetWidthPx, targetHeightPx, crop, edgeShift, edgeFeather, targetSizeKb, format, filenameStem, s.common.zipError])
 
+  const handleDownloadSheetJpg = useCallback(async () => {
+    if (!activeRenderedPhoto) return
+    setSheetJpgBusy(true)
+    setError(null)
+    try {
+      const jpgSheet = await engines.idPhotoSheet({
+        photoDataUrl: activeRenderedPhoto.dataUrl,
+        photoWidthPx: activeRenderedPhoto.width,
+        photoHeightPx: activeRenderedPhoto.height,
+        paper: sheetPaper,
+        dpi: 300,
+        cropMarks,
+        layoutMode: sheetLayoutMode,
+        format: 'image/jpeg',
+        filenameStem: `${filenameStem}-sheet`,
+      })
+      triggerBlobDownload(jpgSheet.blob, jpgSheet.filename)
+      trackFunnelEvent('export_completed', { tool: 'id-photo', variant: `sheet-${sheetPaper}-jpg` })
+    } catch (err) {
+      setError(err instanceof Error && err.message ? err.message : ip.sheetError)
+    } finally {
+      setSheetJpgBusy(false)
+    }
+  }, [activeRenderedPhoto, engines, sheetPaper, cropMarks, sheetLayoutMode, filenameStem, ip.sheetError])
+
   const handleDownloadSheetPdf = useCallback(async () => {
     if (!activeRenderedPhoto) return
     setSheetPdfBusy(true)
@@ -441,6 +482,7 @@ export function IdPhotoQuickTool({
         paper: sheetPaper,
         dpi: 300,
         cropMarks,
+        layoutMode: sheetLayoutMode,
         format: 'application/pdf',
         filenameStem: `${filenameStem}-sheet`,
       })
@@ -451,7 +493,7 @@ export function IdPhotoQuickTool({
     } finally {
       setSheetPdfBusy(false)
     }
-  }, [activeRenderedPhoto, engines, sheetPaper, cropMarks, filenameStem, ip.sheetError])
+  }, [activeRenderedPhoto, engines, sheetPaper, cropMarks, sheetLayoutMode, filenameStem, ip.sheetError])
 
   const handleOpenInStudio = useCallback(() => {
     if (!activeRenderedPhoto) return
@@ -497,6 +539,8 @@ export function IdPhotoQuickTool({
           locale={locale}
           activeTab={activeTab}
           onTabChange={setActiveTab}
+          complianceProfile={preset.complianceProfile}
+          effectiveFormat={targetSizeKb > 0 ? 'image/jpeg' : format}
           hasImage={Boolean(image)}
           isBusy={isBusy}
           heicDecoding={heicDecoding}
@@ -517,11 +561,15 @@ export function IdPhotoQuickTool({
           trioZipBusy={trioZipBusy}
           sheetPaper={sheetPaper}
           onSheetPaperChange={setSheetPaper}
+          sheetLayoutMode={sheetLayoutMode}
+          onSheetLayoutModeChange={setSheetLayoutMode}
           cropMarks={cropMarks}
           onCropMarksChange={setCropMarks}
           sheetOutput={activeSheetOutput}
           sheetBusy={sheetBusy}
+          sheetJpgBusy={sheetJpgBusy}
           sheetPdfBusy={sheetPdfBusy}
+          onDownloadSheetJpg={() => void handleDownloadSheetJpg()}
           onDownloadSheetPng={() => {
             if (!activeSheetOutput) return
             triggerBlobDownload(activeSheetOutput.blob, activeSheetOutput.filename)

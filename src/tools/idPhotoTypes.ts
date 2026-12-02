@@ -1,7 +1,7 @@
 /**
  * [INPUT]: depends on BackgroundFill, EngineRuntimeOptions, ImageDrawable, and Rect from ./types
- * [OUTPUT]: exports all ID photo preset, portrait matting, anti-halo rendering, and 300 DPI print sheet interfaces
- * [POS]: dedicated ID photo & portrait matting type contract in src/tools; re-exported through ./types and ./index
+ * [OUTPUT]: exports all ID photo preset, portrait matting, anti-halo rendering, and 300 DPI print sheet (PNG/JPEG/PDF, auto/tight/safe-margin) interfaces
+ * [POS]: dedicated ID photo & portrait matting type contract in src/tools; re-exported through ./types, ./idPhotoEngine, and ./index
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
 
@@ -10,7 +10,9 @@ import type { BackgroundFill, EngineRuntimeOptions, ImageDrawable, Rect } from '
 export type IdPhotoMattingMode = 'ai' | 'pure-backdrop'
 export type IdPhotoSheetPaper = '4r-6inch' | 'a4'
 export type IdPhotoOutputFormat = 'image/png' | 'image/jpeg'
-export type IdPhotoSheetFormat = 'image/png' | 'application/pdf'
+export type IdPhotoSheetFormat = 'image/png' | 'image/jpeg' | 'application/pdf'
+export type IdPhotoPrintSheetFormat = IdPhotoSheetFormat
+export type IdPhotoSheetLayoutMode = 'auto' | 'tight' | 'safe-margin'
 
 export interface IdPhotoBackgroundPreset {
   id: string
@@ -107,8 +109,9 @@ export interface IdPhotoPrintSheetOptions extends EngineRuntimeOptions {
   dpi?: 300
   gapPx?: number
   marginPx?: number
+  layoutMode?: IdPhotoSheetLayoutMode
   cropMarks?: boolean
-  format?: IdPhotoSheetFormat
+  format?: IdPhotoPrintSheetFormat
   filenameStem?: string
 }
 
@@ -119,6 +122,7 @@ export interface IdPhotoPrintSheetLayout {
   rows: number
   count: number
   slots: Rect[]
+  tightFit?: boolean
 }
 
 export interface IdPhotoPrintSheetResult {
@@ -128,6 +132,7 @@ export interface IdPhotoPrintSheetResult {
   count: number
   columns: number
   rows: number
-  format: IdPhotoSheetFormat
+  format: IdPhotoPrintSheetFormat
   filename: string
+  tightFit?: boolean
 }

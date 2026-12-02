@@ -1,6 +1,6 @@
 /**
  * [INPUT]: depends on LocaleBundle type from ../types.ts; depends on KO_TOOL_ROUTES from ./koTools.ts, KO_GROWTH_ROUTES from ./koGrowthRoutes.ts, and INFO_PAGE_ROUTES from ./infoRoutes.ts
- * [OUTPUT]: exports KO_LOCALE complete Korean UI labels and 35 intent/info route copy entries
+ * [OUTPUT]: exports KO_LOCALE complete Korean UI labels and 40 intent/info route copy entries
  * [POS]: Korean (`/ko/...`) language pack within src/seo/locales, loaded by src/seo/i18n.ts
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
@@ -59,6 +59,7 @@ export const KO_LOCALE: LocaleBundle = {
     highlightsSubheading: '각 작업 목적에 딱 맞는 비율, 여백, 출력 형식이 미리 세팅되어 있습니다.',
     relatedToolsHeading: '관련 도구로 이어서 작업하기',
     relatedToolsSubheading: '다른 로컬 이미지 도구로 연결하거나 Moklu Studio에서 디테일을 완성하세요.',
+    quickLinksLabel: '인기 프리셋',
     directoryHeading: 'Moklu 전체 로컬 이미지 도구',
     directorySubheading: '아래 모든 도구는 100% 클라이언트에서 실행되며 기본 저장 시 강제 워터마크가 없습니다.',
     faqHeading: '자주 묻는 질문',

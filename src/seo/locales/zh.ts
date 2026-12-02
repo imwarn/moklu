@@ -1,6 +1,6 @@
 /**
  * [INPUT]: depends on LocaleBundle type from ../types.ts; depends on ZH_TOOL_ROUTES from ./zhTools.ts, ZH_GROWTH_ROUTES from ./zhGrowthRoutes.ts, and INFO_PAGE_ROUTES from ./infoRoutes.ts
- * [OUTPUT]: exports ZH_LOCALE complete Simplified Chinese UI labels and 35 intent/info route copy entries
+ * [OUTPUT]: exports ZH_LOCALE complete Simplified Chinese UI labels and 40 intent/info route copy entries
  * [POS]: Simplified Chinese (`/zh/...`) language pack within src/seo/locales, loaded by src/seo/i18n.ts
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
@@ -59,6 +59,7 @@ export const ZH_LOCALE: LocaleBundle = {
     highlightsSubheading: '每个工具页面都预设了贴合该搜索场景的比例、参数与导出规范。',
     relatedToolsHeading: '继续使用相关工具',
     relatedToolsSubheading: '串联上下游图片处理步骤，或直接进入 Studio 进行精细排版。',
+    quickLinksLabel: '高频场景直达',
     directoryHeading: 'Moklu 全部本地图片工具',
     directorySubheading: '以下全部工具均 100% 浏览器端运行，基础高清导出无强制水印。',
     faqHeading: '常见问题解答',

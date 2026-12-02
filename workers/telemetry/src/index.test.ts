@@ -1,6 +1,6 @@
 /**
  * [INPUT]: depends on node:fs/promises, vitest, ../../../src/seo/routes, ./headersPolicy, and ./index
- * [OUTPUT]: unit tests verifying byte-for-byte parity with public/_headers, 140-route SSG alignment with src/seo/routes.ts, immutable /models/* (.onnx) caching and HTML-fallback poisoning guards, HTML document navigation & 4-locale 404.html content negotiation (browser HTML 404 vs subresource 404 text/plain, never cached in moklu-edge-v4), canonical 301 /en redirects, cf.cacheEverything origin fetch options, CDN-Cache-Control, and COOP
+ * [OUTPUT]: unit tests verifying byte-for-byte parity with public/_headers, 160-route SSG alignment with src/seo/routes.ts, immutable /models/* (.onnx) caching and HTML-fallback poisoning guards, HTML document navigation & 4-locale 404.html content negotiation (browser HTML 404 vs subresource 404 text/plain, never cached in moklu-edge-v4), canonical 301 /en redirects, cf.cacheEverything origin fetch options, CDN-Cache-Control, and COOP
  * [POS]: deterministic edge caching and header-policy Vitest suite inside workers/telemetry/src alongside telemetryAnd404.test.ts
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
@@ -113,8 +113,8 @@ describe('moklu-telemetry edge worker, cache policy & CSP header parity', () => 
     expect(resolveEdgeCdnCacheControl('/', 500)).toBeNull()
   })
 
-  it('recognizes all 140 localized SSG routes from src/seo/routes.ts with or without trailing slash', () => {
-    expect(ALL_ROUTES).toHaveLength(140)
+  it('recognizes all 160 localized SSG routes from src/seo/routes.ts with or without trailing slash', () => {
+    expect(ALL_ROUTES).toHaveLength(160)
 
     for (const route of ALL_ROUTES) {
       const withSlash = route.path
@@ -170,6 +170,11 @@ describe('moklu-telemetry edge worker, cache policy & CSP header parity', () => 
     expect(resolveExplicitEnRedirectPath('/en/merge-images')).toBe('/merge-images/')
     expect(resolveExplicitEnRedirectPath('/en/merge-images/')).toBe('/merge-images/')
     expect(resolveExplicitEnRedirectPath('/en/passport-photo-maker')).toBe('/passport-photo-maker/')
+    expect(resolveExplicitEnRedirectPath('/en/ds-160-photo-tool')).toBe('/ds-160-photo-tool/')
+    expect(resolveExplicitEnRedirectPath('/en/dv-lottery-photo-tool/')).toBe('/dv-lottery-photo-tool/')
+    expect(resolveExplicitEnRedirectPath('/en/compress-image-to-50kb')).toBe('/compress-image-to-50kb/')
+    expect(resolveExplicitEnRedirectPath('/en/compress-image-to-100kb/')).toBe('/compress-image-to-100kb/')
+    expect(resolveExplicitEnRedirectPath('/en/discord-emoji-resizer')).toBe('/discord-emoji-resizer/')
     expect(resolveExplicitEnRedirectPath('/en/id-photo-background-changer/')).toBe('/id-photo-background-changer/')
     expect(resolveExplicitEnRedirectPath('/en/id-photo-print-sheet')).toBe('/id-photo-print-sheet/')
     expect(resolveExplicitEnRedirectPath('/en/studio')).toBe('/studio/')
@@ -537,11 +542,25 @@ describe('moklu-telemetry edge worker, cache policy & CSP header parity', () => 
       }),
     )
 
+    const longTailSlugs = [
+      'ds-160-photo-tool',
+      'dv-lottery-photo-tool',
+      'compress-image-to-50kb',
+      'compress-image-to-100kb',
+      'discord-emoji-resizer',
+    ] as const
     const redirectCases: Array<[string, string, string]> = [
       ['GET', 'https://moklu.app/en', 'https://moklu.app/'],
       ['GET', 'https://moklu.app/en/?utm_source=test', 'https://moklu.app/?utm_source=test'],
       ['GET', 'https://moklu.app/en/merge-images', 'https://moklu.app/merge-images/'],
       ['HEAD', 'https://moklu.app/en/merge-images/?ref=nav', 'https://moklu.app/merge-images/?ref=nav'],
+      ...longTailSlugs.map(
+        (slug): [string, string, string] => [
+          'GET',
+          `https://moklu.app/en/${slug}`,
+          `https://moklu.app/${slug}/`,
+        ],
+      ),
     ]
 
     for (const [method, url, expectedLocation] of redirectCases) {
@@ -553,6 +572,17 @@ describe('moklu-telemetry edge worker, cache policy & CSP header parity', () => 
       expect(res.headers.get('cross-origin-opener-policy')).toBe('same-origin-allow-popups')
     }
     expect(fetchSpy).not.toHaveBeenCalled()
+
+    // All 5 new long-tail routes proxy cleanly with HTTP 200 (never rewritten to 404)
+    for (const slug of longTailSlugs) {
+      for (const routePath of [`/${slug}/`, `/zh/${slug}/`]) {
+        const res = await worker.fetch(new Request(`https://moklu.app${routePath}`), {})
+        expect(res.status).toBe(200)
+        expect(res.headers.get('x-robots-tag')).toBeNull()
+        expect(res.headers.get('cache-control')).toBe('public, no-cache')
+      }
+    }
+    fetchSpy.mockClear()
 
     // /en/non-existent fetches /404.html and returns real HTTP 404 HTML
     const invalidEn = await worker.fetch(new Request('https://moklu.app/en/non-existent'), {})

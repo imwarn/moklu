@@ -1,6 +1,6 @@
 /**
- * [INPUT]: depends on react, isHeicFile from @/tools, trackFunnelEvent from @/utils/telemetry, AnnotateModal from ../AnnotateModal, batchHelpers from ../batchHelpers, canvasUtils from ../canvasUtils, draftStorage from ../draftStorage, ExifPrivacyBanner from ../ExifPrivacyBanner, useToolDraft from ../useToolDraft, strings from ../i18n, themeTokens from ../themeTokens, UI primitives from ../uiPrimitives, useDebouncedValue from ../useDebouncedValue, and WorkspaceToolPanelProps from ../types
- * [OUTPUT]: exports ResizePreviewStage and ResizeQuickTool for multi-image Resize (px or scale %), Crop, and non-crop Border & Pad workflows with filmstrip preview switcher, inline AnnotateModal trigger, HEIC decoding progress, EXIF privacy banner, clipboard Copy Image loop, debounced transforms, local IndexedDB draft auto-save, error-handled ZIP export, and full-batch Studio handoff
+ * [INPUT]: depends on react, isHeicFile from @/tools, trackFunnelEvent from @/utils/telemetry, AnnotateModal from ../AnnotateModal, batchHelpers from ../batchHelpers, canvasUtils from ../canvasUtils, ComplianceBadgeBar from ../ComplianceBadgeBar, buildDiscordEmojiComplianceBadges from ../complianceBadges, draftStorage from ../draftStorage, ExifPrivacyBanner from ../ExifPrivacyBanner, mergeResizeDraftWithPreset from ../presetDraftMerge, useToolDraft from ../useToolDraft, strings from ../i18n, themeTokens from ../themeTokens, UI primitives from ../uiPrimitives, useDebouncedValue from ../useDebouncedValue, ResizePreviewStage from ./ResizePreviewStage, and workspace types from ../types
+ * [OUTPUT]: exports ResizePreviewStage (re-export) and ResizeQuickTool for multi-image Resize (preset-locked initial px or scale %), Crop, and non-crop Border & Pad workflows with optional 1-click solid-backdrop removal (transparent PNG), live Discord emoji compliance badges, preset-priority draft restoration, inline AnnotateModal trigger, HEIC decoding progress, EXIF privacy banner, clipboard Copy Image loop, debounced transforms, error-handled ZIP export, and full-batch Studio handoff
  * [POS]: resize, crop, and border-pad panel inside src/workspace/tools; delegates rendering to injected engines.transform
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
@@ -8,18 +8,19 @@ import { useCallback, useEffect, useId, useMemo, useState } from 'react'
 import { isHeicFile } from '@/tools'
 import { trackFunnelEvent } from '@/utils/telemetry'
 import { AnnotateModal } from '../AnnotateModal'
-import { buildBatchStudioHandoff, clampBatchIndex, removeBatchEntry, stepBatchIndex } from '../batchHelpers'
-import { createDemoImageInput, formatBytes, readFileAsImageInput, triggerBlobDownload } from '../canvasUtils'
+import { buildBatchStudioHandoff, clampBatchIndex, removeBatchEntry } from '../batchHelpers'
+import { createDemoImageInput, readFileAsImageInput, triggerBlobDownload } from '../canvasUtils'
+import { ComplianceBadgeBar } from '../ComplianceBadgeBar'
+import { buildDiscordEmojiComplianceBadges } from '../complianceBadges'
 import { deserializeDraftImages, type WorkspaceToolDraft } from '../draftStorage'
 import { ExifPrivacyBanner } from '../ExifPrivacyBanner'
 import { getWorkspaceStrings } from '../i18n'
+import { mergeResizeDraftWithPreset } from '../presetDraftMerge'
 import { getWorkspaceThemeTokens } from '../themeTokens'
 import type {
   WorkspaceAspectPreset,
   WorkspaceBlobOutput,
   WorkspaceImageInput,
-  WorkspaceLocale,
-  WorkspaceTheme,
   WorkspaceToolPanelProps,
   WorkspaceTransformOptions,
 } from '../types'
@@ -27,14 +28,15 @@ import {
   ColorSwatchRow,
   CopyImageButton,
   DraftStatusBar,
-  DropZone,
-  PreviewBusyOverlay,
   SegmentedControl,
   SliderField,
   StudioHandoffButton,
 } from '../uiPrimitives'
 import { useDebouncedValue } from '../useDebouncedValue'
 import { useToolDraft } from '../useToolDraft'
+import { ResizePreviewStage, type ResizePreviewStageProps } from './ResizePreviewStage'
+
+export { ResizePreviewStage, type ResizePreviewStageProps }
 
 interface ResizeDraftSettings {
   mode: WorkspaceTransformOptions['mode']
@@ -48,231 +50,16 @@ interface ResizeDraftSettings {
   borderRadius: number
   background: string
   shadow: boolean
+  removeSolidBackdrop: boolean
 }
 
 const MIN_RESIZE_PX = 16
 const MAX_RESIZE_PX = 8192
 const SCALE_PRESETS = [25, 50, 75, 150, 200] as const
-const VALID_ASPECTS = new Set<WorkspaceAspectPreset>(['free', '1:1', '4:5', '3:4', '16:9', '9:16', '3:2'])
 
 function clampResizePx(value: number, fallback: number): number {
   if (!Number.isFinite(value)) return fallback
   return Math.max(MIN_RESIZE_PX, Math.min(MAX_RESIZE_PX, Math.round(value)))
-}
-
-export interface ResizePreviewStageProps {
-  theme: WorkspaceTheme
-  locale: WorkspaceLocale
-  outputs: readonly WorkspaceBlobOutput[]
-  selectedIndex: number
-  hasSourceImages: boolean
-  busy?: boolean
-  decodingLabel?: string | null
-  onSelectIndex: (index: number) => void
-  onDownloadAt: (index: number) => void
-  onRemoveAt: (index: number) => void
-  onClearAll: () => void
-  onLoadDemo: () => void
-  onFiles: (files: File[]) => void
-  onAnnotateCurrent?: () => void
-}
-
-export function ResizePreviewStage({
-  theme,
-  locale,
-  outputs,
-  selectedIndex,
-  hasSourceImages,
-  busy = false,
-  decodingLabel = null,
-  onSelectIndex,
-  onDownloadAt,
-  onRemoveAt,
-  onClearAll,
-  onLoadDemo,
-  onFiles,
-  onAnnotateCurrent,
-}: ResizePreviewStageProps) {
-  const s = getWorkspaceStrings(locale)
-  const tokens = getWorkspaceThemeTokens(theme)
-  const safeIndex = clampBatchIndex(selectedIndex, outputs.length)
-  const current = outputs[safeIndex] ?? null
-
-  return (
-    <div className={`rounded-2xl border p-4 ${tokens.stage}`}>
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className={`text-xs font-semibold uppercase tracking-wider ${tokens.textMuted}`}>
-            {s.common.preview}
-          </span>
-          {current && (
-            <span
-              data-testid="resize-preview-meta"
-              className={`rounded-md border px-2 py-0.5 text-[11px] font-medium tabular-nums ${tokens.card} ${tokens.textSubtle}`}
-            >
-              {outputs.length > 1 ? `${safeIndex + 1}/${outputs.length} · ` : ''}
-              {current.width} × {current.height} · {formatBytes(current.sizeBytes)}
-            </span>
-          )}
-          {outputs.length > 1 && (
-            <div className="inline-flex items-center gap-1">
-              <button
-                type="button"
-                data-testid="resize-prev-btn"
-                aria-label={s.common.previousImage}
-                onClick={() => onSelectIndex(stepBatchIndex(safeIndex, -1, outputs.length))}
-                className={`inline-flex h-8 w-8 items-center justify-center rounded-md border text-sm font-bold transition-colors ${tokens.focusRing} ${tokens.pillIdle}`}
-              >
-                ‹
-              </button>
-              <button
-                type="button"
-                data-testid="resize-next-btn"
-                aria-label={s.common.nextImage}
-                onClick={() => onSelectIndex(stepBatchIndex(safeIndex, 1, outputs.length))}
-                className={`inline-flex h-8 w-8 items-center justify-center rounded-md border text-sm font-bold transition-colors ${tokens.focusRing} ${tokens.pillIdle}`}
-              >
-                ›
-              </button>
-            </div>
-          )}
-        </div>
-
-        <div className="flex items-center gap-2">
-          {hasSourceImages && onAnnotateCurrent && (
-            <button
-              type="button"
-              data-testid="resize-annotate-btn"
-              onClick={onAnnotateCurrent}
-              className={`inline-flex min-h-8 items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold transition-colors ${tokens.focusRing} ${tokens.buttonSecondary}`}
-            >
-              <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
-                <path d="M11 2.8a1.5 1.5 0 0 1 2.1 2.1l-6.2 6.2-2.7.7.7-2.7L11 2.8Z" strokeLinejoin="round" />
-              </svg>
-              <span>{s.annotate.inlineButton}</span>
-            </button>
-          )}
-          <button
-            type="button"
-            onClick={onLoadDemo}
-            className={`min-h-8 rounded-lg px-2.5 py-1 text-xs font-semibold transition-colors ${tokens.focusRing} ${tokens.buttonSecondary}`}
-          >
-            {s.common.tryDemo}
-          </button>
-          {hasSourceImages && (
-            <button
-              type="button"
-              onClick={onClearAll}
-              className={`min-h-8 rounded-lg px-2.5 py-1 text-xs font-medium ${tokens.focusRing} ${tokens.textMuted} hover:text-danger`}
-            >
-              {s.common.clearAll}
-            </button>
-          )}
-        </div>
-      </div>
-
-      <div
-        aria-busy={busy}
-        className={`relative flex min-h-[240px] flex-col items-center justify-center overflow-hidden rounded-xl border p-4 ${tokens.cardMuted}`}
-      >
-        {busy && <PreviewBusyOverlay theme={theme} label={s.common.processing} />}
-        {current ? (
-          <>
-            <img
-              data-testid="resize-preview-image"
-              src={current.dataUrl}
-              alt={current.filename}
-              className="max-h-[300px] max-w-full rounded-lg object-contain shadow-sm"
-            />
-            <p className={`mt-2 max-w-full truncate text-[11px] font-medium ${tokens.textSubtle}`}>
-              {current.filename}
-            </p>
-          </>
-        ) : (
-          <p className={`text-xs ${tokens.textSubtle}`}>{s.common.emptyPreview}</p>
-        )}
-      </div>
-
-      {outputs.length > 0 && (
-        <div className="mt-3" data-testid="resize-thumbnail-strip" aria-label={s.resize.batchStripLabel}>
-          <div className="mb-1.5 flex items-center justify-between text-xs">
-            <span className={`font-semibold ${tokens.textMuted}`}>
-              {outputs.length} {s.resize.batchReady}
-            </span>
-          </div>
-          <ul className="flex gap-2 overflow-x-auto pb-1">
-            {outputs.map((item, idx) => {
-              const selected = idx === safeIndex
-              return (
-                <li
-                  key={`${item.filename}-${idx}`}
-                  data-testid={`resize-thumb-${idx}`}
-                  className={`flex w-[148px] shrink-0 flex-col rounded-xl border p-1.5 transition-[border-color,box-shadow] ${
-                    selected ? `${tokens.accentRing} ${tokens.card}` : tokens.card
-                  }`}
-                >
-                  <button
-                    type="button"
-                    data-testid={`resize-thumb-select-${idx}`}
-                    aria-pressed={selected}
-                    onClick={() => onSelectIndex(idx)}
-                    className={`group flex flex-col rounded-lg text-left ${tokens.focusRing}`}
-                  >
-                    <div className="relative overflow-hidden rounded-lg bg-black/5">
-                      <img src={item.dataUrl} alt={item.filename} className="h-16 w-full object-cover" />
-                      <span className="absolute left-1 top-1 rounded bg-zinc-900/80 px-1.5 py-0.5 text-[10px] font-bold tabular-nums text-white">
-                        #{idx + 1}
-                      </span>
-                    </div>
-                    <span className={`mt-1.5 truncate text-[11px] font-semibold ${tokens.text}`}>{item.filename}</span>
-                    <span className={`text-[10px] tabular-nums ${tokens.textSubtle}`}>
-                      {item.width}×{item.height}
-                    </span>
-                  </button>
-                  <div className="mt-1.5 flex items-center justify-end gap-1 border-t pt-1.5 border-current/10">
-                    <button
-                      type="button"
-                      data-testid={`resize-thumb-download-${idx}`}
-                      title={s.common.downloadSingle}
-                      aria-label={`${s.common.downloadSingle}: ${item.filename}`}
-                      onClick={() => onDownloadAt(idx)}
-                      className={`inline-flex h-7 min-w-7 items-center justify-center rounded-md border px-2 text-xs font-semibold ${tokens.focusRing} ${tokens.pillIdle}`}
-                    >
-                      ↓
-                    </button>
-                    <button
-                      type="button"
-                      data-testid={`resize-thumb-remove-${idx}`}
-                      title={s.common.remove}
-                      aria-label={`${s.common.remove}: ${item.filename}`}
-                      onClick={() => onRemoveAt(idx)}
-                      className={`inline-flex h-7 min-w-7 items-center justify-center rounded-md border px-2 text-xs font-semibold ${tokens.focusRing} ${tokens.dangerGhost}`}
-                    >
-                      ×
-                    </button>
-                  </div>
-                </li>
-              )
-            })}
-          </ul>
-        </div>
-      )}
-
-      <div className="mt-3">
-        <DropZone
-          theme={theme}
-          compact
-          multiple
-          title={s.common.dropMultipleTitle}
-          hint={s.common.dropHint}
-          buttonLabel={s.common.chooseFiles}
-          invalidFileMessage={s.common.invalidFileError}
-          decodingLabel={decodingLabel}
-          onFiles={onFiles}
-        />
-      </div>
-    </div>
-  )
 }
 
 export function ResizeQuickTool({
@@ -286,6 +73,13 @@ export function ResizeQuickTool({
   const tokens = getWorkspaceThemeTokens(theme)
   const widthInputId = useId()
   const heightInputId = useId()
+
+  const hasPresetWidth =
+    typeof preset.resizeWidth === 'number' && Number.isFinite(preset.resizeWidth) && preset.resizeWidth > 0
+  const hasPresetHeight =
+    typeof preset.resizeHeight === 'number' && Number.isFinite(preset.resizeHeight) && preset.resizeHeight > 0
+  const initialWidthPx = hasPresetWidth ? clampResizePx(preset.resizeWidth!, 1200) : 1200
+  const initialHeightPx = hasPresetHeight ? clampResizePx(preset.resizeHeight!, 1200) : 1200
 
   const padSwatches = useMemo(
     () => [
@@ -304,15 +98,17 @@ export function ResizeQuickTool({
   const [resizeBy, setResizeBy] = useState<'pixels' | 'scale'>('pixels')
   const [scalePercent, setScalePercent] = useState<number>(50)
   const [aspectRatio, setAspectRatio] = useState<WorkspaceAspectPreset>('1:1')
-  const [widthPx, setWidthPx] = useState<number>(1200)
-  const [heightPx, setHeightPx] = useState<number>(1200)
-  const [widthDraft, setWidthDraft] = useState<string>('1200')
-  const [heightDraft, setHeightDraft] = useState<string>('1200')
+  const [widthPx, setWidthPx] = useState<number>(initialWidthPx)
+  const [heightPx, setHeightPx] = useState<number>(initialHeightPx)
+  const [widthDraft, setWidthDraft] = useState<string>(String(initialWidthPx))
+  const [heightDraft, setHeightDraft] = useState<string>(String(initialHeightPx))
   const [lockAspect, setLockAspect] = useState<boolean>(true)
   const [borderPx, setBorderPx] = useState<number>(48)
   const [borderRadius, setBorderRadius] = useState<number>(16)
   const [background, setBackground] = useState<string>('#ffffff')
   const [shadow, setShadow] = useState<boolean>(true)
+  // Default false even when preset.enableSolidBgRemoval is true so already-transparent PNGs stay untouched.
+  const [removeSolidBackdrop, setRemoveSolidBackdrop] = useState<boolean>(false)
   const [outputs, setOutputs] = useState<WorkspaceBlobOutput[]>([])
   const [heicDecoding, setHeicDecoding] = useState(false)
   const [processing, setProcessing] = useState(false)
@@ -333,8 +129,12 @@ export function ResizeQuickTool({
       borderRadius,
       background,
       shadow,
+      removeSolidBackdrop,
     }),
-    [mode, resizeBy, scalePercent, aspectRatio, widthPx, heightPx, lockAspect, borderPx, borderRadius, background, shadow],
+    [
+      mode, resizeBy, scalePercent, aspectRatio, widthPx, heightPx,
+      lockAspect, borderPx, borderRadius, background, shadow, removeSolidBackdrop,
+    ],
   )
 
   const handleRestoreDraft = useCallback((draft: WorkspaceToolDraft<ResizeDraftSettings>) => {
@@ -343,29 +143,26 @@ export function ResizeQuickTool({
       setImages(restored)
       setSelectedIndex(0)
     }
-    const cfg = draft.settings
-    if (cfg.mode === 'resize' || cfg.mode === 'crop' || cfg.mode === 'pad') setMode(cfg.mode)
-    if (cfg.resizeBy === 'pixels' || cfg.resizeBy === 'scale') setResizeBy(cfg.resizeBy)
-    if (typeof cfg.scalePercent === 'number' && Number.isFinite(cfg.scalePercent)) {
-      setScalePercent(Math.max(10, Math.min(200, Math.round(cfg.scalePercent))))
+    const patch = mergeResizeDraftWithPreset(draft.settings, preset)
+    if (patch.mode !== undefined) setMode(patch.mode)
+    if (patch.resizeBy !== undefined) setResizeBy(patch.resizeBy)
+    if (patch.scalePercent !== undefined) setScalePercent(patch.scalePercent)
+    if (patch.aspectRatio !== undefined) setAspectRatio(patch.aspectRatio)
+    if (patch.widthPx !== undefined) {
+      setWidthPx(patch.widthPx)
+      setWidthDraft(String(patch.widthPx))
     }
-    if (VALID_ASPECTS.has(cfg.aspectRatio)) setAspectRatio(cfg.aspectRatio)
-    if (typeof cfg.widthPx === 'number' && Number.isFinite(cfg.widthPx)) {
-      const w = clampResizePx(cfg.widthPx, 1200)
-      setWidthPx(w)
-      setWidthDraft(String(w))
+    if (patch.heightPx !== undefined) {
+      setHeightPx(patch.heightPx)
+      setHeightDraft(String(patch.heightPx))
     }
-    if (typeof cfg.heightPx === 'number' && Number.isFinite(cfg.heightPx)) {
-      const h = clampResizePx(cfg.heightPx, 1200)
-      setHeightPx(h)
-      setHeightDraft(String(h))
-    }
-    if (typeof cfg.lockAspect === 'boolean') setLockAspect(cfg.lockAspect)
-    if (typeof cfg.borderPx === 'number' && Number.isFinite(cfg.borderPx)) setBorderPx(cfg.borderPx)
-    if (typeof cfg.borderRadius === 'number' && Number.isFinite(cfg.borderRadius)) setBorderRadius(cfg.borderRadius)
-    if (typeof cfg.background === 'string' && cfg.background) setBackground(cfg.background)
-    if (typeof cfg.shadow === 'boolean') setShadow(cfg.shadow)
-  }, [])
+    if (patch.lockAspect !== undefined) setLockAspect(patch.lockAspect)
+    if (patch.borderPx !== undefined) setBorderPx(patch.borderPx)
+    if (patch.borderRadius !== undefined) setBorderRadius(patch.borderRadius)
+    if (patch.background !== undefined) setBackground(patch.background)
+    if (patch.shadow !== undefined) setShadow(patch.shadow)
+    if (patch.removeSolidBackdrop !== undefined) setRemoveSolidBackdrop(patch.removeSolidBackdrop)
+  }, [preset])
 
   const { hasDraft, clearDraft } = useToolDraft<ResizeDraftSettings>({
     toolId: 'resize',
@@ -390,6 +187,29 @@ export function ResizeQuickTool({
   const isBusy = processing || hasPendingParams
   const hasImages = images.length > 0
 
+  const applyInitialDimensionsFromImage = useCallback((imgWidth: number, imgHeight: number) => {
+    // Preserve explicit route preset dimensions (e.g. 128x128 for /discord-emoji-resizer/).
+    if (hasPresetWidth && hasPresetHeight) return
+    if (!hasPresetWidth && !hasPresetHeight) {
+      setWidthPx(imgWidth)
+      setHeightPx(imgHeight)
+      setWidthDraft(String(imgWidth))
+      setHeightDraft(String(imgHeight))
+      return
+    }
+    if (hasPresetWidth && !hasPresetHeight && imgWidth > 0) {
+      const nextH = clampResizePx((imgHeight / imgWidth) * initialWidthPx, initialHeightPx)
+      setHeightPx(nextH)
+      setHeightDraft(String(nextH))
+      return
+    }
+    if (!hasPresetWidth && hasPresetHeight && imgHeight > 0) {
+      const nextW = clampResizePx((imgWidth / imgHeight) * initialHeightPx, initialWidthPx)
+      setWidthPx(nextW)
+      setWidthDraft(String(nextW))
+    }
+  }, [hasPresetWidth, hasPresetHeight, initialWidthPx, initialHeightPx])
+
   const handleFiles = useCallback(async (files: File[]) => {
     setError(null)
     if (files.some((f) => isHeicFile(f))) setHeicDecoding(true)
@@ -405,10 +225,7 @@ export function ResizeQuickTool({
       )
       setImages((prev) => [...prev, ...loaded])
       if (!hasImages && loaded[0]) {
-        setWidthPx(loaded[0].width)
-        setHeightPx(loaded[0].height)
-        setWidthDraft(String(loaded[0].width))
-        setHeightDraft(String(loaded[0].height))
+        applyInitialDimensionsFromImage(loaded[0].width, loaded[0].height)
         setSelectedIndex(0)
       }
     } catch {
@@ -416,17 +233,14 @@ export function ResizeQuickTool({
     } finally {
       setHeicDecoding(false)
     }
-  }, [hasImages, s.common.decodeError])
+  }, [applyInitialDimensionsFromImage, hasImages, s.common.decodeError])
 
   const handleLoadDemo = () => {
     setError(null)
     const demo = createDemoImageInput('photo-2', 'social-photo.svg')
     setImages([demo])
     setSelectedIndex(0)
-    setWidthPx(demo.width)
-    setHeightPx(demo.height)
-    setWidthDraft(String(demo.width))
-    setHeightDraft(String(demo.height))
+    applyInitialDimensionsFromImage(demo.width, demo.height)
   }
 
   const activeSource = images[clampBatchIndex(selectedIndex, images.length)] ?? images[0]
@@ -511,6 +325,7 @@ export function ResizeQuickTool({
           shadow,
           format: 'image/png',
           quality: 0.94,
+          removeSolidBackdrop: mode !== 'pad' ? removeSolidBackdrop : false,
         })
         if (!cancelled) setOutputs(transformed)
       } catch (err) {
@@ -526,12 +341,27 @@ export function ResizeQuickTool({
   }, [
     images, mode, resizeBy, debouncedScalePercent, debouncedWidthPx, debouncedHeightPx,
     lockAspect, aspectRatio, debouncedBorderPx, background, debouncedBorderRadius, shadow,
-    engines, s.resize.transformError,
+    removeSolidBackdrop, engines, s.resize.transformError,
   ])
 
   const activeOutputs = images.length > 0 ? outputs : []
   const safeIndex = clampBatchIndex(selectedIndex, activeOutputs.length)
   const current = activeOutputs[safeIndex] ?? null
+
+  const discordCompliance =
+    preset.complianceProfile === 'discord-emoji'
+      ? buildDiscordEmojiComplianceBadges({
+          locale,
+          mode,
+          resizeBy,
+          widthPx,
+          heightPx,
+          background,
+          currentOutput: current,
+        })
+      : null
+
+  const showSolidBgToggle = Boolean(preset.enableSolidBgRemoval) || mode !== 'pad'
 
   const getCopyTarget = useCallback(
     async () => (current ? { blob: current.blob, previewDataUrl: current.dataUrl } : null),
@@ -582,6 +412,17 @@ export function ResizeQuickTool({
           hasSourceImages={images.length > 0}
           busy={isBusy}
           decodingLabel={heicDecoding ? s.common.heicDecoding : null}
+          complianceBar={
+            discordCompliance ? (
+              <ComplianceBadgeBar
+                profile="discord-emoji"
+                title={discordCompliance.title}
+                badges={discordCompliance.badges}
+                locale={locale}
+                theme={theme}
+              />
+            ) : undefined
+          }
           onSelectIndex={setSelectedIndex}
           onDownloadAt={handleDownloadAt}
           onRemoveAt={handleRemoveAt}
@@ -659,6 +500,7 @@ export function ResizeQuickTool({
                       <input
                         id={widthInputId}
                         type="number"
+                        data-testid="resize-width-input"
                         min={MIN_RESIZE_PX}
                         max={MAX_RESIZE_PX}
                         value={widthDraft}
@@ -674,6 +516,7 @@ export function ResizeQuickTool({
                       <input
                         id={heightInputId}
                         type="number"
+                        data-testid="resize-height-input"
                         min={MIN_RESIZE_PX}
                         max={MAX_RESIZE_PX}
                         value={heightDraft}
@@ -711,6 +554,30 @@ export function ResizeQuickTool({
               ]}
               onChange={setAspectRatio}
             />
+          )}
+
+          {showSolidBgToggle && (
+            <div
+              className={`rounded-xl border p-3 ${
+                preset.enableSolidBgRemoval ? `${tokens.cardMuted} border-accent/30` : tokens.cardMuted
+              }`}
+            >
+              <label className={`flex cursor-pointer items-start gap-2.5 text-xs font-semibold ${tokens.text}`}>
+                <input
+                  type="checkbox"
+                  data-testid="resize-remove-solid-bg-toggle"
+                  checked={removeSolidBackdrop}
+                  onChange={(e) => setRemoveSolidBackdrop(e.target.checked)}
+                  className={`mt-0.5 h-4 w-4 shrink-0 accent-accent ${tokens.focusRing}`}
+                />
+                <span className="flex flex-col gap-0.5">
+                  <span>{s.resize.removeSolidBackdropLabel}</span>
+                  <span className={`text-[11px] font-normal ${tokens.textSubtle}`}>
+                    {s.resize.removeSolidBackdropHint}
+                  </span>
+                </span>
+              </label>
+            </div>
           )}
 
           {mode === 'pad' && (
