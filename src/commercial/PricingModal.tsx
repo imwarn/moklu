@@ -119,7 +119,7 @@ export function PricingModal({
       <div data-theme={theme} className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <section
           aria-label={copy.freePlanName}
-          className="flex flex-col justify-between rounded-xl border border-border bg-surface p-5"
+          className="flex flex-col justify-between rounded-2xl border border-border bg-surface p-5"
         >
           <div>
             <div className="flex items-baseline justify-between gap-2">
@@ -170,7 +170,7 @@ export function PricingModal({
 
         <section
           aria-label={copy.proPlanName}
-          className="flex flex-col justify-between rounded-xl border border-accent/40 bg-panel p-5"
+          className="flex flex-col justify-between rounded-2xl border border-accent/40 bg-panel p-5"
         >
           <div>
             <div className="flex items-center justify-between gap-2">

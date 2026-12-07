@@ -52,8 +52,8 @@ export function SeoLandingSections({
     ? 'border-accent/30 bg-gradient-to-br from-accent/15 via-panel to-panel text-zinc-100'
     : 'border-accent/25 bg-gradient-to-br from-accent-soft/80 via-panel to-panel text-zinc-900 shadow-[0_1px_2px_rgba(24,24,27,0.04)]'
   const interactivePillCls = isDark
-    ? 'border-border bg-surface text-zinc-200 hover:border-accent/50 hover:bg-zinc-900 hover:text-white'
-    : 'border-border bg-surface text-zinc-800 hover:border-accent/50 hover:bg-accent-soft/40 hover:text-zinc-950'
+    ? 'border-border bg-panel text-zinc-200 hover:border-accent/50 hover:bg-zinc-900 hover:text-white'
+    : 'border-border bg-panel text-zinc-800 hover:border-accent/50 hover:bg-accent-soft/40 hover:text-zinc-950'
 
   const toolGroups = NAV_TOOL_ORDER.map((toolId) => ({
     toolId,
@@ -144,7 +144,7 @@ export function SeoLandingSections({
             {ui.privacyProofPoints.map((point) => (
               <li
                 key={point}
-                className={`flex items-center gap-2.5 rounded-xl border border-border bg-surface px-3.5 py-2 text-xs font-medium sm:text-sm ${
+                className={`flex items-center gap-2.5 rounded-lg border border-border bg-surface px-3.5 py-2 text-xs font-medium sm:text-sm ${
                   isDark ? 'text-zinc-200' : 'text-zinc-800'
                 }`}
               >
@@ -236,7 +236,7 @@ export function SeoLandingSections({
         </section>
       )}
 
-      {/* 1.5. Quick Facts & Capability Boundaries (2-col/3-col spec cards + boundary callout; 1-col < 768px) */}
+      {/* 1.5. Quick Facts & Capability Boundaries (architectural hairline grid + boundary callout; 1-col < 768px) */}
       <section aria-labelledby="seo-quick-facts-heading" className={`${deferredSectionCls} space-y-6`}>
         <div className="max-w-2xl space-y-1.5">
           <h2 id="seo-quick-facts-heading" className={`text-2xl font-bold tracking-tight ${headingCls}`}>
@@ -245,11 +245,11 @@ export function SeoLandingSections({
           <p className={`text-sm sm:text-base ${mutedCls}`}>{quickFacts.subheading}</p>
         </div>
 
-        <dl className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+        <dl className="grid grid-cols-1 gap-x-8 gap-y-5 md:grid-cols-2 lg:grid-cols-3">
           {quickFacts.facts.map((item) => (
             <div
               key={item.label}
-              className={`rounded-xl border p-4 ${cardCls}`}
+              className="border-t border-border pt-3.5"
             >
               <dt className={`text-xs font-semibold ${mutedCls}`}>{item.label}</dt>
               <dd className={`mt-1 text-sm font-medium leading-relaxed ${headingCls}`}>
@@ -259,7 +259,7 @@ export function SeoLandingSections({
           ))}
         </dl>
 
-        <div className={`rounded-xl border p-5 ${recessedCardCls}`}>
+        <div className={`rounded-2xl border p-5 ${recessedCardCls}`}>
           <h3 className={`text-sm font-semibold ${headingCls}`}>
             {quickFacts.boundariesHeading}
           </h3>
@@ -337,13 +337,30 @@ export function SeoLandingSections({
               return (
                 <article
                   key={item.title}
-                  className={`flex flex-col justify-between gap-6 rounded-2xl border p-6 sm:p-8 md:col-span-7 md:row-span-2 ${spotlightCardCls}`}
+                  className={`relative flex flex-col justify-between gap-8 overflow-hidden rounded-2xl border p-6 sm:p-8 md:col-span-7 md:row-span-2 ${spotlightCardCls}`}
                 >
-                  <div className="flex items-center gap-3">
-                    <span className="font-mono text-xs font-semibold text-accent-text">01</span>
-                    <span aria-hidden="true" className="h-0.5 w-10 rounded-full bg-accent" />
+                  <div
+                    aria-hidden="true"
+                    className={`moklu-dot-grid pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_at_top_right,black_0%,transparent_72%)] ${
+                      isDark ? 'text-zinc-500/20' : 'text-zinc-400/35'
+                    }`}
+                  />
+                  <div aria-hidden="true" className="relative flex items-center justify-between gap-4">
+                    <div className="flex items-center gap-2">
+                      <span className="h-1 w-10 rounded-full bg-accent" />
+                      <span className="h-1 w-2 rounded-full bg-accent/40" />
+                    </div>
+                    <div
+                      className={`relative h-12 w-20 shrink-0 rounded-lg border ${
+                        isDark ? 'border-border bg-surface/70' : 'border-border bg-surface/85'
+                      }`}
+                    >
+                      <div className="absolute -right-1.5 -top-1.5 h-8 w-12 rounded-lg border border-accent/50 bg-accent-soft/90 shadow-xs">
+                        <span className="mx-auto mt-1.5 block h-1 w-4 rounded-full bg-accent" />
+                      </div>
+                    </div>
                   </div>
-                  <div>
+                  <div className="relative">
                     <h3 className={`text-lg font-semibold tracking-tight sm:text-xl ${headingCls}`}>
                       {item.title}
                     </h3>
@@ -359,9 +376,14 @@ export function SeoLandingSections({
             return (
               <article
                 key={item.title}
-                className={`flex flex-col justify-between gap-3 rounded-2xl border p-6 md:col-span-5 ${tileTone}`}
+                className={`flex flex-col justify-between gap-4 rounded-2xl border p-6 md:col-span-5 ${tileTone}`}
               >
-                <span className="font-mono text-xs font-medium text-muted">0{index + 1}</span>
+                <span
+                  aria-hidden="true"
+                  className={`h-0.5 w-6 rounded-full ${
+                    index === 1 ? 'bg-accent/60' : isDark ? 'bg-zinc-600' : 'bg-zinc-300'
+                  }`}
+                />
                 <div>
                   <h3 className={`text-base font-semibold ${headingCls}`}>{item.title}</h3>
                   <p className={`mt-1.5 text-sm leading-relaxed ${mutedCls}`}>{item.description}</p>
@@ -393,7 +415,7 @@ export function SeoLandingSections({
           <a
             href={studioHref}
             onClick={(event) => handleSpaLinkClick(event, studioHref, onNavigate)}
-            className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-xl bg-accent-strong px-5 py-2.5 text-sm font-semibold text-accent-fg shadow-[0_1px_2px_rgba(24,24,27,0.1)] transition-[filter,transform] hover:brightness-95 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-lg bg-accent-strong px-5 py-2.5 text-sm font-semibold text-accent-fg shadow-[0_1px_2px_rgba(24,24,27,0.1)] transition-[filter,transform] hover:brightness-95 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           >
             <span>{ui.studioBannerAction}</span>
             <span aria-hidden="true">↗</span>
@@ -402,14 +424,14 @@ export function SeoLandingSections({
             <button
               type="button"
               onClick={onOpenProModal}
-              className={`inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-xl border px-4 py-2.5 text-sm font-semibold transition-colors active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+              className={`inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-lg border px-4 py-2.5 text-sm font-semibold transition-colors active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
                 isPro
                   ? isDark
                     ? 'border-success/40 bg-success/12 text-success hover:bg-success/20'
                     : 'border-success/35 bg-panel text-success hover:bg-success/[0.06]'
                   : isDark
-                    ? 'border-warning/40 bg-warning/12 text-warning hover:bg-warning/20'
-                    : 'border-warning/40 bg-panel text-warning hover:bg-warning/[0.06]'
+                    ? 'border-border bg-white/[0.04] text-zinc-200 hover:border-accent/40 hover:text-white'
+                    : 'border-border bg-panel text-zinc-800 hover:border-accent/40 hover:text-zinc-950'
               }`}
             >
               <svg
@@ -486,11 +508,11 @@ export function SeoLandingSections({
           <p className={`text-sm sm:text-base ${mutedCls}`}>{ui.directorySubheading}</p>
         </div>
 
-        <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-x-8 gap-y-6 md:grid-cols-2">
           {toolGroups.map((group) => (
             <div
               key={group.toolId}
-              className={`rounded-2xl border p-5 ${cardCls}`}
+              className="border-t border-border pt-4"
             >
               <h3 className={`text-sm font-semibold ${headingCls}`}>{group.label}</h3>
               <div className="mt-3 flex flex-wrap gap-2">
@@ -504,7 +526,7 @@ export function SeoLandingSections({
                       href={href}
                       aria-current={isCurrent ? 'page' : undefined}
                       onClick={(event) => handleSpaLinkClick(event, href, onNavigate)}
-                      className={`inline-flex items-center rounded-xl border px-3 py-1.5 text-xs font-medium transition-colors sm:text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+                      className={`inline-flex items-center rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors sm:text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
                         isCurrent
                           ? 'border-accent/50 bg-accent-soft text-accent-text'
                           : interactivePillCls

@@ -60,14 +60,14 @@ export function NotFoundContent({
           <a
             href={homeHref}
             onClick={(event) => handleSpaLinkClick(event, homeHref, onNavigate)}
-            className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl bg-accent-strong px-4 py-2.5 text-sm font-semibold text-accent-fg transition-[filter,transform] hover:brightness-95 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg bg-accent-strong px-4 py-2.5 text-sm font-semibold text-accent-fg transition-[filter,transform] hover:brightness-95 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           >
             {copy.homeCta}
           </a>
           <a
             href={studioHref}
             onClick={(event) => handleSpaLinkClick(event, studioHref, onNavigate)}
-            className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl border border-border px-4 py-2.5 text-sm font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+            className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-border px-4 py-2.5 text-sm font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
               isDark
                 ? 'bg-surface text-zinc-200 hover:bg-zinc-900 hover:text-white'
                 : 'bg-surface text-zinc-800 hover:bg-zinc-100 hover:text-zinc-950'
@@ -96,7 +96,7 @@ export function NotFoundContent({
                 key={toolId}
                 href={href}
                 onClick={(event) => handleSpaLinkClick(event, href, onNavigate)}
-                className={`group flex flex-col justify-between gap-2 rounded-xl border border-border bg-panel p-4 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+                className={`group flex flex-col justify-between gap-2 rounded-2xl border border-border bg-panel p-4 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
                   isDark
                     ? 'hover:border-accent/40 hover:bg-white/[0.03]'
                     : 'hover:border-accent/40 hover:bg-zinc-100/60'

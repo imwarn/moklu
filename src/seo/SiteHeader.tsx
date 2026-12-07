@@ -85,8 +85,8 @@ export function SiteHeader({
       ? 'border-success/40 bg-success/12 text-success'
       : 'border-success/35 bg-panel text-success'
     : isDark
-      ? 'border-warning/35 bg-warning/12 text-warning hover:bg-warning/20'
-      : 'border-warning/35 bg-panel text-warning hover:bg-warning/[0.06]'
+      ? 'border-border bg-white/[0.04] text-zinc-200 hover:border-accent/40 hover:text-white'
+      : 'border-border bg-panel text-zinc-800 hover:border-accent/40 hover:text-zinc-950'
 
   return (
     <header
@@ -191,7 +191,7 @@ export function SiteHeader({
               <div
                 role="menu"
                 aria-label={ui.languageLabel}
-                className={`absolute right-0 mt-2 w-40 overflow-hidden rounded-xl border border-border bg-panel p-1 ${
+                className={`absolute right-0 mt-2 w-40 overflow-hidden rounded-2xl border border-border bg-panel p-1.5 ${
                   isDark
                     ? 'text-zinc-100 shadow-[0_18px_40px_-16px_rgba(9,9,11,0.85)]'
                     : 'text-zinc-900 shadow-[0_18px_40px_-16px_rgba(24,24,27,0.16)]'

@@ -174,10 +174,10 @@ export function ToolLandingPage({ route, onNavigate }: ToolLandingPageProps) {
           />
         ) : (
           <>
-            {/* Compact Above-the-Fold Hero + Instant 6-Tool Workspace */}
-            <section className="mx-auto max-w-7xl px-3 pt-5 pb-8 sm:px-6 sm:pt-6 lg:px-8">
-              <div className="mb-5 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-                <div className="max-w-3xl space-y-1.5">
+            {/* Compact Above-the-Fold Hero + Instant 8-Tool Workspace */}
+            <section className="mx-auto max-w-7xl px-3 pt-4 pb-8 sm:px-6 sm:pt-5 lg:px-8">
+              <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+                <div className="max-w-3xl space-y-1">
                   <span
                     className="inline-flex items-center rounded-full border border-accent/30 bg-accent-soft px-2.5 py-0.5 text-[11px] font-semibold tracking-wide text-accent-text"
                   >
@@ -190,7 +190,7 @@ export function ToolLandingPage({ route, onNavigate }: ToolLandingPageProps) {
                   >
                     {copy.h1}
                   </h1>
-                  <p className="text-sm text-muted sm:text-base">
+                  <p className="text-sm leading-relaxed text-muted sm:text-base">
                     {copy.subtitle}
                   </p>
                 </div>

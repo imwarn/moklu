@@ -80,20 +80,14 @@ export function SiteFooter({ route, theme, onNavigate }: SiteFooterProps) {
             <p className="max-w-xs text-sm leading-relaxed text-muted">
               {ui.footerDescription}
             </p>
-            <p
-              className={`inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-medium ${
-                isDark
-                  ? 'border-success/30 bg-success/12 text-success'
-                  : 'border-success/30 bg-panel text-success'
-              }`}
-            >
+            <p className="inline-flex items-center gap-1.5 text-xs text-muted">
               <svg
                 aria-hidden="true"
                 viewBox="0 0 16 16"
                 fill="none"
                 stroke="currentColor"
-                strokeWidth="1.75"
-                className="h-3.5 w-3.5 shrink-0"
+                strokeWidth="1.6"
+                className="h-3.5 w-3.5 shrink-0 opacity-75"
               >
                 <path
                   strokeLinecap="round"

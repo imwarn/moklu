@@ -180,7 +180,7 @@ export function InfoPageContent({
             href="https://github.com/imwarn/moklu"
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl bg-accent-strong px-4 py-2.5 text-sm font-semibold text-accent-fg transition-[filter,transform] hover:brightness-95 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg bg-accent-strong px-4 py-2.5 text-sm font-semibold text-accent-fg transition-[filter,transform] hover:brightness-95 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           >
             <span>{doc.githubCtaLabel}</span>
             <span aria-hidden="true">↗</span>
@@ -188,7 +188,7 @@ export function InfoPageContent({
           <a
             href={homeHref}
             onClick={(event) => handleSpaLinkClick(event, homeHref, onNavigate)}
-            className={`inline-flex items-center whitespace-nowrap rounded-xl border border-border px-4 py-2.5 text-sm font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+            className={`inline-flex items-center whitespace-nowrap rounded-lg border border-border px-4 py-2.5 text-sm font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
               isDark
                 ? 'bg-surface text-zinc-200 hover:bg-zinc-900 hover:text-white'
                 : 'bg-surface text-zinc-800 hover:bg-zinc-100 hover:text-zinc-950'
