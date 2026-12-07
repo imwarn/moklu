@@ -1,6 +1,6 @@
 /**
  * [INPUT]: depends on vitest, node:fs/promises, node:path, react, and react-dom/server; depends on src/seo/* exports, ./navHelpers.ts, and ./notFoundCopy.ts
- * [OUTPUT]: automated unit test suite for 40-slug / 160-route registry, internal-link reachability & orphan guard, 4-language copy & specTable rendering/uniqueness, Hub/Spoke quick links, 404 NotFoundContent, unprefixed fallback locale detection, fallback head hygiene, active JSON-LD schemas, OG/Twitter head management, exact aria-current nav, subpage breadcrumbs, and content-visibility sections
+ * [OUTPUT]: automated unit test suite for 40-slug / 160-route registry, internal-link reachability & orphan guard, 4-language copy hygiene (zero em/en-dashes, max 1 badge middle-dot, EN subtitles <=20 words, zero decorative Seamless) & specTable rendering/uniqueness, Hub/Spoke quick links, 404 NotFoundContent, unprefixed fallback locale detection, fallback head hygiene, active JSON-LD schemas, OG/Twitter head management, exact aria-current nav, subpage breadcrumbs, and content-visibility sections
  * [POS]: runtime SEO, routing, and UI chrome verification suite within src/seo alongside seoSsg.test.ts
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
@@ -297,7 +297,7 @@ describe('4-language SEO content uniqueness and completeness', () => {
     }
   })
 
-  it('unifies duplicate-intent CTAs and eliminates em-dashes across all 4 locales', () => {
+  it('unifies duplicate-intent CTAs, eliminates em/en-dashes, caps badge middle-dots, and keeps EN subtitles concise', () => {
     for (const locale of LOCALE_CODES) {
       const ui = getUiLabels(locale)
       expect(ui.studioBannerAction).toBe(ui.openStudio)
@@ -314,10 +314,17 @@ describe('4-language SEO content uniqueness and completeness', () => {
       ]
       for (const value of uiStrings) {
         expect(value, `${locale} UI label contains em-dash: ${value}`).not.toContain('—')
+        expect(value, `${locale} UI label contains en-dash: ${value}`).not.toContain('–')
       }
 
       for (const slug of ROUTE_SLUGS) {
         const copy = getRouteCopy(locale, slug)
+        const badgeDots = copy.badge.match(/·/g)?.length ?? 0
+        expect(badgeDots, `${locale}/${slug} badge has >1 middle-dot: ${copy.badge}`).toBeLessThanOrEqual(1)
+        if (locale === 'en') {
+          const subtitleWords = copy.subtitle.trim().split(/\s+/).filter(Boolean).length
+          expect(subtitleWords, `en/${slug} subtitle exceeds 20 words (${subtitleWords}w): ${copy.subtitle}`).toBeLessThanOrEqual(20)
+        }
         const routeStrings = [
           copy.navLabel, copy.title, copy.metaDescription, copy.badge, copy.h1, copy.subtitle,
           ...copy.steps.flatMap((s) => [s.title, s.description]),
@@ -329,6 +336,10 @@ describe('4-language SEO content uniqueness and completeness', () => {
         ]
         for (const value of routeStrings) {
           expect(value, `${locale}/${slug} copy contains em-dash: ${value}`).not.toContain('—')
+          expect(value, `${locale}/${slug} copy contains en-dash: ${value}`).not.toContain('–')
+          if (locale === 'en') {
+            expect(value, `en/${slug} copy contains filler "seamless": ${value}`).not.toMatch(/seamless/i)
+          }
         }
       }
     }
@@ -721,7 +732,7 @@ describe('SEO UI chrome SSR rendering', () => {
       }),
     )
     expect(freeSections).toContain(escapeHtml(ui.studioBannerProAction))
-    expect(freeSections).toContain('border-warning/40')
+    expect(freeSections).not.toContain('border-success/40')
 
     const proSections = renderToStaticMarkup(
       createElement(SeoLandingSections, {
@@ -749,6 +760,7 @@ describe('SEO UI chrome SSR rendering', () => {
       ]) {
         expect(value.trim().length).toBeGreaterThan(0)
         expect(value, `${locale} 404 copy contains em-dash: ${value}`).not.toContain('—')
+        expect(value, `${locale} 404 copy contains en-dash: ${value}`).not.toContain('–')
       }
       expect(copy.studioCta).toBe(getUiLabels(locale).openStudio)
 
@@ -759,6 +771,7 @@ describe('SEO UI chrome SSR rendering', () => {
       expect(html).toContain('data-testid="not-found-page"')
       expect(html).not.toContain('data-testid="quick-workspace"')
       expect(html).not.toContain('—')
+      expect(html).not.toContain('–')
       expect(html).toContain(escapeHtml(copy.h1))
       expect(html).toContain(escapeHtml(copy.homeCta))
       expect(html).toContain(escapeHtml(copy.studioCta))

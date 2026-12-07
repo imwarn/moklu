@@ -16,7 +16,7 @@ export const KO_TOOL_ROUTES: Record<SecondaryToolSlug, RouteCopy> = {
     badge: '다중 페이지 A4 · 단일 페이지 PDF 1.4',
     h1: '여러 사진을 다중 페이지 A4 PDF 또는 단일 페이지 PDF로 저장',
     subtitle:
-      '인쇄 제출에 맞춘 모드 A(사진 1장당 A4 세로/가로 또는 원본 맞춤 1페이지)와 전체를 한 장에 담는 모드 B(단일 페이지 긴 PDF·그리드 PDF)를 100% 브라우저 로컬에서 선택해 내보내세요.',
+      '인쇄용 다중 페이지 A4 PDF와 단일 페이지 긴 PDF를 선택해 100% 브라우저 로컬에서 내보내세요.',
     steps: [
       {
         title: '사진을 추가하고 순서 정렬',
@@ -72,7 +72,7 @@ export const KO_TOOL_ROUTES: Record<SecondaryToolSlug, RouteCopy> = {
     badge: '끊김 없는 스와이프 캐러셀 분할',
     h1: 'SNS 심리스 캐러셀 파노라마 분할기',
     subtitle:
-      '가로로 긴 파노라마 사진이나 카드뉴스 전개도를 인스타그램(4:5), 샤오홍슈(3:4), 링크드인용 연속 스와이프 슬라이드로 픽셀 단위로 정확히 나누고 ZIP으로 한 번에 저장하세요.',
+      '파노라마나 카드뉴스를 인스타그램(4:5)·샤오홍슈(3:4) 연속 슬라이드로 정밀 분할하고 ZIP으로 저장하세요.',
     steps: [
       {
         title: '와이드 파노라마 또는 멀티 패널 이미지 드롭',
@@ -128,7 +128,7 @@ export const KO_TOOL_ROUTES: Record<SecondaryToolSlug, RouteCopy> = {
     badge: '3×3 구궁격 · 맞춤 행×열 분할',
     h1: '9분할 & 맞춤 그리드 이미지 분할기',
     subtitle:
-      '한 장의 포스터나 사진을 인스타그램 프로필용 3×3 9분할 또는 원하는 행×열 타일로 정밀하게 자르고, 실시간 절단선 확인 후 ZIP으로 한 번에 저장하세요.',
+      '포스터나 사진을 3×3 9분할 또는 원하는 행×열 타일로 자르고 실시간 절단선 확인 후 ZIP 저장하세요.',
     steps: [
       {
         title: '분할할 정사각형 또는 직사각형 이미지 추가',
@@ -184,7 +184,7 @@ export const KO_TOOL_ROUTES: Record<SecondaryToolSlug, RouteCopy> = {
     badge: '로컬 일괄 압축 · 실시간 용량 절감',
     h1: '브라우저 로컬 일괄 이미지 압축기',
     subtitle:
-      '서버에 올리지 않고 여러 장의 PNG, JPEG, WebP 이미지 용량을 최대 80%까지 줄이세요. 품질 슬라이더, 최대 너비 축소, 전후 KB 비교 및 ZIP 다운로드를 제공합니다.',
+      '여러 PNG, JPEG, WebP 이미지를 서버 업로드 없이 최대 80% 압축하고 전후 용량 비교 후 ZIP 저장하세요.',
     steps: [
       {
         title: '압축할 이미지를 한 장 또는 여러 장 드롭',
@@ -237,10 +237,10 @@ export const KO_TOOL_ROUTES: Record<SecondaryToolSlug, RouteCopy> = {
     title: '무료 로컬 이미지 포맷 일괄 변환 (PNG · JPEG · WebP) | Moklu',
     metaDescription:
       'WebP→PNG, PNG→JPEG, JPEG→WebP 변환을 브라우저에서 일괄 처리하고 올바른 확장자와 함께 ZIP 저장하세요. 서버 업로드 없음.',
-    badge: 'PNG · WebP · JPEG 일괄 변환',
+    badge: 'PNG / WebP / JPEG · 일괄 변환',
     h1: '일괄 이미지 포맷 변환기',
     subtitle:
-      '웹에서 받은 WebP를 범용 PNG로 되돌리거나 무거운 PNG를 가벼운 JPEG·WebP로 일괄 변환하세요. 파일 확장자 정리부터 ZIP 묶음 저장까지 100% 로컬에서 끝납니다.',
+      'WebP를 PNG로 되돌리거나 무거운 PNG를 JPEG·WebP로 일괄 변환해 100% 로컬에서 ZIP으로 저장하세요.',
     steps: [
       {
         title: '서로 다른 포맷의 원본 이미지 추가',
@@ -296,7 +296,7 @@ export const KO_TOOL_ROUTES: Record<SecondaryToolSlug, RouteCopy> = {
     badge: '투명 배경 유지 · 웹 성능 최적화',
     h1: 'PNG → WebP 로컬 일괄 변환기',
     subtitle:
-      '무거운 PNG 스크린샷과 투명 로고·아이콘을 알파 투명도 손실 없이 최신 WebP로 일괄 변환하세요. 실시간 KB 절감 확인과 원클릭 ZIP 저장을 지원합니다.',
+      '무거운 PNG 스크린샷과 투명 로고를 투명도 유지한 WebP로 일괄 변환하고 실시간 KB 절감을 확인하세요.',
     steps: [
       {
         title: '변환할 PNG 파일 드롭',
@@ -349,10 +349,10 @@ export const KO_TOOL_ROUTES: Record<SecondaryToolSlug, RouteCopy> = {
     title: '무료 로컬 이미지 일괄 리사이즈 (픽셀 · % 배율) | Moklu',
     metaDescription:
       '가로세로 비율을 고정한 채 정확한 픽셀 또는 % 배율로 이미지를 일괄 리사이즈하세요. 고품질 보간 및 ZIP 저장, 100% 브라우저 로컬 처리.',
-    badge: '정확한 픽셀 · % 배율 · 일괄',
+    badge: '픽셀 및 % 배율 · 일괄 조정',
     h1: '픽셀 & 배율 일괄 이미지 리사이저',
     subtitle:
-      '스크린샷, 프로필, 상품 사진을 정확한 픽셀 너비·높이 또는 % 배율로 일괄 조정하세요. 비율 잠금으로 왜곡을 막고 로컬에서 바로 ZIP으로 내려받을 수 있습니다.',
+      '스크린샷과 사진을 정확한 픽셀 또는 % 배율로 비율 잠금 유지하며 일괄 조정해 로컬로 저장하세요.',
     steps: [
       {
         title: '크기를 바꿀 이미지 불러오기',
@@ -408,7 +408,7 @@ export const KO_TOOL_ROUTES: Record<SecondaryToolSlug, RouteCopy> = {
     badge: 'SNS · 웹 황금 비율 자르기',
     h1: 'SNS & 웹 비율 정밀 이미지 자르기',
     subtitle:
-      '1:1 프로필, 4:5 인스타그램 카드, 16:9 유튜브 썸네일, 9:16 릴스 비율에 맞춰 사진과 캡처를 깔끔하게 자르세요. 서버 전송 없이 원본 픽셀 그대로 로컬 출력됩니다.',
+      '사진과 캡처를 1:1, 4:5, 16:9, 9:16 SNS 비율에 맞춰 서버 전송 없이 원본 픽셀 그대로 자르세요.',
     steps: [
       {
         title: '자를 사진이나 스크린샷 드롭',
@@ -464,7 +464,7 @@ export const KO_TOOL_ROUTES: Record<SecondaryToolSlug, RouteCopy> = {
     badge: '노크롭 흰 테두리 & 비율 패딩',
     h1: '사진 테두리 추가 & 크롭 없는 비율 여백 도구',
     subtitle:
-      '사진에 갤러리 액자 느낌의 흰 테두리나 다크 여백을 더하고, 가로 사진도 한 픽셀 잘림 없이 인스타그램 4:5와 1:1 피드에 깔끔하게 맞춰 로컬에서 저장하세요.',
+      '가로 사진도 잘림 없이 갤러리 흰 테두리나 다크 여백으로 4:5·1:1 피드에 맞춰 로컬 저장하세요.',
     steps: [
       {
         title: '원본 사진 불러오기',
@@ -517,10 +517,10 @@ export const KO_TOOL_ROUTES: Record<SecondaryToolSlug, RouteCopy> = {
     title: '오프라인 신분증 앞뒷면 A4 배치 & 도용 방지 워터마크 | Moklu',
     metaDescription:
       '주민등록증·운전면허증 앞뒷면을 실제 카드 크기(85.6×54mm)로 300 DPI A4 용지에 배치하고 용도 한정 워터마크를 삽입하세요. 100% 오프라인 브라우저 로컬 처리.',
-    badge: '100% 오프라인 · 300 DPI A4 · 도용 방지',
+    badge: '100% 오프라인 · 300 DPI A4 워터마크',
     h1: '신분증 앞뒷면 A4 사본 제작 & 도용 방지 워터마크',
     subtitle:
-      '신분증 앞면과 뒷면을 국제 표준 ID-1 실제 물리 크기(85.6mm × 54mm)로 300 DPI A4 인쇄 시트에 정렬하고 사선 보안 워터마크를 입히세요. 100% 오프라인 로컬 처리로 절대 업로드되지 않습니다.',
+      '신분증 앞뒷면을 국제 표준 ID-1 실물 크기로 300 DPI A4에 정렬하고 도용 방지 워터마크를 오프라인 적용하세요.',
     steps: [
       {
         title: '신분증 앞면·뒷면 사진 로컬 불러오기',

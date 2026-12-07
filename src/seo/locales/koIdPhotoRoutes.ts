@@ -16,7 +16,7 @@ export const KO_ID_PHOTO_ROUTES: Record<IdPhotoRouteSlug, RouteCopy> = {
     badge: '100% 로컬 AI · 3.5×4.5 & 3×4cm',
     h1: '무료 로컬 여권사진·증명사진 만들기',
     subtitle:
-      '집에서 찍은 정면 사진 한 장으로 여권·주민등록증(3.5×4.5cm), 반명함·이력서(3×4cm), 미국 비자(2×2인치) 규격 증명사진을 브라우저 내 MODNet FP16 누끼와 가이디드 필터로 즉시 완성하세요. 얼굴 사진은 절대 서버로 업로드되지 않습니다.',
+      '여권(3.5×4.5cm), 반명함(3×4cm), 미국 비자 증명사진을 브라우저 내 MODNet FP16으로 즉시 완성하세요. 업로드 제로.',
     specTable: {
       heading: '여권 · 반명함 · 해외 비자 공식 규격표 (300 DPI)',
       subheading:
@@ -97,10 +97,10 @@ export const KO_ID_PHOTO_ROUTES: Record<IdPhotoRouteSlug, RouteCopy> = {
     title: '증명사진 배경 바꾸기 (흰색·파란색·잔머리 경계 보정·100% 로컬) | Moklu',
     metaDescription:
       '증명사진과 일상 정면 사진의 배경을 순백색, 파란색, 빨간색, 그레이, 이력서용 은은한 그라데이션으로 브라우저 로컬에서 깔끔하게 교체. 잔머리 색번짐 보정 및 3색 트리오 ZIP 지원.',
-    badge: '흰색 · 파란색 · 빨강 · 잔머리 보정',
+    badge: '흰색, 파란색, 빨강 · 잔머리 보정',
     h1: '증명사진 배경 바꾸기 (잔머리 경계 보정 · 업로드 제로)',
     subtitle:
-      '집 벽지 앞에서 찍은 사진이나 기존 파란색·빨간색 증명사진의 배경을 여권용 순백색, 공공 블루, 빨강, 그레이, 이력서 그라데이션으로 브라우저 안에서 즉시 교체하고, 원클릭 3색 트리오 ZIP으로 저장하세요.',
+      '증명사진 배경을 순백색, 공공 블루, 빨강, 그레이로 로컬 교체하고 원클릭 3색 트리오 ZIP으로 저장하세요.',
     specTable: {
       heading: '증명사진 공식 배경 색상 코드 및 제출 기준',
       subheading:
@@ -175,10 +175,10 @@ export const KO_ID_PHOTO_ROUTES: Record<IdPhotoRouteSlug, RouteCopy> = {
     title: '무료 4x6 증명사진 인화 배열 만들기 (약 500원 출력 · 300 DPI JPEG/PNG/PDF) | Moklu',
     metaDescription:
       '사진관 15,000원-20,000원 대신 여권(35×45mm)·반명함(30×40mm)·미국 비자 2×2인치 6컷을 300 DPI 4×6인치(4R) 또는 A4 시트로 로컬 배열. JPEG/PNG/PDF 저장으로 약 500원에 출력하세요.',
-    badge: '300 DPI · 4×6 6컷 배열 · JPEG/PNG/PDF',
+    badge: '300 DPI 4×6 6컷 배열 · JPEG/PNG/PDF',
     h1: '무료 4×6(4R) · A4 증명사진 인화 배열 만들기',
     subtitle:
-      '사진관에서 15,000원-20,000원씩 낼 필요 없습니다. 여권사진(35×45mm), 반명함(30×40mm), 미국 비자 2×2인치 6컷을 300 DPI 4×6인치 인화지나 A4 PDF로 로컬 배열해 JPEG/PNG/PDF로 저장하고 약 500원에 출력하세요.',
+      '여권·반명함·미국 비자 6컷을 300 DPI 4×6 인화지나 A4 PDF로 로컬 배열해 JPEG/PNG/PDF로 저장하세요.',
     specTable: {
       heading: '4×6 인화 배열 규격 및 출력 비용 비교',
       subheading: '오프라인 사진관 인화 비용과 Moklu 로컬 300 DPI 4×6 인화지 출력 비교입니다.',

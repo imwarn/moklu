@@ -13,10 +13,10 @@ export const JA_LONG_TAIL_ROUTES: Record<LongTailRouteSlug, RouteCopy> = {
     title: '無料 米国ビザ DS-160 写真作成ツール (600x600px・240KB以下) | Moklu',
     metaDescription:
       '米国ビザ申請 DS-160 用のデジタル写真を 600×600px・純白背景（#FFFFFF）・240KB 以下の sRGB JPEG に自動調整。完全ブラウザ内ローカル処理で顔写真の送信ゼロ。',
-    badge: 'DS-160 公式規格 · 600×600px · 240KB以下',
+    badge: 'DS-160 公式規格 · 600×600px 240KB以下',
     h1: '無料 米国ビザ DS-160 写真作成ツール',
     subtitle:
-      '600×600px 正方形への自動トリミング、純白背景（#FFFFFF）への差し替え、240KB 以下の標準 JPEG 圧縮をブラウザ内だけで完結。顔写真がこの端末から外に出ることはありません。',
+      '600×600px 自動切り抜き・純白背景・240KB 以下 JPEG 圧縮をブラウザ内で完結。顔写真の外部送信ゼロ。',
     specTable: {
       heading: '米国ビザ（DS-160）公式デジタル写真規格',
       subheading: '米国国務省 CEAC オンライン申請ポータルの審査基準を自動プリセット。',
@@ -91,10 +91,10 @@ export const JA_LONG_TAIL_ROUTES: Record<LongTailRouteSlug, RouteCopy> = {
     title: '無料 米国グリーンカード DV抽選 写真作成ツール (600x600px・240KB以下) | Moklu',
     metaDescription:
       '米国永住権抽選（DV Lottery / グリーンカード）の公式規格 600×600px・白背景・240KB 以下 24-bit JPEG を数秒で作成。完全ローカル処理・送信ゼロ・無料。',
-    badge: 'DV プログラム · 600×600px · 240KB以下',
+    badge: 'DV プログラム · 600×600px 240KB以下',
     h1: '無料 米国グリーンカード DV 抽選写真ツール',
     subtitle:
-      'DV プログラム（グリーンカード抽選）の厳格な 600×600px・白背景・240KB 以下仕様へ正確に調整。完全ブラウザ内ローカル実行で高速かつ安心です。',
+      'DV プログラム公式の 600×600px・白背景・240KB 以下仕様へ正確に調整。完全ローカル実行で安心。',
     specTable: {
       heading: '米国グリーンカード（DV Lottery）公式写真規格',
       subheading: '応募失格を避けるための DV プログラム公式デジタル写真仕様。',
@@ -169,10 +169,10 @@ export const JA_LONG_TAIL_ROUTES: Record<LongTailRouteSlug, RouteCopy> = {
     title: '画像を 50KB 以下に圧縮（無料・履歴書/受験/行政フォーム向け・ローカル）| Moklu',
     metaDescription:
       'JPG・PNG・WebP 画像をブラウザ内で正確に 50KB 以下へ自動圧縮。履歴書写真・受験願書・行政申請フォーム・電子署名スキャンに最適、サーバー送信ゼロ・一括対応。',
-    badge: '50KB 以下へ正確圧縮 · 透かしなし · 一括対応',
+    badge: '50KB 以下へ正確圧縮 · 一括・透かしなし',
     h1: '画像を 50KB 以下に正確に圧縮',
     subtitle:
-      '履歴書の Web 応募、資格試験・大学受験フォーム、行政手続きの厳しい 50KB 上限を視認性を保ったままクリア。100% ブラウザ内ローカル実行です。',
+      '履歴書・試験・行政フォームの 50KB 上限を鮮明なままクリア。100% ブラウザ内ローカル実行。',
     specTable: {
       heading: '50KB 制限がよく求められる申請・業務シーン',
       subheading: '厳しい容量上限でも画質を粘り強く保てる推奨フォーマット一覧。',
@@ -246,10 +246,10 @@ export const JA_LONG_TAIL_ROUTES: Record<LongTailRouteSlug, RouteCopy> = {
     title: '画像を 100KB 以下に圧縮（無料・求人応募/ブログ LCP・送信ゼロ）| Moklu',
     metaDescription:
       'JPG・PNG・WebP 画像をブラウザ内で高速に 100KB 以下へ軽量化。求人エントリー・ブログ LCP 改善・メール署名・本人確認書類に最適、登録不要・透かしなし。',
-    badge: '100KB 以下 · サーバー送信ゼロ · 即時処理',
+    badge: '100KB 以下 · サーバー送信ゼロ',
     h1: '画像を 100KB 以下に軽量化',
     subtitle:
-      '求人エントリー写真、ブログ画像、メール署名、本人確認（KYC）スキャンをワンクリックで 100KB 以下へ。完全ローカル実行で高速かつプライバシーも万全です。',
+      '応募写真・ブログ画像・KYC スキャンをワンクリックで 100KB 以下へ。完全ローカルで高速処理。',
     specTable: {
       heading: '100KB 以下が選ばれる主なシーン',
       subheading: '申請フォームの制約と Web 表示速度を両立する 100KB 活用目安。',
@@ -323,10 +323,10 @@ export const JA_LONG_TAIL_ROUTES: Record<LongTailRouteSlug, RouteCopy> = {
     title: 'Discord 絵文字リサイズ (128x128px・256KB未満・透過PNG) | Moklu',
     metaDescription:
       '画像を Discord カスタム絵文字推奨の 128×128px に自動リサイズし、透過 PNG のまま 256KB 未満へ最適化。単色背景のワンクリック透過にも対応、完全無料ローカル処理。',
-    badge: '128×128px · 透過 PNG · 256KB未満',
+    badge: '128×128px 透過 PNG · 256KB未満',
     h1: 'Discord 絵文字リサイズ（128×128px・256KB 未満）',
     subtitle:
-      'あらゆる画像を Discord 推奨の 128×128px へ自動リサイズし、透過 PNG 背景を保ったまま 256KB 未満へ軽量化。単色背景のワンクリック透過にも対応します。',
+      '画像を Discord 推奨の 128×128px・256KB 未満へ自動調整し透過 PNG を保持。単色背景除去にも対応。',
     specTable: {
       heading: 'Discord 公式 絵文字・アイコン・スタンプ制限',
       subheading: 'Discord サーバーへアップロードする際の推奨解像度と容量上限。',

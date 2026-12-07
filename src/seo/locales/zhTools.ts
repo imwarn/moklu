@@ -16,7 +16,7 @@ export const ZH_TOOL_ROUTES: Record<SecondaryToolSlug, RouteCopy> = {
     badge: '多页 A4 PDF · 单页长图 PDF 1.4',
     h1: '多张图片转多页 A4 PDF 或单页长图 PDF',
     subtitle:
-      '自由选择模式 A（多页 A4 / 自适应打印 PDF，每张图独立一页）或模式 B（单页长图 / 宫格 PDF），支持拖拽调序、90° 旋转、页边距与画质滑块，100% 本地生成标准 PDF 1.4。',
+      '本地将扫描件或截图导出为多页 A4 打印 PDF 或单页长图 PDF，支持调序与画质调节。',
     steps: [
       {
         title: '添加照片并拖拽排好顺序',
@@ -24,7 +24,7 @@ export const ZH_TOOL_ROUTES: Record<SecondaryToolSlug, RouteCopy> = {
       },
       {
         title: '选择多页 A4 模式或单页长图模式',
-        description: '模式 A 生成一图一页的多页 A4（纵向/横向/原图自适应与标准页边距）；模式 B 将多图按竖向、横向或 2–6 列宫格排成单页 PDF，并可调 50%–100% 画质。',
+        description: '模式 A 生成一图一页的多页 A4（纵向/横向/原图自适应与标准页边距）；模式 B 将多图按竖向、横向或 2-6 列宫格排成单页 PDF，并可调 50%-100% 画质。',
       },
       {
         title: '本地导出标准 PDF 1.4 文件',
@@ -38,7 +38,7 @@ export const ZH_TOOL_ROUTES: Record<SecondaryToolSlug, RouteCopy> = {
       },
       {
         title: '模式 B：单页长图与多列宫格 PDF',
-        description: '一键切换为单页 PDF，将多张发票或截图通过竖向、横向或 2–6 列宫格汇总到一页纸上。',
+        description: '一键切换为单页 PDF，将多张发票或截图通过竖向、横向或 2-6 列宫格汇总到一页纸上。',
       },
       {
         title: '零上传本地封装 & 透明底自动转白',
@@ -52,7 +52,7 @@ export const ZH_TOOL_ROUTES: Record<SecondaryToolSlug, RouteCopy> = {
       },
       {
         question: '可以调节导出 PDF 的画质、A4 方向和页边距吗？',
-        answer: '可以。选择 PDF 格式后可自由切换多页 A4（纵向/横向/页边距）与单页模式，并通过 50%–100% 质量滑块（默认 92%）平衡清晰度与体积。',
+        answer: '可以。选择 PDF 格式后可自由切换多页 A4（纵向/横向/页边距）与单页模式，并通过 50%-100% 质量滑块（默认 92%）平衡清晰度与体积。',
       },
       {
         question: '透明背景的 PNG 拼图转 PDF 会变黑吗？',
@@ -72,7 +72,7 @@ export const ZH_TOOL_ROUTES: Record<SecondaryToolSlug, RouteCopy> = {
     badge: '小红书 3:4 · IG 4:5 无缝滑屏',
     h1: '小红书 & Instagram 无缝轮播切图工具',
     subtitle:
-      '将横向全景大片、长信息图或连续故事长卷精准切分为多张滑动无缝衔接的轮播图，实时预览切割线，一键打包编号 ZIP 或送入 Studio 加页码文案。',
+      '将横屏全景或长信息图切分为小红书/IG 连续轮播图，实时预览切割线并一键打包 ZIP。',
     steps: [
       {
         title: '拖入宽幅全景图或长横幅',
@@ -128,7 +128,7 @@ export const ZH_TOOL_ROUTES: Record<SecondaryToolSlug, RouteCopy> = {
     badge: '朋友圈 3×3 九宫格切图',
     h1: '九宫格与自定义矩阵切图工具',
     subtitle:
-      '把单张海报、人像大片或插画精准切割为朋友圈 3×3 九宫格、四宫格或任意行×列切片，自带网格线实时预览，纯本地无损切割并一键打包 ZIP。',
+      '把单张海报或照片无损切为朋友圈 3×3 九宫格或自定义行列切片，一键本地打包 ZIP。',
     steps: [
       {
         title: '选择需要切分的原图',
@@ -164,7 +164,7 @@ export const ZH_TOOL_ROUTES: Record<SecondaryToolSlug, RouteCopy> = {
       },
       {
         question: '支持切成 3×1 三连横图或 2×3 六宫格吗？',
-        answer: '支持。行数（1–6）与列数（1–6）可独立设置，轻松制作三连图、六宫格或海报分块打印图。',
+        answer: '支持。行数（1-6）与列数（1-6）可独立设置，轻松制作三连图、六宫格或海报分块打印图。',
       },
       {
         question: '不是正方形的照片能切九宫格吗？',
@@ -184,7 +184,7 @@ export const ZH_TOOL_ROUTES: Record<SecondaryToolSlug, RouteCopy> = {
     badge: '批量本地压缩 · 实时体积对比',
     h1: '纯本地批量图片压缩工具',
     subtitle:
-      '无需上传云端，在浏览器内一次压缩多张 PNG、JPEG、WebP 图片，直观查看每张图压缩前后的 KB 变化与体积降幅，支持一键 ZIP 打包下载。',
+      '浏览器本地批量压缩 PNG、JPEG、WebP，实时查看前后体积降幅并一键打包 ZIP。',
     steps: [
       {
         title: '批量拖入待压缩图片',
@@ -216,7 +216,7 @@ export const ZH_TOOL_ROUTES: Record<SecondaryToolSlug, RouteCopy> = {
     faqs: [
       {
         question: '本地压缩通常能把图片体积减小多少？',
-        answer: '常见界面截图和产品图在 WebP 80%–85% 质量下通常可缩减 50%–85% 体积，肉眼几乎看不出画质损失。',
+        answer: '常见界面截图和产品图在 WebP 80%-85% 质量下通常可缩减 50%-85% 体积，肉眼几乎看不出画质损失。',
       },
       {
         question: '压缩时会自动清除照片里的 GPS 定位和相机 EXIF 信息吗？',
@@ -237,10 +237,10 @@ export const ZH_TOOL_ROUTES: Record<SecondaryToolSlug, RouteCopy> = {
     title: '免费本地批量图片格式转换（WebP / PNG / JPEG 互转）| Moklu',
     metaDescription:
       '在浏览器本地批量将 WebP 转 PNG、PNG 转 JPEG 或转 WebP，自动修正后缀名并支持 ZIP 批量导出，无需上传任何图片。',
-    badge: 'PNG · WebP · JPEG 本地互转',
+    badge: 'PNG / WebP / JPEG · 本地批量互转',
     h1: '批量图片格式转换工具',
     subtitle:
-      '轻松把网上保存的 WebP 转回通用 PNG，或把大体积 PNG 批量转为轻巧 JPEG/WebP，自动规范扩展名并支持一键 ZIP 下载，全部本地极速完成。',
+      '本地批量将 WebP 转回 PNG，或把大体积 PNG 转为轻巧 JPEG/WebP 并打包 ZIP 下载。',
     steps: [
       {
         title: '拖入任意混合格式的源图',
@@ -296,7 +296,7 @@ export const ZH_TOOL_ROUTES: Record<SecondaryToolSlug, RouteCopy> = {
     badge: '前端与 SEO 提速利器',
     h1: 'PNG 批量转 WebP 工具（保留透明背景）',
     subtitle:
-      '把笨重的 PNG 产品图、透明 Logo 与网页截图一键转为现代 WebP 格式，在完整保留 Alpha 透明通道的同时大幅瘦身，加速网站加载。',
+      '把大体积 PNG 截图与透明图标一键转为 WebP，保留 Alpha 透明通道并显著缩减体积。',
     steps: [
       {
         title: '拖入单个或整批 PNG 文件',
@@ -304,7 +304,7 @@ export const ZH_TOOL_ROUTES: Record<SecondaryToolSlug, RouteCopy> = {
       },
       {
         title: '调节 WebP 画质并查看瘦身比例',
-        description: '推荐 82%–90% 质量区间，界面文字锐利清晰且体积立减六成以上。',
+        description: '推荐 82%-90% 质量区间，界面文字锐利清晰且体积立减六成以上。',
       },
       {
         title: '导出 .webp 文件或整包 ZIP',
@@ -332,7 +332,7 @@ export const ZH_TOOL_ROUTES: Record<SecondaryToolSlug, RouteCopy> = {
       },
       {
         question: '界面截图转 WebP 质量设多少最合适？',
-        answer: '建议设在 85% 左右，既能保持小字号 UI 文字清晰锐利，又能把 PNG 体积压缩 60%–80%。',
+        answer: '建议设在 85% 左右，既能保持小字号 UI 文字清晰锐利，又能把 PNG 体积压缩 60%-80%。',
       },
       {
         question: '现在所有主流浏览器都支持 WebP 了吗？',
@@ -349,10 +349,10 @@ export const ZH_TOOL_ROUTES: Record<SecondaryToolSlug, RouteCopy> = {
     title: '免费本地批量图片改尺寸工具（像素 / 百分比缩放）| Moklu',
     metaDescription:
       '按精确像素宽高或百分比批量缩放图片尺寸，支持锁定纵横比防变形与 ZIP 打包导出，100% 浏览器本地处理不上传。',
-    badge: '精确像素 · 百分比 · 锁定比例',
+    badge: '精确像素与百分比 · 锁定比例',
     h1: '批量图片尺寸缩放工具',
     subtitle:
-      '按指定像素宽度、高度或缩放百分比精准调整单张或整批图片尺寸，默认锁定宽高比拒绝拉伸变形，全部在浏览器本地秒级输出。',
+      '按精确像素或百分比批量缩放图片，默认锁定宽高比防变形，纯本地秒级导出。',
     steps: [
       {
         title: '载入待调整尺寸的图片',
@@ -408,7 +408,7 @@ export const ZH_TOOL_ROUTES: Record<SecondaryToolSlug, RouteCopy> = {
     badge: '全平台黄金比例裁剪',
     h1: '多比例精准图片裁剪工具',
     subtitle:
-      '快速将照片或截图精准裁剪为 1:1 方形、3:4 小红书竖图、4:5 IG 卡片、16:9 视频封面或 9:16 竖屏比例，本地原像素裁剪无上传。',
+      '一键将照片或截图裁剪为 1:1、3:4、4:5、16:9 或 9:16 社媒比例，纯本地原像素导出。',
     steps: [
       {
         title: '拖入或粘贴需要裁剪的图片',
@@ -464,7 +464,7 @@ export const ZH_TOOL_ROUTES: Record<SecondaryToolSlug, RouteCopy> = {
     badge: '无裁剪加白边 · 拍立得画框感',
     h1: '照片加白边与无裁剪留白边框工具',
     subtitle:
-      '给摄影作品加上画廊白边或深色卡纸边框，把横屏大片完整放进小红书 3:4 或 Instagram 4:5 比例中，一像素都不裁，全程本地高清输出。',
+      '为照片添加画廊白边或深色边框，横图无裁切适配小红书 3:4 与 IG 4:5，本地高清导出。',
     steps: [
       {
         title: '拖入单张或整组摄影原图',
@@ -517,10 +517,10 @@ export const ZH_TOOL_ROUTES: Record<SecondaryToolSlug, RouteCopy> = {
     title: '纯离线身份证正反面 A4 排版与防盗水印工具 | Moklu',
     metaDescription:
       '身份证正反面照片一键按 1:1 真实物理尺寸排入 300 DPI A4 打印纸，添加自定义防盗用斜纹水印与黑白复印效果。100% 纯浏览器本地离线运行，绝不上传。',
-    badge: '100% 离线 · 300 DPI A4 · 防盗水印',
+    badge: '100% 离线 · 300 DPI A4 防盗水印',
     h1: '身份证正反面 A4 排版 & 防盗水印工具',
     subtitle:
-      '把手机拍的身份证正反面按国标真实物理尺寸（85.6mm × 54mm）居中排入 300 DPI A4 打印画布，叠加防盗用用途水印，断网也能正常使用，绝不上传任何证件照。',
+      '按国标真实物理尺寸将身份证正反面排入 300 DPI A4 并叠加防盗水印，断网可用零上传。',
     steps: [
       {
         title: '本地载入身份证正面与反面照片',

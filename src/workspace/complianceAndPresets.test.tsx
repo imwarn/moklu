@@ -1,6 +1,6 @@
 /**
  * [INPUT]: depends on node:fs, node:path, vitest, react-dom/server, QuickWorkspace, ComplianceBadgeBar builders, presetDraftMerge helpers, and getWorkspaceStrings from ./index
- * [OUTPUT]: Vitest suite validating preset-priority draft restoration across Compress/IdPhoto/Resize, 4R/A4 print sheet layout math, live pass/warn compliance badges across all 6 profiles, Discord emoji Resize preset behavior, and zero em-dash compliance across all new/touched workspace files
+ * [OUTPUT]: Vitest suite validating preset-priority draft restoration across Compress/IdPhoto/Resize, 4R/A4 print sheet layout math, live pass/warn compliance badges across all 6 profiles, Discord emoji Resize preset behavior, and zero em-dash/en-dash compliance across all new/touched workspace files
  * [POS]: dedicated unit & SSR verification suite in src/workspace covering the 6 long-tail preset workflows without pushing workspace.test.tsx past 800 lines
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
@@ -315,14 +315,16 @@ describe('Live Compliance Badges & Discord Emoji Resize Preset', () => {
     expect(warnHtml).toContain('data-testid="compliance-badge-dimensions"')
   })
 
-  it('keeps all 4 locales and newly modified workspace source files 100% free of em-dashes', () => {
+  it('keeps all 4 locales and newly modified workspace source files 100% free of em-dashes and en-dashes', () => {
     for (const locale of ALL_LOCALES) {
       const s = getWorkspaceStrings(locale)
       expect(s.common.localTrustMicrocopy.trim().length).toBeGreaterThan(0)
       expect(s.resize.removeSolidBackdropLabel.trim().length).toBeGreaterThan(0)
       expect(s.idPhoto.downloadSheetJpg.trim().length).toBeGreaterThan(0)
       expect(s.idPhoto.sheetLayoutTight6Up.trim().length).toBeGreaterThan(0)
-      expect(JSON.stringify(s)).not.toContain('\u2014')
+      const serialized = JSON.stringify(s)
+      expect(serialized).not.toContain('\u2014')
+      expect(serialized).not.toContain('\u2013')
     }
 
     const auditedFiles = [
@@ -340,6 +342,7 @@ describe('Live Compliance Badges & Discord Emoji Resize Preset', () => {
       'locales/ja.ts',
       'locales/ko.ts',
       'locales/idPhotoLocale.ts',
+      'locales/p1ToolsLocale.ts',
       'tools/CompressQuickTool.tsx',
       'tools/IdPhotoControlsSidebar.tsx',
       'tools/IdPhotoPreviewStage.tsx',
@@ -350,6 +353,7 @@ describe('Live Compliance Badges & Discord Emoji Resize Preset', () => {
     for (const rel of auditedFiles) {
       const content = readFileSync(resolve(import.meta.dirname, rel), 'utf8')
       expect(content, `${rel} must not contain em-dash (U+2014)`).not.toContain('\u2014')
+      expect(content, `${rel} must not contain en-dash (U+2013)`).not.toContain('\u2013')
     }
   })
 })

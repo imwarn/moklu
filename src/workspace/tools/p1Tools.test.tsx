@@ -158,7 +158,7 @@ describe('MergeQuickTool Stage 2 presets, dual-mode PDF, and seam fine-tuning', 
       />,
     )
     expect(singlePdfHtml).toContain('Standard Multi-Page PDF')
-    expect(singlePdfHtml).toContain('Seamless Single-Page Long PDF')
+    expect(singlePdfHtml).toContain('Single-Page Long PDF')
     expect(singlePdfHtml).toContain('data-testid="merge-remove-overlap-toggle"')
     expect(singlePdfHtml).not.toContain('data-testid="merge-multipage-controls"')
   })

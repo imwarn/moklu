@@ -20,7 +20,7 @@ export const KO_GROWTH_ROUTES: Record<GrowthRouteSlug, RouteCopy> = {
     badge: 'iPad Pro 13 · 태블릿 프레임',
     h1: 'iPad Pro 13 & 태블릿 목업 생성기',
     subtitle:
-      'iPadOS 분할 화면, BI 대시보드, 태블릿 노트 캡처를 정교한 iPad Pro 13 또는 안드로이드 태블릿 베젤과 부드러운 배경 그림자로 브라우저에서 즉시 완성하세요.',
+      'iPadOS 화면이나 대시보드를 iPad Pro 13·안드로이드 태블릿 베젤과 부드러운 그림자로 즉시 완성하세요.',
     steps: [
       {
         title: '태블릿 스크린샷 드롭 또는 붙여넣기',
@@ -76,7 +76,7 @@ export const KO_GROWTH_ROUTES: Record<GrowthRouteSlug, RouteCopy> = {
     badge: 'Apple Watch · Wear OS 프레임',
     h1: 'Apple Watch & 스마트워치 목업 생성기',
     subtitle:
-      'watchOS 컴플리케이션, 피트니스 기록, Wear OS 타일 화면을 깔끔한 Apple Watch 케이스 또는 원형 Wear OS 베젤에 담아 부드러운 스튜디오 배경으로 로컬 출력합니다.',
+      'watchOS나 Wear OS 화면을 Apple Watch 케이스 또는 원형 베젤에 담아 스튜디오 배경으로 로컬 출력하세요.',
     steps: [
       {
         title: 'watchOS 또는 Wear OS 캡처 불러오기',
@@ -132,7 +132,7 @@ export const KO_GROWTH_ROUTES: Record<GrowthRouteSlug, RouteCopy> = {
     badge: '자동 겹침 제거 · 고스트 이음새 조정',
     h1: '스크롤 긴 스크린샷 스마트 이어붙이기',
     subtitle:
-      '대화 내역, 긴 아티클, 자막 캡처의 겹친 스크롤 구간을 100% 로컬 픽셀 매칭으로 자동 제거하고 고정 상·하단 바 자르기와 반투명 고스트 오버레이 이음새 미세 조정을 제공합니다.',
+      '대화나 긴 웹 캡처의 겹친 구간과 고정 바를 로컬 픽셀 매칭으로 제거하고 이음새를 미세 조정하세요.',
     steps: [
       {
         title: '연속 스크롤 스크린샷을 순서대로 추가',
@@ -188,7 +188,7 @@ export const KO_GROWTH_ROUTES: Record<GrowthRouteSlug, RouteCopy> = {
     badge: '로컬 HEIC / AVIF 디코딩 · 업로드 제로',
     h1: '아이폰 HEIC · AVIF 사진 로컬 일괄 JPG 변환',
     subtitle:
-      '개인 사진첩을 외부 서버에 올리지 않고도 아이폰 .heic, .heif 및 .avif 이미지를 호환성 높은 JPEG, PNG, WebP로 일괄 변환해 개별 저장하거나 ZIP으로 묶어 받으세요.',
+      '아이폰 .heic, .heif, .avif 사진을 서버 업로드 없이 브라우저에서 JPEG, PNG, WebP로 일괄 변환하세요.',
     steps: [
       {
         title: '아이폰 HEIC, HEIF 또는 AVIF 사진 드롭',
@@ -244,7 +244,7 @@ export const KO_GROWTH_ROUTES: Record<GrowthRouteSlug, RouteCopy> = {
     badge: 'EXIF · GPS 검사 & 오프라인 삭제',
     h1: '사진 EXIF & GPS 위치 정보 확인 및 완전 삭제',
     subtitle:
-      '중고 거래, 커뮤니티, SNS에 사진을 올리기 전에 숨겨진 GPS 좌표·카메라 모델·소프트웨어·촬영 시각을 로컬에서 검사하고 메타데이터가 전혀 없는 깨끗한 이미지로 내보내세요.',
+      '사진 속 숨겨진 GPS 위치와 카메라 정보를 로컬에서 검사하고 메타데이터 없는 깨끗한 이미지로 내보내세요.',
     steps: [
       {
         title: '사진을 드롭해 숨은 EXIF · GPS 스캔',
@@ -300,7 +300,7 @@ export const KO_GROWTH_ROUTES: Record<GrowthRouteSlug, RouteCopy> = {
     badge: '목표 KB 정밀 압축 · 로컬 이진 탐색',
     h1: '이미지를 200KB 이하로 정확하게 용량 줄이기',
     subtitle:
-      '채용 포털, 자격증 접수, 비자·공공기관 사이트의 까다로운 100KB / 200KB / 500KB 용량 제한을 브라우저 로컬 이진 탐색으로 화질 손실을 최소화하며 정확히 맞춥니다.',
+      '100KB, 200KB, 500KB 또는 지정 용량 제한에 맞춰 로컬 이진 탐색으로 화질 손실을 줄여 정확히 압축합니다.',
     steps: [
       {
         title: '용량 초과 증명사진 또는 제출 이미지 추가',
@@ -353,10 +353,10 @@ export const KO_GROWTH_ROUTES: Record<GrowthRouteSlug, RouteCopy> = {
     title: '스크린샷 블러·모자이크·가리기 & 스포트라이트 (로컬) | Moklu',
     metaDescription:
       '공유 전 3초 만에 API 키, 이메일, 전화번호, 고객명을 브라우저 로컬에서 가리세요. 블러, 모자이크, 단색 마스킹, 스포트라이트 강조와 목업 프레임 내보내기까지 업로드 제로.',
-    badge: '블러 · 모자이크 · 스포트라이트 · 로컬',
+    badge: '블러, 모자이크, 스포트라이트 · 로컬',
     h1: '스크린샷 로컬 모자이크, 블러 & 스포트라이트',
     subtitle:
-      '대시보드, 터미널, 채팅 화면을 공유하기 전 3초 만에 API 토큰·이메일·매출 수치·개인정보를 블러, 모자이크, 단색 마스킹 또는 스포트라이트로 로컬 보호하세요.',
+      '공유 전 3초 만에 API 토큰과 개인정보를 블러, 모자이크, 단색 마스킹 또는 스포트라이트로 로컬 보호하세요.',
     steps: [
       {
         title: '민감 정보가 담긴 스크린샷 붙여넣기',
@@ -409,10 +409,10 @@ export const KO_GROWTH_ROUTES: Record<GrowthRouteSlug, RouteCopy> = {
     title: '이미지 · 스크린샷 주석 및 화살표 표시 무료 (100% 로컬) | Moklu',
     metaDescription:
       '스크린샷과 사진에 사각형, 화살표, 텍스트 설명, 자유 브러시 주석을 브라우저에서 바로 추가하세요. 8개 핸들 크기 조절, 실행 취소·다시 실행, 원본 해상도 저장, 업로드 제로.',
-    badge: '사각형 · 화살표 · 텍스트 · 브러시',
+    badge: '사각형, 화살표, 텍스트, 브러시 · 벡터',
     h1: '브라우저에서 로컬로 이미지·스크린샷 주석 달기',
     subtitle:
-      '버그 리포트, 제품 가이드, UI 피드백 이미지에 벡터 사각형·화살표·더블클릭 편집 텍스트·자유 브러시를 빠르게 얹으세요. 8개 핸들로 레이어를 자유롭게 조절하고 서버 업로드 없이 원본 화질로 저장합니다.',
+      '벡터 사각형, 화살표, 텍스트, 브러시로 캡처에 주석을 달고 서버 업로드 없이 원본 화질로 저장하세요.',
     specTable: {
       heading: '주석 도구 · 단축키 · 레이어 편집 사양',
       subheading:
@@ -485,7 +485,7 @@ export const KO_GROWTH_ROUTES: Record<GrowthRouteSlug, RouteCopy> = {
     badge: '부드러운 벡터 브러시 · 업로드 제로',
     h1: '사진과 이미지 위에 바로 브러시 그리기 & 스케치',
     subtitle:
-      '열자마자 자유 브러시 모드로 시작해 사진이나 캡처 위에 핵심 동그라미, 밑줄, 간단한 피드백 메모를 부드럽게 그려 넣으세요. 모든 획이 벡터 레이어로 유지되며 앱 설치 없이 로컬에서 실행됩니다.',
+      '자유 브러시 모드로 사진이나 캡처에 동그라미와 메모를 그리고 벡터 레이어로 간편히 로컬 수정하세요.',
     specTable: {
       heading: '입력 기기별 드로잉 동작 및 벡터 출력 사양',
       subheading:

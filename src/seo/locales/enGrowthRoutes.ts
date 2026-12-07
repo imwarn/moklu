@@ -20,7 +20,7 @@ export const EN_GROWTH_ROUTES: Record<GrowthRouteSlug, RouteCopy> = {
     badge: 'iPad Pro 13 & Tablet Frames',
     h1: 'iPad Pro 13 & Tablet Mockup Generator',
     subtitle:
-      'Place iPadOS app screens, split-view dashboards, or digital planners inside a crisp iPad Pro 13 or Android Tablet bezel with balanced margins and zero server uploads.',
+      'Frame iPadOS screens, dashboards, or planners in an iPad Pro 13 or Android Tablet bezel with zero uploads.',
     steps: [
       {
         title: 'Drop or paste your tablet screenshot',
@@ -76,7 +76,7 @@ export const EN_GROWTH_ROUTES: Record<GrowthRouteSlug, RouteCopy> = {
     badge: 'Apple Watch & Wear OS Frames',
     h1: 'Apple Watch & Smartwatch Mockup Generator',
     subtitle:
-      'Frame watchOS complications, workout trackers, and Wear OS tiles inside crisp Apple Watch or round Wear OS bezels with soft studio backdrops, rendered locally in your browser.',
+      'Frame watchOS complications and Wear OS tiles inside Apple Watch or round Wear OS bezels, 100% locally.',
     steps: [
       {
         title: 'Load your watchOS or Wear OS screen',
@@ -132,7 +132,7 @@ export const EN_GROWTH_ROUTES: Record<GrowthRouteSlug, RouteCopy> = {
     badge: 'Auto Overlap Removal & Seam Tuning',
     h1: 'Stitch Scrolling Screenshots with Smart Overlap Removal',
     subtitle:
-      'Combine overlapping iMessage, Slack, WeChat, or web page captures into one seamless vertical image using 100% local pixel matching, fixed header/footer bar trimming, and ghost-overlay seam fine-tuning.',
+      'Merge overlapping chat or web captures into one continuous vertical image with local overlap removal and seam fine-tuning.',
     steps: [
       {
         title: 'Drop your scrolling screenshots in order',
@@ -188,7 +188,7 @@ export const EN_GROWTH_ROUTES: Record<GrowthRouteSlug, RouteCopy> = {
     badge: 'Local HEIC / AVIF · Zero Uploads',
     h1: 'Convert iPhone HEIC & AVIF to JPG Locally',
     subtitle:
-      'Turn Apple iPhone .heic, .heif, and modern .avif photos into universally compatible JPEG, PNG, or WebP files in batch without uploading a single personal photo to any cloud server.',
+      'Batch-convert Apple .heic, .heif, and .avif photos into JPEG, PNG, or WebP locally without uploading to any server.',
     steps: [
       {
         title: 'Drop iPhone HEIC, HEIF, or AVIF files',
@@ -220,7 +220,7 @@ export const EN_GROWTH_ROUTES: Record<GrowthRouteSlug, RouteCopy> = {
     faqs: [
       {
         question: 'How does Moklu convert HEIC to JPG in Chrome or Firefox without a server?',
-        answer: 'Moklu tries native browser decoding first and seamlessly falls back to a local client-side WebAssembly HEIC decoder in Chromium and Firefox, so files never leave your computer.',
+        answer: 'Moklu tries native browser decoding first and automatically falls back to a local client-side WebAssembly HEIC decoder in Chromium and Firefox, so files never leave your computer.',
       },
       {
         question: 'Can I convert AVIF photos as well as iPhone HEIC and HEIF files?',
@@ -300,7 +300,7 @@ export const EN_GROWTH_ROUTES: Record<GrowthRouteSlug, RouteCopy> = {
     badge: 'Exact Target-KB Compression · Local',
     h1: 'Compress Images to Exact 200KB Target Size',
     subtitle:
-      'Meet strict job portal, visa, exam, and government photo limits (100KB, 200KB, 500KB, or custom KB) using local binary-search quality tuning with zero server uploads.',
+      'Hit strict 100KB, 200KB, 500KB, or custom portal limits via local binary-search compression with zero server uploads.',
     steps: [
       {
         title: 'Drop passport, ID, or application photos',
@@ -353,10 +353,10 @@ export const EN_GROWTH_ROUTES: Record<GrowthRouteSlug, RouteCopy> = {
     title: 'Blur, Pixelate & Redact Screenshots Online (100% Local) | Moklu',
     metaDescription:
       'Hide API keys, emails, names, and sensitive numbers in screenshots with local blur, pixelate, solid mask, and spotlight tools before sharing. Zero server uploads.',
-    badge: 'Blur · Pixelate · Spotlight · Local',
+    badge: 'Blur, Pixelate & Spotlight · Local',
     h1: 'Redact, Blur & Pixelate Screenshots Locally',
     subtitle:
-      'Mask API tokens, customer emails, revenue figures, and personal details in 3 seconds with local Blur, Pixelate, Solid Mask, and Spotlight focus tools before framing or sharing.',
+      'Mask tokens, emails, and private figures in seconds using local Blur, Pixelate, Solid Mask, and Spotlight tools.',
     steps: [
       {
         title: 'Paste or drop your screenshot',
@@ -409,10 +409,10 @@ export const EN_GROWTH_ROUTES: Record<GrowthRouteSlug, RouteCopy> = {
     title: 'Annotate Images & Screenshots Online Free (100% Local) | Moklu',
     metaDescription:
       'Add crisp rectangles, arrows, callout text, and freehand brush marks to screenshots and photos in your browser. 8-handle layer resizing, undo/redo, zero uploads.',
-    badge: 'Rectangles · Arrows · Text · Brush',
+    badge: 'Rectangles, Arrows & Text · Vector',
     h1: 'Annotate Images & Screenshots Locally in Your Browser',
     subtitle:
-      'Mark up bug reports, product docs, and UI feedback with vector rectangles, arrows, editable text labels, and freehand strokes. Resize any layer with 8 handles, undo freely, and export at full original resolution with zero server uploads.',
+      'Mark up bug reports and UI feedback with vector rectangles, arrows, text, and brush strokes at full resolution, locally.',
     specTable: {
       heading: 'Markup Tools, Shortcuts & Layer Capabilities',
       subheading:
@@ -485,7 +485,7 @@ export const EN_GROWTH_ROUTES: Record<GrowthRouteSlug, RouteCopy> = {
     badge: 'Smooth Vector Brush · Zero Uploads',
     h1: 'Draw & Sketch Directly on Any Image Online',
     subtitle:
-      'Circle key details, underline feedback, or sketch quick visual notes over photos and screenshots using a smooth vector brush, crisp shapes, and editable text, 100% locally with zero signups or watermarks.',
+      'Circle details, underline feedback, or sketch notes on photos with a smooth vector brush and shapes, 100% locally.',
     specTable: {
       heading: 'Freehand Input Behavior & Vector Export Specs',
       subheading:

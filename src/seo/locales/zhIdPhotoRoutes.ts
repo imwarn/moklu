@@ -16,7 +16,7 @@ export const ZH_ID_PHOTO_ROUTES: Record<IdPhotoRouteSlug, RouteCopy> = {
     badge: '纯本地 AI · 一寸/二寸/签证照',
     h1: '免费在线证件照制作与一寸二寸生成器',
     subtitle:
-      '手机随手拍正面半身照，在浏览器本地直接完成 MODNet FP16 发丝级人像抠图、标准一寸/二寸/护照签证尺寸裁切、白蓝红换底、报名照控 KB 体积与六寸冲印排版，照片绝不上传服务器。',
+      '本地 MODNet FP16 发丝抠图，一键制作一寸、二寸、护照签证照并支持控 KB 与六寸排版，零上传。',
     specTable: {
       heading: '常用国内外证件照官方尺寸对照表（300 DPI）',
       subheading:
@@ -97,10 +97,10 @@ export const ZH_ID_PHOTO_ROUTES: Record<IdPhotoRouteSlug, RouteCopy> = {
     title: '证件照换底色（白底/蓝底/红底无毛边发丝精抠·纯本地）| Moklu',
     metaDescription:
       '免费在线证件照换底色工具，100% 浏览器本地将蓝底、红底、白底或生活照背景无毛边替换为标准白底、政务蓝、证件红与高级灰，支持一键白蓝红三底色 ZIP 打包。',
-    badge: '白底 · 蓝底 · 红底 · 发丝去毛边',
+    badge: '白底、蓝底与红底 · 发丝去毛边',
     h1: '证件照换底色：白底/蓝底/红底无毛边精抠',
     subtitle:
-      '把已有蓝底/红底老证件照或家中白墙生活照在浏览器本地一键替换为标准白底、政务蓝、证件红、高级灰或简历淡渐变，借助前景色去污染消除发丝彩边，支持一键打包白/蓝/红三底色 ZIP。',
+      '浏览器本地将证件照一键换白底、蓝底、红底或高级灰，消除发丝彩边并支持三底色 ZIP 打包。',
     specTable: {
       heading: '证件照官方底色色号与使用规范对照',
       subheading:
@@ -175,10 +175,10 @@ export const ZH_ID_PHOTO_ROUTES: Record<IdPhotoRouteSlug, RouteCopy> = {
     title: '免费六寸证件照排版冲印生成 (省下 ¥40 · 300DPI JPEG/PNG/PDF) | Moklu',
     metaDescription:
       '告别照相馆 ¥30-¥50 收费：一键将一寸 8 张、二寸 4 张或美签 2×2 寸 6 张满排至 300 DPI 六寸（4R）与 A4 冲印版，纯本地导出 JPEG/PNG/PDF，线上晒图约 ¥1 搞定。',
-    badge: '300 DPI · 六寸 6张/8张满排 · JPEG/PNG/PDF',
+    badge: '300 DPI 六寸满排 · JPEG/PNG/PDF',
     h1: '免费六寸（4R）与 A4 证件照冲印排版生成器',
     subtitle:
-      '无需花 ¥30-¥50 去照相馆冲洗。按 300 DPI 真实毫米比例将一寸 8 张、二寸 4 张、护照 35×45mm 或美签 2×2 英寸 6 张满排到一张六寸（4R）相纸或 A4 PDF，本地导出 JPEG/PNG/PDF，网冲约 ¥1 印多张。',
+      '按 300 DPI 真实毫米比例将一寸/二寸/美签照满排到六寸相纸或 A4，本地导出 JPEG/PNG/PDF。',
     specTable: {
       heading: '六寸冲印排版规格与成本对比',
       subheading: '对比线下照相馆套餐与 Moklu 本地 300 DPI 六寸拼版网冲方案。',

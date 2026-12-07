@@ -272,7 +272,7 @@ export const JA: WorkspaceStrings = {
     defaultText: 'テキスト',
     editTextHint: 'ダブルクリックで文字を編集',
     emptyHint: 'ペン・矩形・矢印・テキストを選び、画像上をドラッグして描画',
-    shortcutsHint: 'V 選択 · B ペン · R 矩形 · A 矢印 · T 文字 · Del 削除',
+    shortcutsHint: 'V 選択 / B ペン / R 矩形 / A 矢印 / T 文字 / Del 削除',
     replaceImage: '画像を変更',
     savedToast: '注釈を画像に保存しました',
   },

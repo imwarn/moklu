@@ -16,7 +16,7 @@ export const EN_TOOL_ROUTES: Record<SecondaryToolSlug, RouteCopy> = {
     badge: 'Multi-Page A4 & Single-Page PDF 1.4',
     h1: 'Merge Photos into Multi-Page A4 or Single-Page PDF',
     subtitle:
-      'Export receipts, document scans, or screenshots as a printable Multi-Page A4 / Fit PDF (1 photo per page) or switch to a Single-Page Long PDF sheet, 100% locally in your browser.',
+      'Export scans, receipts, or screenshots as a printable Multi-Page A4 PDF or Single-Page Long PDF, 100% locally.',
     steps: [
       {
         title: 'Add and order your photos',
@@ -66,13 +66,13 @@ export const EN_TOOL_ROUTES: Record<SecondaryToolSlug, RouteCopy> = {
   },
   'carousel-splitter': {
     navLabel: 'Carousel Splitter',
-    title: 'Seamless Carousel Panorama Splitter for Instagram & Xiaohongshu | Moklu',
+    title: 'Continuous Carousel Panorama Splitter for Instagram & Xiaohongshu | Moklu',
     metaDescription:
-      'Slice wide panoramas or multi-panel designs into seamless 4:5, 3:4, or 1:1 swipeable carousel slides and download as a ZIP. 100% browser-local.',
-    badge: 'Seamless Swipe Carousel Slices',
-    h1: 'Seamless Social Carousel Panorama Splitter',
+      'Slice wide panoramas or multi-panel designs into edge-to-edge 4:5, 3:4, or 1:1 swipeable carousel slides and download as a ZIP. 100% browser-local.',
+    badge: 'Edge-to-Edge Carousel Slices',
+    h1: 'Edge-to-Edge Social Carousel Panorama Splitter',
     subtitle:
-      'Split any panoramic photo or wide story layout into exact, pixel-aligned swipeable slides for Instagram, Xiaohongshu, and LinkedIn with 1-click ZIP download.',
+      'Split wide panoramas into pixel-aligned swipeable slides for Instagram, Xiaohongshu, and LinkedIn with 1-click local ZIP download.',
     steps: [
       {
         title: 'Drop a wide panorama or multi-slide canvas',
@@ -108,7 +108,7 @@ export const EN_TOOL_ROUTES: Record<SecondaryToolSlug, RouteCopy> = {
       },
       {
         question: 'How many slides can I split one panorama into?',
-        answer: 'You can split a wide image into anywhere from 2 to 10 seamless sequential slides.',
+        answer: 'You can split a wide image into anywhere from 2 to 10 continuous sequential slides.',
       },
       {
         question: 'Are the slices numbered in posting order?',
@@ -128,7 +128,7 @@ export const EN_TOOL_ROUTES: Record<SecondaryToolSlug, RouteCopy> = {
     badge: '3×3 Nine-Grid & Matrix Slicer',
     h1: '9-Grid & Custom Matrix Image Splitter',
     subtitle:
-      'Slice a single hero photo or poster into 3×3 WeChat Moments / Instagram grids or custom row-by-column tiles with live cut guides and instant local ZIP export.',
+      'Slice photos or posters into 3×3 social grids or custom tiles with live cut guides and local ZIP export.',
     steps: [
       {
         title: 'Upload your square or rectangular image',
@@ -164,7 +164,7 @@ export const EN_TOOL_ROUTES: Record<SecondaryToolSlug, RouteCopy> = {
       },
       {
         question: 'Can I split an image into non-square grids like 3×1 or 2×3?',
-        answer: 'Yes. Independently set rows (1–6) and columns (1–6) for banners, profile headers, or printable poster tiles.',
+        answer: 'Yes. Independently set rows (1-6) and columns (1-6) for banners, profile headers, or printable poster tiles.',
       },
       {
         question: 'Should I crop my image to 1:1 before splitting into a 3×3 grid?',
@@ -184,7 +184,7 @@ export const EN_TOOL_ROUTES: Record<SecondaryToolSlug, RouteCopy> = {
     badge: 'Batch Local Compression · Live KB Savings',
     h1: 'Local Batch Image Compressor in Your Browser',
     subtitle:
-      'Reduce image payloads by up to 80% with visual quality control, optional max-width downscaling, before/after byte counters, and 1-click ZIP download with zero server uploads.',
+      'Shrink images up to 80% with visual quality control, optional max-width scaling, byte counters, and local ZIP export.',
     steps: [
       {
         title: 'Drop one or dozens of images',
@@ -216,7 +216,7 @@ export const EN_TOOL_ROUTES: Record<SecondaryToolSlug, RouteCopy> = {
     faqs: [
       {
         question: 'How much smaller do images get with local WebP compression?',
-        answer: 'Typical UI screenshots and product photos shrink 50%–85% at 0.80–0.85 WebP quality with virtually invisible visual difference.',
+        answer: 'Typical UI screenshots and product photos shrink 50%-85% at 0.80-0.85 WebP quality with virtually invisible visual difference.',
       },
       {
         question: 'Does Moklu strip unnecessary metadata during compression?',
@@ -237,10 +237,10 @@ export const EN_TOOL_ROUTES: Record<SecondaryToolSlug, RouteCopy> = {
     title: 'Batch Image Format Converter (PNG, JPEG, WebP) | Moklu',
     metaDescription:
       'Convert images between PNG, WebP, and JPEG locally in batch with quality control and ZIP download. Zero file uploads, instant browser conversion.',
-    badge: 'PNG · WebP · JPEG Batch Converter',
+    badge: 'PNG, WebP & JPEG · Batch Local',
     h1: 'Batch Image Format Converter',
     subtitle:
-      'Convert WebP downloads back to PNG, turn heavy PNGs into compact JPEGs or WebP, and export entire folders in one local ZIP without uploading a single byte.',
+      'Convert WebP to PNG or heavy PNGs to compact JPEG/WebP and export entire folders as a local ZIP.',
     steps: [
       {
         title: 'Add mixed-format source files',
@@ -296,7 +296,7 @@ export const EN_TOOL_ROUTES: Record<SecondaryToolSlug, RouteCopy> = {
     badge: 'Web-Ready WebP Optimization',
     h1: 'Convert PNG to WebP Locally in Batch',
     subtitle:
-      'Shrink heavy PNG screenshots and transparent UI icons into modern WebP files with alpha transparency intact, instant KB savings readouts, and 1-click ZIP export.',
+      'Convert heavy PNG screenshots and transparent icons to modern WebP with alpha intact, live KB savings, and ZIP export.',
     steps: [
       {
         title: 'Drop your PNG files',
@@ -304,7 +304,7 @@ export const EN_TOOL_ROUTES: Record<SecondaryToolSlug, RouteCopy> = {
       },
       {
         title: 'Adjust WebP quality slider',
-        description: 'Use 82%–90% for crisp UI typography and inspect exact per-file byte reduction before saving.',
+        description: 'Use 82%-90% for crisp UI typography and inspect exact per-file byte reduction before saving.',
       },
       {
         title: 'Export .webp files or ZIP pack',
@@ -349,10 +349,10 @@ export const EN_TOOL_ROUTES: Record<SecondaryToolSlug, RouteCopy> = {
     title: 'Free Batch Image Resizer (Exact Pixels & Scale %) | Moklu',
     metaDescription:
       'Resize images to exact pixel dimensions or percentage scale with aspect ratio lock locally in your browser. Batch ZIP export, zero uploads.',
-    badge: 'Exact Pixels · Scale % · Batch',
+    badge: 'Exact Pixels & Scale % · Batch',
     h1: 'Batch Image Resizer by Pixels or Percentage',
     subtitle:
-      'Scale screenshots, avatars, and product photos to exact target widths, heights, or percentage ratios with aspect lock and clean local batch export.',
+      'Scale screenshots, avatars, and product photos to exact pixels or percentages with aspect lock and local batch export.',
     steps: [
       {
         title: 'Load one or more images',
@@ -408,7 +408,7 @@ export const EN_TOOL_ROUTES: Record<SecondaryToolSlug, RouteCopy> = {
     badge: 'Exact Social Aspect Presets',
     h1: 'Precision Image Cropper for Social & Web Ratios',
     subtitle:
-      'Trim photos and UI captures cleanly to 1:1 avatars, 4:5 Instagram cards, 16:9 thumbnails, or 9:16 stories with instant visual preview and zero server uploads.',
+      'Crop photos and screenshots to 1:1, 4:5, 16:9, or 9:16 social presets with live preview and zero uploads.',
     steps: [
       {
         title: 'Drop or paste your photo',
@@ -464,7 +464,7 @@ export const EN_TOOL_ROUTES: Record<SecondaryToolSlug, RouteCopy> = {
     badge: 'No-Crop Border & Ratio Padding',
     h1: 'Add Borders & Pad Photos to Any Aspect Ratio',
     subtitle:
-      'Give photography a gallery mat border or fit horizontal shots into 4:5 and 1:1 social feeds without cropping, complete with rounded corners, soft shadows, and zero uploads.',
+      'Add gallery borders or fit horizontal photos into 4:5 and 1:1 social feeds without cropping, 100% locally.',
     steps: [
       {
         title: 'Drop your uncropped photos',
@@ -517,10 +517,10 @@ export const EN_TOOL_ROUTES: Record<SecondaryToolSlug, RouteCopy> = {
     title: 'Offline ID Card A4 Sheet & Anti-Fraud Watermark Maker | Moklu',
     metaDescription:
       'Combine front and back ID card photos onto a 300 DPI A4 print sheet with customizable anti-fraud watermarks. 100% offline browser-local, never uploaded.',
-    badge: '100% Offline · 300 DPI A4 · Anti-Fraud',
+    badge: '100% Offline · 300 DPI A4 Anti-Fraud',
     h1: 'ID Card A4 Composer & Anti-Fraud Watermark Tool',
     subtitle:
-      'Place ID card front and back at exact physical ISO/IEC 7810 ID-1 scale onto a print-ready A4 sheet with diagonal security watermarks, 100% offline inside your browser.',
+      'Place ID card front and back at exact ISO ID-1 scale on a watermarked A4 sheet, 100% offline.',
     steps: [
       {
         title: 'Load ID front and back locally',

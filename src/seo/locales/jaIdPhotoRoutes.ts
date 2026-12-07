@@ -16,7 +16,7 @@ export const JA_ID_PHOTO_ROUTES: Record<IdPhotoRouteSlug, RouteCopy> = {
     badge: '完全ローカル AI · 30×40 & 35×45mm',
     h1: '無料・完全ローカルの証明写真＆履歴書写真作成',
     subtitle:
-      'スマホで撮った正面写真から、履歴書（30×40mm）、マイナンバーカード・パスポート（35×45mm）、各種資格試験サイズまでブラウザ内 MODNet FP16 切り抜きで即座に作成。顔写真は一切サーバーへ送信されません。',
+      '履歴書（30×40mm）やパスポート・マイナンバー（35×45mm）をブラウザ内 MODNet FP16 で作成。送信ゼロ。',
     specTable: {
       heading: '証明写真・パスポート公式サイズ一覧（300 DPI）',
       subheading:
@@ -100,7 +100,7 @@ export const JA_ID_PHOTO_ROUTES: Record<IdPhotoRouteSlug, RouteCopy> = {
     badge: '白・青・グレー · 髪先デコンタミネーション',
     h1: '証明写真の背景変更（髪の境界も自然・送信ゼロ）',
     subtitle:
-      '自宅の壁や既存の青・赤背景の証明写真を、白・公的ブルー・赤・グレー・履歴書向け淡グラデーションへブラウザ内だけで自然に差し替え。白/青/赤 3色トリオ ZIP もワンクリックで書き出せます。',
+      '証明写真の背景を白・公的ブルー・赤・グレーへローカル差し替え。3色トリオ ZIP の一括保存にも対応。',
     specTable: {
       heading: '証明写真の背景色コードと用途別ルール一覧',
       subheading:
@@ -175,10 +175,10 @@ export const JA_ID_PHOTO_ROUTES: Record<IdPhotoRouteSlug, RouteCopy> = {
     title: '証明写真 コンビニ・4R印刷シート作成 (約¥40で複数枚・300 DPI) | Moklu',
     metaDescription:
       '証明写真機（¥800-¥1,000）の代わりに、履歴書 30×40mm・マイナンバー 35×45mm・米国ビザ 2×2インチ 6枚を 300 DPI の 4R（6インチ）/ A4 シートにローカル配置。JPEG・PNG・PDF 出力対応。',
-    badge: '300 DPI · 4R(6インチ) 6枚対応 · JPEG/PNG/PDF',
+    badge: '300 DPI 4R 6枚配置 · JPEG/PNG/PDF',
     h1: '証明写真 コンビニ・4R/A4 印刷シート作成',
     subtitle:
-      '証明写真機で ¥800-¥1,000 払う必要はありません。履歴書（30×40mm）、マイナンバー/パスポート（35×45mm）、米国ビザ（2×2インチ 6枚フル配置）を 300 DPI で自動レイアウトし、JPEG・PNG・PDF でローカル出力できます。',
+      '履歴書・パスポート・米国ビザ 6枚を 300 DPI で 4R / A4 へ自動配置し JPEG・PNG・PDF でローカル保存。',
     specTable: {
       heading: '証明写真シートの仕様と印刷コスト比較',
       subheading: '街の証明写真機と、Moklu のローカル 300 DPI 印刷シートの比較です。',

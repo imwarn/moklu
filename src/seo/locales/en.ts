@@ -91,7 +91,7 @@ export const EN_LOCALE: LocaleBundle = {
       badge: '100% Local · Zero Server Uploads',
       h1: 'Screenshot Mockups & Local Image Tools in One Tab',
       subtitle:
-        'Drop or paste any screenshot to frame it in Chrome or iPhone 16 Pro, stitch photos, split carousels, compress images, or prepare watermarked A4 ID sheets, all processed locally with 1-click handoff to Moklu Studio.',
+        'Frame screenshots in Chrome or iPhone 16 Pro, stitch photos, split carousels, compress, or watermark IDs 100% locally.',
       steps: [
         {
           title: 'Pick a tool or paste an image',
@@ -116,7 +116,7 @@ export const EN_LOCALE: LocaleBundle = {
           description: 'Merge long screenshots, slice 9-grids, convert PNG to WebP, and pad social photos without installing apps.',
         },
         {
-          title: 'Seamless Studio Upgrade Path',
+          title: 'Direct Studio Layer Handoff',
           description: 'Start fast in Quick Workspace, then carry your exact composition into Moklu Studio for multi-layer typography.',
         },
       ],
@@ -203,7 +203,7 @@ export const EN_LOCALE: LocaleBundle = {
       badge: 'Chrome & Safari Window Frames',
       h1: 'Browser Mockup Generator for Web Apps & SaaS',
       subtitle:
-        'Frame website or dashboard screenshots inside clean Chrome, Safari, or minimal macOS browser chrome with balanced padding and soft studio shadows, locally in your browser.',
+        'Frame web and dashboard screenshots inside Chrome, Safari, or minimal macOS windows with balanced padding, 100% locally.',
       steps: [
         {
           title: 'Paste or drop a web screenshot',
@@ -315,7 +315,7 @@ export const EN_LOCALE: LocaleBundle = {
       badge: '13 Built-In Device & Browser Frames',
       h1: 'Multi-Device Mockup Generator for Cross-Platform Apps',
       subtitle:
-        'Present Android, iOS, tablet, smartwatch, and responsive web screenshots across 13 built-in frames (Chrome, Safari, Minimal, iPhone 16 Pro, Pixel 9, iPad, Android Tablet, Apple Watch, Wear OS, and Frameless) locally in your browser.',
+        'Frame Android, iOS, tablet, smartwatch, and web screenshots across 13 built-in device and browser frames, 100% locally.',
       steps: [
         {
           title: 'Drop your Android, iOS, tablet, watch, or web screenshot',
@@ -333,7 +333,7 @@ export const EN_LOCALE: LocaleBundle = {
       highlights: [
         {
           title: '13 Hardware, Browser & Frameless Presets',
-          description: 'Switch seamlessly between Chrome, Safari, Minimal, iPhone 16 Pro, Pixel 9, iPad, Android Tablet, Apple Watch, Wear OS, and Frameless shots.',
+          description: 'Switch directly between Chrome, Safari, Minimal, iPhone 16 Pro, Pixel 9, iPad, Android Tablet, Apple Watch, Wear OS, and Frameless shots.',
         },
         {
           title: 'Unified Brand Aesthetics',
@@ -371,7 +371,7 @@ export const EN_LOCALE: LocaleBundle = {
       badge: '9:16 Store Listing Preset',
       h1: 'App Store & Play Store Screenshot Maker',
       subtitle:
-        'Start with store-ready 9:16 vertical framing and iPhone 16 Pro hardware, then jump into Moklu Studio for multi-slide headlines and localized store sets.',
+        'Start with store-ready 9:16 iPhone 16 Pro framing, then open Moklu Studio for multi-slide headlines and localized sets.',
       steps: [
         {
           title: 'Import your mobile app screen',
@@ -424,10 +424,10 @@ export const EN_LOCALE: LocaleBundle = {
       title: 'Merge Images Online Free | Side-by-Side, Vertical, Grid & PDF | Moklu',
       metaDescription:
         'Combine multiple photos or screenshots horizontally, vertically, or in a 2 to 6 column grid collage and export PNG, WebP, JPEG, clipboard image, or single-page PDF 100% locally.',
-      badge: 'Horizontal · Vertical · 2–6 Col Grid · PDF',
+      badge: 'Horizontal, Vertical & 2-6 Grid · PDF',
       h1: 'Merge Images Online Free',
       subtitle:
-        'Drop or paste two or more photos to combine them horizontally, vertically, or in a 2 to 6 column grid with cover/contain fit, drag-and-drop reorder, per-image borders, custom colors, clipboard copy, and single-page PDF export.',
+        'Combine photos horizontally, vertically, or in a 2-6 column grid with drag reorder, custom borders, and PDF export locally.',
       steps: [
         {
           title: 'Add, drag-reorder, or rotate your images',
@@ -444,7 +444,7 @@ export const EN_LOCALE: LocaleBundle = {
       ],
       highlights: [
         {
-          title: 'Horizontal, Vertical & 2–6 Column Grid',
+          title: 'Horizontal, Vertical & 2-6 Column Grid',
           description: 'Align mixed resolutions via match-min, match-max, or original mode with start/center/end alignment, plus cover or contain grid cell fitting.',
         },
         {
@@ -503,7 +503,7 @@ export const EN_LOCALE: LocaleBundle = {
       badge: 'Horizontal Comparison Preset',
       h1: 'Combine Photos Side by Side',
       subtitle:
-        'Place two or more photos or UI screenshots side-by-side in a horizontal strip with automatic height matching, crisp dividers, and 1-click Studio captioning.',
+        'Place two or more photos side-by-side in a horizontal strip with automatic height matching and clean dividers, locally.',
       steps: [
         {
           title: 'Drop your before and after images',
@@ -555,18 +555,18 @@ export const EN_LOCALE: LocaleBundle = {
       navLabel: 'Stitch Vertically',
       title: 'Stitch Screenshots Vertically into One Long Image | Moklu',
       metaDescription:
-        'Combine multiple mobile screenshots, chat logs, or web captures into one seamless vertical long image locally in your browser. Zero uploads.',
+        'Combine multiple mobile screenshots, chat logs, or web captures into one continuous vertical long image locally in your browser. Zero uploads.',
       badge: 'Vertical Long-Screenshot Mode',
       h1: 'Stitch Images Vertically into a Long Screenshot',
       subtitle:
-        'Stack chat logs, receipt captures, full-page mobile views, or tutorial steps top-to-bottom with matched widths and zero-gap seamless stitching, 100% locally.',
+        'Stack chat logs, receipts, or tutorial captures top-to-bottom with matched widths and zero-gap vertical stitching, 100% locally.',
       steps: [
         {
           title: 'Load screenshots in reading order',
           description: 'Drop or paste your sequential mobile or desktop captures and verify their top-to-bottom sequence.',
         },
         {
-          title: 'Set seamless zero-gap or spaced cards',
+          title: 'Set zero-gap or spaced cards',
           description: 'Use 0px gap with optional smart overlap removal and fixed top/bottom bar trimming for continuous scrolling chats, or add padding and rounded corners for step-by-step guides.',
         },
         {
@@ -615,7 +615,7 @@ export const EN_LOCALE: LocaleBundle = {
       badge: 'Custom Column Grid Layout',
       h1: 'Photo Collage Grid Maker',
       subtitle:
-        'Turn a folder of product shots, travel photos, or UI screens into an evenly spaced grid collage with customizable columns, cell aspect ratios, and instant local export.',
+        'Arrange product shots, photos, or UI screens into an even grid collage with custom columns, 100% locally.',
       steps: [
         {
           title: 'Select your photo set',

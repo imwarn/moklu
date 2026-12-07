@@ -20,7 +20,7 @@ export const JA_GROWTH_ROUTES: Record<GrowthRouteSlug, RouteCopy> = {
     badge: 'iPad Pro 13・タブレット枠対応',
     h1: 'iPad Pro 13・タブレットモックアップ生成ツール',
     subtitle:
-      'iPadOS の分割画面やダッシュボード、デジタル手帳のスクリーンショットを洗練された iPad Pro 13 または Android タブレット枠へ配置。外部送信ゼロで高解像度出力できます。',
+      'iPadOS 画面やダッシュボードを iPad Pro 13・Android タブレット枠へ配置し、送信ゼロで高解像度出力。',
     steps: [
       {
         title: 'タブレット画面のスクショを貼り付け',
@@ -76,7 +76,7 @@ export const JA_GROWTH_ROUTES: Record<GrowthRouteSlug, RouteCopy> = {
     badge: 'Apple Watch・Wear OS 対応',
     h1: 'Apple Watch・スマートウォッチモックアップ生成',
     subtitle:
-      'watchOS コンプリケーションやフィットネス画面、Wear OS タイルを精密な Apple Watch ケースまたは円形 Wear OS 枠に収め、柔らかなスタジオ背景でローカル書き出しします。',
+      'watchOS や Wear OS 画面を Apple Watch・円形 Wear OS 枠に収め、ローカルで綺麗に書き出し。',
     steps: [
       {
         title: 'watchOS / Wear OS の画面を読み込む',
@@ -132,7 +132,7 @@ export const JA_GROWTH_ROUTES: Record<GrowthRouteSlug, RouteCopy> = {
     badge: '自動重複除去・継ぎ目ゴースト微調整',
     h1: 'スクロール長尺スクショ結合（自動重複除去対応）',
     subtitle:
-      'チャット履歴・長い記事・字幕キャプチャの重なり部分を 100% ローカルのピクセル照合で自動カット。固定ヘッダー/フッター除去と半透明ゴースト重ね合わせによる 1px 単位の継ぎ目調整に対応します。',
+      'チャットや長尺スクショの重なりをローカル自動カットし、固定バー除去と 1px 単位の継ぎ目調整に対応。',
     steps: [
       {
         title: '連続スクロール画像を順番にドロップ',
@@ -188,7 +188,7 @@ export const JA_GROWTH_ROUTES: Record<GrowthRouteSlug, RouteCopy> = {
     badge: 'ローカル HEIC / AVIF 変換・送信ゼロ',
     h1: 'iPhone HEIC・AVIF 写真をローカルで JPG 変換',
     subtitle:
-      'iPhone で撮影した .heic / .heif や .avif 写真を外部サーバーへ一切アップロードせず、ブラウザ内でまとめて JPEG・PNG・WebP へ変換し ZIP で一括保存します。',
+      'iPhone の .heic・.heif や .avif 写真を外部送信せずブラウザ内で JPEG・PNG・WebP へ一括変換。',
     steps: [
       {
         title: 'HEIC・HEIF・AVIF 写真をまとめてドロップ',
@@ -244,7 +244,7 @@ export const JA_GROWTH_ROUTES: Record<GrowthRouteSlug, RouteCopy> = {
     badge: 'EXIF・GPS 検査＆オフライン削除',
     h1: '写真の EXIF・GPS 位置情報を確認して完全削除',
     subtitle:
-      'SNS 投稿やフリマ出品の前に、写真へ埋め込まれた GPS 位置情報・カメラ機種・ソフトウェア・撮影日時をブラウザ内で即座に検査し、メタデータゼロの安全な画像へ書き出します。',
+      '写真に埋め込まれた GPS 位置情報やカメラ機種をローカル検査し、メタデータゼロの画像へ書き出し。',
     steps: [
       {
         title: '写真をドロップして埋め込み EXIF を検査',
@@ -300,7 +300,7 @@ export const JA_GROWTH_ROUTES: Record<GrowthRouteSlug, RouteCopy> = {
     badge: '目標 KB 指定圧縮・ローカル二分探索',
     h1: '画像を 200KB 以下へ正確に軽量化（100KB / 500KB 対応）',
     subtitle:
-      '求人応募・証明写真・行政申請フォームの厳しい 100KB / 200KB / 500KB 上限に合わせ、ブラウザ内の二分探索で最高画質を保ちつつ目標容量以下へ確実に収めます。',
+      '100KB / 200KB / 500KB や任意上限に合わせ、ブラウザ内の二分探索で高画質のまま目標容量へ圧縮。',
     steps: [
       {
         title: '容量オーバーの写真や書類画像をドロップ',
@@ -356,7 +356,7 @@ export const JA_GROWTH_ROUTES: Record<GrowthRouteSlug, RouteCopy> = {
     badge: 'ぼかし・モザイク・スポットライト・送信ゼロ',
     h1: 'スクショのぼかし・モザイク・黒塗り＆スポットライト',
     subtitle:
-      '画面共有や資料掲載の前に、API キー・メールアドレス・請求額・個人情報を 3 秒でローカル保護。完全塗りつぶし・ぼかし・モザイク・スポットライト強調に対応します。',
+      'API キーや個人情報を 3 秒でローカル保護。塗りつぶし・ぼかし・モザイク・スポットライトに対応。',
     steps: [
       {
         title: '保護したいスクショを貼り付けまたはドロップ',
@@ -412,7 +412,7 @@ export const JA_GROWTH_ROUTES: Record<GrowthRouteSlug, RouteCopy> = {
     badge: '矩形・矢印・テキスト・ペン',
     h1: '画像・スクリーンショットにローカルで注釈を追加',
     subtitle:
-      '不具合報告、操作マニュアル、UI レビュー用にベクター矩形枠・矢印・ダブルクリック編集テキスト・手書きペンを即座に配置。8 ハンドルで自在にサイズ調整でき、元解像度のままサーバー送信ゼロで書き出せます。',
+      'ベクター矩形・矢印・テキスト・手書きペンで即座に注釈。元解像度のままサーバー送信ゼロで保存。',
     specTable: {
       heading: '注釈ツール・ショートカット・レイヤー仕様一覧',
       subheading:
@@ -485,7 +485,7 @@ export const JA_GROWTH_ROUTES: Record<GrowthRouteSlug, RouteCopy> = {
     badge: '滑らかベクターペン・送信ゼロ',
     h1: '画像や写真に直接手書き・フリーハンド描画',
     subtitle:
-      '開いてすぐ滑らかな手書きペンモードで丸囲み・下線・ラフなフィードバックを書き込み可能。描いた線もベクターとして後から移動・縮小・取り消しができ、完全ローカルで動作します。',
+      '滑らかな手書きペンで写真やスクショへ直接書き込み。全ストロークをベクターでローカル編集可能。',
     specTable: {
       heading: '入力デバイス別の描き心地とベクター出力仕様',
       subheading:

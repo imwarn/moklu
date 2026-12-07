@@ -16,7 +16,7 @@ export const JA_TOOL_ROUTES: Record<SecondaryToolSlug, RouteCopy> = {
     badge: '複数ページ A4 ＆ 単ページ PDF 1.4',
     h1: '複数写真を複数ページ A4 PDF・単ページ PDF に結合',
     subtitle:
-      '印刷提出に最適なモード A（1 枚 1 ページの複数ページ A4 / フィット PDF）と、全体を 1 枚にまとめるモード B（単ページ長尺・グリッド PDF）を自在に切替。完全ローカルで PDF 1.4 を生成します。',
+      '印刷向けの複数ページ A4 PDF と単ページ長尺 PDF を自在に切替。完全ローカルで PDF 1.4 を生成。',
     steps: [
       {
         title: '画像を追加して順序を整える',
@@ -72,7 +72,7 @@ export const JA_TOOL_ROUTES: Record<SecondaryToolSlug, RouteCopy> = {
     badge: '継ぎ目ゼロのスワイプ分割',
     h1: 'SNS シームレス・カルーセル分割ツール',
     subtitle:
-      '横長パノラマ写真やワイドな解説グラフィックを Instagram（4:5）や小紅書（3:4）向けの滑らかな連続スワイプ画像へ分割。番号付き ZIP 書き出し＆Studio 連携対応。',
+      '横長パノラマを Instagram・小紅書向けの連続スワイプ画像へ分割し、番号付き ZIP でローカル保存。',
     steps: [
       {
         title: '横長パノラマまたはワイド画像を読み込み',
@@ -128,7 +128,7 @@ export const JA_TOOL_ROUTES: Record<SecondaryToolSlug, RouteCopy> = {
     badge: '3×3 九分割・カスタム行列',
     h1: '9 分割＆カスタムグリッド画像分割ツール',
     subtitle:
-      '1 枚の写真やポスターを Instagram プロフィール用 3×3 九分割や任意の行×列タイルへ精密にカット。分割線プレビューと番号付き ZIP ダウンロードに対応。',
+      '1 枚の写真を 3×3 九分割や任意の行×列タイルへ精密カット。分割線プレビューと ZIP 保存に対応。',
     steps: [
       {
         title: '分割したい画像をドロップ',
@@ -184,7 +184,7 @@ export const JA_TOOL_ROUTES: Record<SecondaryToolSlug, RouteCopy> = {
     badge: 'ローカル一括圧縮 · 削減率表示',
     h1: '完全ローカル一括画像圧縮ツール',
     subtitle:
-      '画質スライダーと最大幅リサイズを組み合わせ、複数の PNG・JPEG・WebP を最大 80% 軽量化。ファイルごとの KB 削減率を確認し、サーバー送信ゼロで ZIP 書き出しできます。',
+      '複数の PNG・JPEG・WebP を最大 80% 軽量化。KB 削減率を確認し、送信ゼロで ZIP 書き出し。',
     steps: [
       {
         title: '圧縮したい画像をまとめてドロップ',
@@ -237,10 +237,10 @@ export const JA_TOOL_ROUTES: Record<SecondaryToolSlug, RouteCopy> = {
     title: '無料ローカル画像形式一括変換（WebP / PNG / JPEG）| Moklu',
     metaDescription:
       'WebP→PNG、PNG→JPEG、JPEG→WebP などの形式変換をブラウザ内で一括実行。正しい拡張子付与＆ZIP 出力、アップロード一切不要。',
-    badge: 'PNG · WebP · JPEG 一括変換',
+    badge: 'PNG / WebP / JPEG · 一括変換',
     h1: '一括画像フォーマット変換ツール',
     subtitle:
-      'Web から保存した WebP を汎用 PNG に戻したり、重い PNG を軽量 WebP / JPEG に一括変換。正しい拡張子でローカル出力でき、サーバー送信はゼロです。',
+      'WebP を PNG に戻したり重い PNG を軽量 JPEG・WebP へ一括変換。ローカルで ZIP 保存まで完結。',
     steps: [
       {
         title: '変換元の画像をまとめて追加',
@@ -296,7 +296,7 @@ export const JA_TOOL_ROUTES: Record<SecondaryToolSlug, RouteCopy> = {
     badge: '透過保持 · Web 表示高速化',
     h1: 'PNG を透過保持のまま WebP へ一括変換',
     subtitle:
-      '重くなりがちな PNG スクリーンショットや透過ロゴを、透明背景を保ったまま軽量な WebP へ一括最適化。開発者・デザイナーの Web 高速化をブラウザだけで完結します。',
+      '重い PNG スクショや透過ロゴを透明背景のまま WebP へ一括最適化。削減量を確認し ZIP 保存。',
     steps: [
       {
         title: 'PNG ファイルを単体または複数ドロップ',
@@ -349,10 +349,10 @@ export const JA_TOOL_ROUTES: Record<SecondaryToolSlug, RouteCopy> = {
     title: '無料ローカル画像一括リサイズ（ピクセル指定・％縮小）| Moklu',
     metaDescription:
       '縦横比をロックしたままピクセル指定や％倍率で画像を一括リサイズ。高画質スムージング＆ZIP 出力。100% ブラウザ内処理。',
-    badge: 'ピクセル指定 · ％倍率 · 一括処理',
+    badge: 'ピクセル指定・％倍率 · 一括処理',
     h1: 'ピクセル＆％指定の一括画像リサイズツール',
     subtitle:
-      'ブログ画像、サムネイル、EC 商品写真を希望の幅・高さまたは％倍率へ正確に拡大・縮小。縦横比ロックで歪みを防ぎ、ローカルで一括書き出しできます。',
+      '写真やスクショを希望のピクセルまたは％倍率へ正確に拡大・縮小。縦横比ロックでローカル一括出力。',
     steps: [
       {
         title: 'サイズ変更したい画像を読み込み',
@@ -408,7 +408,7 @@ export const JA_TOOL_ROUTES: Record<SecondaryToolSlug, RouteCopy> = {
     badge: 'SNS・Web 黄金比トリミング',
     h1: '比率プリセット対応・精密画像トリミング',
     subtitle:
-      'アイコン用 1:1、Instagram 4:5、YouTube 16:9、縦動画 9:16 に写真や画面キャプチャを素早く切り抜き。元ピクセルからローカルでそのまま書き出します。',
+      '1:1・4:5・16:9・9:16 の SNS 比率へ写真やスクショを素早く切り抜き。元ピクセルのままローカル出力。',
     steps: [
       {
         title: '切り抜きたい画像をドロップ',
@@ -464,7 +464,7 @@ export const JA_TOOL_ROUTES: Record<SecondaryToolSlug, RouteCopy> = {
     badge: '切り抜きなし白枠＆余白パディング',
     h1: '写真に白枠・余白を追加（トリミングなし比率変換）',
     subtitle:
-      '横長カメラ写真やパノラマを 1 ピクセルも切らずに 1:1・4:5・3:4 のギャラリー白枠やダーク枠へ美しく額装。角丸と控えめな影もローカルで自在に調整できます。',
+      '横長写真を切らずに 1:1・4:5・3:4 の白枠やダーク枠へ額装。角丸と影もローカルで調整可能。',
     steps: [
       {
         title: '余白を付けたい写真をドロップ',
@@ -517,10 +517,10 @@ export const JA_TOOL_ROUTES: Record<SecondaryToolSlug, RouteCopy> = {
     title: '完全オフライン身分証 A4 両面配置＆不正利用防止透かし作成 | Moklu',
     metaDescription:
       '運転免許証やマイナンバーカード等の表裏を実寸比（85.6×54mm）で 300 DPI A4 用紙に配置し、用途限定透かしを挿入。完全ブラウザ完結・サーバー送信ゼロ。',
-    badge: '完全オフライン · 300 DPI A4 · 不正防止透かし',
+    badge: '完全オフライン · 300 DPI A4 透かし',
     h1: '身分証 A4 両面レイアウト＆不正利用防止透かしツール',
     subtitle:
-      '本人確認書類の表・裏を国際標準カード実寸（85.6mm × 54mm）で 300 DPI A4 シートに中央配置し、斜めの用途限定透かしを合成。オフラインでも動作しサーバー送信は一切ありません。',
+      '身分証の表裏を実寸（85.6×54mm）で 300 DPI A4 へ配置し用途透かしを合成。完全オフライン動作。',
     steps: [
       {
         title: '身分証の表・裏画像をローカル読み込み',

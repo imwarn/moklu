@@ -67,10 +67,10 @@ const QUICK_FACTS_BY_LOCALE: Record<
       merge: {
         facts: [
           { label: 'Processing', value: '100% browser-local HTML5 Canvas (zero uploads)' },
-          { label: 'Layouts', value: 'Horizontal, Vertical (smart scroll-overlap removal, fixed bar trim & ghost-overlay seam fine-tuning), and 2–6 column Grid (cover / contain)' },
+          { label: 'Layouts', value: 'Horizontal, Vertical (smart scroll-overlap removal, fixed bar trim & ghost-overlay seam fine-tuning), and 2-6 column Grid (cover / contain)' },
           { label: 'Alignment', value: 'match-min (default), match-max, original (start / center / end)' },
-          { label: 'Ordering & edits', value: 'Drag-and-drop reorder, Reverse, 90° rotate, 0–24px borders, custom colors, local IndexedDB draft autosave' },
-          { label: 'Outputs', value: 'PNG, WebP, JPEG, Mode A Multi-Page A4/Fit PDF 1.4 & Mode B Single-Page PDF 1.4 (50%–100% quality), Copy to Clipboard, lossless multi-layer Studio handoff' },
+          { label: 'Ordering & edits', value: 'Drag-and-drop reorder, Reverse, 90° rotate, 0-24px borders, custom colors, local IndexedDB draft autosave' },
+          { label: 'Outputs', value: 'PNG, WebP, JPEG, Mode A Multi-Page A4/Fit PDF 1.4 & Mode B Single-Page PDF 1.4 (50%-100% quality), Copy to Clipboard, lossless multi-layer Studio handoff' },
           { label: 'Limits', value: 'No fixed image count cap; 8192px / 64MP auto-scaled ceiling' },
         ],
         boundaries: [
@@ -82,7 +82,7 @@ const QUICK_FACTS_BY_LOCALE: Record<
       split: {
         facts: [
           { label: 'Processing', value: '100% browser-local HTML5 Canvas (zero uploads)' },
-          { label: 'Modes', value: 'Seamless carousel slices (4:5, 3:4, 1:1) & custom grid (1–6 rows × 1–6 cols)' },
+          { label: 'Modes', value: 'Continuous carousel slices (4:5, 3:4, 1:1) & custom grid (1-6 rows × 1-6 cols)' },
           { label: 'Pricing', value: 'Free unlimited splits, zero watermarks' },
           { label: 'Output', value: 'Ordered PNG slices bundled into a 1-click local ZIP' },
           { label: 'Preview', value: 'Live interactive cut-line overlay before export' },
@@ -201,10 +201,10 @@ const QUICK_FACTS_BY_LOCALE: Record<
       merge: {
         facts: [
           { label: '处理方式', value: '100% 浏览器本地 HTML5 Canvas（零上传）' },
-          { label: '布局模式', value: '横向并排、竖向长图（智能去重叠、固定顶/底栏裁剪与半透明重影接缝微调）、2–6 列宫格（cover / contain）' },
-          { label: '对齐方式', value: '按最小对齐（默认）、按最大对齐、原尺寸（靠顶/左 · 居中 · 靠底/右）' },
-          { label: '排序与微调', value: '拖拽排序、一键反转、单图 90° 旋转、0–24px 描边边框、自定义取色器、本地 IndexedDB 草稿自动保存' },
-          { label: '导出与复制', value: 'PNG / WebP / JPEG / 模式 A 多页 A4 PDF & 模式 B 单页 PDF 1.4（50%–100% 质量）、一键复制、多图层无损移交 Studio' },
+          { label: '布局模式', value: '横向并排、竖向长图（智能去重叠、固定顶/底栏裁剪与半透明重影接缝微调）、2-6 列宫格（cover / contain）' },
+          { label: '对齐方式', value: '按最小对齐（默认）、按最大对齐、原尺寸（靠顶/左、居中、靠底/右）' },
+          { label: '排序与微调', value: '拖拽排序、一键反转、单图 90° 旋转、0-24px 描边边框、自定义取色器、本地 IndexedDB 草稿自动保存' },
+          { label: '导出与复制', value: 'PNG / WebP / JPEG / 模式 A 多页 A4 PDF & 模式 B 单页 PDF 1.4（50%-100% 质量）、一键复制、多图层无损移交 Studio' },
           { label: '张数与上限', value: '无固定张数限制；8192px / 64MP 安全上限，超限自动等比缩放并提示' },
         ],
         boundaries: [
@@ -216,7 +216,7 @@ const QUICK_FACTS_BY_LOCALE: Record<
       split: {
         facts: [
           { label: '处理方式', value: '100% 浏览器本地 HTML5 Canvas（零上传）' },
-          { label: '切图模式', value: '小红书/IG 无缝轮播（3:4、4:5、1:1）与 1–6 行 × 1–6 列宫格' },
+          { label: '切图模式', value: '小红书/IG 无缝轮播（3:4、4:5、1:1）与 1-6 行 × 1-6 列宫格' },
           { label: '费用与水印', value: '免费无限次切图，零水印' },
           { label: '导出方式', value: '按序编号 PNG，一键本地打包 ZIP 下载' },
           { label: '可视化预览', value: '实时叠加像素级切割参考线' },

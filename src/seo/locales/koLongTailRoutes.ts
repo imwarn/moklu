@@ -13,10 +13,10 @@ export const KO_LONG_TAIL_ROUTES: Record<LongTailRouteSlug, RouteCopy> = {
     title: '무료 미국 비자 DS-160 사진 도구 (600x600px, 240KB 이하, 로컬) | Moklu',
     metaDescription:
       '미국 비자 DS-160 규격에 맞춰 600×600px 정사각형 크롭, 순백색 배경(#FFFFFF) 교체, 240KB 이하 sRGB JPEG 압축을 브라우저 로컬에서 즉시 완료하세요. 업로드 제로.',
-    badge: '미국 비자 DS-160 · 600×600px · ≤240KB',
+    badge: '미국 비자 DS-160 · 600×600px ≤240KB',
     h1: '무료 미국 비자 DS-160 사진 제작 도구',
     subtitle:
-      '미국 비자 신청(DS-160) 규격에 맞춰 600×600px 자동 크롭, 순백색 배경(#FFFFFF) 교체, 240KB 이하 표준 JPEG 압축을 브라우저 로컬에서 처리합니다. 얼굴 사진이 기기 밖으로 나가지 않습니다.',
+      'DS-160 규격 600×600px 자동 크롭, 순백색 배경, 240KB 이하 JPEG 압축을 로컬에서 완료하세요.',
     specTable: {
       heading: '미국 비자(DS-160) 공식 디지털 사진 규격',
       subheading: '미국 국무부 CEAC 신청 포털의 필수 규격을 Moklu 프리셋으로 자동 적용합니다.',
@@ -91,10 +91,10 @@ export const KO_LONG_TAIL_ROUTES: Record<LongTailRouteSlug, RouteCopy> = {
     title: '무료 미국 영주권 DV 로터리 사진 도구 (600x600px, 240KB 이하) | Moklu',
     metaDescription:
       '미국 다이버시티 비자(DV Lottery 영주권 추첨) 공식 규격 600×600px, 순백색 배경, 240KB 이하 24비트 JPEG 사진을 몇 초 만에 완성하세요. 100% 로컬 무료 처리.',
-    badge: 'DV 로터리 · 600×600px · ≤240KB',
+    badge: 'DV 로터리 · 600×600px ≤240KB',
     h1: '무료 미국 영주권 DV 로터리 사진 도구',
     subtitle:
-      '미국 국무부 DV 로터리(그린카드 추첨) 공식 규격인 600×600px, 순백색 배경, 240KB 이하 24비트 sRGB JPEG로 즉시 변환합니다. 완전 로컬 처리로 안전합니다.',
+      'DV 로터리 공식 규격인 600×600px, 순백색 배경, 240KB 이하 JPEG로 완전 로컬에서 즉시 변환합니다.',
     specTable: {
       heading: '미국 영주권(DV Lottery) 공식 사진 규격',
       subheading: 'DV 프로그램 접수 탈락을 막기 위한 핵심 디지털 사진 요건입니다.',
@@ -169,10 +169,10 @@ export const KO_LONG_TAIL_ROUTES: Record<LongTailRouteSlug, RouteCopy> = {
     title: '이미지 50KB 이하 압축 (공무원·자격증·이력서·서명 스캔 · 로컬) | Moklu',
     metaDescription:
       'JPG, PNG, WebP 이미지를 브라우저 로컬에서 정확히 50KB 이하로 자동 압축하세요. 공무원·자격증 원서 사진, 이력서 증명사진, 전자서명 스캔에 최적화된 무료 일괄 압축.',
-    badge: '50KB 이하 정확 압축 · 무워터마크 · 일괄 지원',
+    badge: '50KB 이하 정확 압축 · 일괄, 무워터마크',
     h1: '이미지를 50KB 이하로 정확하게 압축',
     subtitle:
-      '공무원 시험, 국가자격증 원서, 취업 이력서 사진, 전자서명 스캔의 엄격한 50KB 용량 제한을 선명도를 지키며 한 번에 맞추세요. 100% 브라우저 로컬 처리.',
+      '시험 원서, 이력서 사진, 서명 스캔의 50KB 용량 제한을 선명도를 지키며 100% 로컬에서 맞추세요.',
     specTable: {
       heading: '50KB 이하 용량 제한이 자주 쓰이는 대표 상황',
       subheading: '원서 접수와 서명 업로드에서 가장 통과율이 높은 추천 형식입니다.',
@@ -246,10 +246,10 @@ export const KO_LONG_TAIL_ROUTES: Record<LongTailRouteSlug, RouteCopy> = {
     title: '이미지 100KB 이하 압축 (이력서·블로그 LCP·KYC 서류 · 로컬) | Moklu',
     metaDescription:
       'JPG, PNG, WebP 파일 용량을 브라우저 로컬에서 100KB 이하로 즉시 줄이세요. 취업 이력서 사진, 블로그 LCP 최적화, 이메일 서명, KYC 신분증 스캔에 최적화, 업로드 제로.',
-    badge: '100KB 이하 · 서버 업로드 없음 · 즉시 변환',
+    badge: '100KB 이하 · 서버 업로드 없음',
     h1: '이미지를 100KB 이하로 빠르게 압축',
     subtitle:
-      '취업 이력서 사진, 블로그 본문 이미지, 이메일 서명, 금융 본인인증(KYC) 스캔본을 원클릭으로 100KB 이하로 줄이세요. 100% 브라우저 로컬 처리로 빠르고 안전합니다.',
+      '이력서 사진, 블로그 이미지, KYC 스캔본을 원클릭으로 100KB 이하로 100% 로컬 압축하세요.',
     specTable: {
       heading: '100KB 이하 압축이 꼭 필요한 대표 활용처',
       subheading: '선명한 가독성과 빠른 웹 로딩을 동시에 만족하는 100KB 기준입니다.',
@@ -323,10 +323,10 @@ export const KO_LONG_TAIL_ROUTES: Record<LongTailRouteSlug, RouteCopy> = {
     title: '디스코드 이모지 리사이저 (128x128px, 256KB 미만 투명 PNG · 무료) | Moklu',
     metaDescription:
       '원하는 이미지를 디스코드 이모지 권장 크기 128×128px로 리사이즈하고 투명 PNG 배경을 유지한 채 256KB 미만으로 압축하세요. 단색 배경 원클릭 제거 지원, 100% 로컬.',
-    badge: '128×128px · 투명 PNG · 256KB 미만',
+    badge: '128×128px 투명 PNG · 256KB 미만',
     h1: '디스코드 이모지 리사이저 (128×128px · 256KB 미만)',
     subtitle:
-      '이미지를 디스코드 공식 권장 128×128px로 자동 변환하고 투명 PNG 배경을 유지한 채 256KB 미만으로 최적화합니다. 단색 배경 원클릭 투명화도 브라우저 로컬에서 지원합니다.',
+      '이미지를 디스코드 권장 128×128px, 256KB 미만 투명 PNG로 최적화하고 단색 배경도 로컬 제거합니다.',
     specTable: {
       heading: '디스코드 공식 이모지·아이콘·스티커 제한 규격',
       subheading: '디스코드 서버 커스텀 자산 업로드 전 확인해야 할 공식 규격입니다.',

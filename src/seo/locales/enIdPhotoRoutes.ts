@@ -16,7 +16,7 @@ export const EN_ID_PHOTO_ROUTES: Record<IdPhotoRouteSlug, RouteCopy> = {
     badge: '100% Local AI · 2x2 & 35x45mm',
     h1: 'Free Local Passport & ID Photo Maker',
     subtitle:
-      'Turn any well-lit portrait into an exact 2x2 inch US passport photo, 35x45mm Schengen or UK visa photo, or 1-inch/2-inch ID photo right inside your browser tab using local MODNet FP16 matting, Guided Filter hair refinement, and zero server uploads.',
+      'Create 2x2 US passport, 35x45mm visa, or 1-inch/2-inch ID photos locally with MODNet FP16 matting and zero uploads.',
     specTable: {
       heading: 'Official Global Passport & ID Photo Size Reference (300 DPI)',
       subheading:
@@ -97,10 +97,10 @@ export const EN_ID_PHOTO_ROUTES: Record<IdPhotoRouteSlug, RouteCopy> = {
     title: 'ID Photo Background Changer (White, Blue, Red, Zero Hair Halo) | Moklu',
     metaDescription:
       'Change ID and passport photo backgrounds to pure White, Civil Blue, Red, Gray, or resume gradient 100% locally in your browser. Zero hair halo, 1-click White/Blue/Red Trio ZIP.',
-    badge: 'White · Blue · Red · Zero Halo',
+    badge: 'White, Blue & Red · Zero Halo',
     h1: 'ID Photo Background Changer with Zero Hair Halo',
     subtitle:
-      'Swap any home wall or studio backdrop on your ID photo to compliant White, Civil Blue, Red, Gray, or a subtle resume gradient locally in your browser, or export a 1-click White/Blue/Red Trio ZIP.',
+      'Swap ID photo backdrops to White, Civil Blue, Red, or Gray locally, or export a 3-color Trio ZIP.',
     specTable: {
       heading: 'Official ID Backdrop Colors & Compliance Rules',
       subheading:
@@ -175,10 +175,10 @@ export const EN_ID_PHOTO_ROUTES: Record<IdPhotoRouteSlug, RouteCopy> = {
     title: 'Free 4x6 Passport Photo Print Sheet Maker (Save $16) | Moklu',
     metaDescription:
       'Tile 6 official 2x2 inch passport photos onto a single 4x6 inch 300 DPI sheet (or 35x45mm / A4). Print at CVS, Walgreens, or Walmart for ~$0.40 instead of paying $16.',
-    badge: '4x6" @ 300 DPI · 6x (2x2") · JPEG/PNG/PDF',
+    badge: '4x6" @ 300 DPI · 6-Up JPEG/PNG/PDF',
     h1: 'Free 4x6 Passport Photo Print Sheet',
     subtitle:
-      'Stop paying $16 at drugstores. Tile six 2x2 inch passport photos onto one 4x6 inch (300 DPI) sheet locally in your browser with tight-fit or safe-margin guides, export JPEG, PNG, or PDF, and print anywhere for ~$0.40.',
+      'Tile six 2x2 passport photos onto a 300 DPI 4x6 sheet locally and export JPEG, PNG, or PDF.',
     specTable: {
       heading: 'Print Sheet Specifications & Cost Comparison',
       subheading:

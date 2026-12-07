@@ -13,10 +13,10 @@ export const ZH_LONG_TAIL_ROUTES: Record<LongTailRouteSlug, RouteCopy> = {
     title: '免费美国签证 DS-160 照片在线制作 (600x600px, ≤240KB, 纯本地) | Moklu',
     metaDescription:
       '一键将人像裁剪为美签 DS-160 官方标准 600×600px、纯白底（#FFFFFF）且 ≤240KB 的 sRGB JPEG。100% 浏览器本地 AI 抠图，人脸照片零上传。',
-    badge: '美签 DS-160 · 600×600px · ≤240KB',
+    badge: '美签 DS-160 · 600×600px ≤240KB',
     h1: '免费美国签证 DS-160 电子照片制作工具',
     subtitle:
-      '自动裁剪为美签官方 600×600 像素正方形、本地 AI 换纯白底（#FFFFFF）并精准压缩至 240KB 以内标准 JPEG。全程浏览器本地运算，人脸照片绝不离开你的设备。',
+      '自动裁剪 600×600px、本地换纯白底并压缩至 240KB 以内 JPEG，人脸照片绝不离开你的设备。',
     specTable: {
       heading: '美国签证（DS-160）官方电子照规格对照',
       subheading: '对照美国国务院 CEAC 网申系统硬性指标，打开页面即自动锁定参数。',
@@ -91,10 +91,10 @@ export const ZH_LONG_TAIL_ROUTES: Record<LongTailRouteSlug, RouteCopy> = {
     title: '免费美国绿卡 DV 抽签照片制作工具 (600x600px, ≤240KB, 零上传) | Moklu',
     metaDescription:
       '几秒生成符合美国多元化移民签证（DV Lottery 绿卡抽签）官方标准的 600×600px 纯白底 ≤240KB 24 位 JPEG 照片。100% 浏览器本地处理，零上传免费无水印。',
-    badge: 'DV 绿卡抽签 · 600×600px · ≤240KB',
+    badge: 'DV 绿卡抽签 · 600×600px ≤240KB',
     h1: '免费美国绿卡 DV 抽签照片生成工具',
     subtitle:
-      '严格按照美国国务院 DV Lottery 多元化绿卡抽签规范，本地生成 600×600 像素、纯白底、≤240KB 的 24 位 sRGB JPEG 电子照片，免费无水印且绝不上传云端。',
+      '按 DV Lottery 规范本地生成 600×600px 纯白底 ≤240KB 标准 JPEG，免费无水印零上传。',
     specTable: {
       heading: '美国绿卡 DV 抽签官方照片要求',
       subheading: '避免因格式、尺寸或过度修图导致抽签资格无效的核心技术指标。',
@@ -172,7 +172,7 @@ export const ZH_LONG_TAIL_ROUTES: Record<LongTailRouteSlug, RouteCopy> = {
     badge: '严格 ≤50KB · 公考/教资/电子签名',
     h1: '在线将图片精准压缩到 50KB 以内',
     subtitle:
-      '告别反复拉滑块试体积。一键将公考、教资、社保报名照片与电子签名扫描件在浏览器本地精准压缩至 50KB 以内，画面清晰不模糊，证件照绝不上传服务器。',
+      '一键将公考、教资、社保报名照片与签名扫描件本地压缩至 50KB 以内，清晰不糊且零上传。',
     specTable: {
       heading: '国内常见 50KB 图片上限场景参考',
       subheading: '针对考试报名与政务核验严苛字节上限的推荐导出方案。',
@@ -246,10 +246,10 @@ export const ZH_LONG_TAIL_ROUTES: Record<LongTailRouteSlug, RouteCopy> = {
     title: '免费在线将图片压缩到 100KB 以内（简历/网申/博客 WebP·纯本地）| Moklu',
     metaDescription:
       '在浏览器本地一键将 JPG、PNG、WebP 图片精准压缩到 100KB 以下，适配求职简历证件照、高校网申表单、博客 SEO 配图与实名 KYC 扫描件，零上传无水印。',
-    badge: '严格 ≤100KB · 零上传 · 即时出图',
+    badge: '严格 ≤100KB · 纯本地即时出图',
     h1: '在线将图片精准压缩到 100KB 以内',
     subtitle:
-      '一键将求职证件照、网申材料、博客配图与 KYC 实名扫描件压缩至 100KB 以下。100% 浏览器本地内存运行，无需登录、无水印、隐私零外泄。',
+      '一键将证件照、网申材料与网页配图压缩至 100KB 以下，100% 浏览器本地运行零水印。',
     specTable: {
       heading: '为什么经常卡 100KB？（高频场景指南）',
       subheading: '兼顾文字可读性与极速加载的 100KB 黄金体积参考。',
@@ -323,10 +323,10 @@ export const ZH_LONG_TAIL_ROUTES: Record<LongTailRouteSlug, RouteCopy> = {
     title: 'Discord 表情尺寸缩放工具 (128x128px, <256KB 透明 PNG·免费本地) | Moklu',
     metaDescription:
       '一键将任意图片缩放到 Discord 自定义表情标准 128×128px 并控制在 256KB 以内，完整保留透明 PNG 背景，支持一键本地去除纯色底。100% 免费零上传。',
-    badge: '128×128px · 透明 PNG · <256KB',
+    badge: '128×128px 透明 PNG · <256KB',
     h1: 'Discord 表情尺寸缩放工具（128×128px · 小于 256KB）',
     subtitle:
-      '自动将头像、梗图或插画调整为 Discord 推荐的 128×128 像素并控制在 256KB 上限以内，完整保留 PNG 透明背景，并支持一键本地去除纯色底。',
+      '自动将图片调整为 128×128px 且控制在 256KB 以内，保留透明背景并支持一键本地去纯色底。',
     specTable: {
       heading: 'Discord 官方表情、图标与贴纸规格上限',
       subheading: '服务器自定义素材一次上传通过的官方尺寸与体积限制。',

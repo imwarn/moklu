@@ -13,10 +13,10 @@ export const EN_LONG_TAIL_ROUTES: Record<LongTailRouteSlug, RouteCopy> = {
     title: 'Free DS-160 Photo Tool (600x600px, <240KB) - 100% Local | Moklu',
     metaDescription:
       'Resize, remove background to pure white, and compress your US Visa DS-160 photo to 600x600px under 240KB. Runs 100% in your browser with zero server uploads.',
-    badge: '600x600px · <=240KB · Pure White JPEG',
+    badge: '600x600px, <=240KB · Pure White JPEG',
     h1: 'Free US Visa DS-160 Photo Tool',
     subtitle:
-      'Automatically crop to 600x600px, replace background with pure white, and compress under 240KB. 100% local in your browser: your face never leaves your device.',
+      'Auto-crop to 600x600px, swap to pure white, and compress under 240KB locally so your face stays on device.',
     specTable: {
       heading: 'Official US Visa (DS-160) Photo Requirements',
       subheading:
@@ -92,7 +92,7 @@ export const EN_LONG_TAIL_ROUTES: Record<LongTailRouteSlug, RouteCopy> = {
     title: 'Free DV Lottery Photo Tool (600x600px, <240KB) - No Upload | Moklu',
     metaDescription:
       'Create a compliant US Diversity Visa (DV Lottery) Green Card photo in seconds. 600x600px, white background, under 240KB. 100% free and processed locally.',
-    badge: '600x600px · <=240KB · 24-Bit JPEG',
+    badge: '600x600px, <=240KB · 24-Bit JPEG',
     h1: 'Free DV Lottery Photo Tool',
     subtitle:
       'Format your Green Card Diversity Visa photo to exact 600x600px and <=240KB specs. Private, instant, and 100% browser-local.',
@@ -171,10 +171,10 @@ export const EN_LONG_TAIL_ROUTES: Record<LongTailRouteSlug, RouteCopy> = {
     title: 'Compress Image to 50KB Online (Free & Local, No Upload) | Moklu',
     metaDescription:
       'Shrink JPG, PNG, or WebP images to an exact 50KB limit directly in your browser. Zero server uploads, no watermarks, instant batch download.',
-    badge: 'Under 50KB · Batch Ready · Local',
+    badge: 'Under 50KB Batch · 100% Local',
     h1: 'Compress Image to 50KB',
     subtitle:
-      'Hit strict 50KB upload limits for exam portals, government forms, and job applications without losing readability. 100% local in your browser.',
+      'Hit strict 50KB upload limits for exams, government forms, and applications without losing clarity, 100% locally.',
     specTable: {
       heading: 'Common 50KB Image Limit Use Cases',
       subheading:
@@ -249,10 +249,10 @@ export const EN_LONG_TAIL_ROUTES: Record<LongTailRouteSlug, RouteCopy> = {
     title: 'Compress Image to 100KB Online (Free, Private & Fast) | Moklu',
     metaDescription:
       'Reduce JPG, PNG, or WebP file size to under 100KB locally in your browser. No server uploads, no login, no watermarks.',
-    badge: 'Under 100KB · Zero Uploads · Instant',
+    badge: 'Under 100KB · Zero Uploads',
     h1: 'Compress Image to 100KB',
     subtitle:
-      'Shrink photos, resumes, and web assets to under 100KB in one click. Runs 100% locally on your device for instant speed and total privacy.',
+      'Shrink photos, resumes, and web assets under 100KB in one click, 100% locally on your device.',
     specTable: {
       heading: 'Why 100KB Matters (Common Use Cases)',
       subheading:
@@ -327,7 +327,7 @@ export const EN_LONG_TAIL_ROUTES: Record<LongTailRouteSlug, RouteCopy> = {
     title: 'Discord Emoji Resizer (128x128px, <256KB) - Free & Local | Moklu',
     metaDescription:
       'Resize any image to Discord exact 128x128px emoji size and compress under 256KB while keeping transparent backgrounds. 100% free, no upload.',
-    badge: '128x128px · Transparent PNG · <256KB',
+    badge: '128x128px Transparent PNG · <256KB',
     h1: 'Discord Emoji Resizer (Under 256KB)',
     subtitle:
       'Automatically resize any image to 128x128px and compress under Discord 256KB limit while preserving transparent PNG backgrounds.',

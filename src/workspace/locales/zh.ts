@@ -272,7 +272,7 @@ export const ZH: WorkspaceStrings = {
     defaultText: '文本',
     editTextHint: '双击文字即可编辑，按 Enter 换行',
     emptyHint: '选择画笔、矩形、箭头或文字，在画布上拖拽绘制',
-    shortcutsHint: 'V 选择 · B 画笔 · R 矩形 · A 箭头 · T 文字 · Delete 删除',
+    shortcutsHint: 'V 选择 / B 画笔 / R 矩形 / A 箭头 / T 文字 / Delete 删除',
     replaceImage: '更换图片',
     savedToast: '标注已保存到当前图片',
   },

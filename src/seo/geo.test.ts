@@ -43,6 +43,7 @@ describe('GEO deliverables: llms.txt, native details FAQ, Quick Facts, trust pag
     expect(llms.startsWith('# Moklu\n')).toBe(true)
     expect(llms).not.toMatch(/<!doctype html|<html|<body|<script/i)
     expect(llms).not.toContain('—')
+    expect(llms).not.toContain('–')
     expect(llms).toContain('## English (en)')
     expect(llms).toContain('## 简体中文 (zh-CN)')
     expect(llms).toContain('## 日本語 (ja)')
@@ -141,6 +142,7 @@ describe('GEO deliverables: llms.txt, native details FAQ, Quick Facts, trust pag
         ...quickFacts.boundaries,
       ]) {
         expect(value, `QuickFacts (${locale}) contains em-dash: ${value}`).not.toContain('—')
+        expect(value, `QuickFacts (${locale}) contains en-dash: ${value}`).not.toContain('–')
       }
       expect(quickFacts.boundaries.join(' ')).toContain('IndexedDB')
 
@@ -262,6 +264,7 @@ describe('GEO deliverables: llms.txt, native details FAQ, Quick Facts, trust pag
         ...quickFacts.boundaries,
       ]) {
         expect(value, `Annotate QuickFacts (${locale}) contains em-dash: ${value}`).not.toContain('—')
+        expect(value, `Annotate QuickFacts (${locale}) contains en-dash: ${value}`).not.toContain('–')
       }
     }
   })
@@ -301,6 +304,7 @@ describe('GEO deliverables: llms.txt, native details FAQ, Quick Facts, trust pag
         ...quickFacts.boundaries,
       ]) {
         expect(value, `ID Photo QuickFacts (${locale}) contains em-dash: ${value}`).not.toContain('—')
+        expect(value, `ID Photo QuickFacts (${locale}) contains en-dash: ${value}`).not.toContain('–')
       }
     }
   })
@@ -424,6 +428,7 @@ describe('GEO deliverables: llms.txt, native details FAQ, Quick Facts, trust pag
         expect(fullPageHtml).toContain('data-testid="hub-quick-links"')
         expect(fullPageHtml).toContain(`aria-label="${escapeHtml(ui.quickLinksLabel)}"`)
         expect(fullPageHtml).not.toContain('—')
+        expect(fullPageHtml).not.toContain('–')
       }
     }
   })

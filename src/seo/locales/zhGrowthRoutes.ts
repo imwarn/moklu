@@ -20,7 +20,7 @@ export const ZH_GROWTH_ROUTES: Record<GrowthRouteSlug, RouteCopy> = {
     badge: 'iPad Pro 13 · 安卓平板样机',
     h1: 'iPad Pro 13 与平板截图套壳生成器',
     subtitle:
-      '将 iPadOS 分屏界面、看板产品图或电子手账截图放进精致的 iPad Pro 13 或安卓平板外框中，自定义留白、背景渐变与投影，全程浏览器本地渲染。',
+      '将 iPadOS 界面、看板或手账截图放进 iPad Pro 13 或安卓平板外框，纯本地高清渲染。',
     steps: [
       {
         title: '粘贴或拖入平板应用截图',
@@ -76,7 +76,7 @@ export const ZH_GROWTH_ROUTES: Record<GrowthRouteSlug, RouteCopy> = {
     badge: 'Apple Watch · Wear OS 表盘样机',
     h1: 'Apple Watch 与智能手表套壳生成器',
     subtitle:
-      '为 watchOS 表盘组件、运动记录或 Wear OS 应用界面套上精致的 Apple Watch 方形表壳或圆形 Wear OS 边框，搭配柔和光影背景，纯本地快速出图。',
+      '为 watchOS 或 Wear OS 界面套上 Apple Watch 方形或圆形表壳，纯本地快速出图。',
     steps: [
       {
         title: '拖入或粘贴手表端截图',
@@ -132,7 +132,7 @@ export const ZH_GROWTH_ROUTES: Record<GrowthRouteSlug, RouteCopy> = {
     badge: '自动去重叠 · 重影接缝微调',
     h1: '长截图智能拼接（自动去重叠与接缝微调）',
     subtitle:
-      '专为微信/Slack 聊天记录、长文章滚动截图与电影台词拼图打造：纯本地像素匹配自动去除重复内容与固定顶底栏，并支持半透明重影滑块逐像素微调接缝。',
+      '纯本地像素匹配自动去除长截图重叠与固定顶底栏，并支持重影滑块逐像素微调接缝。',
     steps: [
       {
         title: '按顺序拖入或粘贴连续截屏',
@@ -188,7 +188,7 @@ export const ZH_GROWTH_ROUTES: Record<GrowthRouteSlug, RouteCopy> = {
     badge: '本地 HEIC / AVIF 解码 · 零上传',
     h1: 'iPhone HEIC / AVIF 照片纯本地批量转 JPG',
     subtitle:
-      '无需安装软件、无需把私密相册上传云端，直接在浏览器内将苹果 .heic、.heif 和 .avif 照片批量转换为高兼容 JPG、PNG 或 WebP 并打包 ZIP 下载。',
+      '浏览器本地批量将苹果 .heic、.heif 与 .avif 照片转为 JPG、PNG 或 WebP，零上传。',
     steps: [
       {
         title: '拖入 iPhone HEIC、HEIF 或 AVIF 照片',
@@ -244,7 +244,7 @@ export const ZH_GROWTH_ROUTES: Record<GrowthRouteSlug, RouteCopy> = {
     badge: 'EXIF / GPS 检测 · 纯离线抹除',
     h1: '照片 EXIF 与 GPS 定位信息查看及清除工具',
     subtitle:
-      '在分享闲鱼商品图、社媒原图或生活照片前，先在本地扫描隐藏的 GPS 经纬度、设备型号、光圈快门与拍摄时间，再一键导出零元数据的干净图片。',
+      '本地扫描照片隐藏的 GPS 坐标、设备型号与拍摄时间，一键导出零元数据的干净图片。',
     steps: [
       {
         title: '拖入照片本地扫描 EXIF 与 GPS',
@@ -300,7 +300,7 @@ export const ZH_GROWTH_ROUTES: Record<GrowthRouteSlug, RouteCopy> = {
     badge: '精准目标 KB 压缩 · 本地二分调优',
     h1: '将图片精准压缩到 200KB 以内（支持自定义 KB）',
     subtitle:
-      '轻松满足考公考研报名、签证申请、简历投递与政务网站严格的 100KB / 200KB / 500KB 体积上限，浏览器本地二分搜索最优画质，证件照绝不上传云端。',
+      '浏览器本地二分搜索精准压缩至 100KB / 200KB / 500KB 或自定义上限，证件照零上传。',
     steps: [
       {
         title: '拖入超大的报名照或材料图片',
@@ -353,10 +353,10 @@ export const ZH_GROWTH_ROUTES: Record<GrowthRouteSlug, RouteCopy> = {
     title: '在线截图打码、模糊、马赛克与聚光灯高亮（纯本地）| Moklu',
     metaDescription:
       '发帖或汇报前 3 秒在本地给截图打码：支持高斯模糊、马赛克像素化、纯色遮盖与聚光灯高亮，隐藏 API 密钥、手机号和客户信息，零上传。',
-    badge: '模糊 · 马赛克 · 聚光灯 · 零上传',
+    badge: '模糊、马赛克与聚光灯 · 零上传',
     h1: '截图本地打码、马赛克与聚光灯高亮工具',
     subtitle:
-      '分享后台数据、报错终端或聊天截图前，3 秒用纯本地模糊、马赛克、纯色实心遮盖或聚光灯高亮隐藏 API 密钥、手机号、邮箱与金额，还能顺手套壳导出。',
+      '分享截图前 3 秒本地模糊、马赛克、纯色遮盖或聚光灯高亮隐藏密钥与敏感信息。',
     steps: [
       {
         title: '粘贴或拖入待脱敏的截图',
@@ -409,10 +409,10 @@ export const ZH_GROWTH_ROUTES: Record<GrowthRouteSlug, RouteCopy> = {
     title: '在线图片标注与截图标注工具（矩形/箭头/文字/画笔 · 纯本地）| Moklu',
     metaDescription:
       '免费纯本地在线图片标注工具：为截图和照片添加矩形框、指示箭头、文字注释与平滑画笔，支持 8 控制点自由缩放图层、撤销重做、原图导出与一键复制，零上传无水印。',
-    badge: '矩形 · 箭头 · 文字 · 画笔',
+    badge: '矩形、箭头、文字与画笔 · 矢量',
     h1: '纯本地在线图片标注与截图标注工具',
     subtitle:
-      '写操作文档、提 Bug 单或审校界面时，直接在浏览器内为图片叠加矢量矩形、指示箭头、可双击编辑文字与画笔标注。每个图层都支持 8 控制点缩放与自由拖拽，原图分辨率无损导出且零上传。',
+      '用矢量矩形、箭头、可编辑文字与画笔标注截图，支持 8 控制点缩放与原图分辨率本地导出。',
     specTable: {
       heading: '标注工具、快捷键与图层能力对照',
       subheading:
@@ -485,7 +485,7 @@ export const ZH_GROWTH_ROUTES: Record<GrowthRouteSlug, RouteCopy> = {
     badge: '平滑矢量画笔 · 本地涂鸦',
     h1: '在线在图片上画画、圈重点与手绘标记',
     subtitle:
-      '打开即进入平滑画笔模式，在照片或截图上随手圈出重点、划出下划线或手绘批注。每条笔迹均为可移动可缩放的矢量图层，纯本地处理无需下载软件。',
+      '打开即用平滑画笔在照片或截图上圈点批注，每条笔迹均为可编辑矢量图层，纯本地运行。',
     specTable: {
       heading: '手绘输入设备适配与矢量导出特性',
       subheading:

@@ -17,7 +17,7 @@ export const INFO_PAGE_ROUTES: Record<LocaleCode, Record<InfoPageSlug, RouteCopy
       badge: 'About Moklu',
       h1: 'About Moklu Local Image Toolkit',
       subtitle:
-        'Moklu is an open-source, local-first web application at moklu.app that runs screenshot mockups, online image merging, carousel splitting, format compression, resizing, and ID card watermarking directly in your browser.',
+        'Open-source, browser-local image toolkit and mockup studio at moklu.app with zero uploads.',
       steps: [
         {
           title: 'Open any tool directly',
@@ -67,7 +67,7 @@ export const INFO_PAGE_ROUTES: Record<LocaleCode, Record<InfoPageSlug, RouteCopy
       badge: 'Privacy & Security',
       h1: 'Moklu Privacy Policy & Zero-Upload Architecture',
       subtitle:
-        'Moklu processes every screenshot, photo, and ID card 100% locally in your browser tab. No image bytes are uploaded, stored, or logged on any remote server.',
+        'Every screenshot, photo, and ID card stays 100% inside your browser tab with zero server uploads.',
       steps: [
         {
           title: 'Local memory decoding',
@@ -117,7 +117,7 @@ export const INFO_PAGE_ROUTES: Record<LocaleCode, Record<InfoPageSlug, RouteCopy
       badge: 'Terms & License',
       h1: 'Moklu Terms of Use & Open-Source License',
       subtitle:
-        'Simple, transparent terms for using Moklu at moklu.app. You keep 100% ownership of everything you create, and core browser tools remain free without watermarks.',
+        'Simple terms for moklu.app: you own 100% of every export, and core tools stay free without watermarks.',
       steps: [
         {
           title: 'Full ownership of outputs',
@@ -169,7 +169,7 @@ export const INFO_PAGE_ROUTES: Record<LocaleCode, Record<InfoPageSlug, RouteCopy
       badge: '关于 Moklu',
       h1: '关于 Moklu 纯本地视觉工具箱',
       subtitle:
-        'Moklu（https://moklu.app）是一款开源、本地优先的浏览器图片工具箱与多图层样机工作室。所有在线图片拼接、截图套壳、切图、压缩、改尺寸与身份证水印均在你的设备浏览器内完成。',
+        '开源、本地优先的浏览器图片工具箱与样机工作室，全部处理在你的设备内完成。',
       steps: [
         {
           title: '打开即用，免登录',
@@ -202,7 +202,7 @@ export const INFO_PAGE_ROUTES: Record<LocaleCode, Record<InfoPageSlug, RouteCopy
         {
           question: 'Moklu（moklu.app）是什么？',
           answer:
-            'Moklu 是位于 https://moklu.app 的免费开源浏览器本地图片工具集，覆盖在线图片拼接（横向/竖向/2–6 列宫格/单页 PDF）、浏览器与手机样机套壳、小红书与 IG 无缝轮播/九宫格切图、批量压缩转 WebP、尺寸裁剪加白边以及身份证 A4 防盗水印。',
+            'Moklu 是位于 https://moklu.app 的免费开源浏览器本地图片工具集，覆盖在线图片拼接（横向/竖向/2-6 列宫格/单页 PDF）、浏览器与手机样机套壳、小红书与 IG 无缝轮播/九宫格切图、批量压缩转 WebP、尺寸裁剪加白边以及身份证 A4 防盗水印。',
         },
         {
           question: '在哪里可以查看 Moklu 的开源代码？',
@@ -219,7 +219,7 @@ export const INFO_PAGE_ROUTES: Record<LocaleCode, Record<InfoPageSlug, RouteCopy
       badge: '隐私与安全',
       h1: 'Moklu 隐私说明与零上传架构',
       subtitle:
-        'Moklu 的全部图片拼接、套壳、压缩、裁剪与身份证水印功能均在你的浏览器本地执行，不上传、不存储、不记录任何用户的图片数据。',
+        '所有截图、照片与证件均在浏览器本地处理，零上传、不存储、不记录。',
       steps: [
         {
           title: '本地内存读取',
@@ -269,7 +269,7 @@ export const INFO_PAGE_ROUTES: Record<LocaleCode, Record<InfoPageSlug, RouteCopy
       badge: '条款与许可',
       h1: 'Moklu 使用条款与开源许可',
       subtitle:
-        '清晰透明的 Moklu 使用约定：你对自己制作并导出的全部图片与 PDF 拥有 100% 版权，基础浏览器工具永久免费、不加水印。',
+        '你对所有导出图片与 PDF 拥有 100% 版权，核心浏览器工具免费且无水印。',
       steps: [
         {
           title: '完整作品归属',
@@ -321,7 +321,7 @@ export const INFO_PAGE_ROUTES: Record<LocaleCode, Record<InfoPageSlug, RouteCopy
       badge: 'Moklu について',
       h1: 'Moklu について（完全ローカル画像ツール）',
       subtitle:
-        'Moklu（https://moklu.app）は、スクリーンショットのモックアップ作成、オンライン画像結合、カルーセル分割、圧縮・形式変換、リサイズ、身分証 A4 透かしを 100% ブラウザ内で実行するオープンソース Web アプリです。',
+        'ブラウザ内で完全ローカル完結するオープンソースの画像ツール＆モックアップスタジオです。',
       steps: [
         {
           title: '登録不要ですぐ利用',
@@ -371,7 +371,7 @@ export const INFO_PAGE_ROUTES: Record<LocaleCode, Record<InfoPageSlug, RouteCopy
       badge: 'プライバシーとセキュリティ',
       h1: 'Moklu プライバシーポリシー（送信ゼロ設計）',
       subtitle:
-        'Moklu はすべてのスクリーンショット、写真、身分証画像をブラウザ内でローカル処理します。画像データをサーバーへ送信・保存・記録することは一切ありません。',
+        'すべてのスクリーンショットや身分証画像は端末内でローカル処理し、外部送信は一切行いません。',
       steps: [
         {
           title: 'ブラウザメモリ内で読み込み',
@@ -421,7 +421,7 @@ export const INFO_PAGE_ROUTES: Record<LocaleCode, Record<InfoPageSlug, RouteCopy
       badge: '利用規約とライセンス',
       h1: 'Moklu 利用規約とオープンソースライセンス',
       subtitle:
-        'Moklu（moklu.app）を安心してご利用いただくためのシンプルな規約です。作成した画像や PDF の権利は 100% ユーザーに帰属し、基本ツールは透かしなしで無料です。',
+        '作成した画像や PDF の権利は 100% ユーザーに帰属し、基本ツールは透かしなしで無料です。',
       steps: [
         {
           title: '出力物の完全な権利',
@@ -473,7 +473,7 @@ export const INFO_PAGE_ROUTES: Record<LocaleCode, Record<InfoPageSlug, RouteCopy
       badge: 'Moklu 소개',
       h1: 'Moklu 소개 및 로컬 아키텍처',
       subtitle:
-        'Moklu(https://moklu.app)는 스크린샷 목업, 온라인 이미지 합치기, 캐러셀 분할, 이미지 압축, 크기 조절, 신분증 A4 워터마크를 브라우저 안에서 100% 로컬로 실행하는 오픈소스 웹 도구입니다.',
+        '스크린샷 목업부터 이미지 병합·압축·신분증 워터마크까지 100% 브라우저 로컬로 실행하는 오픈소스 도구입니다.',
       steps: [
         {
           title: '회원가입 없이 바로 실행',
@@ -523,7 +523,7 @@ export const INFO_PAGE_ROUTES: Record<LocaleCode, Record<InfoPageSlug, RouteCopy
       badge: '프라이버시 & 보안',
       h1: 'Moklu 개인정보 처리방침 및 무업로드 설계',
       subtitle:
-        'Moklu는 모든 스크린샷, 사진, 신분증 이미지를 브라우저 탭 내부에서 100% 로컬로 처리합니다. 어떠한 이미지 데이터도 원격 서버로 업로드하거나 저장하지 않습니다.',
+        '모든 스크린샷, 사진, 신분증 이미지는 브라우저 안에서 로컬 처리되며 서버로 업로드되지 않습니다.',
       steps: [
         {
           title: '로컬 메모리 디코딩',
@@ -573,7 +573,7 @@ export const INFO_PAGE_ROUTES: Record<LocaleCode, Record<InfoPageSlug, RouteCopy
       badge: '이용약관 & 라이선스',
       h1: 'Moklu 이용약관 및 오픈소스 라이선스',
       subtitle:
-        '명확하고 투명한 Moklu 이용 약관입니다. Moklu로 만든 모든 이미지와 PDF의 소유권은 100% 사용자에게 있으며, 기본 브라우저 도구는 워터마크 없이 무료입니다.',
+        'Moklu로 만든 모든 이미지와 PDF의 소유권은 100% 사용자에게 있으며 기본 도구는 무료·무워터마크입니다.',
       steps: [
         {
           title: '결과물 소유권 100% 보장',

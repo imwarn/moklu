@@ -39,7 +39,7 @@ const INFO_DOCUMENTS: Record<LocaleCode, Record<InfoPageSlug, InfoPageDocument>>
           body: 'Moklu combines six instant browser image utilities with a full multi-layer canvas editor (Moklu Studio) in one privacy-first web app.',
           bullets: [
             'Screenshot Mockups: Chrome, Safari, minimal browser windows, iPhone 16 Pro, Pixel 9, and App Store 9:16 frames.',
-            'Online Image Merger: Horizontal, vertical, and 2–6 column grid layouts with cover/contain fit, custom color picker, borders, drag-and-drop reorder, 90° rotation, clipboard copy, and single-page PDF 1.4 export.',
+            'Online Image Merger: Horizontal, vertical, and 2-6 column grid layouts with cover/contain fit, custom color picker, borders, drag-and-drop reorder, 90° rotation, clipboard copy, and single-page PDF 1.4 export.',
             'Carousel & Grid Splitter: Pixel-aligned panorama carousel slices and 3×3 or custom matrix splits with 1-click ZIP export.',
             'Local Batch Compressor & Format Converter: PNG, JPEG, and WebP conversion and compression with before/after byte counters.',
             'Resizer, Cropper & Photo Border Pad: Exact dimensions, scale %, social aspect ratios, and gallery borders without cropping.',
@@ -119,7 +119,7 @@ const INFO_DOCUMENTS: Record<LocaleCode, Record<InfoPageSlug, InfoPageDocument>>
           heading: 'Moklu 提供哪些核心能力',
           body: 'Moklu 将六大高频纯本地图片处理工具与完整的 Konva 多图层 Studio 画布整合在同一个网页应用中：',
           bullets: [
-            '在线图片拼接：支持横向并排、竖向长图、2–6 列宫格拼图、cover/contain 填充、拖拽排序、反转顺序、单图 90° 旋转、单图描边边框、自定义取色器、一键复制到剪贴板以及单页 PDF 1.4 导出。',
+            '在线图片拼接：支持横向并排、竖向长图、2-6 列宫格拼图、cover/contain 填充、拖拽排序、反转顺序、单图 90° 旋转、单图描边边框、自定义取色器、一键复制到剪贴板以及单页 PDF 1.4 导出。',
             '截图套壳与样机生成：支持 Chrome / Safari 浏览器窗口、iPhone 16 Pro、Pixel 9 与 App Store 9:16 应用商店截图模板。',
             '轮播与九宫格切图：支持小红书与 Instagram 无缝全景轮播切图、3×3 九宫格及自定义行列切图，一键打包 ZIP。',
             '批量图片压缩与格式转换：支持 PNG / JPEG / WebP 本地互转与质量控制，实时显示压缩前后体积对比。',
