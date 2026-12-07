@@ -88,6 +88,7 @@ describe('QuickWorkspace', () => {
         expect(html).toContain(`data-active-tool="${tool}"`)
         expect(html).toContain(`id="moklu-panel-${tool}"`)
         expect(html).toContain('100% Local Browser Processing')
+        expect(html).not.toContain('h-1.5 w-1.5 rounded-full bg-success')
       }
     }
   })
@@ -438,9 +439,9 @@ describe('workspace i18n and utilities', () => {
       const url = createDemoScreenshotDataUrl(variant)
       expect(url.startsWith('data:image/svg+xml;charset=utf-8,')).toBe(true)
       const input = createDemoImageInput(variant, `${variant}.svg`)
-      expect(input.width).toBeGreaterThan(0)
-      expect(input.height).toBeGreaterThan(0)
-      expect(input.dataUrl).toBe(url)
+      expect(input.width).toBeGreaterThan(0); expect(input.height).toBeGreaterThan(0); expect(input.dataUrl).toBe(url)
+      const decoded = decodeURIComponent(url.slice('data:image/svg+xml;charset=utf-8,'.length))
+      expect(decoded).not.toMatch(/Moklu Cloud|\+42\.8%|12 ms|SEAMLESS PANORAMA|0[1-3] ·|[—–]/)
     }
   })
 
@@ -590,6 +591,8 @@ describe('workspace i18n and utilities', () => {
     const rectLayer = { id: 'r1', type: 'rect' as const, color: '#ff0000', strokeWidth: 0.012, x: 0.1, y: 0.1, width: 0.4, height: 0.3 }
     const canvasHtml = renderToStaticMarkup(<AnnotateCanvas image={demo} theme="light" locale="en" activeTool="select" color="#ff0000" strokeWidth={0.012} fontSize={0.055} layers={[rectLayer, textLayer]} selectedId="t1" editingTextId={null} onSelect={vi.fn()} onEditingTextIdChange={vi.fn()} onCommitLayers={vi.fn()} />)
     expect(canvasHtml).toContain('data-testid="annotate-selection-box"')
+    expect(canvasHtml).toContain('border-accent')
+    expect(canvasHtml).not.toContain('#3b82f6')
     for (const h of ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w']) expect(canvasHtml).toContain(`data-testid="annotate-handle-${h}"`)
     const textBarHtml = renderToStaticMarkup(<AnnotateToolbar theme="light" locale="en" activeTool="select" color="#ff0000" strokeWidth={0.012} fontSize={0.055} selectedLayer={textLayer} canUndo canRedo={false} onToolChange={vi.fn()} onColorChange={vi.fn()} onSizePreview={vi.fn()} onSizeCommit={vi.fn()} onUndo={vi.fn()} onRedo={vi.fn()} />)
     expect(textBarHtml).toContain('aria-label="Font Size"')

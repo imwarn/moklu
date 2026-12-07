@@ -16,6 +16,7 @@ import {
   QUICK_MOCKUP_CATEGORIES,
   QUICK_MOCKUPS,
   QUICK_SIZES,
+  QUICK_THEMES,
   type QuickSize,
 } from './quickDesign'
 import type { PhoneLayer } from '@/types'
@@ -148,5 +149,18 @@ describe('Moklu quick design', () => {
     expect(workspaceHtml).not.toContain('Updates as you choose a frame')
     expect(workspaceHtml).toContain('h-[280px] sm:h-[340px]')
     expect(workspaceHtml).toContain('<svg')
+  })
+
+  it('uses refined Neutral Zinc and Signal Orange palettes in QUICK_THEMES with zero legacy purple or pink hues', () => {
+    const joined = JSON.stringify(QUICK_THEMES).toLowerCase()
+    expect(joined).not.toContain('#b5b0f2')
+    expect(joined).not.toContain('#9872c4')
+    expect(joined).not.toContain('#f8d5e7')
+    expect(QUICK_THEMES.aurora.top).toBe('#f4f4f5')
+    expect(QUICK_THEMES.aurora.bottom).toBe('#e4e4e7')
+    expect(QUICK_THEMES.aurora.glow).toBe('#fce8df')
+    expect(QUICK_THEMES.midnight.top).toBe('#09090b')
+    expect(QUICK_THEMES.midnight.bottom).toBe('#18181b')
+    expect(QUICK_THEMES.warm.top).toBe('#f4efe9')
   })
 })

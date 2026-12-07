@@ -32,28 +32,33 @@ export function createDemoScreenshotDataUrl(variant: DemoVariant = 'saas'): stri
       </defs>
       <rect width="780" height="1688" fill="url(#mbg)"/>
       <rect x="48" y="140" width="684" height="320" rx="36" fill="url(#mcard)"/>
-      <text x="92" y="236" fill="#ffffff" font-family="system-ui,sans-serif" font-size="34" font-weight="700">Moklu Analytics</text>
-      <text x="92" y="328" fill="#ffffff" font-family="system-ui,sans-serif" font-size="78" font-weight="800">+184%</text>
-      <text x="92" y="392" fill="${BRAND_LIGHT.accentSoft}" font-family="system-ui,sans-serif" font-size="28">Local-first exports this week</text>
-      <rect x="48" y="504" width="684" height="220" rx="28" fill="${BRAND_DARK.panel}"/>
-      <rect x="88" y="556" width="220" height="24" rx="12" fill="#a1a1aa"/>
-      <rect x="88" y="608" width="460" height="18" rx="9" fill="#52525b"/>
-      <rect x="88" y="654" width="380" height="18" rx="9" fill="#3f3f46"/>
-      <rect x="48" y="764" width="324" height="280" rx="28" fill="${BRAND_DARK.panel}"/>
-      <rect x="408" y="764" width="324" height="280" rx="28" fill="${BRAND_DARK.panel}"/>
-      <circle cx="140" cy="856" r="36" fill="${BRAND_DARK.accent}" opacity="0.9"/>
-      <circle cx="500" cy="856" r="36" fill="${BRAND_DARK.success}" opacity="0.9"/>
-      <rect x="48" y="1084" width="684" height="440" rx="28" fill="${BRAND_DARK.panel}"/>
-      <polyline points="96,1420 210,1340 330,1380 460,1210 580,1250 684,1140" fill="none" stroke="${BRAND_DARK.accentText}" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="92" y="232" fill="#ffffff" font-family="system-ui,sans-serif" font-size="30" font-weight="600">Moklu Local Frame</text>
+      <text x="92" y="324" fill="#ffffff" font-family="system-ui,sans-serif" font-size="68" font-weight="800">Portrait 9:16</text>
+      <text x="92" y="392" fill="${BRAND_LIGHT.accentSoft}" font-family="system-ui,sans-serif" font-size="28">Browser-native screenshot export</text>
+      <rect x="48" y="504" width="684" height="220" rx="28" fill="${BRAND_DARK.panel}" stroke="${BRAND_DARK.border}" stroke-width="2"/>
+      <rect x="88" y="556" width="220" height="22" rx="11" fill="#a1a1aa"/>
+      <rect x="88" y="606" width="460" height="16" rx="8" fill="#52525b"/>
+      <rect x="88" y="648" width="360" height="16" rx="8" fill="#3f3f46"/>
+      <rect x="48" y="764" width="324" height="260" rx="28" fill="${BRAND_DARK.panel}" stroke="${BRAND_DARK.border}" stroke-width="2"/>
+      <rect x="408" y="764" width="324" height="260" rx="28" fill="${BRAND_DARK.panel}" stroke="${BRAND_DARK.border}" stroke-width="2"/>
+      <rect x="88" y="812" width="128" height="24" rx="12" fill="${BRAND_DARK.accent}" opacity="0.9"/>
+      <rect x="88" y="868" width="220" height="16" rx="8" fill="#71717a"/>
+      <rect x="88" y="906" width="180" height="16" rx="8" fill="#3f3f46"/>
+      <rect x="448" y="812" width="128" height="24" rx="12" fill="#3f3f46"/>
+      <rect x="448" y="868" width="220" height="16" rx="8" fill="#71717a"/>
+      <rect x="448" y="906" width="164" height="16" rx="8" fill="#3f3f46"/>
+      <rect x="48" y="1064" width="684" height="460" rx="28" fill="${BRAND_DARK.panel}" stroke="${BRAND_DARK.border}" stroke-width="2"/>
+      <rect x="92" y="1116" width="596" height="356" rx="20" fill="${BRAND_DARK.surface}" stroke="${BRAND_DARK.border}" stroke-width="2"/>
+      <rect x="132" y="1164" width="516" height="260" rx="14" fill="#18181b" stroke="${BRAND_DARK.accent}" stroke-width="2" stroke-opacity="0.5"/>
     </svg>`
     return makeSvgImageDataUrl(svg)
   }
 
   if (variant === 'photo-1' || variant === 'photo-2' || variant === 'photo-3') {
     const palettes = {
-      'photo-1': { a: '#18181b', b: '#3f3f46', label: '01 · Hero Capture', stat: '16:10 · Crisp UI' },
-      'photo-2': { a: BRAND_LIGHT.accentStrong, b: '#ea580c', label: '02 · Feature Highlight', stat: 'Zero-Upload Engine' },
-      'photo-3': { a: '#0f766e', b: '#115e59', label: '03 · Export Ready', stat: 'PNG · WebP · ZIP' },
+      'photo-1': { a: '#18181b', b: '#3f3f46', label: 'Hero Capture', stat: '16:10 · Crisp UI' },
+      'photo-2': { a: BRAND_LIGHT.accentStrong, b: '#ea580c', label: 'Feature Highlight', stat: 'Zero-Upload Engine' },
+      'photo-3': { a: '#0f766e', b: '#115e59', label: 'Export Ready', stat: 'PNG · WebP · ZIP' },
     }[variant]
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="960" height="640" viewBox="0 0 960 640">
       <defs>
@@ -86,7 +91,7 @@ export function createDemoScreenshotDataUrl(variant: DemoVariant = 'saas'): stri
       <circle cx="1220" cy="640" r="320" fill="${BRAND_DARK.accent}" opacity="0.2"/>
       <circle cx="1980" cy="340" r="260" fill="${BRAND_DARK.warning}" opacity="0.18"/>
       <path d="M0 780 Q 480 540 960 720 T 1920 660 T 2400 760 L 2400 1000 L 0 1000 Z" fill="${BRAND_DARK.surface}" opacity="0.5"/>
-      <text x="140" y="470" fill="#ffffff" font-family="system-ui,sans-serif" font-size="84" font-weight="800">SEAMLESS PANORAMA</text>
+      <text x="140" y="470" fill="#ffffff" font-family="system-ui,sans-serif" font-size="84" font-weight="800">WIDE PANORAMA</text>
       <text x="140" y="560" fill="#e4e4e7" font-family="system-ui,sans-serif" font-size="42">Slide 1 → Slide 2 → Slide 3 · Built for Social Carousels</text>
     </svg>`
     return makeSvgImageDataUrl(svg)
@@ -121,30 +126,124 @@ export function createDemoScreenshotDataUrl(variant: DemoVariant = 'saas'): stri
   }
 
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900">
+    <defs>
+      <pattern id="moklu-dots" width="24" height="24" patternUnits="userSpaceOnUse">
+        <circle cx="12" cy="12" r="1.4" fill="#d4d4d8"/>
+      </pattern>
+    </defs>
     <rect width="1440" height="900" fill="${BRAND_LIGHT.surface}"/>
-    <rect x="0" y="0" width="248" height="900" fill="${BRAND_DARK.surface}"/>
-    <circle cx="52" cy="56" r="16" fill="${BRAND_LIGHT.accent}"/>
-    <text x="82" y="64" fill="#ffffff" font-family="system-ui,sans-serif" font-size="22" font-weight="700">Moklu Cloud</text>
-    <rect x="28" y="114" width="192" height="44" rx="10" fill="#27272a"/>
-    <rect x="28" y="176" width="160" height="16" rx="8" fill="#3f3f46"/>
-    <rect x="28" y="216" width="142" height="16" rx="8" fill="#3f3f46"/>
-    <rect x="28" y="256" width="174" height="16" rx="8" fill="#3f3f46"/>
-    <text x="296" y="76" fill="${BRAND_LIGHT.ink}" font-family="system-ui,sans-serif" font-size="30" font-weight="800">Product Launch Overview</text>
-    <rect x="1170" y="42" width="214" height="44" rx="12" fill="${BRAND_LIGHT.accentStrong}"/>
-    <text x="1216" y="71" fill="#ffffff" font-family="system-ui,sans-serif" font-size="16" font-weight="600">Export 4K PNG</text>
-    <rect x="296" y="116" width="340" height="170" rx="20" fill="${BRAND_LIGHT.panel}" stroke="${BRAND_LIGHT.border}" stroke-width="2"/>
-    <rect x="664" y="116" width="340" height="170" rx="20" fill="${BRAND_LIGHT.panel}" stroke="${BRAND_LIGHT.border}" stroke-width="2"/>
-    <rect x="1032" y="116" width="352" height="170" rx="20" fill="${BRAND_LIGHT.panel}" stroke="${BRAND_LIGHT.border}" stroke-width="2"/>
-    <text x="326" y="162" fill="${BRAND_LIGHT.muted}" font-family="system-ui,sans-serif" font-size="17">Conversion Lift</text>
-    <text x="326" y="232" fill="${BRAND_LIGHT.ink}" font-family="system-ui,sans-serif" font-size="48" font-weight="800">+42.8%</text>
-    <text x="694" y="162" fill="${BRAND_LIGHT.muted}" font-family="system-ui,sans-serif" font-size="17">Processing Latency</text>
-    <text x="694" y="232" fill="${BRAND_LIGHT.accentText}" font-family="system-ui,sans-serif" font-size="48" font-weight="800">12 ms</text>
-    <text x="1062" y="162" fill="${BRAND_LIGHT.muted}" font-family="system-ui,sans-serif" font-size="17">Privacy Score</text>
-    <text x="1062" y="232" fill="${BRAND_LIGHT.success}" font-family="system-ui,sans-serif" font-size="48" font-weight="800">100%</text>
-    <rect x="296" y="316" width="1088" height="532" rx="24" fill="${BRAND_LIGHT.panel}" stroke="${BRAND_LIGHT.border}" stroke-width="2"/>
-    <text x="336" y="372" fill="${BRAND_LIGHT.ink}" font-family="system-ui,sans-serif" font-size="22" font-weight="700">Weekly Visual Exports</text>
-    <path d="M346 740 L486 640 L626 680 L766 530 L906 565 L1046 460 L1186 490 L1326 400" fill="none" stroke="${BRAND_LIGHT.accent}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-    <circle cx="1326" cy="400" r="12" fill="${BRAND_LIGHT.accentStrong}"/>
+    <rect x="260" y="96" width="1180" height="804" fill="url(#moklu-dots)"/>
+
+    <!-- Left Studio Sidebar -->
+    <rect x="0" y="0" width="260" height="900" fill="${BRAND_DARK.surface}"/>
+    <rect x="28" y="32" width="36" height="36" rx="9" fill="#18181b" stroke="#27272a" stroke-width="2"/>
+    <rect x="37" y="41" width="18" height="18" rx="4" fill="${BRAND_LIGHT.accent}"/>
+    <text x="78" y="57" fill="#ffffff" font-family="system-ui,sans-serif" font-size="21" font-weight="700">Moklu Studio</text>
+
+    <text x="28" y="114" fill="#71717a" font-family="system-ui,sans-serif" font-size="12" font-weight="700" letter-spacing="1.5">LAYERS</text>
+    <rect x="20" y="132" width="220" height="44" rx="10" fill="#18181b" stroke="${BRAND_DARK.accent}" stroke-width="1.5"/>
+    <rect x="36" y="147" width="14" height="14" rx="3" fill="${BRAND_LIGHT.accent}"/>
+    <text x="62" y="160" fill="#f4f4f5" font-family="system-ui,sans-serif" font-size="15" font-weight="600">Browser Frame</text>
+
+    <rect x="20" y="188" width="220" height="40" rx="10" fill="#141417"/>
+    <rect x="36" y="201" width="14" height="14" rx="3" fill="#52525b"/>
+    <text x="62" y="214" fill="#a1a1aa" font-family="system-ui,sans-serif" font-size="15">Headline Callout</text>
+
+    <rect x="20" y="238" width="220" height="40" rx="10" fill="#141417"/>
+    <rect x="36" y="251" width="14" height="14" rx="3" fill="#3f3f46"/>
+    <text x="62" y="264" fill="#a1a1aa" font-family="system-ui,sans-serif" font-size="15">Spotlight Blur</text>
+
+    <rect x="20" y="288" width="220" height="40" rx="10" fill="#141417"/>
+    <rect x="36" y="301" width="14" height="14" rx="3" fill="#27272a"/>
+    <text x="62" y="314" fill="#a1a1aa" font-family="system-ui,sans-serif" font-size="15">Backdrop Canvas</text>
+
+    <text x="28" y="384" fill="#71717a" font-family="system-ui,sans-serif" font-size="12" font-weight="700" letter-spacing="1.5">PALETTE</text>
+    <rect x="28" y="402" width="44" height="44" rx="10" fill="#f4f4f5" stroke="${BRAND_LIGHT.accent}" stroke-width="2.5"/>
+    <rect x="84" y="402" width="44" height="44" rx="10" fill="#18181b" stroke="#3f3f46" stroke-width="1.5"/>
+    <rect x="140" y="402" width="44" height="44" rx="10" fill="#f4efe9" stroke="#3f3f46" stroke-width="1.5"/>
+    <rect x="196" y="402" width="44" height="44" rx="10" fill="${BRAND_LIGHT.accent}"/>
+
+    <rect x="20" y="796" width="220" height="72" rx="12" fill="#141417" stroke="#27272a" stroke-width="1.5"/>
+    <text x="38" y="826" fill="#f4f4f5" font-family="system-ui,sans-serif" font-size="14" font-weight="600">On-Device Canvas</text>
+    <text x="38" y="850" fill="#a1a1aa" font-family="system-ui,sans-serif" font-size="13">Zero server uploads</text>
+
+    <!-- Top Workspace Bar -->
+    <rect x="260" y="0" width="1180" height="96" fill="${BRAND_LIGHT.panel}"/>
+    <line x1="260" y1="96" x2="1440" y2="96" stroke="${BRAND_LIGHT.border}" stroke-width="2"/>
+    <text x="308" y="56" fill="${BRAND_LIGHT.ink}" font-family="system-ui,sans-serif" font-size="26" font-weight="800">Release Frame Workspace</text>
+    <rect x="654" y="32" width="136" height="32" rx="16" fill="${BRAND_LIGHT.accentSoft}" stroke="${BRAND_LIGHT.accent}" stroke-opacity="0.3"/>
+    <text x="680" y="53" fill="${BRAND_LIGHT.accentText}" font-family="system-ui,sans-serif" font-size="14" font-weight="700">16:9 Canvas</text>
+
+    <rect x="1080" y="26" width="134" height="44" rx="10" fill="${BRAND_LIGHT.panel}" stroke="${BRAND_LIGHT.border}" stroke-width="2"/>
+    <text x="1108" y="54" fill="${BRAND_LIGHT.ink}" font-family="system-ui,sans-serif" font-size="15" font-weight="600">Copy PNG</text>
+    <rect x="1230" y="26" width="166" height="44" rx="10" fill="${BRAND_LIGHT.accentStrong}"/>
+    <text x="1268" y="54" fill="#ffffff" font-family="system-ui,sans-serif" font-size="15" font-weight="700">Export PNG</text>
+
+    <!-- Center Frame Composition Stage -->
+    <rect x="308" y="140" width="760" height="712" rx="22" fill="${BRAND_LIGHT.panel}" stroke="${BRAND_LIGHT.border}" stroke-width="2"/>
+    <rect x="348" y="180" width="680" height="500" rx="18" fill="#f4f4f5" stroke="#e4e4e7" stroke-width="2"/>
+    <rect x="392" y="224" width="592" height="412" rx="14" fill="#ffffff" stroke="#d4d4d8" stroke-width="2"/>
+    <rect x="392" y="224" width="592" height="44" rx="14" fill="#18181b"/>
+    <rect x="392" y="254" width="592" height="14" fill="#18181b"/>
+    <circle cx="418" cy="246" r="5" fill="#52525b"/>
+    <circle cx="436" cy="246" r="5" fill="#52525b"/>
+    <circle cx="454" cy="246" r="5" fill="#52525b"/>
+    <rect x="492" y="236" width="392" height="20" rx="6" fill="#27272a"/>
+
+    <!-- Inner Mockup Editorial Composition -->
+    <rect x="432" y="308" width="96" height="26" rx="13" fill="${BRAND_LIGHT.accentSoft}"/>
+    <text x="450" y="326" fill="${BRAND_LIGHT.accentText}" font-family="system-ui,sans-serif" font-size="13" font-weight="700">MOKLU</text>
+    <text x="432" y="388" fill="${BRAND_LIGHT.ink}" font-family="system-ui,sans-serif" font-size="40" font-weight="800">Frame, Redact, Export.</text>
+    <text x="432" y="428" fill="${BRAND_LIGHT.muted}" font-family="system-ui,sans-serif" font-size="20">Clean browser and device screenshots built locally.</text>
+    <rect x="432" y="468" width="248" height="128" rx="14" fill="#fafafa" stroke="#e4e4e7" stroke-width="2"/>
+    <rect x="454" y="492" width="76" height="14" rx="7" fill="${BRAND_LIGHT.accent}"/>
+    <rect x="454" y="522" width="196" height="12" rx="6" fill="#d4d4d8"/>
+    <rect x="454" y="548" width="154" height="12" rx="6" fill="#e4e4e7"/>
+    <rect x="700" y="468" width="244" height="128" rx="14" fill="#18181b"/>
+    <rect x="724" y="492" width="94" height="14" rx="7" fill="#f4f4f5"/>
+    <rect x="724" y="522" width="184" height="12" rx="6" fill="#52525b"/>
+    <rect x="724" y="548" width="138" height="12" rx="6" fill="#3f3f46"/>
+
+    <!-- Stage Footer Spec Row -->
+    <text x="348" y="726" fill="${BRAND_LIGHT.ink}" font-family="system-ui,sans-serif" font-size="18" font-weight="700">Browser Chrome · Studio Mist</text>
+    <text x="348" y="758" fill="${BRAND_LIGHT.muted}" font-family="system-ui,sans-serif" font-size="15">1600 x 900 px · Lossless PNG · EXIF stripped on export</text>
+    <rect x="348" y="786" width="680" height="32" rx="8" fill="#fafafa" stroke="#e4e4e7" stroke-width="1.5"/>
+    <rect x="356" y="794" width="280" height="16" rx="6" fill="${BRAND_LIGHT.accent}" opacity="0.22"/>
+    <rect x="648" y="794" width="180" height="16" rx="6" fill="#e4e4e7"/>
+
+    <!-- Right Inspector Panel -->
+    <rect x="1096" y="140" width="300" height="712" rx="22" fill="${BRAND_LIGHT.panel}" stroke="${BRAND_LIGHT.border}" stroke-width="2"/>
+    <text x="1126" y="186" fill="${BRAND_LIGHT.ink}" font-family="system-ui,sans-serif" font-size="18" font-weight="700">Export Settings</text>
+    <line x1="1126" y1="208" x2="1366" y2="208" stroke="${BRAND_LIGHT.border}" stroke-width="1.5"/>
+
+    <text x="1126" y="246" fill="${BRAND_LIGHT.muted}" font-family="system-ui,sans-serif" font-size="13" font-weight="700">FORMAT</text>
+    <rect x="1126" y="262" width="74" height="38" rx="8" fill="${BRAND_LIGHT.accentStrong}"/>
+    <text x="1147" y="286" fill="#ffffff" font-family="system-ui,sans-serif" font-size="14" font-weight="700">PNG</text>
+    <rect x="1210" y="262" width="74" height="38" rx="8" fill="#fafafa" stroke="${BRAND_LIGHT.border}" stroke-width="1.5"/>
+    <text x="1227" y="286" fill="${BRAND_LIGHT.ink}" font-family="system-ui,sans-serif" font-size="14" font-weight="600">WebP</text>
+    <rect x="1294" y="262" width="72" height="38" rx="8" fill="#fafafa" stroke="${BRAND_LIGHT.border}" stroke-width="1.5"/>
+    <text x="1312" y="286" fill="${BRAND_LIGHT.ink}" font-family="system-ui,sans-serif" font-size="14" font-weight="600">JPEG</text>
+
+    <text x="1126" y="346" fill="${BRAND_LIGHT.muted}" font-family="system-ui,sans-serif" font-size="13" font-weight="700">FRAME RATIO</text>
+    <rect x="1126" y="362" width="240" height="42" rx="10" fill="#fafafa" stroke="${BRAND_LIGHT.border}" stroke-width="1.5"/>
+    <text x="1144" y="388" fill="${BRAND_LIGHT.ink}" font-family="system-ui,sans-serif" font-size="15" font-weight="600">16:9 Widescreen</text>
+
+    <text x="1126" y="450" fill="${BRAND_LIGHT.muted}" font-family="system-ui,sans-serif" font-size="13" font-weight="700">PADDING &amp; SHADOW</text>
+    <rect x="1126" y="470" width="240" height="8" rx="4" fill="#e4e4e7"/>
+    <rect x="1126" y="470" width="156" height="8" rx="4" fill="${BRAND_LIGHT.accent}"/>
+    <circle cx="1282" cy="474" r="9" fill="#ffffff" stroke="${BRAND_LIGHT.accent}" stroke-width="3"/>
+
+    <rect x="1126" y="514" width="240" height="8" rx="4" fill="#e4e4e7"/>
+    <rect x="1126" y="514" width="112" height="8" rx="4" fill="${BRAND_LIGHT.accent}"/>
+    <circle cx="1238" cy="518" r="9" fill="#ffffff" stroke="${BRAND_LIGHT.accent}" stroke-width="3"/>
+
+    <rect x="1126" y="576" width="240" height="120" rx="14" fill="#fafafa" stroke="${BRAND_LIGHT.border}" stroke-width="1.5"/>
+    <text x="1146" y="610" fill="${BRAND_LIGHT.ink}" font-family="system-ui,sans-serif" font-size="15" font-weight="700">Privacy Check</text>
+    <text x="1146" y="638" fill="${BRAND_LIGHT.muted}" font-family="system-ui,sans-serif" font-size="14">Processed locally in RAM</text>
+    <text x="1146" y="666" fill="${BRAND_LIGHT.success}" font-family="system-ui,sans-serif" font-size="14" font-weight="600">Ready for instant download</text>
+
+    <rect x="1126" y="768" width="240" height="48" rx="10" fill="${BRAND_LIGHT.ink}"/>
+    <text x="1182" y="798" fill="#ffffff" font-family="system-ui,sans-serif" font-size="15" font-weight="700">Open in Studio</text>
   </svg>`
   return makeSvgImageDataUrl(svg)
 }

@@ -227,13 +227,13 @@ export function EditingContextBar() {
     resetActiveLocaleAdjust()
     setActionsOpen(false)
   }
-  const actionItemClass = 'w-full px-3 py-2 text-left text-[11px] text-[#e8e8f0] transition-colors hover:bg-[rgba(255,255,255,0.06)]'
+  const actionItemClass = 'w-full px-3 py-2 text-left text-[11px] text-zinc-100 transition-colors hover:bg-[rgba(255,255,255,0.06)]'
 
   // `border-b-2 border-transparent` reserves the 2px the old inline underline
   // occupied, so removing it shifts no text.  The sliding bar overlays this strip.
   const tabClass = (active: boolean) =>
     `flex h-full shrink-0 items-center gap-1 whitespace-nowrap border-b-2 border-transparent px-2.5 text-[11px] font-medium transition-colors ${
-      active ? 'text-white' : `${STUDIO_TEXT_MUTED_CLS} hover:text-[#e8e8f0]`
+      active ? 'text-white' : `${STUDIO_TEXT_MUTED_CLS} hover:text-zinc-100`
     }`
   // Base is deliberately rendered inside EVERY family strip: `selectFormatViewGroups`
   // scopes the base view to that family's groups, so Base is per-family in effect.
@@ -452,7 +452,7 @@ export function EditingContextBar() {
                   <p className="px-3 pb-1 pt-1 text-[9px] font-semibold uppercase tracking-[0.15em] text-[#b7b7c5]">{t.context.addCustomCanvasSize}</p>
                   <button
                     onClick={() => { setShowCustomInput(true); setDropdownOpen(false) }}
-                    className="w-full px-3 py-1.5 text-left text-xs text-[#a0a0b0] transition-colors hover:bg-[rgba(255,255,255,0.06)] hover:text-[#e8e8f0]"
+                    className="w-full px-3 py-1.5 text-left text-xs text-[#a0a0b0] transition-colors hover:bg-[rgba(255,255,255,0.06)] hover:text-zinc-100"
                   >
                     {t.context.customSize}
                   </button>
@@ -467,7 +467,7 @@ export function EditingContextBar() {
                   placeholder={t.context.labelOptional}
                   value={customLabel}
                   onChange={(event) => setCustomLabel(event.target.value)}
-                  className="mb-2 w-full rounded border border-[rgba(255,255,255,0.1)] bg-[#0f0f13] px-2 py-1 text-xs text-[#e8e8f0] focus:outline-none"
+                  className="mb-2 w-full rounded border border-border bg-surface px-2 py-1 text-xs text-zinc-100 focus:outline-none"
                 />
                 <div className="mb-2 flex items-center gap-2">
                   <input
@@ -475,7 +475,7 @@ export function EditingContextBar() {
                     placeholder="W"
                     value={customW}
                     onChange={(event) => setCustomW(event.target.value)}
-                    className="w-20 rounded border border-[rgba(255,255,255,0.1)] bg-[#0f0f13] px-2 py-1 text-xs text-[#e8e8f0] [appearance:textfield] focus:outline-none"
+                    className="w-20 rounded border border-border bg-surface px-2 py-1 text-xs text-zinc-100 [appearance:textfield] focus:outline-none"
                   />
                   <span className={`text-xs ${STUDIO_TEXT_MUTED_CLS}`}>×</span>
                   <input
@@ -483,7 +483,7 @@ export function EditingContextBar() {
                     placeholder="H"
                     value={customH}
                     onChange={(event) => setCustomH(event.target.value)}
-                    className="w-20 rounded border border-[rgba(255,255,255,0.1)] bg-[#0f0f13] px-2 py-1 text-xs text-[#e8e8f0] [appearance:textfield] focus:outline-none"
+                    className="w-20 rounded border border-border bg-surface px-2 py-1 text-xs text-zinc-100 [appearance:textfield] focus:outline-none"
                   />
                 </div>
                 <div className="flex gap-2">
@@ -500,7 +500,7 @@ export function EditingContextBar() {
                   >
                     {t.common.apply}
                   </button>
-                  <button onClick={clearCustomForm} className={`px-2 py-1 text-xs ${STUDIO_TEXT_MUTED_CLS} hover:text-[#e8e8f0]`}>{t.common.cancel}</button>
+                  <button onClick={clearCustomForm} className={`px-2 py-1 text-xs ${STUDIO_TEXT_MUTED_CLS} hover:text-zinc-100`}>{t.common.cancel}</button>
                 </div>
               </div>
             )}

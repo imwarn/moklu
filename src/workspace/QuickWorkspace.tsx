@@ -445,7 +445,7 @@ export function QuickWorkspace({
       data-active-tool={activeTool}
       data-paste-pulse={pastePulse ? 'true' : undefined}
       aria-label={s.tabs[activeTool].label}
-      className={`w-full rounded-2xl border p-3 transition-[color,background-color,box-shadow] duration-300 sm:rounded-3xl sm:p-6 ${tokens.shell} ${
+      className={`w-full rounded-2xl border p-3 transition-[color,background-color,box-shadow] duration-300 sm:p-6 ${tokens.shell} ${
         pastePulse ? 'ring-2 ring-accent/50' : ''
       } ${className}`}
     >
@@ -509,7 +509,7 @@ export function QuickWorkspace({
                 }}
                 onClick={() => selectTool(toolId)}
                 onKeyDown={(e) => handleTabKeyDown(e, idx)}
-                className={`inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-xl px-2.5 py-2 text-xs font-semibold transition-[color,background-color,box-shadow] sm:px-3 ${tokens.focusRing} ${
+                className={`inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-semibold transition-[color,background-color,box-shadow] sm:px-3 ${tokens.focusRing} ${
                   selected ? tokens.tabActive : tokens.tabIdle
                 }`}
               >
@@ -549,10 +549,10 @@ export function QuickWorkspace({
             role="status"
             aria-live="polite"
             data-testid="workspace-tool-loading"
-            className={`flex min-h-[380px] flex-col items-center justify-center gap-3 rounded-2xl border p-6 text-xs ${tokens.card} ${tokens.textMuted}`}
+            className={`min-h-[380px] rounded-2xl border p-4 sm:p-5 ${tokens.card} ${tokens.textMuted}`}
           >
             {failedTool === activeTool ? (
-              <>
+              <div className="flex min-h-[340px] flex-col items-center justify-center gap-3 text-xs">
                 <span>{s.common.exportError}</span>
                 <button
                   type="button"
@@ -561,9 +561,90 @@ export function QuickWorkspace({
                 >
                   {s.tabs[activeTool].short}
                 </button>
-              </>
+              </div>
             ) : (
-              <span className="animate-pulse">{s.common.processing}</span>
+              <>
+                <span className="sr-only">{s.common.processing}</span>
+                <div
+                  aria-hidden="true"
+                  className="grid gap-5 lg:grid-cols-[minmax(0,1.4fr)_minmax(260px,1fr)]"
+                >
+                  <div className="flex flex-col gap-3">
+                    <div
+                      className={`h-[260px] w-full animate-pulse rounded-2xl border motion-reduce:animate-none sm:h-[310px] ${tokens.stage}`}
+                    />
+                    <div className="flex items-center justify-between gap-3">
+                      <div
+                        className={`h-3 w-32 animate-pulse rounded-lg motion-reduce:animate-none ${
+                          resolvedTheme === 'dark' ? 'bg-zinc-800/80' : 'bg-zinc-200/80'
+                        }`}
+                      />
+                      <div
+                        className={`h-8 w-24 animate-pulse rounded-lg motion-reduce:animate-none ${
+                          resolvedTheme === 'dark' ? 'bg-zinc-800/80' : 'bg-zinc-200/80'
+                        }`}
+                      />
+                    </div>
+                  </div>
+                  <div className="flex flex-col justify-between gap-4">
+                    <div className="space-y-4">
+                      <div className="space-y-2">
+                        <div
+                          className={`h-3 w-20 animate-pulse rounded-lg motion-reduce:animate-none ${
+                            resolvedTheme === 'dark' ? 'bg-zinc-800/80' : 'bg-zinc-200/80'
+                          }`}
+                        />
+                        <div className="grid grid-cols-3 gap-2">
+                          <div
+                            className={`h-9 animate-pulse rounded-lg motion-reduce:animate-none ${
+                              resolvedTheme === 'dark' ? 'bg-zinc-800/80' : 'bg-zinc-200/80'
+                            }`}
+                          />
+                          <div
+                            className={`h-9 animate-pulse rounded-lg motion-reduce:animate-none ${
+                              resolvedTheme === 'dark' ? 'bg-zinc-800/80' : 'bg-zinc-200/80'
+                            }`}
+                          />
+                          <div
+                            className={`h-9 animate-pulse rounded-lg motion-reduce:animate-none ${
+                              resolvedTheme === 'dark' ? 'bg-zinc-800/80' : 'bg-zinc-200/80'
+                            }`}
+                          />
+                        </div>
+                      </div>
+                      <div className="space-y-2">
+                        <div
+                          className={`h-3 w-24 animate-pulse rounded-lg motion-reduce:animate-none ${
+                            resolvedTheme === 'dark' ? 'bg-zinc-800/80' : 'bg-zinc-200/80'
+                          }`}
+                        />
+                        <div
+                          className={`h-9 w-full animate-pulse rounded-lg motion-reduce:animate-none ${
+                            resolvedTheme === 'dark' ? 'bg-zinc-800/80' : 'bg-zinc-200/80'
+                          }`}
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <div
+                          className={`h-3 w-28 animate-pulse rounded-lg motion-reduce:animate-none ${
+                            resolvedTheme === 'dark' ? 'bg-zinc-800/80' : 'bg-zinc-200/80'
+                          }`}
+                        />
+                        <div
+                          className={`h-2.5 w-full animate-pulse rounded-full motion-reduce:animate-none ${
+                            resolvedTheme === 'dark' ? 'bg-zinc-800/80' : 'bg-zinc-200/80'
+                          }`}
+                        />
+                      </div>
+                    </div>
+                    <div
+                      className={`h-10 w-full animate-pulse rounded-lg motion-reduce:animate-none ${
+                        resolvedTheme === 'dark' ? 'bg-zinc-800/80' : 'bg-zinc-200/80'
+                      }`}
+                    />
+                  </div>
+                </div>
+              </>
             )}
           </div>
         )}

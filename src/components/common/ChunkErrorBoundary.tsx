@@ -161,7 +161,7 @@ export class ChunkErrorBoundary extends Component<
           className={
             isWorkspace
               ? 'fixed bottom-4 right-4 z-50 max-w-sm rounded-xl border border-border bg-panel p-4 text-zinc-950 shadow-2xl dark:text-zinc-100'
-              : 'fixed bottom-4 right-4 z-50 max-w-sm rounded-xl border border-white/15 bg-[#18181f] p-4 text-[#e8e8f0] shadow-2xl'
+              : 'fixed bottom-4 right-4 z-50 max-w-sm rounded-xl border border-border bg-panel p-4 text-zinc-100 shadow-2xl'
           }
         >
           <p
@@ -173,13 +173,7 @@ export class ChunkErrorBoundary extends Component<
           >
             {copy.title}
           </p>
-          <p
-            className={
-              isWorkspace
-                ? 'mt-1 text-xs leading-relaxed text-muted'
-                : 'mt-1 text-xs leading-relaxed text-[#a0a0b4]'
-            }
-          >
+          <p className="mt-1 text-xs leading-relaxed text-muted">
             {copy.description}
           </p>
           <div className="mt-3 flex items-center gap-2">
@@ -196,7 +190,7 @@ export class ChunkErrorBoundary extends Component<
               className={
                 isWorkspace
                   ? 'rounded-lg border border-border px-3 py-1.5 text-xs text-zinc-700 hover:bg-zinc-900/5 dark:text-zinc-300 dark:hover:bg-white/5'
-                  : 'rounded-lg border border-white/15 px-3 py-1.5 text-xs text-[#c4c4d4] hover:bg-white/5'
+                  : 'rounded-lg border border-border px-3 py-1.5 text-xs text-zinc-300 hover:bg-white/5'
               }
             >
               {copy.dismissLabel}
@@ -213,14 +207,14 @@ export class ChunkErrorBoundary extends Component<
         className={
           isWorkspace
             ? 'flex min-h-[100dvh] w-full items-center justify-center bg-surface px-4 text-zinc-950 dark:text-zinc-100'
-            : 'flex h-screen w-screen items-center justify-center bg-[#0f0f13] px-4 text-[#e8e8f0]'
+            : 'flex min-h-[100dvh] w-full items-center justify-center bg-surface px-4 text-zinc-100'
         }
       >
         <div
           className={
             isWorkspace
               ? 'w-full max-w-md rounded-2xl border border-border bg-panel p-6 text-center shadow-lg'
-              : 'w-full max-w-md rounded-2xl border border-white/10 bg-panel p-6 text-center shadow-2xl'
+              : 'w-full max-w-md rounded-2xl border border-border bg-panel p-6 text-center shadow-2xl'
           }
         >
           <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-xl border border-accent/30 bg-accent-soft text-lg text-accent-text">
@@ -235,13 +229,7 @@ export class ChunkErrorBoundary extends Component<
           >
             {copy.title}
           </h1>
-          <p
-            className={
-              isWorkspace
-                ? 'mt-2 text-xs leading-relaxed text-muted'
-                : 'mt-2 text-xs leading-relaxed text-[#a0a0b4]'
-            }
-          >
+          <p className="mt-2 text-xs leading-relaxed text-muted">
             {copy.description}
           </p>
           <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
@@ -258,7 +246,7 @@ export class ChunkErrorBoundary extends Component<
               className={
                 isWorkspace
                   ? 'rounded-lg border border-border px-4 py-2 text-xs font-medium text-zinc-700 transition-colors hover:bg-zinc-900/5 dark:text-zinc-300 dark:hover:bg-white/5'
-                  : 'rounded-lg border border-white/15 px-4 py-2 text-xs font-medium text-[#d4d4e2] transition-colors hover:bg-white/5 hover:text-white'
+                  : 'rounded-lg border border-border px-4 py-2 text-xs font-medium text-zinc-300 transition-colors hover:bg-white/5 hover:text-white'
               }
             >
               {copy.backLabel}

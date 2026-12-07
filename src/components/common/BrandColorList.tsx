@@ -9,7 +9,7 @@ import { useEditorStore } from '@/store'
 import { useBrandColors } from '@/hooks/useBrandColors'
 import type { BrandColor } from '@/types'
 
-const inputCls = 'bg-surface border border-[rgba(255,255,255,0.1)] rounded px-2 py-1 text-sm text-[#e8e8f0] w-full focus:outline-none focus:border-accent/60'
+const inputCls = 'bg-surface border border-border rounded px-2 py-1 text-sm text-zinc-100 w-full focus:outline-none focus:border-accent/60'
 
 interface BrandColorListProps {
   /** If true, shows a compact layout suitable for popovers/toolbars */
@@ -55,7 +55,7 @@ export function BrandColorList({ compact = false }: BrandColorListProps) {
 
       {/* Add form */}
       {adding && (
-        <div className="mb-3 space-y-2 rounded-lg border border-[rgba(255,255,255,0.06)] bg-[#0f0f13] p-2">
+        <div className="mb-3 space-y-2 rounded-lg border border-border bg-surface p-2">
           <input
             type="text"
             value={newName}
@@ -108,7 +108,7 @@ export function BrandColorList({ compact = false }: BrandColorListProps) {
                 className="w-5 h-5 rounded-full border border-[rgba(255,255,255,0.2)] shrink-0"
                 style={{ background: bc.value }}
               />
-              <span className="text-xs text-[#e8e8f0] flex-1 truncate">{bc.name}</span>
+              <span className="text-xs text-zinc-100 flex-1 truncate">{bc.name}</span>
               <span className="text-[10px] text-[#4a4a5a] font-mono">{bc.value.toUpperCase()}</span>
               <button
                 type="button"
@@ -120,7 +120,7 @@ export function BrandColorList({ compact = false }: BrandColorListProps) {
               </button>
             </div>
             {editingId === bc.id && (
-              <div className="mb-1 rounded-lg border border-[rgba(255,255,255,0.06)] bg-[#0f0f13] p-2 space-y-2">
+              <div className="mb-1 rounded-lg border border-border bg-surface p-2 space-y-2">
                 <input
                   type="text"
                   value={bc.name}

@@ -19,7 +19,7 @@ const toolbarBtnCls = (active: boolean) =>
   `h-7 min-w-7 px-1.5 flex items-center justify-center rounded border text-xs transition-colors ${
     active
       ? 'border-accent bg-accent-soft text-accent-text'
-      : 'border-[rgba(255,255,255,0.1)] text-[#a0a0b0] hover:text-[#e8e8f0] hover:border-[rgba(255,255,255,0.22)]'
+      : 'border-border text-[#a0a0b0] hover:text-zinc-100 hover:border-zinc-600'
   }`
 
 /** B / I / U / S / fill / clear toolbar for the rich text editors (panel + canvas). */
@@ -102,7 +102,7 @@ export function RichTextToolbar({
         <select
           value={rangeStyle.fontWeight === 'mixed' ? '' : rangeStyle.fontWeight}
           onChange={(e) => api.applyPatch({ fontWeight: Number(e.target.value) })}
-          className="h-7 rounded-md border border-[rgba(255,255,255,0.1)] bg-[#0f0f13] px-2 text-xs text-[#e8e8f0]"
+          className="h-7 rounded-md border border-border bg-surface px-2 text-xs text-zinc-100"
         >
           {rangeStyle.fontWeight === 'mixed' && <option value="">Mixed</option>}
           {weights.map((w) => (
@@ -112,7 +112,7 @@ export function RichTextToolbar({
       </div>
 
       {fillOpen && (
-        <div className={`rounded-lg border border-[rgba(255,255,255,0.08)] bg-[#0d0d12] p-2.5 ${fillPopoverClassName ?? 'mt-2'}`}>
+        <div className={`rounded-lg border border-border bg-surface p-2.5 ${fillPopoverClassName ?? 'mt-2'}`}>
           <FillControl
             key={`${layer.id}-${typeof api.swatchFill === 'string' ? 'solid' : api.swatchFill.type}`}
             fill={api.swatchFill}
@@ -123,7 +123,7 @@ export function RichTextToolbar({
           <button
             type="button"
             onClick={() => api.applyPatch({ fill: null })}
-            className="mt-2 text-[10px] text-muted hover:text-[#e8e8f0] transition-colors"
+            className="mt-2 text-[10px] text-muted hover:text-zinc-100 transition-colors"
           >
             ↺ Use layer fill
           </button>

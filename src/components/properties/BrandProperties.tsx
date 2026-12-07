@@ -37,7 +37,7 @@ export function BrandProperties({ layer }: { layer: BrandLayer }) {
       <div className={panelSectionCls}>
         <label className={labelCls}>{tp.logo}</label>
         <div className="flex items-center gap-3">
-          {layer.logoDataUrl && <img src={layer.logoDataUrl} alt={tp.logo} className="h-10 w-10 rounded-lg object-contain bg-[#0f0f13]" />}
+          {layer.logoDataUrl && <img src={layer.logoDataUrl} alt={tp.logo} className="h-10 w-10 rounded-lg object-contain bg-surface" />}
           <FileUploadButton
             accept="image/*"
             className={subtleButtonCls}

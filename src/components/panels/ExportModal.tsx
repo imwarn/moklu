@@ -248,7 +248,7 @@ export function ExportModal({ open, onClose, stageRef }: ExportModalProps) {
       maxWidth="max-w-5xl"
       backdropClassName="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-4 backdrop-blur-sm"
       panelClassName="relative rounded-2xl border shadow-2xl w-full h-[88dvh] max-h-[88dvh] flex flex-col overflow-hidden"
-      header={<div className="px-4 sm:px-5 py-3.5 sm:py-4 pr-12 border-b border-[rgba(255,255,255,0.06)] shrink-0"><h2 className="text-base font-semibold text-[#e8e8f0]">{em.title}</h2><p className="text-xs text-[#6b6b7a] mt-0.5">{exportSummary}</p></div>}
+      header={<div className="px-4 sm:px-5 py-3.5 sm:py-4 pr-12 border-b border-border shrink-0"><h2 className="text-base font-semibold text-zinc-100">{em.title}</h2><p className="text-xs text-[#6b6b7a] mt-0.5">{exportSummary}</p></div>}
       footerClassName="px-4 sm:px-6 py-3.5 sm:py-4 border-t border-[rgba(255,255,255,0.06)] shrink-0"
       footer={<>
         {isExporting && exportProgress && (() => {
@@ -285,7 +285,7 @@ export function ExportModal({ open, onClose, stageRef }: ExportModalProps) {
           <button
             onClick={handleCancelExport}
             disabled={isCancelling}
-            className="rounded-lg border border-[rgba(255,255,255,0.15)] px-3 py-2.5 text-sm font-medium text-[#e8e8f0] hover:bg-[rgba(255,255,255,0.06)] disabled:cursor-not-allowed disabled:opacity-40 transition-colors"
+            className="rounded-lg border border-border px-3 py-2.5 text-sm font-medium text-zinc-100 hover:bg-[rgba(255,255,255,0.06)] disabled:cursor-not-allowed disabled:opacity-40 transition-colors"
           >
             {isCancelling ? em.cancelling : t.common.cancel}
           </button>
@@ -358,7 +358,7 @@ export function ExportModal({ open, onClose, stageRef }: ExportModalProps) {
                         onChange={() => toggleExportFormat(formatId)}
                         className="accent-accent w-3 h-3 shrink-0"
                       />
-                      <span className="min-w-0 text-[11px] text-[#e8e8f0] flex-1 truncate">
+                      <span className="min-w-0 text-[11px] text-zinc-100 flex-1 truncate">
                         {getFormatLabel(formatId, project.settings.customFormats)}
                       </span>
                       <span className="text-[10px] text-[#6b6b7a] shrink-0">
@@ -427,7 +427,7 @@ export function ExportModal({ open, onClose, stageRef }: ExportModalProps) {
                       const next = normalizePanoCompensationPx(parseInt(panoCompensationInput, 10) || 0)
                       setPanoCompensationInput(String(next || DEFAULT_PANO_COMPENSATION_PX))
                     }}
-                    className="w-14 rounded border border-[rgba(255,255,255,0.12)] bg-[#0f0f13] px-1 py-0.5 text-right text-[#e8e8f0] disabled:opacity-40"
+                    className="w-14 rounded border border-border bg-surface px-1 py-0.5 text-right text-zinc-100 disabled:opacity-40"
                   />
                   <span className="text-[#6b6b7a]">px</span>
                 </label>

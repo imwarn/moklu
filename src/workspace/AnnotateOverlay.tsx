@@ -757,7 +757,7 @@ export function AnnotateCanvas({
           <div
             data-testid="annotate-selection-box"
             style={{ left: `${selectedBounds.x * 100}%`, top: `${selectedBounds.y * 100}%`, width: `${selectedBounds.width * 100}%`, height: `${selectedBounds.height * 100}%` }}
-            className="pointer-events-none absolute rounded-xs border-2 border-dashed border-[#3b82f6]"
+            className="pointer-events-none absolute rounded-xs border-2 border-dashed border-accent"
           >
             {RESIZE_HANDLES.map((handle) => (
               <button
@@ -766,7 +766,7 @@ export function AnnotateCanvas({
                 aria-label={handle.label}
                 data-testid={`annotate-handle-${handle.id}`}
                 onPointerDown={(e) => handleResizePointerDown(e, handle.id)}
-                className={`pointer-events-auto absolute h-3 w-3 touch-none rounded-full border-2 border-[#3b82f6] bg-white shadow-sm transition-transform hover:scale-125 after:absolute after:-inset-2.5 after:content-[''] ${tokens.focusRing} ${handle.posClass} ${handle.cursor}`}
+                className={`pointer-events-auto absolute h-3 w-3 touch-none rounded-full border-2 border-accent bg-white shadow-sm transition-transform hover:scale-125 after:absolute after:-inset-2.5 after:content-[''] ${tokens.focusRing} ${handle.posClass} ${handle.cursor}`}
               />
             ))}
           </div>
@@ -788,7 +788,7 @@ export function AnnotateCanvas({
               color: editingLayer.color, fontSize: `${Math.max(12, editingLayer.fontSize * minDim * renderScale)}px`,
               lineHeight: 1.25, textShadow: getTextContrastHalo(editingLayer.color),
             }}
-            className="absolute z-20 resize-none overflow-hidden rounded border-2 border-[#3b82f6] bg-black/25 p-1 font-bold outline-none backdrop-blur-[1px]"
+            className="absolute z-20 resize-none overflow-hidden rounded border-2 border-accent bg-black/25 p-1 font-bold outline-none backdrop-blur-[1px]"
           />
         )}
       </div>

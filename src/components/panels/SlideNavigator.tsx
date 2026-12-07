@@ -209,7 +209,7 @@ function SortableGroupItem({
             }}
             onClick={(e) => e.stopPropagation()}
             style={{ width: Math.max(stripWidth, 52), height: 14, fontSize: 9, boxSizing: 'border-box' }}
-            className="px-1 rounded border border-accent bg-surface text-[#e8e8f0] focus:outline-none"
+            className="px-1 rounded border border-accent bg-surface text-zinc-100 focus:outline-none"
           />
         ) : (
           <span
@@ -460,7 +460,7 @@ export function SlideNavigator({ thumbnails, staleGroupIds, stageRef, onCaptureT
                 className={`text-[11px] px-2 py-1 rounded border transition-colors ${
                   activeGroup.numSlides === value
                     ? 'bg-accent-strong border-accent-strong text-accent-fg'
-                    : `border-[rgba(255,255,255,0.08)] ${STUDIO_TEXT_MUTED_CLS} hover:text-[#e8e8f0] hover:border-[rgba(255,255,255,0.15)]`
+                    : `border-border ${STUDIO_TEXT_MUTED_CLS} hover:text-zinc-100 hover:border-zinc-600`
                 }`}
               >
                 {label}
@@ -490,7 +490,7 @@ export function SlideNavigator({ thumbnails, staleGroupIds, stageRef, onCaptureT
             value={panoSettings.gapPx}
             disabled={!hasPano}
             onChange={(e) => updatePanoSettings({ gapPx: parseInt(e.target.value, 10) || 0 })}
-            className="w-12 rounded border border-[rgba(255,255,255,0.1)] bg-[#0f0f13] px-1 py-0.5 text-right text-[#e8e8f0] focus:outline-none disabled:opacity-40 disabled:cursor-not-allowed"
+            className="w-12 rounded border border-border bg-surface px-1 py-0.5 text-right text-zinc-100 focus:outline-none disabled:opacity-40 disabled:cursor-not-allowed"
             title={t.slides.gapTitle}
           />
           <span>px</span>
@@ -534,7 +534,7 @@ export function SlideNavigator({ thumbnails, staleGroupIds, stageRef, onCaptureT
           onClick={addSlideGroup}
           aria-label={t.slides.addSlideGroup}
           title={t.slides.addSlideGroup}
-          className={`shrink-0 w-8 h-8 flex items-center justify-center ${STUDIO_TEXT_MUTED_CLS} hover:text-[#e8e8f0] rounded border border-[rgba(255,255,255,0.08)] hover:border-[rgba(255,255,255,0.2)] text-base transition-colors ml-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/70`}
+          className={`shrink-0 w-8 h-8 flex items-center justify-center ${STUDIO_TEXT_MUTED_CLS} hover:text-zinc-100 rounded border border-border hover:border-zinc-600 text-base transition-colors ml-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/70`}
         >
           <span aria-hidden="true">＋</span>
         </button>
@@ -544,7 +544,7 @@ export function SlideNavigator({ thumbnails, staleGroupIds, stageRef, onCaptureT
         <button
           type="button"
           onClick={onOpenPreview}
-          className="text-xs text-[#e8e8f0] px-3 py-2 rounded border border-[rgba(255,255,255,0.1)] hover:border-[rgba(255,255,255,0.2)] hover:bg-[rgba(255,255,255,0.05)] transition-colors"
+          className="text-xs text-zinc-100 px-3 py-2 rounded border border-border hover:border-zinc-600 hover:bg-[rgba(255,255,255,0.05)] transition-colors"
         >
           {t.slides.previewSlides}
         </button>

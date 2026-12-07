@@ -31,9 +31,9 @@ export const QUICK_SIZES: Record<QuickSize, { label: string; width: number; heig
 }
 
 export const QUICK_THEMES: Record<QuickTheme, { label: string; top: string; bottom: string; glow: string }> = {
-  aurora: { label: 'Soft Aurora', top: '#b5b0f2', bottom: '#e5efff', glow: '#f8d5e7' },
-  midnight: { label: 'Midnight', top: '#101525', bottom: '#343b63', glow: '#9872c4' },
-  warm: { label: 'Warm Paper', top: '#f9e7da', bottom: '#e9c9ad', glow: '#fff4d5' },
+  aurora: { label: 'Studio Mist', top: '#f4f4f5', bottom: '#e4e4e7', glow: '#fce8df' },
+  midnight: { label: 'Midnight', top: '#09090b', bottom: '#18181b', glow: '#3f2218' },
+  warm: { label: 'Warm Paper', top: '#f4efe9', bottom: '#e5ddd3', glow: '#ffffff' },
 }
 
 export const QUICK_MOCKUP_CATEGORIES: readonly MockupCategory[] = [

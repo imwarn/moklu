@@ -139,7 +139,7 @@ export function DropZone({
           setDragging(false)
           emitFiles(e.dataTransfer.files)
         }}
-        className={`group flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed text-center transition-colors ${tokens.focusRing} ${
+        className={`group flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed text-center transition-colors ${tokens.focusRing} ${
           dragging ? tokens.dropzoneActive : tokens.dropzone
         } ${compact ? 'px-4 py-4' : 'px-5 py-7'}`}
       >
@@ -171,7 +171,7 @@ export function DropZone({
           role="status"
           aria-live="polite"
           data-testid="dropzone-decoding-status"
-          className={`mt-2 flex items-center gap-2 rounded-xl border px-3 py-2 text-xs font-medium ${tokens.busyPill}`}
+          className={`mt-2 flex items-center gap-2 rounded-lg border px-3 py-2 text-xs font-medium ${tokens.busyPill}`}
         >
           <span
             aria-hidden="true"
@@ -193,8 +193,18 @@ export function PrivacyBadge({ theme, label }: { theme: WorkspaceTheme; label: s
   const tokens = getWorkspaceThemeTokens(theme)
   return (
     <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold ${tokens.privacyBadge}`}>
-      <span className="h-1.5 w-1.5 rounded-full bg-success" aria-hidden="true" />
-      {label}
+      <svg
+        viewBox="0 0 16 16"
+        className="h-3.5 w-3.5 shrink-0"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        aria-hidden="true"
+      >
+        <path d="M8 1.75 3 3.75v3.8c0 3.1 2.15 5.85 5 6.7 2.85-.85 5-3.6 5-6.7v-3.8L8 1.75Z" strokeLinejoin="round" />
+        <path d="m5.8 8.1 1.5 1.5 3-3.2" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+      <span>{label}</span>
     </span>
   )
 }
@@ -357,7 +367,7 @@ export function StudioHandoffButton({
       type="button"
       disabled={disabled}
       onClick={onClick}
-      className={`inline-flex min-h-9 items-center justify-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-semibold transition-[color,background-color,opacity,transform,scale] disabled:cursor-not-allowed disabled:opacity-50 ${tokens.focusRing} ${tokens.buttonStudio}`}
+      className={`inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg px-4 py-2.5 text-xs font-semibold transition-[color,background-color,opacity,transform,scale] disabled:cursor-not-allowed disabled:opacity-50 ${tokens.focusRing} ${tokens.buttonStudio}`}
     >
       <svg viewBox="0 0 20 20" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
         <path d="M4 13.5V16h2.5l7.4-7.4-2.5-2.5L4 13.5Z" strokeLinejoin="round" />
@@ -502,7 +512,7 @@ export function DraftStatusBar({
       role="status"
       aria-live="polite"
       data-testid={`draft-status-${toolId}`}
-      className={`mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-xl border px-3 py-1.5 text-[11px] ${tokens.card}`}
+      className={`mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-2xl border px-3 py-1.5 text-[11px] ${tokens.card}`}
     >
       <span className={`inline-flex items-center gap-1.5 font-medium ${tokens.textSubtle}`}>
         <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-success" aria-hidden="true" />
@@ -512,7 +522,7 @@ export function DraftStatusBar({
         type="button"
         data-testid={`clear-draft-${toolId}`}
         onClick={onClear}
-        className={`inline-flex min-h-6 items-center rounded-md border px-2 py-0.5 text-[11px] font-semibold transition-colors ${tokens.focusRing} ${tokens.dangerGhost}`}
+        className={`inline-flex min-h-6 items-center rounded-lg border px-2 py-0.5 text-[11px] font-semibold transition-colors ${tokens.focusRing} ${tokens.dangerGhost}`}
       >
         {clearLabel}
       </button>
@@ -625,7 +635,7 @@ export function CopyImageButton({
       disabled={disabled || copying}
       title={`${label} (Cmd/Ctrl+Shift+C)`}
       onClick={() => void handleCopy()}
-      className={`inline-flex min-h-9 items-center justify-center gap-1.5 rounded-xl px-3.5 py-2.5 text-xs font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${tokens.focusRing} ${
+      className={`inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg px-3.5 py-2.5 text-xs font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${tokens.focusRing} ${
         copied ? `${tokens.privacyBadge} border` : tokens.buttonSecondary
       } ${className}`}
     >
