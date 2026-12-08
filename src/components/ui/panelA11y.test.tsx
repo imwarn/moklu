@@ -1,5 +1,5 @@
 /**
- * [INPUT]: depends on vitest, react, react-dom/server, @dnd-kit/core, @dnd-kit/sortable, useEditorStore, resolveDefaultTextFill from @/store/slices/layerSlice, StudioLocaleProvider, studioTokens, contextMenu, ModalShell, SegmentedControl, SortableLayerRow, LayerContextMenu, SlideNavigator, LayersPanel, PreviewModal, PropertiesPanel, SettingsModal, AiProviderSettings, HelpModal, TemplatesModal, QuickDesignModal, EditingContextBar, backdropPresets, and StageOverlays
+ * [INPUT]: depends on vitest, react, react-dom/server, @dnd-kit/core, @dnd-kit/sortable, useEditorStore, resolveDefaultTextFill from @/store/slices/layerSlice, StudioLocaleProvider, studioTokens, contextMenu, ModalShell, SegmentedControl, SortableLayerRow, LayerContextMenu, SlideNavigator, LayersPanel, AssetsSection, PreviewModal, PropertiesPanel, PhoneProperties, SettingsModal, AiProviderSettings, HelpModal, TemplatesModal, QuickDesignModal, EditingContextBar, backdropPresets, and StageOverlays
  * [OUTPUT]: Vitest suite verifying Studio dual light/dark WCAG AA contrast, Neutral Zinc surface convergence, non-destructive canvas & PreviewModal backdrop sync/override, on-demand EditingContextBar visibility, LayersPanel tabs/collapse & PropertiesPanel close controls, context menu viewport clamping and ARIA roles, layer row keyboard/touch action visibility, panel ARIA attributes, and narrow-screen mobile modal/drawer responsive classes
  * [POS]: automated UI accessibility, contrast, and mobile responsiveness regression suite inside src/components/ui
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
@@ -31,9 +31,11 @@ import { AiProviderSettings } from '@/components/ai/AiProviderSettings'
 import { HelpModal } from '@/components/panels/HelpModal'
 import { LayerContextMenu } from '@/components/panels/layers/LayerContextMenu'
 import { LayersPanel } from '@/components/panels/LayersPanel'
+import { AssetsSection } from '@/components/panels/layers/AssetsSection'
 import { PreviewModal } from '@/components/panels/PreviewModal'
 import { SortableChild, SortableGroup, SortableLayer } from '@/components/panels/layers/SortableLayerRow'
 import { PropertiesPanel } from '@/components/panels/PropertiesPanel'
+import { PhoneProperties } from '@/components/properties/PhoneProperties'
 import { QuickDesignModal } from '@/components/panels/QuickDesignModal'
 import { SettingsModal } from '@/components/panels/SettingsModal'
 import { SlideNavigator } from '@/components/panels/SlideNavigator'
@@ -630,6 +632,63 @@ describe('Studio mobile narrow-screen responsive layout and accessibility', () =
       </StudioLocaleProvider>,
     )
     expect(propsHtml).toContain('aria-label="Close properties panel"')
+  })
+
+  it('keeps AssetsSection import bar single-line 2-column with SVG expand icon across all 4 locales', () => {
+    const imageInputRef = createRef<HTMLInputElement>()
+    for (const [locale, filesLabel, folderLabel, browserAria] of [
+      ['en', 'Import Files', 'Import Folder', 'Open large asset browser'],
+      ['zh', '导入文件', '导入文件夹', '打开大图素材浏览器'],
+      ['ja', 'ファイル追加', 'フォルダ追加', '大きなアセットブラウザを開く'],
+      ['ko', '파일 가져오기', '폴더 가져오기', '큰 에셋 브라우저 열기'],
+    ] as const) {
+      const html = renderToStaticMarkup(
+        <StudioLocaleProvider locale={locale}>
+          <AssetsSection
+            fullTab
+            imageInputRef={imageInputRef}
+            selectedLayer={null}
+            addImage={() => {}}
+            updateLayer={() => {}}
+          />
+        </StudioLocaleProvider>,
+      )
+      expect(html).toContain('grid-cols-2')
+      expect(html).toContain('whitespace-nowrap')
+      expect(html).toContain(`aria-label="${filesLabel}"`)
+      expect(html).toContain(`aria-label="${folderLabel}"`)
+      expect(html).toContain(`aria-label="${browserAria}"`)
+      expect(html).toContain('<svg')
+      expect(html).not.toContain('⛶')
+    }
+  })
+
+  it('keeps PhoneProperties composition presets in balanced 2-row single-line grids', () => {
+    const phoneLayer = {
+      id: 'phone-1',
+      type: 'phone' as const,
+      name: 'iPhone',
+      x: 100,
+      y: 200,
+      rotation: 0,
+      opacity: 1,
+      visible: true,
+      locked: false,
+      model: 'iphone-16-pro' as const,
+      scale: 1,
+      screenshotFit: 'cover' as const,
+      screenshotOffsetX: 0,
+      screenshotOffsetY: 0,
+    }
+    const html = renderToStaticMarkup(
+      <StudioLocaleProvider locale="en">
+        <PhoneProperties layer={phoneLayer} />
+      </StudioLocaleProvider>,
+    )
+    expect(html).toContain('grid-cols-3')
+    expect(html).toContain('grid-cols-2')
+    expect(html).not.toContain('grid-cols-5')
+    expect(html).toContain('whitespace-nowrap')
   })
 
   it('resolves {brand:<id>} background tokens to light or dark ink in resolveDefaultTextFill', () => {

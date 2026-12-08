@@ -34,7 +34,7 @@ export function SegmentedControl<T extends string>({
   options,
   onChange,
   className = 'grid grid-cols-3 gap-2',
-  optionClassName = 'rounded-lg border px-2 py-2 text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/70',
+  optionClassName = 'rounded-lg border px-2 py-2 text-xs whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/70',
   activeClassName = 'border-pill-active-bg bg-pill-active-bg text-pill-active-fg',
   inactiveClassName = `border-border ${STUDIO_TEXT_MUTED_CLS} hover:bg-panel-hover hover:text-ink`,
   renderOption,

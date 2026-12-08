@@ -719,6 +719,9 @@ export interface StudioDictionary {
       baseImageAlt: string
       noImage: string
       embeddedImage: string
+      assetUnavailable: string
+      previewImageTitle: string
+      reupload: string
       change: string
       upload: string
       skippedCell: string

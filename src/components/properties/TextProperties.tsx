@@ -401,7 +401,7 @@ export function TextProperties({ layer }: { layer: TextLayer }) {
       {/* ── Align ── */}
       <div className={panelSectionCls}>
         <label className={labelCls}>{tp.alignment}</label>
-        <div className="grid grid-cols-3 gap-2">
+        <div className="grid grid-cols-3 gap-1.5">
           {([
             { value: 'left',   label: tp.alignLeft },
             { value: 'center', label: tp.alignCenter },
@@ -411,7 +411,7 @@ export function TextProperties({ layer }: { layer: TextLayer }) {
               key={item.value}
               type="button"
               onClick={() => upd({ align: item.value })}
-              className={`rounded-lg border px-2 py-2 text-xs transition-colors ${
+              className={`rounded-lg border px-1.5 py-2 text-[11px] whitespace-nowrap transition-colors ${
                 layer.align === item.value
                   ? 'border-accent-strong bg-accent-strong text-accent-fg'
                   : 'border-border text-muted hover:bg-panel-hover hover:text-ink'
@@ -426,7 +426,7 @@ export function TextProperties({ layer }: { layer: TextLayer }) {
         {layer.height != null && (
           <div className="mt-3">
             <label className={labelCls}>{tp.verticalAlign}</label>
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-3 gap-1.5">
               {([
                 { value: 'top',    label: tp.alignTop },
                 { value: 'middle', label: tp.alignMiddle },
@@ -436,7 +436,7 @@ export function TextProperties({ layer }: { layer: TextLayer }) {
                   key={item.value}
                   type="button"
                   onClick={() => upd({ verticalAlign: item.value })}
-                  className={`rounded-lg border px-2 py-2 text-xs transition-colors ${
+                  className={`rounded-lg border px-1.5 py-2 text-[11px] whitespace-nowrap transition-colors ${
                     (layer.verticalAlign ?? 'top') === item.value
                       ? 'border-accent-strong bg-accent-strong text-accent-fg'
                       : 'border-border text-muted hover:bg-panel-hover hover:text-ink'

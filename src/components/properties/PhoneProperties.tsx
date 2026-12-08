@@ -208,28 +208,46 @@ export function PhoneProperties({ layer }: { layer: PhoneLayer }) {
         const fh = spec.frameHeight * layer.scale
         const cx = (slideWidth - fw) / 2
 
-        const presets = [
+        const primaryPresets = [
           { label: t.properties.compositionPresets.center,   patch: { x: cx, y: (slideHeight - fh) / 2, rotation: 0 } },
           { label: t.properties.compositionPresets.hero,     patch: { x: cx, y: Math.round(slideHeight * 0.05), rotation: 0 } },
           { label: t.properties.compositionPresets.bleed,    patch: { x: cx, y: Math.round(slideHeight * 0.38), rotation: 0 } },
-          { label: t.properties.compositionPresets.tiltLeft, patch: { x: cx, y: Math.round(slideHeight * 0.18), rotation: -10 } },
+        ]
+        const tiltPresets = [
+          { label: t.properties.compositionPresets.tiltLeft,  patch: { x: cx, y: Math.round(slideHeight * 0.18), rotation: -10 } },
           { label: t.properties.compositionPresets.tiltRight, patch: { x: cx, y: Math.round(slideHeight * 0.18), rotation: 10 } },
         ]
+        const presetBtnCls =
+          'flex h-7 min-w-0 items-center justify-center whitespace-nowrap rounded-lg border border-border px-1.5 text-[11px] text-muted transition-colors hover:border-accent/50 hover:bg-panel-hover hover:text-ink'
 
         return (
           <div className={panelSectionCls}>
             <label className={labelCls}>{t.properties.composition}</label>
-            <div className="grid grid-cols-5 gap-1">
-              {presets.map((preset) => (
-                <button
-                  key={preset.label}
-                  type="button"
-                  onClick={() => upd(preset.patch as Partial<PhoneLayer>)}
-                  className="rounded border border-border px-1 py-1.5 text-[10px] text-muted hover:border-accent/50 hover:text-ink hover:bg-panel-hover transition-colors leading-tight text-center"
-                >
-                  {preset.label}
-                </button>
-              ))}
+            <div className="space-y-1.5">
+              <div className="grid grid-cols-3 gap-1.5">
+                {primaryPresets.map((preset) => (
+                  <button
+                    key={preset.label}
+                    type="button"
+                    onClick={() => upd(preset.patch as Partial<PhoneLayer>)}
+                    className={presetBtnCls}
+                  >
+                    {preset.label}
+                  </button>
+                ))}
+              </div>
+              <div className="grid grid-cols-2 gap-1.5">
+                {tiltPresets.map((preset) => (
+                  <button
+                    key={preset.label}
+                    type="button"
+                    onClick={() => upd(preset.patch as Partial<PhoneLayer>)}
+                    className={presetBtnCls}
+                  >
+                    {preset.label}
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
         )
@@ -260,7 +278,7 @@ export function PhoneProperties({ layer }: { layer: PhoneLayer }) {
                   ]}
                   onChange={(b) => upd({ statusBarBg: b })}
                   className="grid grid-cols-2 gap-2"
-                  optionClassName="rounded-lg border px-3 py-2 text-xs transition-colors"
+                  optionClassName="rounded-lg border px-2 py-2 text-xs whitespace-nowrap transition-colors"
                 />
               </div>
 
@@ -288,7 +306,7 @@ export function PhoneProperties({ layer }: { layer: PhoneLayer }) {
                   ]}
                   onChange={(themeVal) => upd({ statusBarTheme: themeVal })}
                   className="grid grid-cols-2 gap-2"
-                  optionClassName="rounded-lg border px-3 py-2 text-xs transition-colors"
+                  optionClassName="rounded-lg border px-2 py-2 text-xs whitespace-nowrap transition-colors"
                 />
               </div>
             </div>
@@ -333,6 +351,8 @@ export function PhoneProperties({ layer }: { layer: PhoneLayer }) {
             label: t.properties.fitOptions[fit],
           }))}
           onChange={(fit) => upd({ screenshotFit: fit })}
+          className="grid grid-cols-3 gap-1.5"
+          optionClassName="rounded-lg border px-1 py-1.5 text-[11px] whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/70"
         />
       </div>
 

@@ -1,6 +1,6 @@
 /**
  * [INPUT]: depends on Layer/LocalizationMode types, effectiveLocalizationMode from @/utils/locale, and useStudioLocale from @/i18n
- * [OUTPUT]: exports ModeSelector per-layer auto/manual/skip mode toggle localized across EN/ZH/JA/KO
+ * [OUTPUT]: exports ModeSelector compact segmented pill per-layer auto/manual/skip mode toggle localized across EN/ZH/JA/KO
  * [POS]: layer localization mode control inside SlideGroupSection within src/pages/localization
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
@@ -26,7 +26,7 @@ export function ModeSelector({ layer, onUpdate }: ModeSelectorProps) {
   ]
 
   return (
-    <div className="flex gap-0.5 mt-1.5">
+    <div className="mt-2 inline-flex w-fit gap-0.5 rounded-lg border border-border-subtle bg-surface p-0.5">
       {modeOptions.map((opt) => {
         const active = effective === opt.value
         const disabled = isImageType && opt.value === 'auto'
@@ -37,16 +37,16 @@ export function ModeSelector({ layer, onUpdate }: ModeSelectorProps) {
             title={disabled ? tl.modeImageAutoDisabledTitle : opt.title}
             disabled={disabled}
             onClick={() => onUpdate(opt.value === 'auto' ? undefined : opt.value)}
-            className={`rounded px-1.5 py-0.5 text-[9px] font-medium uppercase tracking-wide transition ${
+            className={`whitespace-nowrap rounded-md px-2 py-0.5 text-[10px] font-medium transition ${
               disabled
-                ? 'cursor-not-allowed text-muted/40 border border-border-subtle'
+                ? 'cursor-not-allowed text-muted/40'
                 : active
                   ? opt.value === 'skip'
-                    ? 'bg-danger/15 border border-danger/40 text-danger'
+                    ? 'bg-danger/15 text-danger'
                     : opt.value === 'manual'
-                      ? 'bg-warning/15 border border-warning/40 text-warning'
-                      : 'bg-accent-soft border border-accent/50 text-accent-text'
-                  : 'border border-border-subtle text-muted hover:text-ink hover:border-border-strong'
+                      ? 'bg-panel text-ink ring-1 ring-border'
+                      : 'bg-accent-soft text-accent-text ring-1 ring-accent/35'
+                  : 'text-muted hover:text-ink'
             }`}
           >
             {opt.label}

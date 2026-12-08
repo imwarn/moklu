@@ -11,7 +11,7 @@ Accessible, zero-business-logic Studio UI primitives, dual light/dark contrast a
 - `NumberInput.tsx`: Numeric HTML input wrapper (`NumberInput`) emitting parsed numeric and raw string values via `onValueChange`.
 - `panelA11y.test.tsx`: Vitest accessibility and responsiveness suite verifying ARIA roles, keyboard interactions, AA contrast tokens, Neutral Zinc surface convergence, 3-tone canvas backdrop switcher, and narrow-screen mobile modal/drawer layout classes across Studio UI primitives and panels.
 - `SegmentedControl.tsx`: Accessible segmented option toggle (`SegmentedControl`, `SegmentedOption`) with WCAG AA inactive contrast.
-- `StudioIcons.tsx`: Zero-dependency monochrome SVG icon components for Studio Toolbar, theme switcher, Insert rail, floating panels, Layers tree, and bottom `SlideNavigator` dock plus `LayerTypeIcon` dispatcher.
+- `StudioIcons.tsx`: Zero-dependency monochrome SVG icon components for Studio Toolbar, theme switcher, Insert rail, floating panels/asset library (`ExpandIcon`, `PlusIcon`, `XIcon`), Layers tree, and bottom `SlideNavigator` dock plus `LayerTypeIcon` dispatcher.
 - `studioTokens.ts`: Single source of truth for dual light/dark Studio AA color constants (`STUDIO_COLORS`, `STUDIO_COLORS_LIGHT`), theme-reactive CSS var references (`STUDIO_CSS`), and static floating-island/pill/typography Tailwind utility class strings (`STUDIO_ISLAND_CLS`, `STUDIO_POPOVER_CLS`, `STUDIO_PILL_ACTIVE_CLS`, `STUDIO_TEXT_MUTED_CLS`, `STUDIO_TEXT_SUBTLE_CLS`, `STUDIO_LABEL_CLS`, `STUDIO_SECTION_LABEL_CLS`, `STUDIO_SUBTLE_SECTION_LABEL_CLS`).
 - `ToggleSwitch.tsx`: Boolean toggle primitive (`ToggleSwitch`) rendering either an ARIA `role="switch"` button or a native checkbox variant.
 

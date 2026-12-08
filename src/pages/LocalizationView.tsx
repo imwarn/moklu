@@ -1,6 +1,6 @@
 /**
- * [INPUT]: depends on useEditorStore, useAssetStore, useApiKeysStore; translateText AI helpers; ./localization subcomponents (LocaleBar, BulkTranslateBar, KeylessTranslateModal, SlideGroupSection, PromoteLocaleDialog); useStudioLocale from @/i18n
- * [OUTPUT]: exports LocalizationView component managing per-project slide content locales with both BYOK API and Zero-Key Web AI dual-track bulk translation without coupling to Studio UI language
+ * [INPUT]: depends on useEditorStore, reactive useAssetStore.assets, useApiKeysStore; ThumbnailMap from @/hooks/useThumbnails; translateText AI helpers; GlobeIcon/TypeIcon from @/components/ui/StudioIcons; ./localization subcomponents (LocaleBar, BulkTranslateBar, KeylessTranslateModal, SlideGroupSection, PromoteLocaleDialog); useStudioLocale from @/i18n
+ * [OUTPUT]: exports LocalizationView component managing per-project slide content locales with reactive asset thumbnails, slide thumbnails, and both BYOK API and Zero-Key Web AI dual-track bulk translation without coupling to Studio UI language
  * [POS]: localization matrix view within src/pages, embedded in StudioPage when switching to the Localizations tab
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
@@ -22,6 +22,8 @@ import { KeylessTranslateModal } from './localization/KeylessTranslateModal'
 import { SlideGroupSection } from './localization/SlideGroupSection'
 import { PromoteLocaleDialog } from './localization/PromoteLocaleDialog'
 import { useStudioLocale } from '@/i18n'
+import type { ThumbnailMap } from '@/hooks/useThumbnails'
+import { GlobeIcon, TypeIcon } from '@/components/ui/StudioIcons'
 
 import { ApiKeysModal } from '@/components/panels/ApiKeysModal'
 
@@ -32,6 +34,8 @@ interface LocalizationViewProps {
   embedded?: boolean
   /** Opens the slide preview pre-set to the given locale (provided by App). */
   onPreview?: (locale: string) => void
+  /** Slide preview thumbnails captured by Studio's useThumbnails hook. */
+  thumbnails?: ThumbnailMap
 }
 
 function getErrorMessage(error: unknown): string {
@@ -40,7 +44,7 @@ function getErrorMessage(error: unknown): string {
 
 // ─── Main Component ───────────────────────────────────────────────────────────
 
-export function LocalizationView({ onBack, embedded = false, onPreview }: LocalizationViewProps) {
+export function LocalizationView({ onBack, embedded = false, onPreview, thumbnails }: LocalizationViewProps) {
   const { t } = useStudioLocale()
   const lm = t.modals.localization
   const {
@@ -68,7 +72,8 @@ export function LocalizationView({ onBack, embedded = false, onPreview }: Locali
     setLocaleContentBatch: s.setLocaleContentBatch,
     updateLayerInSlideGroup: s.updateLayerInSlideGroup,
   })))
-  const { addAsset, getAsset } = useAssetStore(useShallow((s) => ({ addAsset: s.addAsset, getAsset: s.getAsset })))
+  const { assets, addAsset } = useAssetStore(useShallow((s) => ({ assets: s.assets, addAsset: s.addAsset })))
+  const getAsset = useCallback((key: string) => (key ? assets[key]?.dataUrl : undefined), [assets])
   const { provider, getActiveKey, getActiveModel, getActiveBaseUrl } = useApiKeysStore()
 
   const defaultLocale = project.settings.defaultLocale
@@ -525,7 +530,7 @@ export function LocalizationView({ onBack, embedded = false, onPreview }: Locali
     }).length * nonDefaultLocales.length
   }, [allRows, nonDefaultLocales, overwriteExisting])
 
-  const gridTemplateColumns = `clamp(180px, 52vw, 300px) ${locales.map(() => '260px').join(' ')}`
+  const gridTemplateColumns = `clamp(210px, 26vw, 290px) ${locales.map(() => '280px').join(' ')}`
 
   return (
     <div className={`relative overflow-hidden bg-surface text-ink ${embedded ? 'h-full w-full' : 'h-[100dvh] w-full'}`}>
@@ -595,10 +600,12 @@ export function LocalizationView({ onBack, embedded = false, onPreview }: Locali
         <div className="relative flex min-h-0 flex-1 overflow-hidden">
           <main className="min-w-0 flex-1 overflow-auto px-3 py-4 sm:px-6 sm:py-6 lg:px-8 lg:py-7">
             <div className="space-y-6 pb-12">
-              {groups.map(({ slideGroup, rows }) => (
+              {groups.map(({ slideGroup, rows }, idx) => (
                 <SlideGroupSection
                   key={slideGroup.id}
                   slideGroup={slideGroup}
+                  slideIndex={idx + 1}
+                  thumbnailDataUrl={thumbnails?.[slideGroup.id]?.[0]}
                   rows={rows}
                   collapsed={collapsedSections[slideGroup.id] ?? false}
                   onToggleCollapse={() => setCollapsedSections((prev) => ({ ...prev, [slideGroup.id]: !(prev[slideGroup.id] ?? false) }))}
@@ -628,8 +635,10 @@ export function LocalizationView({ onBack, embedded = false, onPreview }: Locali
 
               {groups.every((g) => g.rows.length === 0) && (
                 <div className="rounded-2xl border border-border bg-panel px-8 py-16 text-center">
-                  <div className="text-4xl mb-4">🌐</div>
-                  <div className="text-lg text-ink mb-2">{lm.noContentTitle}</div>
+                  <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl border border-border-subtle bg-panel-subtle text-muted">
+                    <GlobeIcon size={22} />
+                  </div>
+                  <div className="mb-2 text-lg font-semibold tracking-tight text-ink">{lm.noContentTitle}</div>
                   <div className="text-sm text-muted">{lm.noContentDesc}</div>
                 </div>
               )}
@@ -647,9 +656,10 @@ export function LocalizationView({ onBack, embedded = false, onPreview }: Locali
               <div className="mb-1 text-xs font-semibold uppercase tracking-wider text-muted">
                 {lm.textStyling}
               </div>
-              <div className="mb-3 truncate text-xs text-accent-text" title={editingTextCell.layerName}>
-                ✏️ {editingTextCell.layerName}
-                <span className="ml-1.5 text-muted">· {getLanguageName(editingTextCell.locale)}</span>
+              <div className="mb-3 flex items-center gap-1.5 text-xs text-accent-text" title={editingTextCell.layerName}>
+                <TypeIcon size={12} className="shrink-0" />
+                <span className="truncate font-medium">{editingTextCell.layerName}</span>
+                <span className="shrink-0 text-muted">· {getLanguageName(editingTextCell.locale)}</span>
               </div>
               <div ref={setToolbarSlotEl} />
               <p className="mt-3 text-[10px] leading-relaxed text-muted">

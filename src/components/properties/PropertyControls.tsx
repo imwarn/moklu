@@ -308,7 +308,7 @@ export function GradientEditor({ fill, onChange, onInteractionStart = () => {}, 
         ]}
         onChange={switchMode}
         className="grid grid-cols-3 gap-1 rounded-lg border border-border-subtle bg-panel-subtle p-1"
-        optionClassName="rounded-md px-2 py-1.5 text-[11px] font-medium transition-colors"
+        optionClassName="rounded-md px-1.5 py-1.5 text-[11px] font-medium whitespace-nowrap transition-colors"
         activeClassName="bg-accent-strong text-accent-fg shadow-sm"
         inactiveClassName="text-muted hover:bg-panel-hover hover:text-ink"
       />

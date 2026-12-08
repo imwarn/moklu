@@ -64,6 +64,7 @@ function resolveEditorScrim(color: string): string {
 function isSlotVisible(el: HTMLElement | null): el is HTMLElement {
   if (!el || typeof window === 'undefined') return false
   if (el.offsetParent === null) return false
+  if (el.closest('[aria-hidden="true"]') !== null) return false
   const style = window.getComputedStyle(el)
   return style.display !== 'none' && style.visibility !== 'hidden'
 }
@@ -224,12 +225,16 @@ function CanvasTextEditorBox({
       childList: true,
       subtree: true,
       attributes: true,
-      attributeFilter: ['class', 'style'],
+      attributeFilter: ['class', 'style', 'aria-hidden', 'inert'],
     })
+    document.addEventListener('transitionstart', update, true)
+    document.addEventListener('transitionend', update, true)
     window.addEventListener('resize', update)
     return () => {
       cancelAnimationFrame(raf)
       mo.disconnect()
+      document.removeEventListener('transitionstart', update, true)
+      document.removeEventListener('transitionend', update, true)
       window.removeEventListener('resize', update)
     }
   }, [])

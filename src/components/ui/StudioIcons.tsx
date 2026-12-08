@@ -1,6 +1,6 @@
 /**
  * [INPUT]: depends on react (SVGProps) and Layer type from @/types
- * [OUTPUT]: exports zero-dependency monochrome SVG icon components for Studio Toolbar, theme switcher (SunIcon, MoonIcon), floating panels/inspector (PanelLeftIcon, XIcon, ChevronLeftIcon, ChevronRightIcon, ChevronDownIcon), bottom SlideNavigator dock (SlidersHorizontalIcon, LayoutGridIcon, EyeIcon, FitViewIcon), Insert rail, and Layers tree plus LayerTypeIcon dispatcher
+ * [OUTPUT]: exports zero-dependency monochrome SVG icon components for Studio Toolbar, theme switcher (SunIcon, MoonIcon), floating panels/inspector (PanelLeftIcon, XIcon, PlusIcon, ExpandIcon, ChevronLeftIcon, ChevronRightIcon, ChevronDownIcon), bottom SlideNavigator dock (SlidersHorizontalIcon, LayoutGridIcon, EyeIcon, FitViewIcon), Insert rail, and Layers tree plus LayerTypeIcon dispatcher
  * [POS]: shared SVG icon set inside src/components/ui replacing emoji glyphs across Studio chrome without adding npm dependencies
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
@@ -347,6 +347,26 @@ export function XIcon(props: StudioIconProps) {
     <svg {...strokeProps(props)}>
       <path d="M18 6 6 18" />
       <path d="m6 6 12 12" />
+    </svg>
+  )
+}
+
+export function PlusIcon(props: StudioIconProps) {
+  return (
+    <svg {...strokeProps(props)}>
+      <path d="M12 5v14" />
+      <path d="M5 12h14" />
+    </svg>
+  )
+}
+
+export function ExpandIcon(props: StudioIconProps) {
+  return (
+    <svg {...strokeProps(props)}>
+      <path d="M15 3h6v6" />
+      <path d="M9 21H3v-6" />
+      <path d="M21 3 14 10" />
+      <path d="M3 21 10 14" />
     </svg>
   )
 }

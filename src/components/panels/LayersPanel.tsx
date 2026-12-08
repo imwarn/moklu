@@ -316,14 +316,14 @@ export function LayersPanel({ onCollapse }: LayersPanelProps = {}) {
           <div
             role="tablist"
             aria-label={`${t.layers.layers} / ${t.layers.assets}`}
-            className="flex flex-1 rounded-xl bg-panel-subtle p-0.5"
+            className="flex min-w-0 flex-1 rounded-xl bg-panel-subtle p-0.5"
           >
             <button
               type="button"
               role="tab"
               aria-selected={sidebarTab === 'layers'}
               onClick={() => setSidebarTab('layers')}
-              className={`flex-1 rounded-[10px] px-2 py-1 text-[11px] font-medium transition-colors ${
+              className={`min-w-0 flex-1 whitespace-nowrap rounded-[10px] px-1.5 py-1 text-[11px] font-medium transition-colors ${
                 sidebarTab === 'layers'
                   ? 'bg-pill-active-bg text-pill-active-fg shadow-xs'
                   : 'text-muted hover:text-ink'
@@ -336,7 +336,7 @@ export function LayersPanel({ onCollapse }: LayersPanelProps = {}) {
               role="tab"
               aria-selected={sidebarTab === 'assets'}
               onClick={() => setSidebarTab('assets')}
-              className={`flex flex-1 items-center justify-center gap-1 rounded-[10px] px-2 py-1 text-[11px] font-medium transition-colors ${
+              className={`flex min-w-0 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-[10px] px-1.5 py-1 text-[11px] font-medium transition-colors ${
                 sidebarTab === 'assets'
                   ? 'bg-pill-active-bg text-pill-active-fg shadow-xs'
                   : 'text-muted hover:text-ink'
@@ -387,12 +387,12 @@ export function LayersPanel({ onCollapse }: LayersPanelProps = {}) {
         </div>
 
         {selectedLayerIds.length > 0 && (
-          <div className="mt-2 flex items-center justify-between rounded-lg bg-accent-soft px-2.5 py-1">
-            <span className="text-[10px] font-medium text-accent-text">{selectedLayerIds.length} {t.layers.selectedSuffix}</span>
+          <div className="mt-2 flex items-center justify-between gap-2 rounded-lg bg-accent-soft px-2.5 py-1">
+            <span className="min-w-0 truncate text-[10px] font-medium text-accent-text">{selectedLayerIds.length} {t.layers.selectedSuffix}</span>
             <button
               type="button"
               onClick={() => clearMultiSelection()}
-              className="text-[10px] font-medium text-accent-text transition-colors hover:underline"
+              className="shrink-0 whitespace-nowrap text-[10px] font-medium text-accent-text transition-colors hover:underline"
             >
               {t.common.clear}
             </button>

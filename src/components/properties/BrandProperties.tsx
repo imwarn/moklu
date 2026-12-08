@@ -93,7 +93,7 @@ export function BrandProperties({ layer }: { layer: BrandLayer }) {
           ]}
           onChange={(dir) => upd({ direction: dir })}
           className="grid grid-cols-2 gap-2 mb-3"
-          optionClassName="rounded-lg border px-3 py-2 text-xs transition-colors"
+          optionClassName="rounded-lg border px-2 py-2 text-xs whitespace-nowrap transition-colors"
         />
         <SliderField label={tp.gap} value={layer.gap} min={0} max={200} unit="px" onChange={(v) => upd({ gap: v })} onInteractionStart={pauseTemporal} onInteractionEnd={resumeTemporal} className="!mb-0" />
       </div>

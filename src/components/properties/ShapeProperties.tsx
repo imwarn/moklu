@@ -64,7 +64,7 @@ export function ShapeProperties({ layer }: { layer: ShapeLayer }) {
             }
             upd(patch)
           }}
-          optionClassName="rounded-lg border px-2 py-2 text-xs transition-colors flex flex-col items-center gap-0.5"
+          optionClassName="rounded-lg border px-1 py-2 text-[11px] whitespace-nowrap transition-colors flex flex-col items-center gap-0.5"
         />
       </div>
 

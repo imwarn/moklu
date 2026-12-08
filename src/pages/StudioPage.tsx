@@ -1,6 +1,6 @@
 /**
  * [INPUT]: depends on react, konva, zustand useShallow, Toolbar, LayersPanel, PreviewModal, ExportModal, PropertiesPanel, SlideNavigator, StageCanvas, computeFitViewport from @/components/canvas/stage/useStageViewport, EditingContext, AppLoadingScreen, ConfirmDialog, ChunkErrorBoundary, StudioIcons, STUDIO_ISLAND_CLS, useThumbnails, useImageCacheWarmer, useEditorStore/useUndoRedo, ensureProjectsBootstrapped/useProjectsStore, resolveGroupView/selectProjectFamilies, getEffectivePano/getPanoTotalWidth from @/utils/panoGeometry, registerStage, getScopedEditingIndicator, studioShortcuts, applyDocumentTheme/useThemeStore from @/theme/themeStore, buildLocalizedPath/LocaleCode from @/seo, and StudioLocaleProvider/getStudioDictionary from @/i18n
- * [OUTPUT]: exports StudioPage component implementing the canvas-first floating-island Konva editor with dual light/dark theme sync, collapsible left sidebar, selection-driven right inspector, unified bottom dock, stacked on-demand editing context/group-edit/mobile nav chrome, localization view, and keyboard shortcuts
+ * [OUTPUT]: exports StudioPage component implementing the canvas-first floating-island Konva editor with dual light/dark theme sync, GPU-composited collapsible left sidebar & selection-driven right inspector transitions, unified bottom dock, stacked on-demand editing context/group-edit/mobile nav chrome, localization view, and keyboard shortcuts
  * [POS]: lazy-loaded full Studio editor page mounted by src/App.tsx on /studio and /<locale>/studio routes
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
@@ -137,6 +137,10 @@ export function StudioPage({ locale = 'en', onNavigate }: StudioPageProps) {
     media.addEventListener('change', onChange)
     return () => media.removeEventListener('change', onChange)
   }, [])
+
+  const isDesktop = !isCompactViewport
+  const isLeftVisible = isDesktop ? !layersCollapsed : mobilePanel === 'layers'
+  const isRightVisible = isDesktop ? hasSelection : mobilePanel === 'properties'
 
   const hasMultipleFamilies = selectProjectFamilies(project).length >= 2
   const hasMultipleLocales = (project.settings.locales ?? [project.settings.defaultLocale]).length > 1
@@ -528,39 +532,51 @@ export function StudioPage({ locale = 'en', onNavigate }: StudioPageProps) {
             </div>
 
             {/* Mobile drawer backdrop — sits above Toolbar (z-30) and SlideNavigator (z-25), below active mobile drawer (z-40) and mobile <nav> (z-45) */}
-            {mobilePanel !== null && (
-              <div
-                data-testid="mobile-panel-backdrop"
-                aria-hidden="true"
-                onClick={() => setMobilePanel(null)}
-                className="fixed inset-0 z-[35] bg-black/35 backdrop-blur-[1px] lg:hidden"
-              />
-            )}
+            <div
+              data-testid="mobile-panel-backdrop"
+              aria-hidden="true"
+              onClick={() => setMobilePanel(null)}
+              className={`fixed inset-0 z-[35] bg-black/35 backdrop-blur-[1px] transition-[opacity,visibility] motion-reduce:transition-none lg:hidden ${
+                mobilePanel !== null
+                  ? 'visible opacity-100 duration-[180ms] ease-out'
+                  : 'invisible pointer-events-none opacity-0 duration-[140ms] ease-in'
+              }`}
+            />
 
             {/* Left Floating Sidebar Island — collapsible on desktop, drawer on mobile */}
-            {layersCollapsed && (
-              <button
-                ref={expandLayersBtnRef}
-                type="button"
-                data-testid="expand-layers-btn"
-                onClick={() => setLayersCollapsed(false)}
-                aria-label={t.studio.expandLayersAria}
-                title={t.studio.expandLayersAria}
-                className={`fixed left-3 top-[68px] z-20 hidden h-9 items-center gap-1.5 px-3 text-xs font-medium text-ink transition-colors hover:bg-panel lg:inline-flex ${STUDIO_ISLAND_CLS}`}
-              >
-                <PanelLeftIcon size={14} className="text-muted" />
-                <span>{t.layers.layers}</span>
-              </button>
-            )}
+            <button
+              ref={expandLayersBtnRef}
+              type="button"
+              data-testid="expand-layers-btn"
+              aria-hidden={!layersCollapsed || undefined}
+              inert={!layersCollapsed ? true : undefined}
+              tabIndex={layersCollapsed ? 0 : -1}
+              onClick={(e) => {
+                e.currentTarget.blur()
+                setLayersCollapsed(false)
+              }}
+              aria-label={t.studio.expandLayersAria}
+              title={t.studio.expandLayersAria}
+              className={`fixed left-3 top-[68px] z-20 hidden h-9 items-center gap-1.5 px-3 text-xs font-medium text-ink will-change-[transform,opacity] motion-reduce:transition-none hover:bg-panel lg:inline-flex ${STUDIO_ISLAND_CLS} ${
+                layersCollapsed
+                  ? 'visible translate-x-0 scale-100 opacity-100 transition-[transform,translate,scale,opacity,background-color] duration-[180ms] ease-[var(--ease-studio-enter)]'
+                  : 'invisible pointer-events-none -translate-x-2 scale-[0.96] opacity-0 transition-[transform,translate,scale,opacity,visibility,background-color] duration-[120ms] ease-[var(--ease-studio-exit)]'
+              }`}
+            >
+              <PanelLeftIcon size={14} className="text-muted" />
+              <span>{t.layers.layers}</span>
+            </button>
 
             <aside
               aria-label={t.studio.layersSidebarAria}
-              className={`fixed bottom-3 left-3 top-[106px] max-w-[calc(100vw-1.5rem)] transition-all duration-200 ease-out lg:top-[68px] lg:max-w-none ${
-                mobilePanel === 'layers'
-                  ? 'z-[40] block lg:z-20'
-                  : layersCollapsed
-                    ? 'hidden'
-                    : 'z-20 hidden lg:block'
+              aria-hidden={!isLeftVisible ? true : undefined}
+              inert={!isLeftVisible ? true : undefined}
+              className={`fixed bottom-3 left-3 top-[106px] max-w-[calc(100vw-1.5rem)] transition-[transform,translate,scale,opacity,visibility] will-change-[transform,opacity] motion-reduce:transition-none lg:top-[68px] lg:max-w-none ${
+                mobilePanel === 'layers' ? 'z-[40] lg:z-20' : 'z-20'
+              } ${
+                isLeftVisible
+                  ? 'visible translate-x-0 scale-100 opacity-100 duration-[220ms] ease-[var(--ease-studio-enter)]'
+                  : 'invisible pointer-events-none -translate-x-4 scale-[0.985] opacity-0 duration-[150ms] ease-[var(--ease-studio-exit)]'
               }`}
             >
               <LayersPanel
@@ -584,13 +600,14 @@ export function StudioPage({ locale = 'en', onNavigate }: StudioPageProps) {
             {/* Right Floating Properties Inspector — auto-slides in when a layer is selected */}
             <aside
               aria-label={t.studio.propertiesSidebarAria}
-              aria-hidden={!hasSelection && mobilePanel !== 'properties' ? true : undefined}
-              className={`fixed bottom-3 right-3 top-[106px] max-w-[calc(100vw-1.5rem)] transition-all duration-200 ease-out lg:top-[68px] lg:max-w-none ${
-                mobilePanel === 'properties'
-                  ? 'z-[40] translate-x-0 opacity-100 lg:z-20'
-                  : hasSelection
-                    ? 'z-20 hidden lg:block lg:translate-x-0 lg:opacity-100'
-                    : 'pointer-events-none z-20 hidden translate-x-4 opacity-0'
+              aria-hidden={!isRightVisible ? true : undefined}
+              inert={!isRightVisible ? true : undefined}
+              className={`fixed bottom-3 right-3 top-[106px] max-w-[calc(100vw-1.5rem)] transition-[transform,translate,scale,opacity,visibility] will-change-[transform,opacity] motion-reduce:transition-none lg:top-[68px] lg:max-w-none ${
+                mobilePanel === 'properties' ? 'z-[40] lg:z-20' : 'z-20'
+              } ${
+                isRightVisible
+                  ? 'visible translate-x-0 scale-100 opacity-100 duration-[220ms] ease-[var(--ease-studio-enter)]'
+                  : 'invisible pointer-events-none translate-x-4 scale-[0.985] opacity-0 duration-[150ms] ease-[var(--ease-studio-exit)]'
               }`}
             >
               <PropertiesPanel onClose={handleCloseProperties} />
@@ -646,7 +663,12 @@ export function StudioPage({ locale = 'en', onNavigate }: StudioPageProps) {
                   </div>
                 }
               >
-                <LocalizationView embedded onBack={() => handleSetMode('editor')} onPreview={handlePreviewLocale} />
+                <LocalizationView
+                  embedded
+                  thumbnails={thumbnails}
+                  onBack={() => handleSetMode('editor')}
+                  onPreview={handlePreviewLocale}
+                />
               </Suspense>
             </ChunkErrorBoundary>
           </div>

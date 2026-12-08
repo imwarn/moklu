@@ -1,6 +1,6 @@
 /**
  * [INPUT]: depends on react CSSProperties, domain layer/format types, locale/canvasFormats/brandColors/gradients utilities, and LocalizableRow from ./types
- * [OUTPUT]: exports slide background preview, row collection, override completeness, asset key builder, file label formatter, and platform badge helpers
+ * [OUTPUT]: exports slide background preview, row collection, override completeness, safe image src/asset resolution (isRenderableImageSrc, resolveLocalizationImage), asset key builder, file label formatter, and platform badge helpers
  * [POS]: pure utility module within src/pages/localization supporting localization table components
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
@@ -146,6 +146,109 @@ export function truncate(value: string, length = 120): string {
   return `${value.slice(0, length - 1)}…`
 }
 
+export interface ResolvedLocalizationImage {
+  /** First non-empty raw asset key or image reference (for display label & tooltip). */
+  ref?: string
+  /** Browser-renderable image URL/data URL resolved via asset store or direct safe src. */
+  src?: string
+  /** True when a reference exists on the layer/override but no renderable image can be resolved. */
+  isMissingAsset: boolean
+}
+
+const NANOID_PREFIX_RE = /^([A-Za-z0-9_-]{10})-(.+)$/
+const IMAGE_EXT_RE = /\.(?:png|jpe?g|webp|gif|avif|svg|heic|heif|bmp)$/i
+const HANDOFF_REDACT_RE = /^handoff-redact-[A-Za-z0-9_-]{6,16}-(.+)$/
+const HANDOFF_SLUG_RE = /^handoff-[A-Za-z0-9_-]{10}-(.+)$/
+
+/**
+ * Returns true only for strings a browser <img> element can safely load directly.
+ * Rejects bare AssetStore keys (e.g. `7HL6VqF1hH-shot.png`, `handoff-...`, `locale::...`, `assets/...`).
+ */
+export function isRenderableImageSrc(value?: string): boolean {
+  if (!value || typeof value !== 'string') return false
+  const trimmed = value.trim()
+  if (!trimmed) return false
+  return (
+    trimmed.startsWith('data:image/') ||
+    trimmed.startsWith('blob:') ||
+    trimmed.startsWith('http://') ||
+    trimmed.startsWith('https://') ||
+    (trimmed.startsWith('/') && !trimmed.startsWith('//'))
+  )
+}
+
+/**
+ * Resolves both the display reference and safe renderable <img> src for a phone or image row.
+ * Falls back from missing AssetStore keys to inline `screenshotDataUrl` so default screenshots
+ * are never lost when IDB hasn't hydrated or lacks an entry for `screenshotPath`.
+ */
+export function resolveLocalizationImage(
+  row: LocalizableRow,
+  locale: string,
+  defaultLocale: string,
+  getAsset: (key: string) => string | undefined,
+): ResolvedLocalizationImage {
+  const isDefaultLocale = locale === defaultLocale
+  const defaultOverride = row.layer.localeContent?.[defaultLocale]
+  const override = row.layer.localeContent?.[locale]
+
+  let rawCandidates: Array<string | undefined> = []
+  if (isDefaultLocale) {
+    if (row.layerType === 'phone') {
+      const phone = row.layer as PhoneLayer
+      rawCandidates = [
+        phone.screenshotPath,
+        defaultOverride?.screenshotPath,
+        phone.screenshotDataUrl,
+        defaultOverride?.screenshotDataUrl,
+      ]
+    } else if (row.layerType === 'image') {
+      const img = row.layer as ImageLayer
+      rawCandidates = [img.src, defaultOverride?.src]
+    }
+  } else if (row.layerType === 'phone') {
+    rawCandidates = [override?.screenshotPath, override?.screenshotDataUrl]
+  } else if (row.layerType === 'image') {
+    rawCandidates = [override?.src]
+  }
+
+  const candidates = rawCandidates.filter(
+    (candidate): candidate is string => typeof candidate === 'string' && candidate.trim().length > 0,
+  )
+  const ref = candidates[0]
+
+  for (const candidate of candidates) {
+    const fromStore = getAsset(candidate)
+    if (isRenderableImageSrc(fromStore)) {
+      return { ref, src: fromStore, isMissingAsset: false }
+    }
+    if (isRenderableImageSrc(candidate)) {
+      return { ref, src: candidate, isMissingAsset: false }
+    }
+  }
+
+  return {
+    ref,
+    src: undefined,
+    isMissingAsset: Boolean(ref),
+  }
+}
+
+function stripGeneratedKeyPrefix(filename: string): string {
+  const redactMatch = HANDOFF_REDACT_RE.exec(filename)
+  if (redactMatch?.[1]) return redactMatch[1]
+
+  const handoffMatch = HANDOFF_SLUG_RE.exec(filename)
+  if (handoffMatch?.[1]) return handoffMatch[1]
+
+  const nanoidMatch = NANOID_PREFIX_RE.exec(filename)
+  if (nanoidMatch && /[A-Z0-9_]/.test(nanoidMatch[1]) && IMAGE_EXT_RE.test(nanoidMatch[2])) {
+    return nanoidMatch[2]
+  }
+
+  return filename
+}
+
 export function getFileLabel(
   value?: string,
   labels?: { noImage?: string; embeddedImage?: string },
@@ -156,13 +259,13 @@ export function getFileLabel(
   if (value.startsWith('locale::')) {
     const parts = value.split('::')
     // parts[0]='locale', [1]=locale, [2]=slideGroupId, [3]=layerId, [4]=fileName
-    return parts[4] || value
+    const extracted = parts[4] || value
+    return stripGeneratedKeyPrefix(extracted)
   }
-  // Legacy locale keys used dashes: `locale-{locale}-{slideGroupId}-{layerId}-{fileName}`
-  // These can't be parsed unambiguously (nanoid uses dashes too), so show the raw key.
   // Plain path: take the last segment after '/'
   const slashParts = value.split('/')
-  return slashParts[slashParts.length - 1] || value
+  const basename = slashParts[slashParts.length - 1] || value
+  return stripGeneratedKeyPrefix(basename)
 }
 
 export function getPlatformBadge(

@@ -607,7 +607,7 @@ export function PropertiesPanel({ onClose }: PropertiesPanelProps = {}) {
     >
       <div className="shrink-0 border-b border-border-subtle px-3 pb-2.5 pt-2.5">
         <div className="flex items-center justify-between gap-2">
-          <span className="truncate text-xs font-semibold text-ink">
+          <span className="min-w-0 flex-1 truncate text-xs font-semibold text-ink">
             {selectedLayer ? selectedLayer.name : t.properties.title}
           </span>
           <div className="flex shrink-0 items-center gap-1">
@@ -617,7 +617,7 @@ export function PropertiesPanel({ onClose }: PropertiesPanelProps = {}) {
                   type="button"
                   title={t.properties.copyStyleTitle}
                   onClick={() => copyLayerStyle(selectedLayer!.id)}
-                  className={`rounded-lg px-2 py-1 text-[10px] font-medium ${STUDIO_TEXT_MUTED_CLS} transition-colors hover:bg-panel-hover hover:text-ink`}
+                  className={`shrink-0 whitespace-nowrap rounded-lg px-1.5 py-1 text-[10px] font-medium ${STUDIO_TEXT_MUTED_CLS} transition-colors hover:bg-panel-hover hover:text-ink`}
                 >
                   {t.properties.copyStyle}
                 </button>
@@ -633,7 +633,7 @@ export function PropertiesPanel({ onClose }: PropertiesPanelProps = {}) {
                       if (styleClipboard.layerType === selectedLayer!.type) pasteLayerStyle(selectedLayer!.id)
                     }}
                     disabled={styleClipboard.layerType !== selectedLayer.type}
-                    className={`rounded-lg px-2 py-1 text-[10px] font-medium transition-colors ${
+                    className={`shrink-0 whitespace-nowrap rounded-lg px-1.5 py-1 text-[10px] font-medium transition-colors ${
                       styleClipboard.layerType === selectedLayer.type
                         ? 'bg-accent-soft text-accent-text hover:bg-accent/20'
                         : `${STUDIO_TEXT_SUBTLE_CLS} cursor-not-allowed opacity-50`
@@ -650,7 +650,7 @@ export function PropertiesPanel({ onClose }: PropertiesPanelProps = {}) {
                 onClick={onClose}
                 aria-label={t.studio.closePropertiesAria}
                 title={t.studio.closePropertiesAria}
-                className="flex h-6 w-6 items-center justify-center rounded-lg text-muted transition-colors hover:bg-panel-hover hover:text-ink"
+                className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-muted transition-colors hover:bg-panel-hover hover:text-ink"
               >
                 <XIcon size={13} />
               </button>
@@ -671,7 +671,7 @@ export function PropertiesPanel({ onClose }: PropertiesPanelProps = {}) {
                 role="tab"
                 aria-selected={activeTab === value}
                 onClick={() => setActiveTab(value)}
-                className={`flex-1 rounded-[10px] py-1 text-[11px] font-medium transition-colors ${
+                className={`min-w-0 flex-1 whitespace-nowrap rounded-[10px] px-1.5 py-1 text-[11px] font-medium transition-colors ${
                   activeTab === value
                     ? 'bg-pill-active-bg text-pill-active-fg shadow-xs'
                     : `${STUDIO_TEXT_MUTED_CLS} hover:text-ink`
@@ -705,7 +705,7 @@ export function PropertiesPanel({ onClose }: PropertiesPanelProps = {}) {
                   </span>
                   <button
                     onClick={() => makeLayerShared(rawSelectedLayer!.id)}
-                    className="shrink-0 text-[10px] text-accent-text underline hover:opacity-80"
+                    className="shrink-0 whitespace-nowrap text-[10px] text-accent-text underline hover:opacity-80"
                   >
                     {t.properties.makeShared}
                   </button>
@@ -719,9 +719,9 @@ export function PropertiesPanel({ onClose }: PropertiesPanelProps = {}) {
                   <span className="text-[10px] text-warning">
                     {activeFormatInfo.label} ({Object.keys(rawSelectedLayer.formatOverrides?.[activeCanvasFormat] ?? {}).length})
                   </span>
-                  <div className="flex gap-1.5">
-                    <button onClick={() => clearLayerFormatOverride(rawSelectedLayer!.id)} className="text-[10px] text-warning underline hover:opacity-80">{t.common.reset}</button>
-                    <button onClick={() => syncLayerFormatToShared(rawSelectedLayer!.id)} className="text-[10px] text-warning underline hover:opacity-80">{t.common.share}</button>
+                  <div className="flex shrink-0 gap-1.5">
+                    <button onClick={() => clearLayerFormatOverride(rawSelectedLayer!.id)} className="whitespace-nowrap text-[10px] text-warning underline hover:opacity-80">{t.common.reset}</button>
+                    <button onClick={() => syncLayerFormatToShared(rawSelectedLayer!.id)} className="whitespace-nowrap text-[10px] text-warning underline hover:opacity-80">{t.common.share}</button>
                   </div>
                 </div>
               </div>
@@ -741,7 +741,7 @@ export function PropertiesPanel({ onClose }: PropertiesPanelProps = {}) {
                   </span>
                   <button
                     onClick={() => clearLayerLocaleAdjust(rawSelectedLayer!.id, activeLocale, activeCanvasFormat)}
-                    className={`shrink-0 text-[10px] underline hover:opacity-80 ${isBaseFormat ? 'text-accent-text' : 'text-[#0f766e] dark:text-[#22d3c5]'}`}
+                    className={`shrink-0 whitespace-nowrap text-[10px] underline hover:opacity-80 ${isBaseFormat ? 'text-accent-text' : 'text-[#0f766e] dark:text-[#22d3c5]'}`}
                   >
                     {t.common.reset}
                   </button>

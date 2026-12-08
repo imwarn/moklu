@@ -94,7 +94,7 @@ export function BackgroundProperties({ layer }: { layer: BackgroundLayer }) {
                 else upd({ imageDataUrl: undefined })
           }}
           className="grid grid-cols-2 gap-2"
-          optionClassName="rounded-lg border px-3 py-2 text-xs transition-colors"
+          optionClassName="rounded-lg border px-1.5 py-2 text-[11px] whitespace-nowrap transition-colors"
         />
       </div>
 
@@ -138,13 +138,13 @@ export function BackgroundProperties({ layer }: { layer: BackgroundLayer }) {
 
           <div>
             <label className={labelCls}>{tp.fit}</label>
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-3 gap-1.5">
               {(['cover', 'contain', 'fill'] as const).map((fit) => (
                 <button
                   key={fit}
                   type="button"
                   onClick={() => upd({ imageFit: fit })}
-                  className={`rounded-lg border px-2 py-1.5 text-xs transition-colors ${
+                  className={`rounded-lg border px-1 py-1.5 text-[11px] whitespace-nowrap transition-colors ${
                     (layer.imageFit ?? 'cover') === fit
                       ? 'border-accent-strong bg-accent-strong text-accent-fg'
                       : 'border-border text-muted hover:bg-panel-hover hover:text-ink'

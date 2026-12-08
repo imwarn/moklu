@@ -72,7 +72,7 @@ export function TextOverrideCell({
 
   if (!isDefaultLocale && isSkipped) {
     return (
-      <div className="min-h-[80px] rounded-xl border border-dashed border-danger/30 bg-danger/10 px-4 py-3 flex items-center justify-center mb-3">
+      <div className="flex min-h-[88px] h-full items-center justify-center rounded-xl border border-dashed border-danger/30 bg-danger/10 px-4 py-3">
         <span className="text-xs text-danger">{tl.skippedCell}</span>
       </div>
     )
@@ -81,7 +81,7 @@ export function TextOverrideCell({
   // Translating / queued state
   if (!isDefaultLocale && (cellStatus === 'translating' || cellStatus === 'queued')) {
     return (
-      <div className="min-h-[80px] rounded-xl border border-accent/30 bg-accent-soft px-4 py-3 flex items-center justify-center gap-2 mb-3">
+      <div className="flex min-h-[88px] h-full items-center justify-center gap-2 rounded-xl border border-accent/30 bg-accent-soft px-4 py-3">
         <span className="text-accent animate-spin text-sm">⟳</span>
         <span className="text-xs text-accent-text">{cellStatus === 'queued' ? tl.queued : tl.translating}</span>
       </div>
@@ -91,7 +91,7 @@ export function TextOverrideCell({
   // Error state
   if (!isDefaultLocale && cellStatus === 'error') {
     return (
-      <div className="min-h-[80px] rounded-xl border border-danger/35 bg-danger/10 px-4 py-3 space-y-2 mb-3">
+      <div className="min-h-[88px] h-full space-y-2 rounded-xl border border-danger/35 bg-danger/10 px-4 py-3">
         <div className="text-xs text-danger">{tl.translationFailed}</div>
         {cellError && (
           <div className="text-[10px] text-danger/80 truncate" title={cellError}>
@@ -112,7 +112,7 @@ export function TextOverrideCell({
   if (!hasOverride) {
     return (
       <div
-        className="min-h-[80px] rounded-xl border border-dashed px-4 py-3 mb-3"
+        className="min-h-[88px] h-full rounded-xl border border-dashed px-4 py-3"
         style={{
           borderColor: isActiveColumn ? 'color-mix(in srgb, var(--color-accent) 40%, transparent)' : 'var(--color-border)',
           background: isActiveColumn ? 'color-mix(in srgb, var(--color-accent) 6%, transparent)' : 'var(--color-panel-subtle)',
@@ -147,7 +147,7 @@ export function TextOverrideCell({
   return (
     <div
       data-cell-key={cellKey(row.layerId, locale)}
-      className="relative min-h-[80px] h-full overflow-hidden rounded-xl border px-3 py-3 mb-3"
+      className="relative min-h-[88px] h-full overflow-hidden rounded-xl border px-3 py-3"
       style={{
         scrollMarginLeft: 320,
         scrollMarginRight: 24,
