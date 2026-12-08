@@ -84,7 +84,7 @@ describe('themeStore', () => {
     expect(useThemeStore.getState().resolvedTheme).toBe('dark')
   })
 
-  it('applies document theme for workspace while keeping studio chrome dark', () => {
+  it('applies document theme consistently across both workspace and studio surfaces', () => {
     const root = { dataset: {} as Record<string, string>, style: { colorScheme: '' } }
     vi.stubGlobal('document', { documentElement: root })
 
@@ -93,6 +93,10 @@ describe('themeStore', () => {
     expect(root.style.colorScheme).toBe('light')
 
     applyDocumentTheme('light', 'studio')
+    expect(root.dataset.theme).toBe('light')
+    expect(root.style.colorScheme).toBe('light')
+
+    applyDocumentTheme('dark', 'studio')
     expect(root.dataset.theme).toBe('dark')
     expect(root.style.colorScheme).toBe('dark')
   })

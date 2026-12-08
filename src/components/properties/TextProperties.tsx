@@ -149,11 +149,11 @@ function FontPicker({ value, customFonts, onChange }: FontPickerProps) {
   }
 
   const sectionLabelCls =
-    'text-[10px] text-[#4a4a5a] uppercase tracking-wider px-2 py-1 select-none'
+    'text-[10px] text-muted uppercase tracking-wider px-2 py-1 select-none'
   const itemBaseCls =
-    'w-full text-left px-3 py-1.5 text-sm text-[#e8e8f0] hover:bg-[rgba(255,255,255,0.05)] transition-colors rounded'
+    'w-full text-left px-3 py-1.5 text-sm text-ink hover:bg-panel-hover transition-colors rounded'
   const itemSelectedCls = 'bg-accent-soft !text-accent-text'
-  const itemActiveCls = 'bg-[rgba(255,255,255,0.08)] outline-none'
+  const itemActiveCls = 'bg-panel-hover outline-none'
 
   const noResults =
     filteredCustom.length === 0 && filteredWebSafe.length === 0 && filteredGoogle.length === 0
@@ -174,7 +174,7 @@ function FontPicker({ value, customFonts, onChange }: FontPickerProps) {
       >
         <span className="truncate">{selectedLabel}</span>
         <svg
-          className={`ml-2 w-3 h-3 flex-shrink-0 text-[#6b6b7a] transition-transform duration-150 ${open ? 'rotate-180' : ''}`}
+          className={`ml-2 w-3 h-3 flex-shrink-0 text-muted transition-transform duration-150 ${open ? 'rotate-180' : ''}`}
           fill="none"
           viewBox="0 0 12 12"
           stroke="currentColor"
@@ -186,9 +186,9 @@ function FontPicker({ value, customFonts, onChange }: FontPickerProps) {
 
       {/* Dropdown panel */}
       {open && (
-        <div className="absolute left-0 right-0 top-full mt-1 z-50 rounded-lg border border-[rgba(255,255,255,0.1)] bg-[#0f0f1a] shadow-xl shadow-black/50 overflow-hidden">
+        <div className="absolute left-0 right-0 top-full mt-1 z-50 rounded-lg border border-border bg-panel-elevated shadow-[var(--shadow-popover)] overflow-hidden">
           {/* Sticky search input */}
-          <div className="sticky top-0 bg-[#0f0f1a] border-b border-[rgba(255,255,255,0.08)] p-1.5">
+          <div className="sticky top-0 bg-panel-elevated border-b border-border-subtle p-1.5">
             <input
               ref={searchRef}
               type="text"
@@ -271,7 +271,7 @@ function FontPicker({ value, customFonts, onChange }: FontPickerProps) {
 
             {/* Empty state */}
             {noResults && (
-              <div className="px-3 py-4 text-sm text-[#4a4a5a] text-center">
+              <div className="px-3 py-4 text-sm text-muted text-center">
                 {formatMessage(tp.noFontsMatch, { query: search })}
               </div>
             )}
@@ -338,7 +338,7 @@ export function TextProperties({ layer }: { layer: TextLayer }) {
         {/* Custom font upload */}
         <div className="mt-2 flex items-center gap-2">
           <label
-            className="cursor-pointer text-xs px-3 py-1.5 rounded-lg border border-[rgba(255,255,255,0.1)] text-[#6b6b7a] hover:text-[#e8e8f0] hover:border-[rgba(255,255,255,0.2)] transition-colors"
+            className="cursor-pointer text-xs px-3 py-1.5 rounded-lg border border-border text-muted hover:text-ink hover:border-border-strong transition-colors"
             title={tp.uploadFontTitle}
           >
             {tp.uploadFont}
@@ -368,7 +368,7 @@ export function TextProperties({ layer }: { layer: TextLayer }) {
             />
           </label>
           {customFonts.length > 0 && (
-            <span className="text-xs text-[#6b6b7a]">{formatMessage(tp.customFontsCount, { count: customFonts.length })}</span>
+            <span className="text-xs text-muted">{formatMessage(tp.customFontsCount, { count: customFonts.length })}</span>
           )}
         </div>
 
@@ -376,7 +376,7 @@ export function TextProperties({ layer }: { layer: TextLayer }) {
         {selectedCustomFont && (
           <button
             type="button"
-            className="mt-1 text-xs text-[#f87171] hover:text-[#fca5a5] transition-colors"
+            className="mt-1 text-xs text-danger hover:text-danger/80 transition-colors"
             onClick={() => {
               unregisterCustomFont(selectedCustomFont.family)
               removeFont(selectedCustomFont.filename)
@@ -414,7 +414,7 @@ export function TextProperties({ layer }: { layer: TextLayer }) {
               className={`rounded-lg border px-2 py-2 text-xs transition-colors ${
                 layer.align === item.value
                   ? 'border-accent-strong bg-accent-strong text-accent-fg'
-                  : 'border-[rgba(255,255,255,0.1)] text-muted hover:bg-[rgba(255,255,255,0.06)] hover:text-[#e8e8f0]'
+                  : 'border-border text-muted hover:bg-panel-hover hover:text-ink'
               }`}
             >
               {item.label}
@@ -439,7 +439,7 @@ export function TextProperties({ layer }: { layer: TextLayer }) {
                   className={`rounded-lg border px-2 py-2 text-xs transition-colors ${
                     (layer.verticalAlign ?? 'top') === item.value
                       ? 'border-accent-strong bg-accent-strong text-accent-fg'
-                      : 'border-[rgba(255,255,255,0.1)] text-muted hover:bg-[rgba(255,255,255,0.06)] hover:text-[#e8e8f0]'
+                      : 'border-border text-muted hover:bg-panel-hover hover:text-ink'
                   }`}
                 >
                   {item.label}

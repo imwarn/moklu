@@ -119,7 +119,7 @@ function KeylessTranslateDialog({
       onClose={onClose}
       title={lm.keylessModalTitle}
       maxWidth="max-w-4xl"
-      backdropStyle={{ background: 'rgba(0, 0, 0, 0.72)' }}
+      backdropStyle={{ background: 'rgba(9, 9, 11, 0.56)' }}
       panelStyle={{
         background: 'var(--color-panel)',
         borderColor: 'var(--color-border)',
@@ -130,22 +130,22 @@ function KeylessTranslateDialog({
         {/* Left Track: BYOK Auto Mode */}
         <section
           data-testid="keyless-track-byok"
-          className="flex min-w-0 flex-col justify-between rounded-xl border border-white/10 bg-white/[0.025] p-4 sm:p-5"
+          className="flex min-w-0 flex-col justify-between rounded-xl border border-border-subtle bg-panel-subtle/60 p-4 sm:p-5"
         >
           <div>
             <div className="mb-2 flex items-center justify-between gap-2">
-              <h3 className="text-sm font-semibold text-white">{lm.keylessByokHeading}</h3>
+              <h3 className="text-sm font-semibold text-ink">{lm.keylessByokHeading}</h3>
               <span
                 className={`rounded-full px-2 py-0.5 text-[10px] font-medium ${
                   hasApiKey
-                    ? 'bg-emerald-500/15 text-emerald-300'
-                    : 'bg-amber-500/15 text-amber-200'
+                    ? 'bg-success/15 text-success'
+                    : 'bg-warning/15 text-warning'
                 }`}
               >
                 {hasApiKey ? 'API Key Ready' : 'BYOK'}
               </span>
             </div>
-            <p className="text-xs leading-relaxed text-[#a6a8bc]">{lm.keylessByokDesc}</p>
+            <p className="text-xs leading-relaxed text-muted">{lm.keylessByokDesc}</p>
           </div>
 
           <div className="mt-6 flex flex-col gap-2.5">
@@ -169,8 +169,8 @@ function KeylessTranslateDialog({
               }}
               className={`w-full rounded-lg border px-4 py-2 text-xs font-medium transition ${
                 hasApiKey
-                  ? 'border-white/15 bg-white/[0.04] text-[#d6d6e4] hover:border-white/30 hover:text-white'
-                  : 'border-accent/50 bg-accent-soft text-accent-text hover:bg-accent/20 hover:text-white'
+                  ? 'border-border bg-panel text-ink-secondary hover:border-border-strong hover:bg-panel-hover hover:text-ink'
+                  : 'border-accent/50 bg-accent-soft text-accent-text hover:bg-accent/15 hover:text-ink'
               }`}
             >
               {lm.keylessByokConfigureBtn}
@@ -181,15 +181,15 @@ function KeylessTranslateDialog({
         {/* Right Track: Zero-Key Web AI Copy/Paste Mode */}
         <section
           data-testid="keyless-track-zero-key"
-          className="flex min-w-0 flex-col gap-3.5 rounded-xl border border-accent/35 bg-accent/[0.05] p-4 sm:p-5"
+          className="flex min-w-0 flex-col gap-3.5 rounded-xl border border-accent/35 bg-accent-soft/40 p-4 sm:p-5"
         >
           <div>
-            <h3 className="text-sm font-semibold text-white">{lm.keylessZeroKeyHeading}</h3>
-            <p className="mt-1.5 text-xs leading-relaxed text-[#b2b4c8]">{lm.keylessZeroKeyDesc}</p>
+            <h3 className="text-sm font-semibold text-ink">{lm.keylessZeroKeyHeading}</h3>
+            <p className="mt-1.5 text-xs leading-relaxed text-ink-secondary">{lm.keylessZeroKeyDesc}</p>
           </div>
 
           {promptBundle.cellCount === 0 ? (
-            <p className="rounded-lg border border-white/10 bg-white/[0.03] p-3 text-xs text-[#a6a8bc]">
+            <p className="rounded-lg border border-border-subtle bg-panel-subtle p-3 text-xs text-muted">
               {lm.keylessNoPending}
             </p>
           ) : (
@@ -211,7 +211,7 @@ function KeylessTranslateDialog({
               </div>
 
               <label className="block">
-                <span className="mb-1.5 block text-xs font-medium text-[#e4e4f0]">
+                <span className="mb-1.5 block text-xs font-medium text-ink">
                   {lm.keylessStep2Label}
                 </span>
                 <textarea
@@ -223,17 +223,17 @@ function KeylessTranslateDialog({
                     if (submitError) setSubmitError(null)
                   }}
                   placeholder={lm.keylessTextareaPlaceholder}
-                  className="w-full resize-y rounded-lg border border-white/15 bg-[#111119] p-3 font-mono text-xs text-[#ececf4] placeholder:text-[#66687c] focus:border-accent focus:outline-none"
+                  className="w-full resize-y rounded-lg border border-border bg-surface p-3 font-mono text-xs text-ink placeholder:text-muted/70 focus:border-accent focus:outline-none"
                 />
               </label>
 
               {parsedPreview?.ok && (
                 <div className="space-y-1 text-xs">
-                  <p className="text-emerald-300">
+                  <p className="text-success">
                     {formatMessage(lm.keylessPreviewReady, { count: parsedPreview.appliedCount })}
                   </p>
                   {parsedPreview.formattingLostKeys.length > 0 && (
-                    <p className="text-amber-300">
+                    <p className="text-warning">
                       {formatMessage(lm.keylessFormattingWarn, {
                         count: parsedPreview.formattingLostKeys.length,
                       })}
@@ -243,7 +243,7 @@ function KeylessTranslateDialog({
               )}
 
               {(submitError || (parsedPreview && !parsedPreview.ok)) && (
-                <p role="alert" className="text-xs text-red-400">
+                <p role="alert" className="text-xs text-danger">
                   {submitError ?? lm.keylessParseError}
                 </p>
               )}
@@ -253,7 +253,7 @@ function KeylessTranslateDialog({
                 data-testid="keyless-apply-btn"
                 disabled={!parsedPreview?.ok}
                 onClick={handleApply}
-                className="w-full rounded-lg bg-emerald-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-emerald-500 disabled:cursor-not-allowed disabled:bg-white/10 disabled:text-[#6b6d80]"
+                className="w-full rounded-lg bg-accent-strong px-4 py-2 text-xs font-semibold text-accent-fg transition hover:bg-accent-strong/90 disabled:cursor-not-allowed disabled:bg-panel-subtle disabled:text-muted"
               >
                 {parsedPreview?.ok
                   ? formatMessage(lm.keylessApplyBtn, { count: parsedPreview.appliedCount })

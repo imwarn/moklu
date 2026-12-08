@@ -1,6 +1,6 @@
 /**
  * [INPUT]: depends on react, react-konva, konva, zustand useShallow, useEditorStore, useAssetStore, BRAND from @/theme/brand, resolveGroupView from @/utils/canvasFormats, getEffectivePano, studioTokens, multiDrag helper, and stage sub-hooks/overlays
- * [OUTPUT]: exports StageCanvas component with blur-safe Ctrl tracking, view-resolved multi-layer drag, and persistent non-destructive canvas backdrop preview tone
+ * [OUTPUT]: exports StageCanvas component (`fitHandlerRef`, `topInset`, `showGroupBanner`) with blur-safe Ctrl tracking, view-resolved multi-layer drag, and persistent non-destructive canvas backdrop preview tone
  * [POS]: primary Konva editing viewport inside src/components/canvas mounted by StudioPage
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
@@ -47,9 +47,17 @@ function useCtrlKey() {
   return ref
 }
 
-interface StageCanvasProps { stageRef: React.RefObject<Konva.Stage | null> }
+interface StageCanvasProps {
+  stageRef: React.RefObject<Konva.Stage | null>
+  /** Optional ref populated with the viewport fit handler so external docks (SlideNavigator) share exact fit math. */
+  fitHandlerRef?: React.MutableRefObject<(() => void) | null>
+  /** Top safe chrome inset in px (expands automatically when the floating format/locale pill is visible). */
+  topInset?: number
+  /** When false, StudioPage renders the editing-group exit pill in its top z-20 chrome stack instead of StageChrome. */
+  showGroupBanner?: boolean
+}
 
-export function StageCanvas({ stageRef }: StageCanvasProps) {
+export function StageCanvas({ stageRef, fitHandlerRef, topInset = 76, showGroupBanner = true }: StageCanvasProps) {
   const [zoomInput, setZoomInput] = useState<string | null>(null)
   const [backdropTone, handleBackdropChange] = useCanvasBackdrop()
   const backdropPreset = CANVAS_BACKDROP_PRESETS[backdropTone]
@@ -105,10 +113,22 @@ export function StageCanvas({ stageRef }: StageCanvasProps) {
     const layer = group.layers.find((item) => item.id === layerId)
     return layer?.type === 'background' ? layer as BackgroundLayer : null
   }, [group, selection?.layerId, editingGroupId, selectedLayerIds.length])
+  const safeInsets = useMemo(
+    () => ({ top: topInset, bottom: 76, left: 44, right: 44 }),
+    [topInset],
+  )
   const {
     containerRef, containerSize, spaceRef, spaceDown, isPanning,
     handleContainerMouseDown, handleFit,
-  } = useStageViewport({ group, panoCompensate, panoCompensationPx, setZoom, setViewportPosition, activeFamily, activeCanvasFormat })
+  } = useStageViewport({ group, panoCompensate, panoCompensationPx, setZoom, setViewportPosition, activeFamily, activeCanvasFormat, safeInsets })
+
+  useEffect(() => {
+    if (!fitHandlerRef) return
+    fitHandlerRef.current = handleFit
+    return () => {
+      if (fitHandlerRef.current === handleFit) fitHandlerRef.current = null
+    }
+  }, [fitHandlerRef, handleFit])
   const {
     effectiveCompensationPx, visualGapPx, totalWidth, totalHeight, displayWidth, displayHeight,
   } = useStageGeometry(group, panoCompensate, panoCompensationPx, zoom)
@@ -199,7 +219,7 @@ export function StageCanvas({ stageRef }: StageCanvasProps) {
   }
   const renderStageLayerItem = (layer: AppLayer) => <StageLayerItem key={layer.id} layer={layer} isSelected={selection?.layerId === layer.id && !editingGroupId} isEditing={layer.type === 'group' && editingGroupId === layer.id} selectedChildId={editingGroupId === layer.id ? (selection?.layerId ?? null) : null} canvasWidth={totalWidth} canvasHeight={totalHeight} ctrlRef={ctrlRef} selectedAccentIndex={selection?.layerId === layer.id ? selectedAccentIndex : null} />
 
-  return <div ref={containerRef} style={{ width: '100%', height: '100%', position: 'relative', overflow: 'hidden', background: backdropPreset.bg, transition: 'background-color 180ms ease', cursor: spaceDown ? (isPanning ? 'grabbing' : 'grab') : 'default' }} onMouseDown={handleContainerMouseDown} onDragOver={handleAssetDragOver} onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setAssetDropHighlight(null) }} onDrop={(e) => { void handleAssetDrop(e) }}>
+  return <div ref={containerRef} style={{ width: '100%', height: '100%', position: 'relative', overflow: 'hidden', backgroundColor: backdropPreset.bg, backgroundImage: `radial-gradient(circle, ${backdropPreset.dotColor} 1.15px, transparent 1.15px)`, backgroundSize: '20px 20px', transition: 'background-color 180ms ease', cursor: spaceDown ? (isPanning ? 'grabbing' : 'grab') : 'default' }} onMouseDown={handleContainerMouseDown} onDragOver={handleAssetDragOver} onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setAssetDropHighlight(null) }} onDrop={(e) => { void handleAssetDrop(e) }}>
     {!group ? <div className={`flex items-center justify-center w-full h-full ${STUDIO_TEXT_MUTED_CLS} text-sm`}>No slide group selected</div> : containerSize.w > 0 && <>
       <CanvasShadow group={group} viewportX={viewportX} viewportY={viewportY} displayWidth={displayWidth} displayHeight={displayHeight} backdropTone={backdropTone} />
       <Stage ref={stageRef} width={containerSize.w} height={containerSize.h} scaleX={zoom} scaleY={zoom} x={viewportX} y={viewportY} onClick={handleStageClick} onTap={handleStageClick} onMouseDown={handleStageMouseDown} onMouseMove={handleStageMouseMove} onMouseUp={handleStageMouseUp} style={{ position: 'absolute', top: 0, left: 0 }}>
@@ -216,7 +236,7 @@ export function StageCanvas({ stageRef }: StageCanvasProps) {
       {/* Visual-only DOM separators never appear in Stage exports. */}
       <SeamGuides group={group} showSeamGuides={showSeamGuides} panoCompensate={panoCompensate} visualGapPx={visualGapPx} effectiveCompensationPx={effectiveCompensationPx} totalHeight={totalHeight} zoom={zoom} viewportX={viewportX} viewportY={viewportY} backdropTone={backdropTone} />
       {editingTextId && <CanvasTextEditor stageRef={stageRef} />}
-      <StageChrome group={group} effectiveCompensationPx={effectiveCompensationPx} displayHeight={displayHeight} zoom={zoom} viewportX={viewportX} viewportY={viewportY} editingGroupId={editingGroupId} exitGroupEdit={exitGroupEdit} setZoom={setZoom} zoomInput={zoomInput} setZoomInput={setZoomInput} handleFit={handleFit} assetDropHighlight={assetDropHighlight} spaceDown={spaceDown} backdropTone={backdropTone} onChangeBackdrop={handleBackdropChange} />
+      <StageChrome group={group} effectiveCompensationPx={effectiveCompensationPx} displayHeight={displayHeight} zoom={zoom} viewportX={viewportX} viewportY={viewportY} editingGroupId={editingGroupId} exitGroupEdit={exitGroupEdit} setZoom={setZoom} zoomInput={zoomInput} setZoomInput={setZoomInput} handleFit={handleFit} assetDropHighlight={assetDropHighlight} spaceDown={spaceDown} backdropTone={backdropTone} onChangeBackdrop={handleBackdropChange} showControls={false} showGroupBanner={showGroupBanner} />
     </>}
   </div>
 }

@@ -528,7 +528,7 @@ export function LocalizationView({ onBack, embedded = false, onPreview }: Locali
   const gridTemplateColumns = `clamp(180px, 52vw, 300px) ${locales.map(() => '260px').join(' ')}`
 
   return (
-    <div className={`relative overflow-hidden bg-surface text-zinc-100 ${embedded ? 'h-full w-full' : 'h-[100dvh] w-full'}`}>
+    <div className={`relative overflow-hidden bg-surface text-ink ${embedded ? 'h-full w-full' : 'h-[100dvh] w-full'}`}>
       {/* AI Settings modal — reachable from no-key states without leaving the view */}
       <ApiKeysModal open={aiSettingsOpen} onClose={() => setAiSettingsOpen(false)} />
       <KeylessTranslateModal
@@ -629,7 +629,7 @@ export function LocalizationView({ onBack, embedded = false, onPreview }: Locali
               {groups.every((g) => g.rows.length === 0) && (
                 <div className="rounded-2xl border border-border bg-panel px-8 py-16 text-center">
                   <div className="text-4xl mb-4">🌐</div>
-                  <div className="text-lg text-zinc-200 mb-2">{lm.noContentTitle}</div>
+                  <div className="text-lg text-ink mb-2">{lm.noContentTitle}</div>
                   <div className="text-sm text-muted">{lm.noContentDesc}</div>
                 </div>
               )}
@@ -642,7 +642,7 @@ export function LocalizationView({ onBack, embedded = false, onPreview }: Locali
           {editingTextCell && (
             <aside
               data-locale-toolbar-panel
-              className="absolute inset-x-0 bottom-0 z-20 max-h-[45dvh] shrink-0 overflow-y-auto border-t border-border bg-panel px-4 py-4 shadow-2xl md:static md:max-h-none md:w-72 md:border-l md:border-t-0 md:shadow-none"
+              className="absolute inset-x-0 bottom-0 z-20 max-h-[45dvh] shrink-0 overflow-y-auto border-t border-border bg-panel px-4 py-4 shadow-[var(--shadow-popover)] md:static md:max-h-none md:w-72 md:border-l md:border-t-0 md:shadow-none"
             >
               <div className="mb-1 text-xs font-semibold uppercase tracking-wider text-muted">
                 {lm.textStyling}

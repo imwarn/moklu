@@ -57,8 +57,8 @@ export const BRAND_LIGHT: BrandPalette = {
 } as const
 
 /**
- * Dark-mode / Studio Neutral Zinc + Signal Orange palette.
- * Synchronized 1:1 with `html[data-theme="dark"], html[data-surface="studio"]` in `src/index.css`.
+ * Dark-mode Neutral Zinc + Signal Orange palette.
+ * Synchronized 1:1 with `html[data-theme="dark"]` in `src/index.css`.
  */
 export const BRAND_DARK: BrandPalette = {
   surface: '#09090B',
@@ -78,8 +78,8 @@ export const BRAND_DARK: BrandPalette = {
 
 /**
  * Canonical brand & Studio canvas token registry (hex + Konva-ready alpha helpers).
- * Top-level color properties mirror the always-dark Studio surface (`BRAND_DARK`);
- * use `BRAND.light`, `BRAND.dark`, or `getBrandPalette(mode)` for theme-aware consumers.
+ * Top-level color properties mirror `BRAND_DARK` for Konva overlays and legacy callers;
+ * use `BRAND.light`, `BRAND.dark`, or `getBrandPalette(mode)` for dual light/dark consumers.
  */
 export const BRAND = {
   ...BRAND_DARK,

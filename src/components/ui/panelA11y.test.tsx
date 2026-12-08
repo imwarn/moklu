@@ -1,6 +1,6 @@
 /**
- * [INPUT]: depends on vitest, react, react-dom/server, @dnd-kit/core, @dnd-kit/sortable, useEditorStore, StudioLocaleProvider, studioTokens, contextMenu, ModalShell, SegmentedControl, SortableLayerRow, LayerContextMenu, SlideNavigator, LayersPanel, PreviewModal, PropertiesPanel, SettingsModal, AiProviderSettings, HelpModal, TemplatesModal, QuickDesignModal, backdropPresets, and StageOverlays
- * [OUTPUT]: Vitest suite verifying Studio dark WCAG AA contrast, Neutral Zinc surface convergence, non-destructive canvas & PreviewModal backdrop switcher, context menu viewport clamping and ARIA roles, layer row keyboard/touch action visibility, panel ARIA attributes, and narrow-screen mobile modal/drawer responsive classes
+ * [INPUT]: depends on vitest, react, react-dom/server, @dnd-kit/core, @dnd-kit/sortable, useEditorStore, resolveDefaultTextFill from @/store/slices/layerSlice, StudioLocaleProvider, studioTokens, contextMenu, ModalShell, SegmentedControl, SortableLayerRow, LayerContextMenu, SlideNavigator, LayersPanel, PreviewModal, PropertiesPanel, SettingsModal, AiProviderSettings, HelpModal, TemplatesModal, QuickDesignModal, EditingContextBar, backdropPresets, and StageOverlays
+ * [OUTPUT]: Vitest suite verifying Studio dual light/dark WCAG AA contrast, Neutral Zinc surface convergence, non-destructive canvas & PreviewModal backdrop sync/override, on-demand EditingContextBar visibility, LayersPanel tabs/collapse & PropertiesPanel close controls, context menu viewport clamping and ARIA roles, layer row keyboard/touch action visibility, panel ARIA attributes, and narrow-screen mobile modal/drawer responsive classes
  * [POS]: automated UI accessibility, contrast, and mobile responsiveness regression suite inside src/components/ui
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
@@ -41,14 +41,20 @@ import { TemplatesModal } from '@/components/panels/TemplatesModal'
 import {
   CANVAS_BACKDROP_PRESETS,
   STUDIO_BACKDROP_STORAGE_KEY,
+  clearStoredCanvasBackdrop,
   loadStoredCanvasBackdrop,
+  loadStoredCanvasBackdropOverride,
   persistCanvasBackdrop,
+  subscribeCanvasBackdrop,
+  useCanvasBackdrop,
 } from '@/components/canvas/stage/backdropPresets'
+import { EditingContextBar } from '@/components/canvas/EditingContext'
 import { StageChrome } from '@/components/canvas/stage/StageOverlays'
+import { resolveDefaultTextFill } from '@/store/slices/layerSlice'
 import { clampMenuPosition, placeContextMenu } from './contextMenu'
 import { ModalShell } from './ModalShell'
 import { SegmentedControl } from './SegmentedControl'
-import { STUDIO_COLORS } from './studioTokens'
+import { STUDIO_COLORS, STUDIO_COLORS_LIGHT } from './studioTokens'
 
 function hexToRelativeLuminance(hex: string): number {
   const clean = hex.replace('#', '')
@@ -90,14 +96,21 @@ function makeTextLayer(id: string, name: string, overrides: Partial<TextLayer> =
   }
 }
 
-describe('Studio dark text contrast tokens (WCAG AA >= 4.5:1)', () => {
-  it('meets WCAG AA 4.5:1 contrast for all Studio foreground tokens on BRAND.panel', () => {
-    const bg = STUDIO_COLORS.surfacePanel
-    expect(contrastRatio(STUDIO_COLORS.textPrimary, bg)).toBeGreaterThanOrEqual(4.5)
-    expect(contrastRatio(STUDIO_COLORS.textMuted, bg)).toBeGreaterThanOrEqual(4.5)
-    expect(contrastRatio(STUDIO_COLORS.textSubtle, bg)).toBeGreaterThanOrEqual(4.5)
-    expect(contrastRatio(STUDIO_COLORS.textAccent, bg)).toBeGreaterThanOrEqual(4.5)
-    expect(contrastRatio(STUDIO_COLORS.textDanger, bg)).toBeGreaterThanOrEqual(4.5)
+describe('Studio dual-theme text contrast tokens (WCAG AA >= 4.5:1)', () => {
+  it('meets WCAG AA 4.5:1 contrast for all Studio foreground tokens on both dark and light panels', () => {
+    const darkBg = STUDIO_COLORS.surfacePanel
+    expect(contrastRatio(STUDIO_COLORS.textPrimary, darkBg)).toBeGreaterThanOrEqual(4.5)
+    expect(contrastRatio(STUDIO_COLORS.textMuted, darkBg)).toBeGreaterThanOrEqual(4.5)
+    expect(contrastRatio(STUDIO_COLORS.textSubtle, darkBg)).toBeGreaterThanOrEqual(4.5)
+    expect(contrastRatio(STUDIO_COLORS.textAccent, darkBg)).toBeGreaterThanOrEqual(4.5)
+    expect(contrastRatio(STUDIO_COLORS.textDanger, darkBg)).toBeGreaterThanOrEqual(4.5)
+
+    const lightBg = STUDIO_COLORS_LIGHT.surfacePanel
+    expect(contrastRatio(STUDIO_COLORS_LIGHT.textPrimary, lightBg)).toBeGreaterThanOrEqual(4.5)
+    expect(contrastRatio(STUDIO_COLORS_LIGHT.textMuted, lightBg)).toBeGreaterThanOrEqual(4.5)
+    expect(contrastRatio(STUDIO_COLORS_LIGHT.textSubtle, lightBg)).toBeGreaterThanOrEqual(4.5)
+    expect(contrastRatio(STUDIO_COLORS_LIGHT.textAccent, lightBg)).toBeGreaterThanOrEqual(4.5)
+    expect(contrastRatio(STUDIO_COLORS_LIGHT.textDanger, lightBg)).toBeGreaterThanOrEqual(4.5)
   })
 
   it('converges shared labelCls, ModalShell, SegmentedControl, and SettingsModal shell onto AA tokens', () => {
@@ -480,8 +493,10 @@ describe('Studio mobile narrow-screen responsive layout and accessibility', () =
     expect(contrastRatio(CANVAS_BACKDROP_PRESETS.gray.slideLabelColor, '#52525b')).toBeGreaterThanOrEqual(4.5)
     expect(contrastRatio(CANVAS_BACKDROP_PRESETS.gray.previewInactiveLabel, '#52525b')).toBeGreaterThanOrEqual(4.5)
     expect(STUDIO_BACKDROP_STORAGE_KEY).toBe('moklu:studio-backdrop')
-    expect(loadStoredCanvasBackdrop()).toBe('dark')
+    clearStoredCanvasBackdrop()
+    expect(loadStoredCanvasBackdrop()).toBe('light')
     expect(() => persistCanvasBackdrop('gray')).not.toThrow()
+    clearStoredCanvasBackdrop()
 
     const previewHtml = renderToStaticMarkup(
       <StudioLocaleProvider locale="zh">
@@ -506,5 +521,132 @@ describe('Studio mobile narrow-screen responsive layout and accessibility', () =
     expect(previewHtml).toContain('color:#af3b14')
     expect(previewHtml).not.toContain('#7d7a90')
     expect(previewHtml).not.toContain('#18181f')
+  })
+
+  it('auto-hides EditingContextBar on single-family/single-locale base projects unless forceVisible or multi-locale', () => {
+    const prevProject = useEditorStore.getState().project
+    const prevActiveGroupId = useEditorStore.getState().activeSlideGroupId
+    const prevFormat = useEditorStore.getState().activeCanvasFormat
+    const prevLocale = useEditorStore.getState().activeLocale
+    try {
+      const singleProject = {
+        ...prevProject,
+        slideGroups: [prevProject.slideGroups[0]],
+        settings: {
+          ...prevProject.settings,
+          defaultLocale: 'en',
+          locales: ['en'],
+          activeFormats: ['iphone-69' as const],
+        },
+      }
+      useEditorStore.setState({
+        project: singleProject,
+        activeSlideGroupId: singleProject.slideGroups[0].id,
+        activeCanvasFormat: 'base',
+        activeLocale: 'en',
+      })
+
+      const hiddenHtml = renderToStaticMarkup(
+        <StudioLocaleProvider locale="en">
+          <EditingContextBar autoHideWhenSingle />
+        </StudioLocaleProvider>,
+      )
+      expect(hiddenHtml).toBe('')
+
+      const forcedHtml = renderToStaticMarkup(
+        <StudioLocaleProvider locale="en">
+          <EditingContextBar autoHideWhenSingle forceVisible />
+        </StudioLocaleProvider>,
+      )
+      expect(forcedHtml).toContain('aria-label="Canvas format"')
+
+      useEditorStore.setState({
+        project: {
+          ...singleProject,
+          settings: { ...singleProject.settings, locales: ['en', 'zh'] },
+        },
+      })
+      const multiLocaleHtml = renderToStaticMarkup(
+        <StudioLocaleProvider locale="en">
+          <EditingContextBar autoHideWhenSingle />
+        </StudioLocaleProvider>,
+      )
+      expect(multiLocaleHtml).toContain('aria-label="Canvas format"')
+    } finally {
+      useEditorStore.setState({
+        project: prevProject,
+        activeSlideGroupId: prevActiveGroupId,
+        activeCanvasFormat: prevFormat,
+        activeLocale: prevLocale,
+      })
+    }
+  })
+
+  it('syncs canvas backdrop fallback with active theme, honors explicit overrides, and resets via clearStoredCanvasBackdrop', () => {
+    function BackdropProbe() {
+      const [tone] = useCanvasBackdrop()
+      return <span data-tone={tone}>{tone}</span>
+    }
+
+    const listener = vi.fn()
+    const unsubscribe = subscribeCanvasBackdrop(listener)
+    try {
+      clearStoredCanvasBackdrop()
+      expect(loadStoredCanvasBackdropOverride()).toBeNull()
+      expect(loadStoredCanvasBackdrop('light')).toBe('light')
+      expect(loadStoredCanvasBackdrop('dark')).toBe('dark')
+      expect(renderToStaticMarkup(<BackdropProbe />)).toContain('data-tone="light"')
+
+      persistCanvasBackdrop('gray')
+      expect(loadStoredCanvasBackdropOverride()).toBe('gray')
+      expect(loadStoredCanvasBackdrop('light')).toBe('gray')
+      expect(loadStoredCanvasBackdrop('dark')).toBe('gray')
+
+      clearStoredCanvasBackdrop()
+      expect(loadStoredCanvasBackdropOverride()).toBeNull()
+      expect(loadStoredCanvasBackdrop('dark')).toBe('dark')
+      expect(listener).toHaveBeenCalledTimes(3)
+    } finally {
+      unsubscribe()
+      clearStoredCanvasBackdrop()
+    }
+  })
+
+  it('renders LayersPanel segmented tabs & collapse button and PropertiesPanel explicit close button', () => {
+    const layersHtml = renderToStaticMarkup(
+      <StudioLocaleProvider locale="en">
+        <LayersPanel onCollapse={() => {}} />
+      </StudioLocaleProvider>,
+    )
+    expect(layersHtml).toContain('role="tablist"')
+    expect(layersHtml).toContain('role="tab"')
+    expect(layersHtml).toContain('aria-selected="true"')
+    expect(layersHtml).toContain('aria-selected="false"')
+    expect(layersHtml).toContain('aria-label="Collapse sidebar"')
+
+    const propsHtml = renderToStaticMarkup(
+      <StudioLocaleProvider locale="en">
+        <PropertiesPanel onClose={() => {}} />
+      </StudioLocaleProvider>,
+    )
+    expect(propsHtml).toContain('aria-label="Close properties panel"')
+  })
+
+  it('resolves {brand:<id>} background tokens to light or dark ink in resolveDefaultTextFill', () => {
+    const baseGroup = useEditorStore.getState().project.slideGroups[0]
+    const bgLayer = baseGroup.layers.find((l) => l.type === 'background')!
+    const brandColors = [
+      { id: 'paper', name: 'Paper', value: '#f8fafc' },
+      { id: 'obsidian', name: 'Obsidian', value: '#0f172a' },
+    ]
+    const withBg = (fill: typeof bgLayer.fill) => ({
+      ...baseGroup,
+      layers: baseGroup.layers.map((l) => (l.id === bgLayer.id ? { ...l, fill } : l)),
+    })
+
+    expect(resolveDefaultTextFill(withBg('{brand:paper}'), brandColors)).toBe('#18181B')
+    expect(resolveDefaultTextFill(withBg('{brand:obsidian}'), brandColors)).toBe('#ffffff')
+    expect(resolveDefaultTextFill(withBg({ type: 'linear', angle: 160, stops: [{ offset: 0, color: '{brand:paper}' }, { offset: 1, color: '#e2e8f0' }] }), brandColors)).toBe('#18181B')
+    expect(resolveDefaultTextFill(undefined, brandColors)).toBe('#18181B')
   })
 })

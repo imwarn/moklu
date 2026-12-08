@@ -164,14 +164,14 @@ export function PreviewModal({
       open={open}
       onClose={onClose}
       maxWidth="max-w-[96vw] sm:max-w-[90vw]"
-      backdropClassName="fixed inset-0 z-[9999] flex items-center justify-center bg-[#08080c] p-2.5 sm:p-6"
+      backdropClassName="fixed inset-0 z-[9999] flex items-center justify-center bg-black/65 backdrop-blur-sm p-2.5 sm:p-6"
       backdropStyle={undefined}
-      panelClassName="flex max-h-[90dvh] w-full flex-col overflow-hidden rounded-xl border bg-panel shadow-2xl"
+      panelClassName="flex max-h-[90dvh] w-full flex-col overflow-hidden rounded-xl border bg-panel shadow-[var(--shadow-popover)]"
       panelStyle={{ borderColor: 'var(--color-border)' }}
       showCloseButton={false}
-      header={<div className="flex flex-wrap items-center justify-between gap-3 border-b border-[rgba(255,255,255,0.08)] px-4 py-3 sm:px-6 sm:py-4">
+      header={<div className="flex flex-wrap items-center justify-between gap-3 border-b border-border-subtle px-4 py-3 sm:px-6 sm:py-4">
           <div>
-            <h2 className="text-sm font-semibold text-[#f4f4f5]">{pm.title}</h2>
+            <h2 className="text-sm font-semibold text-ink">{pm.title}</h2>
             {previewProgress.status === 'capturing' || previewProgress.status === 'preparing' ? (
               <div className="mt-1.5 w-48">
                 <div className="mb-1 flex items-center justify-between text-[10px] text-muted">
@@ -179,7 +179,7 @@ export function PreviewModal({
                   <span>{previewProgress.completedSlides} / {previewProgress.totalSlides}</span>
                 </div>
                 <div
-                  className="h-1 overflow-hidden rounded-full bg-[rgba(255,255,255,0.08)]"
+                  className="h-1 overflow-hidden rounded-full bg-panel-subtle"
                   role="progressbar"
                   aria-valuemin={0}
                   aria-valuemax={previewProgress.totalSlides}
@@ -191,7 +191,7 @@ export function PreviewModal({
                 <p className="mt-1 text-[10px] text-muted">{previewProgress.completedSlides} / {previewProgress.totalSlides}{previewProgress.currentGroupName ? ` · ${previewProgress.currentGroupName}` : ''}</p>
               </div>
             ) : previewProgress.status === 'error' ? (
-              <p className="mt-1 rounded border border-[rgba(248,113,113,0.35)] bg-[rgba(248,113,113,0.08)] px-2 py-1 text-xs text-[#fca5a5]">{pm.generationFailed}</p>
+              <p className="mt-1 rounded border border-danger/35 bg-danger/10 px-2 py-1 text-xs text-danger">{pm.generationFailed}</p>
             ) : (
               <p className="mt-1 text-xs text-muted">
                 {totalSlides} · {slideGroups.length}
@@ -202,16 +202,16 @@ export function PreviewModal({
           <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2">
             {/* Platform selector */}
             {platformFormats.length > 1 && (
-              <SegmentedControl value={activeCanvasFormat} options={platformFormats.map((format) => ({ value: format, label: getFormatLabel(format, settings.customFormats) }))} onChange={selectFormat} className="flex max-w-full items-center gap-0.5 overflow-x-auto rounded-lg border border-[rgba(255,255,255,0.1)] p-1" optionClassName="shrink-0 whitespace-nowrap rounded-md px-2.5 py-1 text-[11px] transition-colors" activeClassName="bg-accent-soft text-accent-text font-bold" inactiveClassName="bg-transparent text-muted font-medium" />
+              <SegmentedControl value={activeCanvasFormat} options={platformFormats.map((format) => ({ value: format, label: getFormatLabel(format, settings.customFormats) }))} onChange={selectFormat} className="flex max-w-full items-center gap-0.5 overflow-x-auto rounded-lg border border-border p-1" optionClassName="shrink-0 whitespace-nowrap rounded-md px-2.5 py-1 text-[11px] transition-colors" activeClassName="bg-accent-soft text-accent-text font-bold" inactiveClassName="bg-transparent text-muted font-medium" />
             )}
 
             {/* Locale selector */}
             {locales.length > 1 && (
-              <SegmentedControl value={activeLocale} options={locales.map((locale) => ({ value: locale, label: getLanguageName(locale), title: getLanguageName(locale) }))} onChange={selectLocale} className="flex max-w-full items-center gap-0.5 overflow-x-auto rounded-lg border border-[rgba(255,255,255,0.1)] p-1" optionClassName="shrink-0 whitespace-nowrap rounded-md px-2.5 py-1 text-[11px] transition-colors" activeClassName="bg-accent-soft text-accent-text font-bold" inactiveClassName="bg-transparent text-muted font-medium" />
+              <SegmentedControl value={activeLocale} options={locales.map((locale) => ({ value: locale, label: getLanguageName(locale), title: getLanguageName(locale) }))} onChange={selectLocale} className="flex max-w-full items-center gap-0.5 overflow-x-auto rounded-lg border border-border p-1" optionClassName="shrink-0 whitespace-nowrap rounded-md px-2.5 py-1 text-[11px] transition-colors" activeClassName="bg-accent-soft text-accent-text font-bold" inactiveClassName="bg-transparent text-muted font-medium" />
             )}
 
             {hasPanoGroups && (
-              <label className="flex items-center gap-2 rounded-lg border border-[rgba(255,255,255,0.1)] px-2 py-1 text-[11px] text-muted">
+              <label className="flex items-center gap-2 rounded-lg border border-border px-2 py-1 text-[11px] text-muted">
                 <ToggleSwitch
                   variant="checkbox"
                   checked={panoSettings.compensate}
@@ -236,7 +236,7 @@ export function PreviewModal({
                     if (e.key === 'Enter') (e.target as HTMLInputElement).blur()
                     e.stopPropagation()
                   }}
-                  className="w-14 rounded border border-[rgba(255,255,255,0.12)] bg-surface px-1 py-0.5 text-right text-[#e8e8f0] disabled:opacity-40"
+                  className="w-14 rounded border border-border bg-surface px-1 py-0.5 text-right text-ink disabled:opacity-40"
                 />
                 <span>px</span>
               </label>
@@ -251,7 +251,7 @@ export function PreviewModal({
 
             <button
               onClick={onClose}
-              className="rounded-md px-2 py-1 text-xl leading-none text-muted transition-colors hover:text-white"
+              className="rounded-md px-2 py-1 text-xl leading-none text-muted transition-colors hover:bg-panel-hover hover:text-ink"
               aria-label={pm.closeAria}
             >
               ×
@@ -271,7 +271,7 @@ export function PreviewModal({
               {flatSlides.map(({ group, slideIdx, globalNum: slideNum, isFirstInGroup, groupIndex }) => {
                 const isActiveGroup = group.id === activeSlideGroupId
                 const bgLayer = group.layers.find((l) => l.type === 'background') as BackgroundLayer | undefined
-                const fallbackFill = fillToCss(bgLayer?.fill ?? group.background?.fill ?? '#171724')
+                const fallbackFill = fillToCss(bgLayer?.fill ?? group.background?.fill ?? '#F5F5F7')
                 // Use format-specific dims so the container aspect ratio matches the captured image.
                 const baseFormat = getProjectBaseFormat({ settings })
                 const dims = getFormatCanvasDims(group, activeCanvasFormat, baseFormat, settings.customFormats)

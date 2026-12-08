@@ -89,7 +89,7 @@ describe('Build-time SSG prerenderer, sitemap.xml, robots.txt, and CSP safety', 
       expect(isExternal || isJsonLd).toBe(true)
     }
 
-    // Studio routes emit a styled dark skeleton without loading Konva or hidden FAQ/HowTo JSON-LD
+    // Studio routes emit a dual-theme light-default skeleton without loading Konva or hidden FAQ/HowTo JSON-LD
     const studioRoute = resolvePathname('/studio')
     const studioHtml = renderRouteHtml(
       SAMPLE_DIST_TEMPLATE,
@@ -97,8 +97,10 @@ describe('Build-time SSG prerenderer, sitemap.xml, robots.txt, and CSP safety', 
       'https://moklu.app',
       renderStudioSkeleton(studioRoute),
     )
-    expect(studioHtml).toContain('<html lang="en" data-theme="dark" data-surface="studio">')
+    expect(studioHtml).toContain('<html lang="en" data-theme="light" data-surface="studio">')
     expect(studioHtml).toContain('data-testid="studio-ssg-skeleton"')
+    expect(studioHtml).toContain('text-ink')
+    expect(studioHtml).not.toContain('text-white')
     expect(studioHtml).not.toContain('data-ssg-shell')
     expect(studioHtml).not.toContain('"@type":"FAQPage"')
     expect(studioHtml).not.toContain('"@type":"HowTo"')

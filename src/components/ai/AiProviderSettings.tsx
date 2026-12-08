@@ -13,7 +13,7 @@ import type { AiModel, AiProvider } from '@/ai/providers'
 import { formatMessage, splitMessageTemplate, useStudioLocale } from '@/i18n'
 
 const inputCls =
-  'bg-surface border border-[rgba(255,255,255,0.1)] rounded px-3 py-2 text-sm text-[#e8e8f0] w-full focus:outline-none focus:border-accent/60'
+  'bg-surface border border-border rounded px-3 py-2 text-sm text-ink w-full focus:outline-none focus:border-accent/60'
 const monoInputCls = `${inputCls} font-mono`
 const labelCls = 'text-[11px] text-muted mb-1 block uppercase tracking-[0.08em]'
 
@@ -168,7 +168,7 @@ export function AiProviderSettings() {
               className={`min-w-0 rounded-lg border px-2.5 py-2 text-xs transition-colors text-left ${
                 provider === item.id
                   ? 'border-accent bg-accent-soft text-accent-text'
-                  : 'border-[rgba(255,255,255,0.1)] text-muted hover:text-[#e8e8f0] hover:bg-[rgba(255,255,255,0.06)]'
+                  : 'border-border text-muted hover:text-ink hover:bg-panel-hover'
               }`}
             >
               <span className="block min-w-0 break-words font-medium">{providerShortLabel(item)}</span>
@@ -228,24 +228,24 @@ export function AiProviderSettings() {
           type="button"
           onClick={() => void runConnectionTest()}
           disabled={!hasActiveKey || visibleTestState === 'testing'}
-          className="rounded-md border border-[rgba(255,255,255,0.12)] px-3 py-1.5 text-xs text-[#e8e8f0] hover:bg-[rgba(255,255,255,0.06)] disabled:opacity-40 disabled:cursor-not-allowed"
+          className="rounded-md border border-border px-3 py-1.5 text-xs text-ink hover:bg-panel-hover disabled:opacity-40 disabled:cursor-not-allowed"
         >
           {visibleTestState === 'testing' ? ta.testing : ta.testConnection}
         </button>
         {visibleTestState === 'success' && (
-          <div className="mt-2 rounded-lg border border-[rgba(74,222,128,0.25)] bg-[rgba(74,222,128,0.08)] px-3 py-3">
-            <p className="text-xs text-[#86efac] leading-relaxed">
+          <div className="mt-2 rounded-lg border border-success/30 bg-success/10 px-3 py-3">
+            <p className="text-xs text-success leading-relaxed">
               {formatMessage(ta.connectionWorks, { result: testResult ?? '' })}
             </p>
           </div>
         )}
         {visibleTestState === 'error' && (
-          <div className="mt-2 rounded-lg border border-[rgba(248,113,113,0.25)] bg-[rgba(248,113,113,0.08)] px-3 py-3">
-            <p className="text-xs text-[#fca5a5] leading-relaxed">{testError}</p>
+          <div className="mt-2 rounded-lg border border-danger/30 bg-danger/10 px-3 py-3">
+            <p className="text-xs text-danger leading-relaxed">{testError}</p>
             <button
               type="button"
               onClick={() => void runConnectionTest()}
-              className="mt-3 rounded-md border border-[rgba(255,255,255,0.12)] px-3 py-1.5 text-xs text-[#e8e8f0] hover:bg-[rgba(255,255,255,0.06)]"
+              className="mt-3 rounded-md border border-border px-3 py-1.5 text-xs text-ink hover:bg-panel-hover"
             >
               {ta.retry}
             </button>
@@ -253,13 +253,13 @@ export function AiProviderSettings() {
         )}
       </div>
 
-      <div className="mb-4 rounded-xl border border-[rgba(255,255,255,0.08)] p-3 bg-[rgba(255,255,255,0.02)]">
+      <div className="mb-4 rounded-xl border border-border-subtle p-3 bg-panel-subtle/60">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
           <label className={labelCls + ' !mb-0'}>{ta.modelLabel}</label>
           <span className="text-[10px] text-muted">{modelStatus}</span>
         </div>
         {!hasActiveKey ? (
-          <p className="rounded-lg border border-[rgba(255,255,255,0.08)] px-3 py-4 text-xs text-muted text-center">
+          <p className="rounded-lg border border-border-subtle px-3 py-4 text-xs text-muted text-center">
             {formatMessage(ta.addKeyHint, { provider: activeProviderLabel })}
           </p>
         ) : (
@@ -273,19 +273,19 @@ export function AiProviderSettings() {
               autoComplete="off"
             />
             {loadingModels ? (
-              <p className="rounded-lg border border-[rgba(255,255,255,0.08)] px-3 py-4 text-xs text-muted text-center">
+              <p className="rounded-lg border border-border-subtle px-3 py-4 text-xs text-muted text-center">
                 {formatMessage(ta.loadingModels, { provider: activeProviderLabel })}
               </p>
             ) : activeModelError ? (
-              <div className="rounded-lg border border-[rgba(248,113,113,0.25)] bg-[rgba(248,113,113,0.08)] px-3 py-3">
-                <p className="text-xs text-[#fca5a5] leading-relaxed">
+              <div className="rounded-lg border border-danger/30 bg-danger/10 px-3 py-3">
+                <p className="text-xs text-danger leading-relaxed">
                   {formatMessage(ta.loadModelsFailed, { provider: activeProviderLabel, error: activeModelError })}
                 </p>
-                <p className="mt-1 text-[11px] text-[#9ca3af]">{ta.noFallbackHint}</p>
+                <p className="mt-1 text-[11px] text-muted">{ta.noFallbackHint}</p>
                 <button
                   type="button"
                   onClick={() => setModelLoadNonce((value) => value + 1)}
-                  className="mt-3 rounded-md border border-[rgba(255,255,255,0.12)] px-3 py-1.5 text-xs text-[#e8e8f0] hover:bg-[rgba(255,255,255,0.06)]"
+                  className="mt-3 rounded-md border border-border px-3 py-1.5 text-xs text-ink hover:bg-panel-hover"
                 >
                   {ta.retryConnection}
                 </button>
@@ -299,16 +299,16 @@ export function AiProviderSettings() {
                   placeholder={ta.searchModelsPlaceholder}
                   className={`${inputCls} mb-2`}
                 />
-                <div className="max-h-48 overflow-y-auto rounded-lg border border-[rgba(255,255,255,0.08)]">
+                <div className="max-h-48 overflow-y-auto rounded-lg border border-border-subtle">
                   {filteredModels.length ? filteredModels.map((model) => (
                     <button
                       key={model.id}
                       type="button"
                       onClick={() => setModel(provider, model.id)}
-                      className={`block w-full text-left px-3 py-2 border-b border-[rgba(255,255,255,0.06)] last:border-b-0 transition-colors ${
+                      className={`block w-full text-left px-3 py-2 border-b border-border-subtle last:border-b-0 transition-colors ${
                         activeModel === model.id
                           ? 'bg-accent-soft text-accent-text'
-                          : 'text-[#b8b8c8] hover:bg-[rgba(255,255,255,0.05)]'
+                          : 'text-ink-secondary hover:bg-panel-hover'
                       }`}
                     >
                       <span className="block text-xs font-medium break-words">{model.name}</span>

@@ -434,13 +434,20 @@ test('Localized /zh/studio renders Simplified Chinese Studio UI and switches UI 
   await expect(page.locator('.konvajs-content').first()).toBeVisible()
   await expect(page.locator('html')).toHaveAttribute('lang', 'zh-CN')
 
-  // Verify Chinese toolbar, layers panel, properties panel, and slide navigator labels
+  // Verify Chinese toolbar, overflow menu, layers panel, and selection-driven properties panel labels
   await expect(page.locator('header')).toContainText('工具箱')
   await expect(page.locator('header')).toContainText('快速设计')
-  await expect(page.locator('header')).toContainText('设置')
+  await page.getByTestId('toolbar-more-btn').click()
+  await expect(page.getByRole('menuitem', { name: '设置' })).toBeVisible()
+  await expect(page.getByRole('menuitem', { name: '帮助' })).toBeVisible()
+  await page.keyboard.press('Escape')
   await expect(page.getByLabel('图层侧边栏')).toContainText('插入')
   await expect(page.getByLabel('图层侧边栏')).toContainText('图层')
-  await expect(page.getByLabel('属性侧边栏')).toContainText('属性')
+  // Properties inspector is hidden until a layer is selected; insert a text layer to reveal it.
+  await expect(page.getByLabel('属性侧边栏')).toHaveAttribute('aria-hidden', 'true')
+  await page.getByRole('button', { name: '添加 文字' }).click()
+  await expect(page.getByLabel('属性侧边栏')).toBeVisible()
+  await expect(page.getByLabel('属性侧边栏')).toContainText('布局')
 
   // Switch Studio UI language to Japanese via Toolbar language switcher
   await page.locator('header button[data-testid="toolbar-lang-btn"]').click()
@@ -492,7 +499,8 @@ test('Built /zh/studio avoids eager modal micro-chunks on load and isolates lazy
       )
     })
     await page.route(/\/assets\/HelpModal-.*\.js$/, (route) => route.abort('failed'))
-    await page.getByRole('button', { name: /帮助/ }).click()
+    await page.getByTestId('toolbar-more-btn').click()
+    await page.getByRole('menuitem', { name: /帮助/ }).click()
 
     const inlineFallback = page.getByTestId('chunk-error-boundary-inline')
     await expect(inlineFallback).toBeVisible()

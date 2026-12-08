@@ -72,8 +72,8 @@ export function TextOverrideCell({
 
   if (!isDefaultLocale && isSkipped) {
     return (
-      <div className="min-h-[80px] rounded-xl border border-dashed border-[rgba(239,68,68,0.2)] bg-[rgba(239,68,68,0.04)] px-4 py-3 flex items-center justify-center mb-3">
-        <span className="text-xs text-[#f87171]">{tl.skippedCell}</span>
+      <div className="min-h-[80px] rounded-xl border border-dashed border-danger/30 bg-danger/10 px-4 py-3 flex items-center justify-center mb-3">
+        <span className="text-xs text-danger">{tl.skippedCell}</span>
       </div>
     )
   }
@@ -91,17 +91,17 @@ export function TextOverrideCell({
   // Error state
   if (!isDefaultLocale && cellStatus === 'error') {
     return (
-      <div className="min-h-[80px] rounded-xl border border-[rgba(239,68,68,0.35)] bg-[rgba(239,68,68,0.06)] px-4 py-3 space-y-2 mb-3">
-        <div className="text-xs text-[#f87171]">{tl.translationFailed}</div>
+      <div className="min-h-[80px] rounded-xl border border-danger/35 bg-danger/10 px-4 py-3 space-y-2 mb-3">
+        <div className="text-xs text-danger">{tl.translationFailed}</div>
         {cellError && (
-          <div className="text-[10px] text-[#f87171]/70 truncate" title={cellError}>
+          <div className="text-[10px] text-danger/80 truncate" title={cellError}>
             {cellError}
           </div>
         )}
         <button
           type="button"
           onClick={onAiTranslate}
-          className="text-xs text-[#f87171] hover:text-white border border-[rgba(239,68,68,0.3)] rounded px-2 py-0.5 transition"
+          className="text-xs text-danger hover:bg-danger/10 hover:text-ink border border-danger/35 rounded px-2 py-0.5 transition"
         >
           {tl.retry}
         </button>
@@ -114,8 +114,8 @@ export function TextOverrideCell({
       <div
         className="min-h-[80px] rounded-xl border border-dashed px-4 py-3 mb-3"
         style={{
-          borderColor: isActiveColumn ? 'color-mix(in srgb, var(--color-accent) 40%, transparent)' : 'rgba(255,255,255,0.14)',
-          background: isActiveColumn ? 'color-mix(in srgb, var(--color-accent) 6%, transparent)' : 'rgba(255,255,255,0.015)',
+          borderColor: isActiveColumn ? 'color-mix(in srgb, var(--color-accent) 40%, transparent)' : 'var(--color-border)',
+          background: isActiveColumn ? 'color-mix(in srgb, var(--color-accent) 6%, transparent)' : 'var(--color-panel-subtle)',
         }}
       >
         <div className="mb-2 text-xs leading-5 text-muted">
@@ -125,7 +125,7 @@ export function TextOverrideCell({
           <button
             type="button"
             onClick={() => setLocaleContent(row.slideGroupId, row.layerId, locale, { text: '' })}
-            className="rounded-lg border border-[rgba(255,255,255,0.12)] px-2.5 py-1 text-xs text-[#a0a0b0] hover:border-[rgba(255,255,255,0.22)] hover:text-white transition"
+            className="rounded-lg border border-border px-2.5 py-1 text-xs text-ink-secondary hover:border-border-strong hover:bg-panel-hover hover:text-ink transition"
           >
             {tl.manualAdd}
           </button>
@@ -133,12 +133,12 @@ export function TextOverrideCell({
             <button
               type="button"
               onClick={onAiTranslate}
-              className="rounded-lg border border-accent/40 bg-accent-soft px-2.5 py-1 text-xs text-accent-text hover:bg-accent/20 transition"
+              className="rounded-lg border border-accent/40 bg-accent-soft px-2.5 py-1 text-xs text-accent-text hover:bg-accent/15 transition"
             >
               {tl.aiTranslate}
             </button>
           )}
-          <span className="text-xs text-amber-400/70">{tl.missingBadge}</span>
+          <span className="text-xs text-warning">{tl.missingBadge}</span>
         </div>
       </div>
     )
@@ -152,7 +152,7 @@ export function TextOverrideCell({
         scrollMarginLeft: 320,
         scrollMarginRight: 24,
         borderColor: cellStatus === 'done'
-          ? 'rgba(52,211,153,0.5)'
+          ? 'color-mix(in srgb, var(--color-success) 60%, transparent)'
           : isActiveColumn ? 'var(--color-accent)' : 'color-mix(in srgb, var(--color-accent) 45%, transparent)',
         ...backgroundPreview.style,
       }}
@@ -165,7 +165,7 @@ export function TextOverrideCell({
       )}
       <div className="relative">
         {cellStatus === 'done' && (
-          <div className="text-[10px] text-emerald-400 mb-1">{tl.aiTranslated}</div>
+          <div className="text-[10px] text-success mb-1">{tl.aiTranslated}</div>
         )}
         <LocaleRichTextEditor
           baseLayer={baseLayer}
@@ -185,8 +185,8 @@ export function TextOverrideCell({
 
         {/* Problem visibility: formatting state */}
         {(formattingLostByAi || formattingMissing) && (
-          <div className="mt-2 flex items-start gap-1.5 rounded-lg border border-[rgba(245,158,11,0.3)] bg-[rgba(245,158,11,0.07)] px-2 py-1.5">
-            <span className="text-[10px] leading-relaxed text-[#fbbf24]">
+          <div className="mt-2 flex items-start gap-1.5 rounded-lg border border-warning/35 bg-panel/85 px-2 py-1.5 backdrop-blur-sm">
+            <span className="text-[10px] leading-relaxed text-warning">
               {formattingLostByAi ? tl.formattingLostByAi : tl.formattingMissing}
             </span>
           </div>
@@ -201,7 +201,7 @@ export function TextOverrideCell({
             <button
               type="button"
               onClick={onAiTranslate}
-              className="text-[10px] text-accent-text hover:text-white transition"
+              className="text-[10px] text-accent-text hover:text-ink transition"
               title={tl.retranslateTitle}
             >
               {tl.retranslate}
@@ -211,7 +211,7 @@ export function TextOverrideCell({
             <button
               type="button"
               onClick={() => clearLocaleContent(row.slideGroupId, row.layerId, locale)}
-              className="ml-auto text-xs font-medium text-[#b9b6c9] transition hover:text-white"
+              className="ml-auto text-xs font-medium text-muted transition hover:text-ink"
             >
               {tl.clearCell}
             </button>

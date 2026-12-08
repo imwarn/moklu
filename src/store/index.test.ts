@@ -4,26 +4,19 @@ import { useAssetStore } from '@/store/assets'
 import type { TextLayer, GroupLayer, Template, PhoneLayer } from '@/types'
 import { buildLocaleManifest } from '@/utils/locale'
 
-// ─── Helpers ─────────────────────────────────────────────────────────────────
-
+// ─── Helpers & Setup ─────────────────────────────────────────────────────────
 function getActiveGroup() {
   const { project, activeSlideGroupId } = useEditorStore.getState()
   return project.slideGroups.find((g) => g.id === activeSlideGroupId)!
 }
-
-// ─── Setup ───────────────────────────────────────────────────────────────────
 
 beforeEach(() => {
   useAssetStore.getState().clearAssets()
   useEditorStore.getState().resetProject()
   void useAssetStore.getState().setActiveProject(useEditorStore.getState().project.id)
   useEditorStore.setState({
-    editingGroupId: null,
-    selectedLayerIds: [],
-    clipboard: null,
-    clipboardSourceGroupId: null,
-    pasteCount: 0,
-    selection: null,
+    editingGroupId: null, selectedLayerIds: [], clipboard: null,
+    clipboardSourceGroupId: null, pasteCount: 0, selection: null,
   })
   useEditorStore.temporal.getState().clear()
 })
@@ -54,6 +47,23 @@ describe('addLayer', () => {
 
     const device = getActiveGroup().layers.find((layer) => layer.type === 'phone') as PhoneLayer
     expect(device.model).toBe('apple-watch')
+  })
+
+  it('picks dark ink on light backgrounds and crisp white on dark backgrounds when adding text', () => {
+    const lastTextFill = () => (getActiveGroup().layers.filter((l) => l.type === 'text') as TextLayer[]).at(-1)?.fill
+    const bgId = getActiveGroup().layers.find((l) => l.type === 'background')!.id
+    useEditorStore.getState().addText()
+    expect(lastTextFill()).toBe('#18181B') // default light gradient (#FFFFFF -> #ECECEF)
+    const cases = [
+      ['#eee', '#18181B'],
+      ['#09090b', '#ffffff'],
+      [{ type: 'linear' as const, angle: 135, stops: [{ offset: 0, color: '#111827' }, { offset: 1, color: '#1e293b' }] }, '#ffffff'],
+    ] as const
+    for (const [fill, expected] of cases) {
+      useEditorStore.getState().updateLayer(bgId, { fill: fill as TextLayer['fill'] })
+      useEditorStore.getState().addText()
+      expect(lastTextFill()).toBe(expected)
+    }
   })
 })
 

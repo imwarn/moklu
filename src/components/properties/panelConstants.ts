@@ -29,13 +29,13 @@ export const resumeTemporal = () => useEditorStore.temporal.getState().resume()
 
 // ─── Panel CSS class constants ─────────────────────────────────────────────
 export const inputCls =
-  'bg-surface border border-[rgba(255,255,255,0.1)] rounded px-2 py-1 text-sm text-[#e8e8f0] w-full focus:outline-none focus:border-accent/60'
+  'bg-panel-subtle border border-border rounded-lg px-2 py-1 text-sm text-ink w-full focus:outline-none focus:border-accent/60'
 export const labelCls = STUDIO_LABEL_CLS
 export const rowCls = 'flex gap-2 mb-3'
 export const fieldCls = 'flex-1 min-w-0'
-export const panelSectionCls = 'mb-4 rounded-xl border border-[rgba(255,255,255,0.06)] bg-[rgba(255,255,255,0.02)] p-3'
+export const panelSectionCls = 'mb-3.5 rounded-xl border border-border-subtle bg-panel-subtle/60 p-3'
 export const subtleButtonCls =
-  'text-xs text-[#e8e8f0] px-3 py-1.5 rounded-lg border border-[rgba(255,255,255,0.1)] hover:border-[rgba(255,255,255,0.18)] hover:bg-[rgba(255,255,255,0.06)] transition-colors'
+  'text-xs text-ink px-3 py-1.5 rounded-lg border border-border hover:border-border-strong hover:bg-panel-hover transition-colors'
 
 // ─── Panel tab type ───────────────────────────────────────────────────────
 export type PanelTab = 'layout' | 'style' | 'content'

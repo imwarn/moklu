@@ -1,10 +1,11 @@
 /**
- * [INPUT]: depends on react, SlideGroup type, useEditorStore, useAssetStore, QuickDesignPreview, screenshotAssets, quickDesign presets, and useStudioLocale from @/i18n
- * [OUTPUT]: exports QuickDesignModal guided single-canvas mockup dialog localized across EN/ZH/JA/KO
+ * [INPUT]: depends on react, createPortal from react-dom, SlideGroup type, useEditorStore, useAssetStore, QuickDesignPreview, screenshotAssets, quickDesign presets, and useStudioLocale from @/i18n
+ * [OUTPUT]: exports body-portaled QuickDesignModal guided single-canvas mockup dialog localized across EN/ZH/JA/KO
  * [POS]: guided mockup launcher modal invoked from Studio Toolbar inside src/components/panels
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
 import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import type { SlideGroup } from '@/types'
 import { useEditorStore } from '@/store'
 import { useAssetStore } from '@/store/assets'
@@ -213,16 +214,16 @@ function QuickDesignDialog({ activeGroup, onClose }: { activeGroup: SlideGroup |
     onClose()
   }
 
-  const controlClass = 'w-full rounded-lg border border-white/15 bg-[#222330] px-3 py-2 text-sm text-white'
-  return (
-    <div className="fixed inset-0 z-[9000] flex items-center justify-center bg-black/70 p-3 sm:p-4" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose() }}>
-      <section ref={dialogRef} tabIndex={-1} onKeyDown={handleDialogKeyDown} role="dialog" aria-modal="true" aria-labelledby="quick-design-title" aria-describedby="quick-design-description" className="max-h-[90dvh] w-full max-w-xl overflow-y-auto rounded-2xl border border-white/10 bg-[#18181f] p-4 sm:p-6 text-[#f5f5f8] shadow-2xl">
+  const controlClass = 'w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none'
+  const dialog = (
+    <div className="fixed inset-0 z-[90] flex items-center justify-center bg-black/60 backdrop-blur-sm p-3 sm:p-4" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose() }}>
+      <section ref={dialogRef} tabIndex={-1} onKeyDown={handleDialogKeyDown} role="dialog" aria-modal="true" aria-labelledby="quick-design-title" aria-describedby="quick-design-description" className="max-h-[90dvh] w-full max-w-xl overflow-y-auto rounded-2xl border border-border bg-panel p-4 sm:p-6 text-ink shadow-[var(--shadow-popover)]">
         <div className="mb-5 flex items-start justify-between gap-4">
           <div className="min-w-0">
-            <h2 id="quick-design-title" className="text-lg sm:text-xl font-semibold">{q.title}</h2>
-            <p id="quick-design-description" className="mt-1 text-sm text-[#aaaabc]">{q.description}</p>
+            <h2 id="quick-design-title" className="text-lg sm:text-xl font-semibold text-ink">{q.title}</h2>
+            <p id="quick-design-description" className="mt-1 text-sm text-muted">{q.description}</p>
           </div>
-          <button type="button" onClick={onClose} className="shrink-0 text-xl text-[#aaaabc] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent" aria-label={q.closeAria}>×</button>
+          <button type="button" onClick={onClose} className="shrink-0 rounded-md px-1.5 py-0.5 text-xl text-muted transition-colors hover:bg-panel-hover hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent" aria-label={q.closeAria}>×</button>
         </div>
         <div
           role="group"
@@ -235,13 +236,13 @@ function QuickDesignDialog({ activeGroup, onClose }: { activeGroup: SlideGroup |
             setDragActive(false)
             chooseFile(event.dataTransfer.files?.[0])
           }}
-          className={`mb-5 rounded-xl border border-dashed p-4 text-sm text-white/90 transition-colors ${dragActive
+          className={`mb-5 rounded-xl border border-dashed p-4 text-sm text-ink transition-colors ${dragActive
             ? 'border-accent bg-accent-soft'
-            : 'border-white/20 bg-white/[0.035]'}`}
+            : 'border-border-strong bg-panel-subtle/60'}`}
         >
-          <div className="mb-2 font-semibold">{q.step1} <span className="font-normal text-white/50">{q.optional}</span></div>
+          <div className="mb-2 font-semibold">{q.step1} <span className="font-normal text-muted">{q.optional}</span></div>
           <div className="flex flex-wrap sm:flex-nowrap items-center gap-3">
-            {previewUrl && <img src={previewUrl} alt={q.chooseScreenshot} className="h-16 w-24 shrink-0 rounded border border-white/10 bg-black/20 object-contain" />}
+            {previewUrl && <img src={previewUrl} alt={q.chooseScreenshot} className="h-16 w-24 shrink-0 rounded border border-border-subtle bg-panel-subtle object-contain" />}
             <div className="min-w-0 flex-1">
               <label className="block cursor-pointer">
                 <span className="inline-block rounded-md bg-accent-strong px-3 py-2 text-xs font-semibold text-accent-fg hover:bg-accent-strong/90">
@@ -253,21 +254,21 @@ function QuickDesignDialog({ activeGroup, onClose }: { activeGroup: SlideGroup |
                     event.currentTarget.value = ''
                   }} />
               </label>
-              <p className="mt-2 text-xs text-[#a5a8bc]">{q.dropHint}</p>
-              {imageFile && <p role="status" className="mt-1 truncate text-xs text-[#aee6d2]">{imageFile.name} · {(imageFile.size / (1024 * 1024)).toFixed(2)} MB</p>}
-              {!imageFile && existingShot && <p className="mt-1 text-xs text-[#aee6d2]">{q.reuseCurrent}</p>}
+              <p className="mt-2 text-xs text-muted">{q.dropHint}</p>
+              {imageFile && <p role="status" className="mt-1 truncate text-xs text-success">{imageFile.name} · {(imageFile.size / (1024 * 1024)).toFixed(2)} MB</p>}
+              {!imageFile && existingShot && <p className="mt-1 text-xs text-success">{q.reuseCurrent}</p>}
             </div>
           </div>
-          {uploadError && <p role="alert" className="mt-2 text-xs text-red-400">{uploadError}</p>}
+          {uploadError && <p role="alert" className="mt-2 text-xs text-danger">{uploadError}</p>}
         </div>
-        <div className="mb-3 text-xs font-semibold uppercase tracking-widest text-[#aeb0c3]">{q.step2}</div>
+        <div className="mb-3 text-xs font-semibold uppercase tracking-widest text-muted">{q.step2}</div>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <label className="block text-xs text-[#aeb0c3]">{q.canvas}
+          <label className="block text-xs text-muted">{q.canvas}
             <select className={controlClass + ' mt-2'} value={size} onChange={(e) => { setSize(e.target.value as QuickSize); setCustom(false) }}>
               {Object.entries(QUICK_SIZES).map(([key, value]) => <option key={key} value={key}>{value.label} ({value.width}×{value.height})</option>)}
             </select>
           </label>
-          <label className="block text-xs text-[#aeb0c3]">{q.mockup}
+          <label className="block text-xs text-muted">{q.mockup}
             <select className={controlClass + ' mt-2'} value={mockup} onChange={(e) => setMockup(e.target.value as QuickMockup)}>
               {QUICK_MOCKUP_CATEGORIES.map((category) => (
                 <optgroup key={category} label={MOCKUP_CATEGORY_LABELS[category]}>
@@ -279,34 +280,34 @@ function QuickDesignDialog({ activeGroup, onClose }: { activeGroup: SlideGroup |
             </select>
           </label>
         </div>
-        <label className="mt-4 flex items-center gap-2 text-xs text-[#aeb0c3]">
+        <label className="mt-4 flex items-center gap-2 text-xs text-muted">
           <input type="checkbox" checked={custom} onChange={(e) => setCustom(e.target.checked)} /> {q.useCustomDimensions}
         </label>
         {custom && <div className="mt-2 grid grid-cols-2 gap-2">
-          <label className="text-xs text-[#aeb0c3]">{q.width}<input className={controlClass + ' mt-1'} type="number" min={240} max={4096} value={customWidth} onChange={(e) => setCustomWidth(e.target.value)} /></label>
-          <label className="text-xs text-[#aeb0c3]">{q.height}<input className={controlClass + ' mt-1'} type="number" min={240} max={4096} value={customHeight} onChange={(e) => setCustomHeight(e.target.value)} /></label>
+          <label className="text-xs text-muted">{q.width}<input className={controlClass + ' mt-1'} type="number" min={240} max={4096} value={customWidth} onChange={(e) => setCustomWidth(e.target.value)} /></label>
+          <label className="text-xs text-muted">{q.height}<input className={controlClass + ' mt-1'} type="number" min={240} max={4096} value={customHeight} onChange={(e) => setCustomHeight(e.target.value)} /></label>
         </div>}
-        <div className="mt-5 text-xs font-semibold uppercase tracking-widest text-[#aeb0c3]">{q.step3}</div>
+        <div className="mt-5 text-xs font-semibold uppercase tracking-widest text-muted">{q.step3}</div>
         <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3">
           {(Object.entries(QUICK_THEMES) as [QuickTheme, (typeof QUICK_THEMES)[QuickTheme]][]).map(([id, value]) =>
             <button type="button" key={id} aria-pressed={theme === id} onClick={() => setTheme(id)}
-              className={`min-w-0 rounded-xl border p-2 text-left transition-colors ${theme === id ? 'border-accent bg-accent-soft' : 'border-white/10 hover:border-white/30'}`}>
+              className={`min-w-0 rounded-xl border p-2 text-left transition-colors ${theme === id ? 'border-accent bg-accent-soft' : 'border-border-subtle hover:border-border-strong'}`}>
               <span className="block h-14 rounded-lg" style={{ background: `linear-gradient(140deg, ${value.top}, ${value.bottom})` }} />
-              <span className="mt-2 block truncate text-xs">{value.label}</span>
+              <span className="mt-2 block truncate text-xs text-ink">{value.label}</span>
             </button>
           )}
         </div>
         <fieldset className="mt-5">
-          <legend className="text-xs font-semibold uppercase tracking-widest text-[#aeb0c3]">{q.screenshotFraming}</legend>
+          <legend className="text-xs font-semibold uppercase tracking-widest text-muted">{q.screenshotFraming}</legend>
           <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-3">
             {([
               ['cover', q.coverLabel, q.coverHint],
               ['contain', q.containLabel, q.containHint],
               ['fill', q.stretchLabel, q.stretchHint],
             ] as const).map(([value, label, hint]) => (
-              <label key={value} className={`min-w-0 cursor-pointer rounded-lg border px-2 py-2.5 text-center text-xs ${screenshotFit === value
-                ? 'border-accent bg-accent-soft text-white'
-                : 'border-white/10 text-[#aeb0c3] hover:border-white/30'}`}>
+              <label key={value} className={`min-w-0 cursor-pointer rounded-lg border px-2 py-2.5 text-center text-xs transition-colors ${screenshotFit === value
+                ? 'border-accent bg-accent-soft text-ink'
+                : 'border-border-subtle text-muted hover:border-border-strong hover:text-ink'}`}>
                 <input type="radio" name="quick-screenshot-fit" className="sr-only"
                   value={value} checked={screenshotFit === value}
                   onChange={() => setScreenshotFit(value)} />
@@ -321,15 +322,17 @@ function QuickDesignDialog({ activeGroup, onClose }: { activeGroup: SlideGroup |
           theme={theme} mockup={mockup} screenshotSrc={screenshotSrc} screenshotFit={screenshotFit}
           browserChrome={currentMockup?.type === 'phone' ? currentMockup.browserChrome : undefined}
         />
-        <div role="note" className="mt-5 rounded-lg border border-accent/25 bg-accent-soft p-3 text-xs leading-5 text-[#e4e4e7]">
-          <strong className="text-white">{q.noteHeading}</strong> {q.noteBody}
+        <div role="note" className="mt-5 rounded-lg border border-accent/25 bg-accent-soft p-3 text-xs leading-5 text-ink-secondary">
+          <strong className="text-ink">{q.noteHeading}</strong> {q.noteBody}
           <span className="mt-1 block text-muted">{q.noteSub}</span>
         </div>
         <div className="mt-4 flex flex-wrap justify-end gap-2">
-          <button type="button" onClick={onClose} className="rounded-lg border border-white/15 px-4 py-2 text-sm">{t.common.cancel}</button>
+          <button type="button" onClick={onClose} className="rounded-lg border border-border px-4 py-2 text-sm text-ink-secondary transition-colors hover:bg-panel-hover hover:text-ink">{t.common.cancel}</button>
           <button type="button" onClick={() => { void apply() }} disabled={!activeGroup || applying} className="rounded-lg bg-accent-strong px-5 py-2 text-sm font-semibold text-accent-fg hover:bg-accent-strong/90 disabled:opacity-50">{applying ? q.preparing : imageFile || existingShot ? q.applyEdit : q.startEmpty}</button>
         </div>
       </section>
     </div>
   )
+
+  return typeof document !== 'undefined' ? createPortal(dialog, document.body) : dialog
 }

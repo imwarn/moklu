@@ -28,7 +28,7 @@ import {
 } from './colorUtils'
 
 const inputCls =
-  'bg-surface border border-[rgba(255,255,255,0.1)] rounded px-2 py-1 text-sm text-[#e8e8f0] w-full focus:outline-none focus:border-accent/60'
+  'bg-surface border border-border rounded px-2 py-1 text-sm text-ink w-full focus:outline-none focus:border-accent/60'
 const labelCls = 'text-[11px] text-muted mb-1 block uppercase tracking-[0.08em]'
 const rowCls = 'flex gap-2 mb-3'
 const fieldCls = 'flex-1 min-w-0'
@@ -87,7 +87,7 @@ export function ColorField({
             className={`w-5 h-5 rounded-full border-2 transition-[border-color,transform] ${
               activeBrand?.id === bc.id
                 ? 'border-accent scale-110'
-                : 'border-[rgba(255,255,255,0.2)] hover:border-[rgba(255,255,255,0.5)]'
+                : 'border-border-strong hover:border-ink/50'
             }`}
             style={{ background: bc.value }}
           />
@@ -97,7 +97,7 @@ export function ColorField({
             type="button"
             title={t.properties.clearBrandBinding}
             onClick={() => onChange(safeValue)}
-            className="text-[10px] px-1.5 py-0.5 rounded border border-accent/40 text-accent-text hover:text-white hover:border-accent transition-colors"
+            className="text-[10px] px-1.5 py-0.5 rounded border border-accent/40 text-accent-text hover:text-ink hover:border-accent transition-colors"
           >
             ✕ {activeBrand.name}
           </button>
@@ -114,7 +114,7 @@ export function ColorField({
             onChange(e.target.value)
             scheduleEnd()
           }}
-          className="h-8 w-8 rounded-md cursor-pointer border border-[rgba(255,255,255,0.1)] bg-transparent"
+          className="h-8 w-8 rounded-md cursor-pointer border border-border bg-transparent"
         />
         <input
           type="text"
@@ -154,7 +154,7 @@ function AddBrandColorButton({ currentColor }: { currentColor: string }) {
         type="button"
         title={t.properties.addBrand}
         onClick={() => { setAdding(true); setName('') }}
-        className="text-[10px] px-1.5 py-0.5 rounded border border-dashed border-[rgba(255,255,255,0.2)] text-muted hover:text-[#e8e8f0] hover:border-[rgba(255,255,255,0.4)] transition-colors"
+        className="text-[10px] px-1.5 py-0.5 rounded border border-dashed border-border text-muted hover:text-ink hover:border-border-strong transition-colors"
       >
         {t.properties.addBrand}
       </button>
@@ -176,7 +176,7 @@ function AddBrandColorButton({ currentColor }: { currentColor: string }) {
           e.stopPropagation()
         }}
         placeholder={t.properties.namePlaceholder}
-        className="w-20 rounded border border-accent/50 bg-surface px-1.5 py-0.5 text-[10px] text-[#e8e8f0] outline-none"
+        className="w-20 rounded border border-accent/50 bg-surface px-1.5 py-0.5 text-[10px] text-ink outline-none"
       />
       <button
         type="button"
@@ -189,7 +189,7 @@ function AddBrandColorButton({ currentColor }: { currentColor: string }) {
       <button
         type="button"
         onClick={() => setAdding(false)}
-        className="text-[10px] text-muted hover:text-[#e8e8f0]"
+        className="text-[10px] text-muted hover:text-ink"
       >
         ✕
       </button>
@@ -307,10 +307,10 @@ export function GradientEditor({ fill, onChange, onInteractionStart = () => {}, 
           { value: 'radial', label: t.properties.radial },
         ]}
         onChange={switchMode}
-        className="grid grid-cols-3 gap-1 rounded-lg border border-[rgba(255,255,255,0.08)] bg-[#121219] p-1"
+        className="grid grid-cols-3 gap-1 rounded-lg border border-border-subtle bg-panel-subtle p-1"
         optionClassName="rounded-md px-2 py-1.5 text-[11px] font-medium transition-colors"
         activeClassName="bg-accent-strong text-accent-fg shadow-sm"
-        inactiveClassName="text-muted hover:bg-[rgba(255,255,255,0.06)] hover:text-[#e8e8f0]"
+        inactiveClassName="text-muted hover:bg-panel-hover hover:text-ink"
       />
 
       {/* ── Swatches tray (all modes) ── */}
@@ -334,7 +334,7 @@ export function GradientEditor({ fill, onChange, onInteractionStart = () => {}, 
                         title={bc.name}
                         onClick={() => onChange(toBrandToken(bc.id))}
                         className={`w-5 h-5 rounded-full border-2 transition-[border-color,transform] ${
-                          isActive ? 'border-accent scale-110' : 'border-[rgba(255,255,255,0.2)] hover:border-[rgba(255,255,255,0.5)]'
+                          isActive ? 'border-accent scale-110' : 'border-border-strong hover:border-ink/50'
                         }`}
                         style={{ background: resolveBrandColor(bc.value, brandColors) }}
                       />
@@ -353,14 +353,14 @@ export function GradientEditor({ fill, onChange, onInteractionStart = () => {}, 
                         type="button"
                         title={color}
                         onClick={() => onChange(color)}
-                        className="h-5 w-5 rounded border border-[rgba(255,255,255,0.12)] hover:border-accent/60 transition-[border-color,transform] hover:scale-105"
+                        className="h-5 w-5 rounded border border-border hover:border-accent/60 transition-[border-color,transform] hover:scale-105"
                         style={{ background: color }}
                       />
                       <button
                         type="button"
                         title={t.common.delete}
                         onClick={() => updateProject({ savedGradients: savedGradients.filter((g) => g !== color) })}
-                        className="absolute -top-1 -right-1 hidden group-hover:flex h-3.5 w-3.5 items-center justify-center rounded-full bg-[#1a1a2e] border border-[rgba(255,255,255,0.2)] text-[8px] text-[#f87171] hover:text-white leading-none"
+                        className="absolute -top-1 -right-1 hidden group-hover:flex h-3.5 w-3.5 items-center justify-center rounded-full bg-panel-elevated border border-border-strong text-[8px] text-danger hover:text-ink leading-none"
                       >
                         ×
                       </button>
@@ -397,7 +397,7 @@ export function GradientEditor({ fill, onChange, onInteractionStart = () => {}, 
                 type="button"
                 title={p.label}
                 onClick={() => onChange(p.fill)}
-                className="h-5 w-9 rounded border border-[rgba(255,255,255,0.12)] hover:border-accent/60 transition-[border-color,transform] hover:scale-105"
+                className="h-5 w-9 rounded border border-border hover:border-accent/60 transition-[border-color,transform] hover:scale-105"
                 style={{ background: fillToCss(p.fill) }}
               />
             ))}
@@ -405,7 +405,7 @@ export function GradientEditor({ fill, onChange, onInteractionStart = () => {}, 
           {/* Saved gradients (non-string only — strings live in Swatches tray) */}
           {savedGradients.filter((g) => typeof g !== 'string').length > 0 && (
             <div className="mt-2">
-              <span className="text-[10px] text-[#4a4a5a] uppercase tracking-wider">{t.common.custom}</span>
+              <span className="text-[10px] text-muted uppercase tracking-wider">{t.common.custom}</span>
             </div>
           )}
           {savedGradients.filter((g) => typeof g !== 'string').length > 0 && (
@@ -416,14 +416,14 @@ export function GradientEditor({ fill, onChange, onInteractionStart = () => {}, 
                     type="button"
                     title={t.properties.saved}
                     onClick={() => onChange(g)}
-                    className="h-5 w-9 rounded border border-[rgba(255,255,255,0.12)] hover:border-accent/60 transition-[border-color,transform] hover:scale-105"
+                    className="h-5 w-9 rounded border border-border hover:border-accent/60 transition-[border-color,transform] hover:scale-105"
                     style={{ background: fillToCss(g) }}
                   />
                   <button
                     type="button"
                     title={t.common.delete}
                     onClick={() => updateProject({ savedGradients: savedGradients.filter((sg) => sg !== g) })}
-                    className="absolute -top-1 -right-1 hidden group-hover:flex h-3.5 w-3.5 items-center justify-center rounded-full bg-[#1a1a2e] border border-[rgba(255,255,255,0.2)] text-[8px] text-[#f87171] hover:text-white leading-none"
+                    className="absolute -top-1 -right-1 hidden group-hover:flex h-3.5 w-3.5 items-center justify-center rounded-full bg-panel-elevated border border-border-strong text-[8px] text-danger hover:text-ink leading-none"
                   >
                     ×
                   </button>
@@ -444,7 +444,7 @@ export function GradientEditor({ fill, onChange, onInteractionStart = () => {}, 
                 type="button"
                 title={p.label}
                 onClick={() => onChange(p.color)}
-                className="h-5 w-5 rounded border border-[rgba(255,255,255,0.12)] hover:border-accent/60 transition-[border-color,transform] hover:scale-105"
+                className="h-5 w-5 rounded border border-border hover:border-accent/60 transition-[border-color,transform] hover:scale-105"
                 style={{ background: p.color }}
               />
             ))}
@@ -476,7 +476,7 @@ export function GradientEditor({ fill, onChange, onInteractionStart = () => {}, 
       ) : gradient && selectedStop ? (
         <>
           <div className="flex items-center justify-between">
-            <span className="text-[11px] text-[#6b6b7a] uppercase tracking-[0.08em]">{t.properties.position}</span>
+            <span className="text-[11px] text-muted uppercase tracking-[0.08em]">{t.properties.position}</span>
             <button
               type="button"
               onClick={addStop}
@@ -517,7 +517,7 @@ export function GradientEditor({ fill, onChange, onInteractionStart = () => {}, 
                     // Unselected: dark outline so the triangle is visible on any bg.
                     // Selected:   white ring + accent glow without touching the fill.
                     filter: isSelected
-                      ? 'drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 5px var(--color-accent))'
+                      ? 'drop-shadow(0 0 1px var(--color-ink)) drop-shadow(0 0 4px var(--color-accent))'
                       : 'drop-shadow(0 0 1.5px rgba(0,0,0,0.95)) drop-shadow(0 1px 3px rgba(0,0,0,0.6))',
                     cursor: fixed ? 'pointer' : isDragging ? 'grabbing' : 'grab',
                     touchAction: 'none',
@@ -531,7 +531,7 @@ export function GradientEditor({ fill, onChange, onInteractionStart = () => {}, 
             {/* Bar is inset 7px each side to match marker range — barRef drives offset calculation */}
             <div
               ref={barRef}
-              className="absolute bottom-0 h-4 rounded-full border border-[rgba(255,255,255,0.12)] shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]"
+              className="absolute bottom-0 h-4 rounded-full border border-border"
               style={{ left: 7, right: 7, background: fillToCss({
                 ...gradient,
                 stops: gradient.stops.map((s) => ({ ...s, color: resolveBrandColor(s.color, brandColors) })),
@@ -539,7 +539,7 @@ export function GradientEditor({ fill, onChange, onInteractionStart = () => {}, 
             />
           </div>
 
-          <div className="rounded-xl border border-[rgba(255,255,255,0.08)] bg-[#101017] p-3 space-y-3">
+          <div className="rounded-xl border border-border-subtle bg-panel-subtle p-3 space-y-3">
             <div>
               <label className={labelCls}>{t.properties.color}</label>
               <ColorField
@@ -557,7 +557,7 @@ export function GradientEditor({ fill, onChange, onInteractionStart = () => {}, 
               <div>
                 <div className="mb-1 flex items-center justify-between">
                   <label className={labelCls + ' !mb-0'}>{t.properties.position}</label>
-                  <span className="text-xs text-[#e8e8f0]">{Math.round(selectedStop.offset * 100)}%</span>
+                  <span className="text-xs text-ink">{Math.round(selectedStop.offset * 100)}%</span>
                 </div>
                 <input
                   type="range"
@@ -579,14 +579,14 @@ export function GradientEditor({ fill, onChange, onInteractionStart = () => {}, 
               <button
                 type="button"
                 onClick={deleteStop}
-                className="text-xs text-[#f0b4b4] hover:text-[#ffd0d0] transition-colors"
+                className="text-xs text-danger hover:text-danger/80 transition-colors"
               >
                 {t.properties.deleteStop}
               </button>
             )}
 
             {isEndStop(selectedStop) && (
-              <p className="text-[10px] text-[#525261]">{t.properties.fixedStopHint}</p>
+              <p className="text-[10px] text-muted">{t.properties.fixedStopHint}</p>
             )}
           </div>
 
@@ -594,7 +594,7 @@ export function GradientEditor({ fill, onChange, onInteractionStart = () => {}, 
             <div>
               <div className="mb-1 flex items-center justify-between">
                 <label className={labelCls + ' !mb-0'}>{t.properties.angle}</label>
-                <span className="text-xs text-[#e8e8f0]">{Math.round(gradient.angle)}°</span>
+                <span className="text-xs text-ink">{Math.round(gradient.angle)}°</span>
               </div>
               <input
                 type="range" min={0} max={360} value={gradient.angle}
@@ -611,7 +611,7 @@ export function GradientEditor({ fill, onChange, onInteractionStart = () => {}, 
                 <div className={fieldCls}>
                   <div className="mb-1 flex items-center justify-between">
                     <label className={labelCls + ' !mb-0'}>{t.properties.centerX}</label>
-                    <span className="text-xs text-[#e8e8f0]">{Math.round(gradient.cx * 100)}%</span>
+                    <span className="text-xs text-ink">{Math.round(gradient.cx * 100)}%</span>
                   </div>
                   <input type="range" min={0} max={100} value={Math.round(gradient.cx * 100)}
                     onChange={(e) => commitGradient({ ...gradient, cx: Number(e.target.value) / 100 })}
@@ -621,7 +621,7 @@ export function GradientEditor({ fill, onChange, onInteractionStart = () => {}, 
                 <div className={fieldCls}>
                   <div className="mb-1 flex items-center justify-between">
                     <label className={labelCls + ' !mb-0'}>{t.properties.centerY}</label>
-                    <span className="text-xs text-[#e8e8f0]">{Math.round(gradient.cy * 100)}%</span>
+                    <span className="text-xs text-ink">{Math.round(gradient.cy * 100)}%</span>
                   </div>
                   <input type="range" min={0} max={100} value={Math.round(gradient.cy * 100)}
                     onChange={(e) => commitGradient({ ...gradient, cy: Number(e.target.value) / 100 })}
@@ -632,7 +632,7 @@ export function GradientEditor({ fill, onChange, onInteractionStart = () => {}, 
               <div>
                 <div className="mb-1 flex items-center justify-between">
                   <label className={labelCls + ' !mb-0'}>{t.properties.radius}</label>
-                  <span className="text-xs text-[#e8e8f0]">{Math.round(gradient.radius * 100)}%</span>
+                  <span className="text-xs text-ink">{Math.round(gradient.radius * 100)}%</span>
                 </div>
                 <input type="range" min={0} max={200} value={Math.round(gradient.radius * 100)}
                   onChange={(e) => commitGradient({ ...gradient, radius: Number(e.target.value) / 100 })}
@@ -688,10 +688,10 @@ export function SliderField({
     <div className={`mb-3 ${className}`}>
       <div className="mb-1 flex items-center justify-between">
         <div className="flex items-center">
-          <label className="text-[11px] text-[#6b6b7a] uppercase tracking-[0.08em]">{label}</label>
+          <label className="text-[11px] text-muted uppercase tracking-[0.08em]">{label}</label>
           {labelAddon}
         </div>
-        <span className="text-xs text-[#e8e8f0]">{display}{unit}</span>
+        <span className="text-xs text-ink">{display}{unit}</span>
       </div>
       <div className="flex items-center gap-2">
         <input
@@ -713,7 +713,7 @@ export function SliderField({
             const v = Number(e.target.value)
             if (!isNaN(v)) onChange(v)
           }}
-          className="w-14 shrink-0 bg-surface border border-[rgba(255,255,255,0.1)] rounded px-1.5 py-1 text-xs text-[#e8e8f0] text-right focus:outline-none focus:border-accent/60 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+          className="w-14 shrink-0 bg-surface border border-border rounded px-1.5 py-1 text-xs text-ink text-right focus:outline-none focus:border-accent/60 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
         />
       </div>
     </div>

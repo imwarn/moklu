@@ -1,6 +1,6 @@
 /**
- * [INPUT]: depends on react (useEffect, useLayoutEffect, useRef, useState), createPortal from react-dom, konva type, useEditorStore from @/store, useBrandColors from @/hooks/useBrandColors, GroupLayer/Layer/TextLayer types from @/types, useRichTextEditor and RichTextToolbar from @/components/text, resolveFill from @/utils/brandColors, canvas format/locale helpers from @/utils/canvasFormats, and DEFAULT_TEXT_WIDTH from @/utils/textRendering
- * [OUTPUT]: exports CanvasTextEditor component projecting a transform-aligned contentEditable overlay over the active Konva TextNode and portaling RichTextToolbar into the properties panel
+ * [INPUT]: depends on react (useEffect, useLayoutEffect, useRef, useState), createPortal from react-dom, konva type, useEditorStore from @/store, useBrandColors from @/hooks/useBrandColors, FillValue/GroupLayer/Layer/TextLayer types from @/types, useRichTextEditor and RichTextToolbar from @/components/text, STUDIO_POPOVER_CLS from @/components/ui/studioTokens, resolveFill from @/utils/brandColors, canvas format/locale helpers from @/utils/canvasFormats, and DEFAULT_TEXT_WIDTH from @/utils/textRendering
+ * [OUTPUT]: exports CanvasTextEditor component projecting a body-portaled, transform-aligned, luminance-aware contentEditable overlay over the active Konva TextNode and portaling RichTextToolbar into the visible properties panel or a floating mobile fallback
  * [POS]: sole in-canvas WYSIWYG text editor in src/components/canvas; mounted by StageCanvas when editingTextId is set, hiding the underlying TextNode during edits
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
@@ -9,9 +9,10 @@ import { createPortal } from 'react-dom'
 import type Konva from 'konva'
 import { useEditorStore } from '@/store'
 import { useBrandColors } from '@/hooks/useBrandColors'
-import type { GroupLayer, Layer, TextLayer } from '@/types'
+import type { FillValue, GroupLayer, Layer, TextLayer } from '@/types'
 import { useRichTextEditor } from '@/components/text/useRichTextEditor'
 import { RichTextToolbar } from '@/components/text/RichTextToolbar'
+import { STUDIO_POPOVER_CLS } from '@/components/ui/studioTokens'
 import { resolveFill } from '@/utils/brandColors'
 import {
   applyCanvasFormatToGroup,
@@ -38,6 +39,33 @@ interface Placement {
   y: number
   scale: number
   rotation: number
+}
+
+/** Extract a representative CSS hex/color string for solid or gradient fills. */
+function resolveEditableTextColor(fill: FillValue): string {
+  if (typeof fill === 'string') return fill
+  if (fill && 'stops' in fill && fill.stops.length > 0) return fill.stops[0].color
+  return '#18181B'
+}
+
+/** Pick a contrast-preserving editing scrim based on text ink luminance. */
+function resolveEditorScrim(color: string): string {
+  const clean = color.trim().replace(/^#/, '')
+  const full = clean.length === 3 ? clean.split('').map((c) => c + c).join('') : clean
+  if (!/^[0-9a-fA-F]{6}$/.test(full)) return 'rgba(0,0,0,0.22)'
+  const [r, g, b] = [0, 2, 4].map((o) => {
+    const c = parseInt(full.slice(o, o + 2), 16) / 255
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+  })
+  const luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b
+  return luminance < 0.45 ? 'rgba(255,255,255,0.22)' : 'rgba(0,0,0,0.25)'
+}
+
+function isSlotVisible(el: HTMLElement | null): el is HTMLElement {
+  if (!el || typeof window === 'undefined') return false
+  if (el.offsetParent === null) return false
+  const style = window.getComputedStyle(el)
+  return style.display !== 'none' && style.visibility !== 'hidden'
 }
 
 /** Find a text layer (top-level or group child) and its parent group, if any */
@@ -105,11 +133,13 @@ export function CanvasTextEditor({ stageRef }: CanvasTextEditorProps) {
   const layerRotation = found?.layer.rotation
   useLayoutEffect(() => {
     let next: Placement | null = null
-    const node = layerId ? stageRef.current?.findOne(`#layer-${layerId}`) : null
-    if (node) {
+    const stage = stageRef.current
+    const node = layerId ? stage?.findOne(`#layer-${layerId}`) : null
+    if (node && stage) {
+      const stageRect = stage.container().getBoundingClientRect()
       const d = node.getAbsoluteTransform().decompose()
       const p = node.getAbsoluteTransform().point({ x: 0, y: 0 })
-      next = { x: p.x, y: p.y, scale: d.scaleX, rotation: d.rotation }
+      next = { x: stageRect.left + p.x, y: stageRect.top + p.y, scale: d.scaleX, rotation: d.rotation }
     }
     setPlacement(next)
   }, [stageRef, layerId, layerX, layerY, layerRotation, zoom, viewportX, viewportY])
@@ -141,6 +171,8 @@ function CanvasTextEditorBox({
   const wrapperRef = useRef<HTMLDivElement>(null)
   const editorRef = useRef<HTMLDivElement>(null)
   const baseFill = resolveFill(layer.fill, brandColors)
+  const textColor = resolveEditableTextColor(baseFill)
+  const editorScrim = resolveEditorScrim(textColor)
 
   const api = useRichTextEditor(layer, editorRef, {
     commitLayer: (patch) => {
@@ -175,17 +207,30 @@ function CanvasTextEditorBox({
   }, [stopTextEdit])
 
   // ── Toolbar portal target: the slot rendered by the panel's Content tab ───
-  // The slot mounts after this component (the panel switches tabs in an
-  // effect), so watch the DOM until it appears.
+  // Only portal into #rich-text-toolbar-slot when it is actually visible
+  // (desktop >= lg or open mobile Properties drawer); otherwise render a
+  // compact floating toolbar near the active text box.
   const [toolbarSlot, setToolbarSlot] = useState<HTMLElement | null>(null)
+  const [slotChecked, setSlotChecked] = useState(false)
   useEffect(() => {
-    const update = () => setToolbarSlot(document.getElementById('rich-text-toolbar-slot'))
+    const update = () => {
+      const slot = document.getElementById('rich-text-toolbar-slot')
+      setToolbarSlot(isSlotVisible(slot) ? slot : null)
+      setSlotChecked(true)
+    }
     const raf = requestAnimationFrame(update)
     const mo = new MutationObserver(update)
-    mo.observe(document.body, { childList: true, subtree: true })
+    mo.observe(document.body, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['class', 'style'],
+    })
+    window.addEventListener('resize', update)
     return () => {
       cancelAnimationFrame(raf)
       mo.disconnect()
+      window.removeEventListener('resize', update)
     }
   }, [])
 
@@ -200,60 +245,83 @@ function CanvasTextEditorBox({
         ? 'flex-end'
         : 'flex-start'
 
-  return (
-    <div
-      ref={wrapperRef}
-      style={{
-        position: 'absolute',
-        left: placement.x,
-        top: placement.y,
-        width: boxW,
-        transform: `rotate(${placement.rotation}deg)`,
-        transformOrigin: 'top left',
-        zIndex: 80,
-      }}
-    >
-      {/* Style toolbar — docked in the properties panel (Content tab) via portal */}
-      {toolbarSlot && createPortal(<RichTextToolbar api={api} fillPopoverClassName="mt-2" />, toolbarSlot)}
+  const vw = typeof window !== 'undefined' ? window.innerWidth : 1280
+  const vh = typeof window !== 'undefined' ? window.innerHeight : 720
+  const floatingToolbarW = Math.min(264, vw - 16)
+  const floatingLeft = Math.max(8, Math.min(placement.x, vw - floatingToolbarW - 8))
+  const estimatedBoxH = boxH ?? minH
+  const placeToolbarAbove = placement.y > 168
+  const floatingTop = placeToolbarAbove
+    ? Math.max(68, placement.y - 96)
+    : Math.min(vh - 150, placement.y + estimatedBoxH + 10)
+
+  const overlay = (
+    <div ref={wrapperRef} className="pointer-events-none fixed inset-0 z-[45]">
+      {/* Style toolbar — docked in visible properties panel via portal, or floating fallback on mobile/hidden panel */}
+      {toolbarSlot
+        ? createPortal(<RichTextToolbar api={api} fillPopoverClassName="mt-2" />, toolbarSlot)
+        : slotChecked && (
+          <div
+            data-testid="floating-rich-text-toolbar"
+            className={`pointer-events-auto fixed z-[46] p-2.5 ${STUDIO_POPOVER_CLS}`}
+            style={{ left: floatingLeft, top: floatingTop, width: floatingToolbarW }}
+          >
+            <RichTextToolbar api={api} fillPopoverClassName="mt-2" />
+          </div>
+        )}
 
       {/* Editable box aligned with the hidden Konva node */}
       <div
+        className="pointer-events-auto"
         style={{
-          display: 'flex',
-          flexDirection: 'column',
-          justifyContent: justify,
-          height: boxH,
-          minHeight: minH,
-          outline: '2px solid color-mix(in srgb, var(--color-accent) 80%, transparent)',
-          outlineOffset: 2,
-          borderRadius: 2,
-          background: 'rgba(0,0,0,0.25)',
+          position: 'fixed',
+          left: placement.x,
+          top: placement.y,
+          width: boxW,
+          transform: `rotate(${placement.rotation}deg)`,
+          transformOrigin: 'top left',
         }}
       >
         <div
-          ref={editorRef}
-          {...api.editableProps}
           style={{
-            width: '100%',
-            outline: 'none',
-            whiteSpace: 'pre-wrap',
-            wordBreak: 'break-word',
-            fontFamily: layer.fontFamily,
-            fontSize: layer.fontSize * scale,
-            fontWeight: layer.fontWeight,
-            fontStyle: layer.italic ? 'italic' : 'normal',
-            lineHeight: String(layer.lineHeight),
-            letterSpacing: `${layer.letterSpacing * scale}px`,
-            textAlign: layer.align,
-            textDecoration:
-              [layer.underline ? 'underline' : '', layer.strikethrough ? 'line-through' : '']
-                .filter(Boolean)
-                .join(' ') || undefined,
-            color: typeof baseFill === 'string' ? baseFill : '#ffffff',
-            caretColor: 'var(--color-accent)',
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: justify,
+            height: boxH,
+            minHeight: minH,
+            outline: '2px solid color-mix(in srgb, var(--color-accent) 80%, transparent)',
+            outlineOffset: 2,
+            borderRadius: 2,
+            background: editorScrim,
           }}
-        />
+        >
+          <div
+            ref={editorRef}
+            {...api.editableProps}
+            style={{
+              width: '100%',
+              outline: 'none',
+              whiteSpace: 'pre-wrap',
+              wordBreak: 'break-word',
+              fontFamily: layer.fontFamily,
+              fontSize: layer.fontSize * scale,
+              fontWeight: layer.fontWeight,
+              fontStyle: layer.italic ? 'italic' : 'normal',
+              lineHeight: String(layer.lineHeight),
+              letterSpacing: `${layer.letterSpacing * scale}px`,
+              textAlign: layer.align,
+              textDecoration:
+                [layer.underline ? 'underline' : '', layer.strikethrough ? 'line-through' : '']
+                  .filter(Boolean)
+                  .join(' ') || undefined,
+              color: textColor,
+              caretColor: 'var(--color-accent)',
+            }}
+          />
+        </div>
       </div>
     </div>
   )
+
+  return typeof document !== 'undefined' ? createPortal(overlay, document.body) : overlay
 }

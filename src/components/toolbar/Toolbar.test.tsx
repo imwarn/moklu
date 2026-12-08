@@ -1,7 +1,7 @@
 /**
- * [INPUT]: depends on vitest, react-dom/server renderToStaticMarkup, @/store (mocked selector for SSR subscription verification), StudioLocaleProvider from @/i18n, ./Toolbar, ./BrandKitButton, and @/components/panels/LayersPanel
- * [OUTPUT]: Vitest unit tests verifying Toolbar store subscription, SVG icon accessibility, absence of overflow-x-auto clipping on toolbar-left, keyboard-accessible More menu trigger, BrandKitButton dialog popover rendering, and Emoji-free Insert/Toolbar icons
- * [POS]: automated unit and regression test suite for src/components/toolbar/Toolbar.tsx and BrandKitButton.tsx
+ * [INPUT]: depends on vitest, react-dom/server renderToStaticMarkup, @/store (mocked selector for SSR subscription verification), StudioLocaleProvider from @/i18n, ./Toolbar, ./ToolbarMoreMenu, ./BrandKitButton, and @/components/panels/LayersPanel
+ * [OUTPUT]: Vitest unit tests verifying Toolbar store subscription, SVG icon accessibility, absence of overflow-x-auto clipping on toolbar-left, keyboard-accessible ToolbarMoreMenu actions (including Canvas format toggle), BrandKitButton dialog popover rendering, and Emoji-free Insert/Toolbar icons
+ * [POS]: automated unit and regression test suite for src/components/toolbar/Toolbar.tsx, ToolbarMoreMenu.tsx, and BrandKitButton.tsx
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
 import { renderToStaticMarkup } from 'react-dom/server'
@@ -99,6 +99,7 @@ vi.mock('@/store', () => ({
 }))
 
 import { Toolbar } from './Toolbar'
+import { ToolbarMoreMenu } from './ToolbarMoreMenu'
 import { BrandKitButton } from './BrandKitButton'
 import { LayersPanel } from '@/components/panels/LayersPanel'
 
@@ -126,26 +127,104 @@ describe('Toolbar', () => {
   it('provides aria-labels, SVG icons without emojis, and a keyboard-accessible More menu trigger', () => {
     const editorHtml = renderToStaticMarkup(
       <StudioLocaleProvider locale="en">
-        <Toolbar mode="editor" onSetMode={() => {}} />
+        <Toolbar mode="editor" onSetMode={() => {}} onOpenExport={() => {}} />
       </StudioLocaleProvider>,
     )
 
     expect(editorHtml).toContain('aria-label="Back to Home &amp; Quick Tools"')
-    expect(editorHtml).toContain('aria-label="Projects"')
-    expect(editorHtml).toContain('aria-label="Templates"')
-    expect(editorHtml).toContain('aria-label="Brand Kit"')
     expect(editorHtml).toContain('aria-label="Undo (Ctrl+Z)"')
     expect(editorHtml).toContain('aria-label="Redo (Ctrl+Shift+Z)"')
-    expect(editorHtml).toContain('aria-label="Settings"')
     expect(editorHtml).toContain('aria-label="Localization"')
     expect(editorHtml).toContain('aria-pressed="false"')
-    expect(editorHtml).toContain('aria-label="Help"')
-    expect(editorHtml).toContain('aria-label="View on GitHub"')
     expect(editorHtml).toContain('aria-busy="false"')
+    expect(editorHtml).toContain('data-testid="toolbar-theme-btn"')
     expect(editorHtml).toContain('data-testid="toolbar-lang-btn"')
+    expect(editorHtml).toContain('data-testid="toolbar-export-btn"')
     expect(editorHtml).toContain('data-testid="toolbar-more-btn"')
     expect(editorHtml).toContain('aria-haspopup="menu"')
     expect(editorHtml).toContain('aria-label="More actions"')
+
+    // Secondary actions live cleanly inside ToolbarMoreMenu so the floating top bar stays uncluttered.
+    const moreMenuHtml = renderToStaticMarkup(
+      <StudioLocaleProvider locale="en">
+        <ToolbarMoreMenu
+          defaultOpen
+          mode="editor"
+          canUndo={false}
+          canRedo={false}
+          replaceScreenshot={{ disabled: false, working: false, error: null, label: 'Replace Screenshot', title: 'Replace screenshot', onUpload: async () => {} }}
+          onUndo={() => {}}
+          onRedo={() => {}}
+          onOpenCanvasSize={() => {}}
+          onOpenProjects={() => {}}
+          onOpenTemplates={() => {}}
+          onOpenBrandKit={() => {}}
+          onTriggerReplaceScreenshot={() => {}}
+          onOpenSettings={() => {}}
+          onToggleLocalization={() => {}}
+          onOpenHelp={() => {}}
+        />
+      </StudioLocaleProvider>,
+    )
+    expect(moreMenuHtml).toContain('aria-label="Projects"')
+    expect(moreMenuHtml).toContain('aria-label="Templates"')
+    expect(moreMenuHtml).toContain('aria-label="Brand Kit"')
+    expect(moreMenuHtml).toContain('aria-label="Settings"')
+    expect(moreMenuHtml).toContain('aria-label="Help"')
+    expect(moreMenuHtml).toContain('aria-label="View on GitHub"')
+    expect(moreMenuHtml).not.toContain('aria-label="Canvas format"')
+
+    const moreMenuWithFormatsOffHtml = renderToStaticMarkup(
+      <StudioLocaleProvider locale="en">
+        <ToolbarMoreMenu
+          defaultOpen
+          mode="editor"
+          canUndo={false}
+          canRedo={false}
+          replaceScreenshot={{ disabled: false, working: false, error: null, label: 'Replace Screenshot', title: 'Replace screenshot', onUpload: async () => {} }}
+          onUndo={() => {}}
+          onRedo={() => {}}
+          onOpenCanvasSize={() => {}}
+          onOpenProjects={() => {}}
+          onOpenTemplates={() => {}}
+          onOpenBrandKit={() => {}}
+          onTriggerReplaceScreenshot={() => {}}
+          onOpenSettings={() => {}}
+          onToggleLocalization={() => {}}
+          onOpenHelp={() => {}}
+          showFormatsBar={false}
+          onToggleFormatsBar={() => {}}
+        />
+      </StudioLocaleProvider>,
+    )
+    expect(moreMenuWithFormatsOffHtml).toContain('aria-label="Canvas format"')
+    expect(moreMenuWithFormatsOffHtml).not.toContain('bg-accent')
+
+    const moreMenuWithFormatsOnHtml = renderToStaticMarkup(
+      <StudioLocaleProvider locale="en">
+        <ToolbarMoreMenu
+          defaultOpen
+          mode="editor"
+          canUndo={false}
+          canRedo={false}
+          replaceScreenshot={{ disabled: false, working: false, error: null, label: 'Replace Screenshot', title: 'Replace screenshot', onUpload: async () => {} }}
+          onUndo={() => {}}
+          onRedo={() => {}}
+          onOpenCanvasSize={() => {}}
+          onOpenProjects={() => {}}
+          onOpenTemplates={() => {}}
+          onOpenBrandKit={() => {}}
+          onTriggerReplaceScreenshot={() => {}}
+          onOpenSettings={() => {}}
+          onToggleLocalization={() => {}}
+          onOpenHelp={() => {}}
+          showFormatsBar
+          onToggleFormatsBar={() => {}}
+        />
+      </StudioLocaleProvider>,
+    )
+    expect(moreMenuWithFormatsOnHtml).toContain('aria-label="Canvas format"')
+    expect(moreMenuWithFormatsOnHtml).toContain('bg-accent')
 
     // Regression guard: toolbar-left must never use overflow-x-auto (which forces overflow-y:auto and clips popovers).
     expect(editorHtml).not.toContain('overflow-x-auto')
@@ -169,7 +248,7 @@ describe('Toolbar', () => {
       </StudioLocaleProvider>,
     )
     expect(zhHtml).toContain('aria-label="更多操作"')
-    expect(zhHtml).toContain('aria-label="品牌色板"')
+    expect(zhHtml).toContain('aria-label="切换浅色与深色主题"')
   })
 
   it('renders BrandKitButton dialog popover as a fixed floating layer with ARIA attributes', () => {

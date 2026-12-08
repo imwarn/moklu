@@ -1,10 +1,10 @@
 /**
- * [INPUT]: depends on react, react-dom, zustand useShallow, useAssetStore, fileToDataUrl, Layer type, STUDIO_TEXT_MUTED_CLS from @/components/ui/studioTokens, and useStudioLocale from @/i18n
- * [OUTPUT]: exports AssetsSection component with localized asset import controls, AA contrast, empty hint, and asset browser modal
- * [POS]: screenshot asset library subsection inside src/components/panels/layers
+ * [INPUT]: depends on react (useRef, useState, useCallback, useEffect), react-dom createPortal, zustand useShallow, useAssetStore, fileToDataUrl, Layer type, STUDIO_TEXT_MUTED_CLS from @/components/ui/studioTokens, and useStudioLocale from @/i18n
+ * [OUTPUT]: exports AssetsSection component supporting both collapsible subsection and fullTab sidebar tab views with localized asset import controls, AA contrast, empty hint, and responsive Escape-dismissible asset browser portal
+ * [POS]: screenshot asset library tab/subsection inside src/components/panels/layers mounted by LayersPanel
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
-import { useRef, useState, useCallback } from 'react'
+import { useRef, useState, useCallback, useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import type { RefObject } from 'react'
 import { useShallow } from 'zustand/react/shallow'
@@ -21,6 +21,8 @@ interface AssetsSectionProps {
   selectedLayer: Layer | null
   addImage: (filename: string, width: number, height: number) => void
   updateLayer: (layerId: string, patch: Partial<Layer>) => void
+  /** Render full-height tab view without collapsible accordion wrapper. */
+  fullTab?: boolean
 }
 
 // ─── Grouping helpers ────────────────────────────────────────────────────────
@@ -90,7 +92,7 @@ function Chevron({ open }: { open: boolean }) {
 
 // ─── Main component ──────────────────────────────────────────────────────────
 
-export function AssetsSection({ imageInputRef, selectedLayer, addImage, updateLayer }: AssetsSectionProps) {
+export function AssetsSection({ imageInputRef, selectedLayer, addImage, updateLayer, fullTab = false }: AssetsSectionProps) {
   const { t } = useStudioLocale()
   const { addAsset, removeAsset, loadFolder, loadFiles, assets } = useAssetStore(
     useShallow((s) => ({
@@ -106,6 +108,19 @@ export function AssetsSection({ imageInputRef, selectedLayer, addImage, updateLa
   const folderInputRef = useRef<HTMLInputElement>(null)
   const [assetsCollapsed, setAssetsCollapsed] = useState(false)
   const [assetsModalOpen, setAssetsModalOpen] = useState(false)
+
+  useEffect(() => {
+    if (!assetsModalOpen) return
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault()
+        event.stopPropagation()
+        setAssetsModalOpen(false)
+      }
+    }
+    window.addEventListener('keydown', handleKeyDown, true)
+    return () => window.removeEventListener('keydown', handleKeyDown, true)
+  }, [assetsModalOpen])
 
   // Per-folder collapse state — tracks which folder keys are collapsed
   const [collapsedFolders, setCollapsedFolders] = useState<Set<string>>(new Set())
@@ -218,7 +233,7 @@ export function AssetsSection({ imageInputRef, selectedLayer, addImage, updateLa
         key={asset.filename}
         draggable
         onDragStart={(event) => handleAssetDragStart(event, asset.filename)}
-        className="group overflow-hidden rounded-lg border border-[rgba(255,255,255,0.08)] bg-surface transition-colors hover:border-accent/45"
+        className="group overflow-hidden rounded-xl border border-border-subtle bg-panel-subtle/60 transition-colors hover:border-accent/45"
         title={`${asset.filename} — drag to canvas or click to use`}
       >
         <button
@@ -244,12 +259,12 @@ export function AssetsSection({ imageInputRef, selectedLayer, addImage, updateLa
           </div>
         </button>
         <div className={`flex items-center gap-1 px-1.5 py-1 ${large ? 'py-2' : ''}`}>
-          <span className={`min-w-0 flex-1 truncate text-[#9b9bad] ${large ? 'text-xs' : 'text-[9px]'}`}>{displayName}</span>
+          <span className={`min-w-0 flex-1 truncate text-muted ${large ? 'text-xs' : 'text-[10px]'}`}>{displayName}</span>
           <button
             type="button"
             aria-label={`${t.layers.addImageToCanvas}: ${asset.filename}`}
             onClick={() => { void addAssetToCanvas(asset.filename, asset.dataUrl) }}
-            className="rounded px-1 text-[10px] text-accent-text hover:bg-accent/15 hover:text-white"
+            className="rounded px-1 text-[10px] font-medium text-accent-text hover:bg-accent-soft"
             title={t.layers.addImageToCanvas}
           >
             +
@@ -258,7 +273,7 @@ export function AssetsSection({ imageInputRef, selectedLayer, addImage, updateLa
             type="button"
             aria-label={`${t.layers.removeAsset}: ${asset.filename}`}
             onClick={() => removeAsset(asset.filename)}
-            className={`rounded px-1 text-[10px] ${STUDIO_TEXT_MUTED_CLS} hover:bg-[rgba(248,113,113,0.16)] hover:text-[#f87171]`}
+            className={`rounded px-1 text-[10px] ${STUDIO_TEXT_MUTED_CLS} hover:bg-danger/15 hover:text-danger`}
             title={t.layers.removeAsset}
           >
             ×
@@ -296,7 +311,7 @@ export function AssetsSection({ imageInputRef, selectedLayer, addImage, updateLa
             onClick={() => toggleFolder(group.folder, modal)}
             aria-expanded={!isCollapsed}
             aria-label={`${isCollapsed ? 'Expand' : 'Collapse'} folder ${group.label}`}
-            className="group/folder mb-1.5 flex w-full items-center gap-1.5 rounded-md px-1 py-0.5 text-left transition-colors hover:bg-[rgba(255,255,255,0.04)]"
+            className="group/folder mb-1.5 flex w-full items-center gap-1.5 rounded-md px-1 py-0.5 text-left transition-colors hover:bg-panel-hover"
           >
             <Chevron open={!isCollapsed} />
             {/* Folder icon */}
@@ -311,7 +326,7 @@ export function AssetsSection({ imageInputRef, selectedLayer, addImage, updateLa
             >
               <path d="M1 3a1 1 0 0 1 1-1h2.382a1 1 0 0 1 .894.553L5.618 3H10a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V3Z" />
             </svg>
-            <span className={`flex-1 truncate font-medium text-[#e4e4e7] ${large ? 'text-xs' : 'text-[10px]'}`}>
+            <span className={`flex-1 truncate font-medium text-ink ${large ? 'text-xs' : 'text-[10px]'}`}>
               {group.label}
             </span>
             <span className="shrink-0 rounded-full bg-accent-soft px-1.5 py-px text-[9px] tabular-nums text-accent-text">
@@ -334,41 +349,43 @@ export function AssetsSection({ imageInputRef, selectedLayer, addImage, updateLa
     <>
       <input ref={imageInputRef} type="file" accept="image/*" className="hidden" onChange={handleImageFile} />
 
-      <div className="mt-3 rounded-xl border border-[rgba(255,255,255,0.08)] bg-[rgba(255,255,255,0.02)] p-2">
-        <div className="mb-2 flex items-center justify-between gap-2">
-          <button
-            type="button"
-            aria-label={assetsCollapsed ? t.layers.showAssets : t.layers.minimizeAssets}
-            aria-expanded={!assetsCollapsed}
-            onClick={() => setAssetsCollapsed((value) => !value)}
-            className={`flex items-center gap-1 text-[10px] font-semibold uppercase tracking-[0.2em] ${STUDIO_TEXT_MUTED_CLS} hover:text-[#e8e8f0]`}
-            title={assetsCollapsed ? t.layers.showAssets : t.layers.minimizeAssets}
-          >
-            <span className="tracking-normal" aria-hidden="true">{assetsCollapsed ? '▸' : '▾'}</span>
-            {t.layers.assets}
-          </button>
-          <div className="flex items-center gap-1">
-            <span className="rounded-full bg-accent-soft px-2 py-0.5 text-[10px] text-accent-text">{assetCount}</span>
+      <div className={fullTab ? 'flex h-full flex-col p-2.5' : 'mt-3 rounded-xl border border-border-subtle bg-panel-subtle/50 p-2'}>
+        {!fullTab && (
+          <div className="mb-2 flex items-center justify-between gap-2">
             <button
               type="button"
-              aria-label={t.layers.openAssetBrowser}
-              onClick={() => setAssetsModalOpen(true)}
-              disabled={assetEntries.length === 0}
-              className="rounded px-1.5 py-0.5 text-[10px] text-[#8f90a3] hover:bg-[rgba(255,255,255,0.06)] hover:text-white disabled:opacity-35 disabled:cursor-not-allowed"
-              title={t.layers.openAssetBrowser}
+              aria-label={assetsCollapsed ? t.layers.showAssets : t.layers.minimizeAssets}
+              aria-expanded={!assetsCollapsed}
+              onClick={() => setAssetsCollapsed((value) => !value)}
+              className={`flex items-center gap-1 text-[10px] font-semibold uppercase tracking-[0.2em] ${STUDIO_TEXT_MUTED_CLS} hover:text-ink`}
+              title={assetsCollapsed ? t.layers.showAssets : t.layers.minimizeAssets}
             >
-              ⛶
+              <span className="tracking-normal" aria-hidden="true">{assetsCollapsed ? '▸' : '▾'}</span>
+              {t.layers.assets}
             </button>
+            <div className="flex items-center gap-1">
+              <span className="rounded-full bg-panel-subtle px-2 py-0.5 text-[10px] text-muted">{assetCount}</span>
+              <button
+                type="button"
+                aria-label={t.layers.openAssetBrowser}
+                onClick={() => setAssetsModalOpen(true)}
+                disabled={assetEntries.length === 0}
+                className="rounded px-1.5 py-0.5 text-[10px] text-muted hover:bg-panel-hover hover:text-ink disabled:cursor-not-allowed disabled:opacity-35"
+                title={t.layers.openAssetBrowser}
+              >
+                ⛶
+              </button>
+            </div>
           </div>
-        </div>
-        {!assetsCollapsed && (
+        )}
+        {(fullTab || !assetsCollapsed) && (
           <>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="flex items-center gap-1.5">
               <button
                 type="button"
                 aria-label={t.layers.importFiles}
                 onClick={() => screenshotsInputRef.current?.click()}
-                className="rounded-lg border border-[rgba(255,255,255,0.08)] px-2 py-1.5 text-[10px] text-[#b0b0c4] transition-colors hover:border-accent/40 hover:bg-accent/15 hover:text-[#e8e8f0]"
+                className="flex-1 rounded-xl bg-panel-subtle px-2 py-1.5 text-[11px] font-medium text-ink-secondary transition-colors hover:bg-panel-hover hover:text-ink"
                 title={t.layers.importFilesTitle}
               >
                 {t.layers.importFiles}
@@ -377,22 +394,34 @@ export function AssetsSection({ imageInputRef, selectedLayer, addImage, updateLa
                 type="button"
                 aria-label={t.layers.importFolder}
                 onClick={handleImportScreenshotFolder}
-                className="rounded-lg border border-[rgba(255,255,255,0.08)] px-2 py-1.5 text-[10px] text-[#b0b0c4] transition-colors hover:border-accent/40 hover:bg-accent/15 hover:text-[#e8e8f0]"
+                className="flex-1 rounded-xl bg-panel-subtle px-2 py-1.5 text-[11px] font-medium text-ink-secondary transition-colors hover:bg-panel-hover hover:text-ink"
                 title={t.layers.importFolderTitle}
               >
                 {t.layers.importFolder}
               </button>
+              {fullTab && (
+                <button
+                  type="button"
+                  aria-label={t.layers.openAssetBrowser}
+                  onClick={() => setAssetsModalOpen(true)}
+                  disabled={assetEntries.length === 0}
+                  className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-xs text-muted hover:bg-panel-hover hover:text-ink disabled:cursor-not-allowed disabled:opacity-35"
+                  title={t.layers.openAssetBrowser}
+                >
+                  ⛶
+                </button>
+              )}
             </div>
             <input ref={screenshotsInputRef} type="file" accept="image/*" multiple className="hidden" onChange={handleScreenshotFiles} />
             {/* Fallback folder picker for browsers without File System Access API */}
             <input ref={folderInputRef} type="file" accept="image/*" multiple className="hidden" onChange={handleFolderFiles} {...{ webkitdirectory: '' }} />
 
             {assetEntries.length > 0 ? (
-              <div className="mt-3 max-h-44 overflow-y-auto pr-1">
+              <div className={fullTab ? 'mt-3 flex-1 overflow-y-auto pr-0.5' : 'mt-3 max-h-44 overflow-y-auto pr-1'}>
                 {renderGroups(false, false)}
               </div>
             ) : (
-              <p className={`mt-3 rounded-lg border border-dashed border-[rgba(255,255,255,0.08)] px-2 py-3 text-center text-[10px] leading-4 ${STUDIO_TEXT_MUTED_CLS}`}>
+              <p className={`mt-3 rounded-xl border border-dashed border-border px-3 py-6 text-center text-[11px] leading-5 ${STUDIO_TEXT_MUTED_CLS}`}>
                 {t.layers.emptyAssetsHint}
               </p>
             )}
@@ -401,20 +430,27 @@ export function AssetsSection({ imageInputRef, selectedLayer, addImage, updateLa
       </div>
 
       {assetsModalOpen && createPortal(
-        <div className="pointer-events-none fixed inset-0 z-[1000]">
+        <div className="pointer-events-none fixed inset-0 z-[85]">
           <div
-            className="pointer-events-auto absolute bottom-24 left-60 top-14 flex w-[360px] flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#18181f]/96 shadow-2xl backdrop-blur-xl"
+            aria-hidden="true"
+            onClick={() => setAssetsModalOpen(false)}
+            className="pointer-events-auto fixed inset-0 bg-black/30 backdrop-blur-[1px] lg:hidden"
+          />
+          <div
+            role="dialog"
+            aria-label={t.layers.assetBrowserTitle}
+            className="pointer-events-auto absolute inset-x-3 bottom-20 top-[68px] flex flex-col overflow-hidden rounded-2xl border border-border bg-panel-elevated/95 shadow-[var(--shadow-popover)] backdrop-blur-xl sm:left-3 sm:right-auto sm:w-[360px] lg:left-[260px]"
           >
-            <div className="flex items-start justify-between gap-4 border-b border-white/8 px-4 py-3">
+            <div className="flex items-start justify-between gap-4 border-b border-border-subtle px-4 py-3">
               <div>
-                <div className="text-[11px] font-semibold uppercase tracking-[0.24em] text-accent-text">{t.layers.assetBrowserTitle}</div>
-                <div className="mt-1 text-xs leading-5 text-[#9b9bad]">{t.layers.assetBrowserHint}</div>
+                <div className="text-[11px] font-semibold uppercase tracking-[0.2em] text-ink">{t.layers.assetBrowserTitle}</div>
+                <div className="mt-1 text-xs leading-5 text-muted">{t.layers.assetBrowserHint}</div>
               </div>
               <button
                 type="button"
                 aria-label={t.layers.closeAssetBrowser}
                 onClick={() => setAssetsModalOpen(false)}
-                className="shrink-0 rounded-full border border-white/10 px-2.5 py-1 text-xs text-[#d7d7e3] hover:border-accent/50 hover:bg-accent/10 hover:text-white"
+                className="shrink-0 rounded-full bg-panel-subtle px-2.5 py-1 text-xs text-ink-secondary hover:bg-panel-hover hover:text-ink"
               >
                 ×
               </button>

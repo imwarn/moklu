@@ -1,5 +1,5 @@
 /**
- * [INPUT]: depends on react (useEffect, useRef, useState), useEditorStore from @/store, TextLayer/TextMark/Layer/FillValue types from @/types, spansToMarks from @/utils/textRendering, and richText DOM/mark helpers from @/utils/richText
+ * [INPUT]: depends on react (useEffect, useRef, useState), useEditorStore from @/store, resolveDefaultTextFill from @/store/slices/layerSlice, TextLayer/TextMark/Layer/FillValue types from @/types, spansToMarks from @/utils/textRendering, and richText DOM/mark helpers from @/utils/richText
  * [OUTPUT]: exports RichTextEditorApi, UseRichTextEditorOptions, toggleBoolPatch, and useRichTextEditor hook managing contentEditable DOM sync, selection tracking, mark patching, and undo/redo routing
  * [POS]: core WYSIWYG rich-text engine in src/components/text; shared by CanvasTextEditor, LocaleRichTextEditor, and RichTextToolbar
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
@@ -7,6 +7,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type React from 'react'
 import { useEditorStore } from '@/store'
+import { resolveDefaultTextFill } from '@/store/slices/layerSlice'
 import type { TextLayer, TextMark, Layer, FillValue } from '@/types'
 import { spansToMarks } from '@/utils/textRendering'
 import {
@@ -197,9 +198,13 @@ export function useRichTextEditor(
   }
 
   const clearAll = () => {
-    // Clear mark overrides AND reset layer.fill to white so no gradient bleeds through.
+    // Clear mark overrides AND reset layer.fill to background-contrasting ink
+    // so no gradient bleeds through and text stays legible on light or dark slides.
     const el = editorRef.current
     if (!el || text.length === 0) return
+    const { project, activeSlideGroupId } = useEditorStore.getState()
+    const activeGroup = project.slideGroups.find((g) => g.id === activeSlideGroupId)
+    const defaultFill = resolveDefaultTextFill(activeGroup, project.settings.brandColors)
     const newMarks = applyMarkStyle(marks, text.length, range.start, range.end, {
       fill: null, fontWeight: null, italic: null, underline: null, strikethrough: null,
     })
@@ -209,7 +214,7 @@ export function useRichTextEditor(
     lastEmitted.current = JSON.stringify([text, norm])
     const patch = {
       text,
-      fill: '#ffffff',
+      fill: defaultFill,
       marks: norm.length ? norm : undefined,
       spans: undefined,
     } as Partial<TextLayer>

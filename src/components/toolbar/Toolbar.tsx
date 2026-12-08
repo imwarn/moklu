@@ -1,7 +1,7 @@
 /**
- * [INPUT]: depends on react, zustand useShallow, useEditorStore/useUndoRedo from @/store, useProjectsStore from @/store/projects, toolbar buttons (BrandKitButton, Logo, ProjectBackupBadge, ReplaceScreenshotButton, ToolbarMoreMenu) and useReplaceScreenshot, StudioIcons, useContextMenuKeyboard from @/components/ui/contextMenu, lightweight modals, lazy HelpModal wrapped in ChunkErrorBoundary, stageRegistry, export helpers, buildLocalizedPath from @/seo, and STUDIO_UI_LOCALES/useStudioLocale from @/i18n
- * [OUTPUT]: exports Toolbar component providing localized project controls, Quick Design, Canvas Size, undo/redo, .moklu backup reminder badge, PNG export, localization toggle, Studio UI language switcher, responsive ToolbarMoreMenu, and Home/Tools navigation back link
- * [POS]: top chrome bar of StudioPage inside src/components/toolbar
+ * [INPUT]: depends on react, zustand useShallow, useEditorStore/useUndoRedo from @/store, useProjectsStore from @/store/projects, useThemeStore from @/theme/themeStore, clearStoredCanvasBackdrop from @/components/canvas/stage/backdropPresets, Logo, ProjectBackupBadge, ToolbarMoreMenu, useReplaceScreenshot, StudioIcons, STUDIO_ISLAND_CLS/STUDIO_POPOVER_CLS, useContextMenuKeyboard, lightweight modals, lazy HelpModal wrapped in ChunkErrorBoundary, stageRegistry, export helpers, buildLocalizedPath from @/seo, and STUDIO_UI_LOCALES/useStudioLocale from @/i18n
+ * [OUTPUT]: exports Toolbar floating-island component with streamlined borderless actions, theme switcher synced to canvas backdrop, Quick Design, Canvas Size, undo/redo, quick PNG + primary Export CTA, localization toggle, Studio UI language switcher, and always-available ToolbarMoreMenu
+ * [POS]: floating top chrome bar of StudioPage inside src/components/toolbar
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
 import { useState, useRef, useEffect, useCallback, lazy, Suspense, type MouseEvent } from 'react'
@@ -9,7 +9,8 @@ import { useShallow } from 'zustand/react/shallow'
 import { useEditorStore, useUndoRedo } from '@/store'
 import { notifyProjectConflict, useProjectsStore } from '@/store/projects'
 import { ProjectConflictError } from '@/store/storage/types'
-import { BrandKitButton } from '@/components/toolbar/BrandKitButton'
+import { useThemeStore } from '@/theme/themeStore'
+import { clearStoredCanvasBackdrop } from '@/components/canvas/stage/backdropPresets'
 import { Logo } from '@/components/toolbar/Logo'
 import { QuickDesignModal } from '@/components/panels/QuickDesignModal'
 import { CanvasSizeModal } from '@/components/panels/CanvasSizeModal'
@@ -17,7 +18,6 @@ import { ProjectsModal } from '@/components/panels/ProjectsModal'
 import { TemplatesModal } from '@/components/panels/TemplatesModal'
 import { SettingsModal } from '@/components/panels/SettingsModal'
 import { ChunkErrorBoundary } from '@/components/common/ChunkErrorBoundary'
-import { ReplaceScreenshotButton } from '@/components/toolbar/ReplaceScreenshotButton'
 import { useReplaceScreenshot } from '@/components/toolbar/useReplaceScreenshot'
 import { ProjectBackupBadge } from '@/components/toolbar/ProjectBackupBadge'
 import { ToolbarMoreMenu } from '@/components/toolbar/ToolbarMoreMenu'
@@ -25,19 +25,17 @@ import {
   ArrowLeftIcon,
   CanvasSizeIcon,
   DownloadIcon,
-  GitHubIcon,
   GlobeIcon,
   GroupIcon,
-  HelpCircleIcon,
   LanguagesIcon,
   LoaderIcon,
-  ProjectsIcon,
+  MoonIcon,
   RedoIcon,
-  SettingsIcon,
   SparklesIcon,
-  TemplatesIcon,
+  SunIcon,
   UndoIcon,
 } from '@/components/ui/StudioIcons'
+import { STUDIO_ISLAND_CLS, STUDIO_POPOVER_CLS } from '@/components/ui/studioTokens'
 import { useContextMenuKeyboard } from '@/components/ui/contextMenu'
 import { getStage } from '@/utils/stageRegistry'
 import { exportSlide, downloadDataUrl } from '@/utils/export'
@@ -55,9 +53,20 @@ interface ToolbarProps {
   onSetMode: (mode: 'editor' | 'localization') => void
   homeHref?: string
   onNavigateHome?: () => void
+  onOpenExport?: () => void
+  showFormatsBar?: boolean
+  onToggleFormatsBar?: () => void
 }
 
-export function Toolbar({ mode, onSetMode, homeHref = '/', onNavigateHome }: ToolbarProps) {
+export function Toolbar({
+  mode,
+  onSetMode,
+  homeHref = '/',
+  onNavigateHome,
+  onOpenExport,
+  showFormatsBar,
+  onToggleFormatsBar,
+}: ToolbarProps) {
   const { uiLocale, t, onChangeLocale } = useStudioLocale()
   const {
     project,
@@ -70,6 +79,14 @@ export function Toolbar({ mode, onSetMode, homeHref = '/', onNavigateHome }: Too
     selectedLayerIds: s.selectedLayerIds,
     createGroup: s.createGroup,
   })))
+
+  const resolvedTheme = useThemeStore((s) => s.resolvedTheme)
+  const toggleTheme = useThemeStore((s) => s.toggleTheme)
+
+  const handleToggleTheme = useCallback(() => {
+    toggleTheme()
+    clearStoredCanvasBackdrop()
+  }, [toggleTheme])
 
   const { undo, redo, canUndo, canRedo } = useUndoRedo()
   const replaceScreenshot = useReplaceScreenshot()
@@ -91,6 +108,7 @@ export function Toolbar({ mode, onSetMode, homeHref = '/', onNavigateHome }: Too
   const [editingName, setEditingName] = useState(false)
   const [tempName, setTempName] = useState('')
   const nameInputRef = useRef<HTMLInputElement>(null)
+  const nameButtonRef = useRef<HTMLButtonElement>(null)
 
   const displayProjectName =
     !project.name || project.name === 'Untitled Project'
@@ -102,7 +120,13 @@ export function Toolbar({ mode, onSetMode, homeHref = '/', onNavigateHome }: Too
     setEditingName(true)
   }
 
-  function commitName() {
+  function restoreNameButtonFocus() {
+    window.requestAnimationFrame(() => {
+      nameButtonRef.current?.focus({ preventScroll: true })
+    })
+  }
+
+  function commitName(restoreFocus = false) {
     const trimmed = tempName.trim()
     if (trimmed && trimmed !== project.name) {
       renameProject(project.id, trimmed).catch((err) => {
@@ -111,10 +135,12 @@ export function Toolbar({ mode, onSetMode, homeHref = '/', onNavigateHome }: Too
       })
     }
     setEditingName(false)
+    if (restoreFocus) restoreNameButtonFocus()
   }
 
   function cancelName() {
     setEditingName(false)
+    restoreNameButtonFocus()
   }
 
   useEffect(() => {
@@ -126,6 +152,7 @@ export function Toolbar({ mode, onSetMode, homeHref = '/', onNavigateHome }: Too
   const [quickOpen, setQuickOpen] = useState(false)
   const [canvasSizeOpen, setCanvasSizeOpen] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
+  const [settingsTab, setSettingsTab] = useState<'ai' | 'brand' | 'pano'>('ai')
   const [helpOpen, setHelpOpen] = useState(false)
   const [isQuickExporting, setIsQuickExporting] = useState(false)
   const [quickExportError, setQuickExportError] = useState<string | null>(null)
@@ -177,12 +204,11 @@ export function Toolbar({ mode, onSetMode, homeHref = '/', onNavigateHome }: Too
     }
   }
 
-  // Saved indicator — flashes "Saving…" then "Saved" briefly
+  // Saved indicator — flashes "Saved" briefly after updatedAt changes
   const [saveLabel, setSaveLabel] = useState<'saved' | 'saving' | null>(null)
   const saveLabelTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   useEffect(() => {
-    // Show "Saved" for 2s whenever the meta updatedAt changes
     if (!activeProjectMeta) return
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setSaveLabel('saved')
@@ -194,15 +220,14 @@ export function Toolbar({ mode, onSetMode, homeHref = '/', onNavigateHome }: Too
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeProjectMeta?.updatedAt])
 
+  const ghostBtnCls =
+    'inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl px-2.5 py-1.5 text-xs font-medium text-ink-secondary transition-colors hover:bg-panel-hover hover:text-ink'
+
   return (
     <header
-      className="flex h-12 shrink-0 items-center gap-1.5 border-b px-2.5 min-[1536px]:gap-2 min-[1536px]:px-3 max-[1099px]:px-2"
-      style={{
-        background: 'var(--color-panel)',
-        borderColor: 'var(--color-border)',
-      }}
+      className={`flex h-12 w-full shrink-0 items-center justify-between gap-2 px-2.5 sm:px-3 ${STUDIO_ISLAND_CLS}`}
     >
-      {/* Always-mounted file input shared between inline ReplaceScreenshotButton and More menu item */}
+      {/* Always-mounted file input shared with More menu Replace Screenshot item */}
       <input
         ref={replaceInputRef}
         type="file"
@@ -220,7 +245,12 @@ export function Toolbar({ mode, onSetMode, homeHref = '/', onNavigateHome }: Too
       <CanvasSizeModal open={canvasSizeOpen} onClose={() => setCanvasSizeOpen(false)} />
       <ProjectsModal open={projectsOpen} onClose={() => setProjectsOpen(false)} />
       <TemplatesModal open={templatesOpen} onClose={() => setTemplatesOpen(false)} />
-      <SettingsModal open={settingsOpen} onClose={() => setSettingsOpen(false)} />
+      <SettingsModal
+        key={settingsOpen ? `open-${settingsTab}` : 'closed'}
+        open={settingsOpen}
+        initialTab={settingsTab}
+        onClose={() => setSettingsOpen(false)}
+      />
       {helpOpen && (
         <ChunkErrorBoundary
           locale={uiLocale}
@@ -233,12 +263,11 @@ export function Toolbar({ mode, onSetMode, homeHref = '/', onNavigateHome }: Too
         </ChunkErrorBoundary>
       )}
 
-      {/* Left section — no overflow-x-auto so floating popovers are never clipped and no scrollbar appears */}
+      {/* Left section — navigation, identity, project name, undo/redo (never overflow-x-auto) */}
       <div
         data-testid="toolbar-left"
-        className="flex min-w-0 flex-1 items-center gap-1 sm:gap-1.5 min-[1536px]:gap-2"
+        className="flex min-w-0 flex-1 items-center gap-1 sm:gap-1.5"
       >
-        {/* Back to Quick Tools hub */}
         <a
           href={homeHref}
           onClick={(e: MouseEvent<HTMLAnchorElement>) => {
@@ -256,138 +285,44 @@ export function Toolbar({ mode, onSetMode, homeHref = '/', onNavigateHome }: Too
           }}
           title={t.toolbar.backToToolsTitle}
           aria-label={t.toolbar.backToToolsTitle}
-          className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-md border border-white/10 px-2 py-1 text-xs font-medium text-[#b8b8c8] transition-colors hover:border-white/25 hover:bg-white/5 hover:text-white"
+          className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl px-2 py-1.5 text-xs font-medium text-muted transition-colors hover:bg-panel-hover hover:text-ink"
         >
-          <ArrowLeftIcon size={13} />
-          <span className="max-[1439px]:hidden">{t.toolbar.tools}</span>
+          <ArrowLeftIcon size={14} />
+          <span className="max-[1279px]:hidden">{t.toolbar.tools}</span>
         </a>
 
-        {/* Logo */}
+        <div className="h-4 w-px shrink-0 bg-border-subtle" />
+
         <Logo compactOnMobile />
 
-        {/* Current project name — click to rename inline */}
         {editingName ? (
           <input
             ref={nameInputRef}
             aria-label={t.toolbar.renameProjectTitle}
             value={tempName}
             onChange={(e) => setTempName(e.target.value)}
-            onBlur={commitName}
+            onBlur={() => commitName(false)}
             onKeyDown={(e) => {
-              if (e.key === 'Enter') commitName()
-              if (e.key === 'Escape') cancelName()
+              if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); commitName(true) }
+              if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); cancelName() }
             }}
-            className="w-28 min-w-0 shrink sm:w-36 sm:shrink-0 rounded-[5px] border border-accent/60 bg-white/[0.07] px-2 py-[3px] text-xs text-[#e8e8f0] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
+            className="w-28 min-w-0 shrink rounded-lg border border-accent/60 bg-panel-subtle px-2 py-1 text-xs font-medium text-ink focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent sm:w-40 sm:shrink-0"
           />
         ) : (
           <button
+            ref={nameButtonRef}
             type="button"
             onClick={startEditingName}
             title={t.toolbar.renameProjectTitle}
-            className="hidden min-w-0 max-w-[clamp(72px,8vw,136px)] shrink cursor-text truncate whitespace-nowrap rounded-[5px] bg-transparent px-1.5 py-[3px] text-xs text-[#a0a0b0] transition-colors hover:bg-white/[0.05] hover:text-[#e8e8f0] min-[860px]:inline-block"
+            className="hidden min-w-0 max-w-[clamp(80px,12vw,180px)] shrink cursor-text truncate whitespace-nowrap rounded-lg bg-transparent px-2 py-1 text-xs font-medium text-ink-secondary transition-colors hover:bg-panel-hover hover:text-ink min-[820px]:inline-block"
           >
             {displayProjectName}
           </button>
         )}
 
-        {/* Projects button (inline >= 1280px; inside More menu < 1280px) */}
-        <button
-          type="button"
-          onClick={() => setProjectsOpen(true)}
-          title={t.toolbar.projectsTitle}
-          aria-label={t.toolbar.projects}
-          className="hidden shrink-0 cursor-pointer items-center gap-[5px] whitespace-nowrap rounded-md border border-white/10 bg-transparent px-2 py-1 text-xs text-[#a0a0b0] transition-colors hover:border-white/25 hover:text-[#e8e8f0] min-[1280px]:inline-flex min-[1536px]:px-2.5"
-        >
-          <ProjectsIcon size={13} />
-          <span>{t.toolbar.projects}</span>
-        </button>
+        <div className="hidden h-4 w-px shrink-0 bg-border-subtle min-[640px]:block" />
 
-        {/* Primary CTA: Quick Design */}
-        <button
-          type="button"
-          onClick={() => setQuickOpen(true)}
-          title={t.toolbar.quickDesignTitle}
-          aria-label={t.toolbar.quickDesignAria}
-          className="inline-flex min-w-0 shrink items-center gap-1.5 whitespace-nowrap rounded-lg border border-accent/50 bg-accent-soft px-2 py-1.5 text-xs font-semibold text-accent-text transition-colors hover:bg-accent/20 min-[640px]:shrink-0 min-[640px]:px-2.5 min-[1536px]:px-3"
-        >
-          <SparklesIcon size={13} className="shrink-0" />
-          <span className="truncate">{t.toolbar.quickDesign}</span>
-        </button>
-
-        {/* Canvas Size (inline >= 640px; inside More menu on mobile < 640px) */}
-        <button
-          type="button"
-          onClick={() => setCanvasSizeOpen(true)}
-          title={t.toolbar.canvasSizeTitle}
-          className="hidden shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-white/15 px-2.5 py-1.5 text-xs text-[#d6d6e4] transition-colors hover:border-white/30 hover:bg-white/5 min-[640px]:inline-flex min-[1536px]:px-3"
-        >
-          <CanvasSizeIcon size={13} />
-          <span>{t.toolbar.canvasSize}</span>
-          {activeSlideGroup && (
-            <span className="ml-0.5 hidden text-[#9494a8] min-[1600px]:inline">
-              {activeSlideGroup.slideWidth}×{activeSlideGroup.slideHeight}
-            </span>
-          )}
-        </button>
-
-        {/* Replace Screenshot (inline >= 1440px; inside More menu < 1440px) */}
-        <ReplaceScreenshotButton
-          state={replaceScreenshot}
-          onTrigger={triggerReplaceScreenshot}
-          className="max-[1439px]:hidden"
-        />
-
-        {/* Templates button (inline >= 1280px; inside More menu < 1280px) */}
-        <button
-          type="button"
-          onClick={() => setTemplatesOpen(true)}
-          title={t.toolbar.templatesTitle}
-          aria-label={t.toolbar.templates}
-          className="hidden shrink-0 cursor-pointer items-center gap-[5px] whitespace-nowrap rounded-md border border-white/10 bg-transparent px-2 py-1 text-xs text-[#a0a0b0] transition-colors hover:border-white/25 hover:text-[#e8e8f0] min-[1280px]:inline-flex min-[1536px]:px-2.5"
-        >
-          <TemplatesIcon size={13} />
-          <span>{t.toolbar.templates}</span>
-        </button>
-
-        {/* Brand Kit — portal popover ensures click always opens visibly at every width */}
-        <BrandKitButton className="max-[639px]:hidden" />
-
-        {quickExportError && (
-          <div
-            role="alert"
-            title={quickExportError}
-            className="inline-flex shrink-0 items-center gap-1.5 rounded border border-red-400/35 bg-red-500/10 px-2 py-0.5 text-xs text-red-300"
-          >
-            <span className="max-w-32 truncate">{t.toolbar.exportError}</span>
-            <button
-              type="button"
-              onClick={() => setQuickExportError(null)}
-              aria-label={t.common.close}
-              title={t.common.close}
-              className="rounded px-0.5 text-red-200 transition-colors hover:bg-red-400/20 hover:text-white"
-            >
-              <span aria-hidden="true">×</span>
-            </button>
-          </div>
-        )}
-
-        {/* Save indicator */}
-        {saveLabel && (
-          <span
-            role="status"
-            aria-live="polite"
-            className="hidden shrink-0 whitespace-nowrap text-[11px] text-[#6ee7b7]/80 min-[1180px]:inline"
-          >
-            {saveLabel === 'saving' ? t.toolbar.saving : t.toolbar.saved}
-          </span>
-        )}
-
-        {/* Non-intrusive local-only .moklu backup reminder */}
-        <ProjectBackupBadge />
-
-        <div className="hidden h-5 w-px shrink-0 bg-[rgba(255,255,255,0.1)] min-[640px]:block" />
-
-        {/* Undo / Redo (inline >= 640px; inside More menu on mobile < 640px) */}
+        {/* Undo / Redo */}
         <div className="hidden shrink-0 items-center gap-0.5 min-[640px]:flex">
           <button
             type="button"
@@ -395,7 +330,7 @@ export function Toolbar({ mode, onSetMode, homeHref = '/', onNavigateHome }: Too
             disabled={!canUndo}
             title={t.toolbar.undoTitle}
             aria-label={t.toolbar.undoTitle}
-            className="flex h-7 w-7 items-center justify-center rounded text-[#e8e8f0] transition-colors hover:bg-[rgba(255,255,255,0.06)] disabled:cursor-not-allowed disabled:text-[#3a3a4a] disabled:opacity-40"
+            className="flex h-7 w-7 items-center justify-center rounded-lg text-ink-secondary transition-colors hover:bg-panel-hover hover:text-ink disabled:cursor-not-allowed disabled:opacity-35"
           >
             <UndoIcon size={14} />
           </button>
@@ -405,42 +340,115 @@ export function Toolbar({ mode, onSetMode, homeHref = '/', onNavigateHome }: Too
             disabled={!canRedo}
             title={t.toolbar.redoTitle}
             aria-label={t.toolbar.redoTitle}
-            className="flex h-7 w-7 items-center justify-center rounded text-[#e8e8f0] transition-colors hover:bg-[rgba(255,255,255,0.06)] disabled:cursor-not-allowed disabled:text-[#3a3a4a] disabled:opacity-40"
+            className="flex h-7 w-7 items-center justify-center rounded-lg text-ink-secondary transition-colors hover:bg-panel-hover hover:text-ink disabled:cursor-not-allowed disabled:opacity-35"
           >
             <RedoIcon size={14} />
           </button>
         </div>
 
-        {/* Group actions */}
-        {selectedLayerIds.length >= 2 && (
-          <>
-            <div className="h-5 w-px shrink-0 bg-[rgba(255,255,255,0.1)]" />
-            <button
-              type="button"
-              onClick={() => createGroup(selectedLayerIds)}
-              title={t.toolbar.groupLayersTitle}
-              className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded border border-accent/50 bg-accent/15 px-2 py-1 text-xs text-[#e8e8f0] transition-colors hover:bg-accent/25"
-            >
-              <GroupIcon size={13} />
-              <span>{t.toolbar.groupLayers} ({selectedLayerIds.length})</span>
-            </button>
-          </>
-        )}
-      </div>
+        {/* Core creation shortcuts */}
+        <div className="hidden h-4 w-px shrink-0 bg-border-subtle min-[640px]:block" />
 
-      {/* Right section — pinned so export, locale, and overflow menu stay reachable */}
-      <div data-testid="toolbar-right" className="flex shrink-0 items-center gap-1.5 min-[1536px]:gap-2 max-[1099px]:gap-1">
         <button
           type="button"
-          disabled={isQuickExporting}
-          aria-busy={isQuickExporting}
-          onClick={() => { void exportQuickPng() }}
-          title={t.toolbar.quickPngTitle}
-          aria-label={t.toolbar.quickPngTitle}
-          className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-white/15 px-2 py-1.5 text-xs text-white transition-colors hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-50 min-[640px]:px-2.5 min-[1536px]:px-3"
+          onClick={() => setQuickOpen(true)}
+          title={t.toolbar.quickDesignTitle}
+          aria-label={t.toolbar.quickDesignAria}
+          className="inline-flex min-w-0 shrink items-center gap-1.5 whitespace-nowrap rounded-xl bg-panel-subtle px-2.5 py-1.5 text-xs font-medium text-ink transition-colors hover:bg-panel-hover min-[640px]:shrink-0"
         >
-          {isQuickExporting ? <LoaderIcon size={13} /> : <DownloadIcon size={13} />}
-          <span className="max-[379px]:hidden">PNG</span>
+          <SparklesIcon size={13} className="shrink-0 text-accent" />
+          <span className="truncate">{t.toolbar.quickDesign}</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setCanvasSizeOpen(true)}
+          title={t.toolbar.canvasSizeTitle}
+          className={`hidden min-[640px]:inline-flex ${ghostBtnCls}`}
+        >
+          <CanvasSizeIcon size={13} className="text-muted" />
+          <span>{t.toolbar.canvasSize}</span>
+          {activeSlideGroup && (
+            <span className="hidden font-mono text-[11px] tabular-nums text-muted min-[1180px]:inline">
+              {activeSlideGroup.slideWidth}×{activeSlideGroup.slideHeight}
+            </span>
+          )}
+        </button>
+
+        <button
+          type="button"
+          onClick={() => onSetMode(mode === 'localization' ? 'editor' : 'localization')}
+          title={t.toolbar.localizationTitle}
+          aria-label={mode === 'localization' ? t.toolbar.backToDesign : t.toolbar.localization}
+          aria-pressed={mode === 'localization'}
+          className={`hidden items-center gap-1.5 whitespace-nowrap rounded-xl px-2.5 py-1.5 text-xs font-medium transition-colors min-[768px]:inline-flex ${
+            mode === 'localization'
+              ? 'bg-pill-active-bg text-pill-active-fg'
+              : 'text-ink-secondary hover:bg-panel-hover hover:text-ink'
+          }`}
+        >
+          <LanguagesIcon size={13} />
+          <span className="max-[1023px]:hidden">
+            {mode === 'localization' ? t.toolbar.backToDesign : t.toolbar.localization}
+          </span>
+        </button>
+
+        {selectedLayerIds.length >= 2 && (
+          <button
+            type="button"
+            onClick={() => createGroup(selectedLayerIds)}
+            title={t.toolbar.groupLayersTitle}
+            className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-xl bg-accent-soft px-2.5 py-1.5 text-xs font-medium text-accent-text transition-colors hover:bg-accent/20"
+          >
+            <GroupIcon size={13} />
+            <span>{t.toolbar.groupLayers} ({selectedLayerIds.length})</span>
+          </button>
+        )}
+
+        {quickExportError && (
+          <div
+            role="alert"
+            title={quickExportError}
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-danger/30 bg-danger/10 px-2 py-0.5 text-xs text-danger"
+          >
+            <span className="max-w-32 truncate">{t.toolbar.exportError}</span>
+            <button
+              type="button"
+              onClick={() => setQuickExportError(null)}
+              aria-label={t.common.close}
+              title={t.common.close}
+              className="rounded px-0.5 transition-colors hover:bg-danger/20"
+            >
+              <span aria-hidden="true">×</span>
+            </button>
+          </div>
+        )}
+
+        {saveLabel && (
+          <span
+            role="status"
+            aria-live="polite"
+            className="hidden shrink-0 whitespace-nowrap text-[11px] text-success min-[1360px]:inline"
+          >
+            {saveLabel === 'saving' ? t.toolbar.saving : t.toolbar.saved}
+          </span>
+        )}
+
+        <ProjectBackupBadge />
+      </div>
+
+      {/* Right section — Theme, Language, Quick PNG, Primary Export CTA, More menu */}
+      <div data-testid="toolbar-right" className="flex shrink-0 items-center gap-1 sm:gap-1.5">
+        {/* Theme toggle (Light / Dark) — syncs canvas dot-grid backdrop automatically */}
+        <button
+          type="button"
+          data-testid="toolbar-theme-btn"
+          onClick={handleToggleTheme}
+          aria-label={t.toolbar.themeToggleAria}
+          title={resolvedTheme === 'dark' ? t.common.light : t.common.dark}
+          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-muted transition-colors hover:bg-panel-hover hover:text-ink"
+        >
+          {resolvedTheme === 'dark' ? <SunIcon size={15} /> : <MoonIcon size={15} />}
         </button>
 
         {/* Compact Studio UI Language Switcher */}
@@ -454,10 +462,10 @@ export function Toolbar({ mode, onSetMode, homeHref = '/', onNavigateHome }: Too
             aria-haspopup="menu"
             aria-label={t.toolbar.uiLanguageAria}
             title={t.toolbar.uiLanguageTitle}
-            className="inline-flex items-center gap-1 whitespace-nowrap rounded border border-[rgba(255,255,255,0.1)] px-1.5 py-1.5 text-xs text-[#e8e8f0] transition-colors hover:border-[rgba(255,255,255,0.2)] hover:bg-[rgba(255,255,255,0.05)] min-[640px]:gap-1.5 min-[640px]:px-2 min-[1536px]:px-2.5"
+            className="inline-flex h-8 items-center gap-1 whitespace-nowrap rounded-xl px-2 text-xs font-medium text-ink-secondary transition-colors hover:bg-panel-hover hover:text-ink"
           >
             <GlobeIcon size={13} className="text-muted" />
-            <span>{activeLocaleOption.shortLabel}</span>
+            <span className="max-[419px]:hidden">{activeLocaleOption.shortLabel}</span>
           </button>
           {langMenuOpen && (
             <div
@@ -465,7 +473,7 @@ export function Toolbar({ mode, onSetMode, homeHref = '/', onNavigateHome }: Too
               role="menu"
               aria-label={t.toolbar.uiLanguageAria}
               tabIndex={-1}
-              className="absolute right-0 top-full z-[70] mt-1.5 w-36 overflow-hidden rounded-lg border border-white/15 bg-[#1b1b24] p-1 shadow-2xl"
+              className={`absolute right-0 top-full z-[70] mt-2 w-36 overflow-hidden p-1 ${STUDIO_POPOVER_CLS}`}
             >
               {STUDIO_UI_LOCALES.map((item) => {
                 const href = buildLocalizedPath(item.code, 'studio')
@@ -491,10 +499,10 @@ export function Toolbar({ mode, onSetMode, homeHref = '/', onNavigateHome }: Too
                         onChangeLocale(item.code)
                       }
                     }}
-                    className={`flex items-center justify-between rounded-md px-2.5 py-1.5 text-xs transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent ${
+                    className={`flex items-center justify-between rounded-lg px-2.5 py-1.5 text-xs transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent ${
                       active
-                        ? 'bg-accent-soft font-medium text-accent-text'
-                        : 'text-[#c2c2d0] hover:bg-white/5 hover:text-white'
+                        ? 'bg-pill-active-bg font-medium text-pill-active-fg'
+                        : 'text-ink-secondary hover:bg-panel-hover hover:text-ink'
                     }`}
                   >
                     <span>{item.nativeName}</span>
@@ -506,63 +514,33 @@ export function Toolbar({ mode, onSetMode, homeHref = '/', onNavigateHome }: Too
           )}
         </div>
 
-        {/* Settings (inline >= 1440px; inside More menu < 1440px) */}
+        {/* Quick 1-click active-canvas PNG download */}
         <button
           type="button"
-          onClick={() => setSettingsOpen(true)}
-          title={t.toolbar.settingsTitle}
-          aria-label={t.toolbar.settings}
-          className="hidden items-center gap-1.5 whitespace-nowrap rounded border border-[rgba(255,255,255,0.1)] px-2.5 py-1.5 text-xs text-[#e8e8f0] transition-colors hover:border-[rgba(255,255,255,0.2)] hover:bg-[rgba(255,255,255,0.05)] min-[1440px]:inline-flex min-[1536px]:px-3"
+          disabled={isQuickExporting}
+          aria-busy={isQuickExporting}
+          onClick={() => { void exportQuickPng() }}
+          title={t.toolbar.quickPngTitle}
+          aria-label={t.toolbar.quickPngTitle}
+          className="inline-flex h-8 shrink-0 items-center gap-1 whitespace-nowrap rounded-xl px-2 text-xs font-medium text-ink-secondary transition-colors hover:bg-panel-hover hover:text-ink disabled:cursor-not-allowed disabled:opacity-50"
         >
-          <SettingsIcon size={13} />
-          <span>{t.toolbar.settings}</span>
+          {isQuickExporting ? <LoaderIcon size={13} /> : <DownloadIcon size={13} />}
+          <span className="max-[479px]:hidden">PNG</span>
         </button>
 
-        {/* Localization mode toggle (inline >= 768px; inside More menu < 768px) */}
-        <button
-          type="button"
-          onClick={() => onSetMode(mode === 'localization' ? 'editor' : 'localization')}
-          title={t.toolbar.localizationTitle}
-          aria-label={mode === 'localization' ? t.toolbar.backToDesign : t.toolbar.localization}
-          aria-pressed={mode === 'localization'}
-          className={`hidden items-center gap-1.5 whitespace-nowrap rounded border px-2.5 py-1.5 text-xs transition-colors min-[768px]:inline-flex min-[1536px]:px-3 ${
-            mode === 'localization'
-              ? 'border-accent/50 bg-accent-soft text-white'
-              : 'border-[rgba(255,255,255,0.1)] text-[#e8e8f0] hover:border-[rgba(255,255,255,0.2)] hover:bg-[rgba(255,255,255,0.05)]'
-          }`}
-        >
-          <LanguagesIcon size={13} className="min-[1024px]:hidden" />
-          <span className="max-[1023px]:hidden">
-            {mode === 'localization' ? t.toolbar.backToDesign : t.toolbar.localization}
-          </span>
-        </button>
+        {/* Primary CTA: Export (Signal Orange accent) */}
+        {onOpenExport && (
+          <button
+            type="button"
+            data-testid="toolbar-export-btn"
+            onClick={onOpenExport}
+            className="inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl bg-accent-strong px-2.5 text-xs font-semibold text-accent-fg shadow-sm transition-colors hover:bg-accent sm:px-3.5"
+          >
+            <span>{t.slides.export}</span>
+          </button>
+        )}
 
-        {/* Help (inline >= 1440px; inside More menu < 1440px) */}
-        <button
-          type="button"
-          onClick={() => setHelpOpen(true)}
-          title={t.toolbar.helpTitle}
-          aria-label={t.toolbar.help}
-          className="hidden items-center gap-1.5 whitespace-nowrap rounded border border-[rgba(255,255,255,0.1)] px-2 py-1.5 text-xs text-[#a0a0b0] transition-colors hover:border-[rgba(255,255,255,0.2)] hover:bg-[rgba(255,255,255,0.05)] hover:text-[#e8e8f0] min-[1440px]:flex min-[1720px]:px-3"
-        >
-          <HelpCircleIcon size={13} />
-          <span className="max-[1719px]:hidden">{t.toolbar.help}</span>
-        </button>
-
-        {/* GitHub link (inline >= 1600px; inside More menu < 1600px) */}
-        <a
-          href="https://github.com/imwarn/moklu"
-          target="_blank"
-          rel="noopener noreferrer"
-          title={t.toolbar.githubTitle}
-          aria-label={t.toolbar.githubTitle}
-          className="hidden items-center gap-1.5 whitespace-nowrap rounded border border-[rgba(255,255,255,0.1)] px-2 py-1.5 text-xs text-[#a0a0b0] transition-colors hover:border-[rgba(255,255,255,0.2)] hover:bg-[rgba(255,255,255,0.05)] hover:text-[#e8e8f0] min-[1600px]:flex min-[1720px]:px-3"
-        >
-          <GitHubIcon size={14} />
-          <span className="max-[1719px]:hidden">GitHub</span>
-        </a>
-
-        {/* Responsive keyboard-accessible overflow menu (< 1600px) */}
+        {/* Secondary actions overflow menu (always visible) */}
         <ToolbarMoreMenu
           mode={mode}
           canUndo={canUndo}
@@ -573,10 +551,19 @@ export function Toolbar({ mode, onSetMode, homeHref = '/', onNavigateHome }: Too
           onOpenCanvasSize={() => setCanvasSizeOpen(true)}
           onOpenProjects={() => setProjectsOpen(true)}
           onOpenTemplates={() => setTemplatesOpen(true)}
+          onOpenBrandKit={() => {
+            setSettingsTab('brand')
+            setSettingsOpen(true)
+          }}
           onTriggerReplaceScreenshot={triggerReplaceScreenshot}
-          onOpenSettings={() => setSettingsOpen(true)}
+          onOpenSettings={() => {
+            setSettingsTab('ai')
+            setSettingsOpen(true)
+          }}
           onToggleLocalization={() => onSetMode(mode === 'localization' ? 'editor' : 'localization')}
           onOpenHelp={() => setHelpOpen(true)}
+          showFormatsBar={showFormatsBar}
+          onToggleFormatsBar={onToggleFormatsBar}
         />
       </div>
     </header>

@@ -32,7 +32,7 @@ export function getSlideBackgroundPreview(
   brandColors: BrandColor[],
 ): SlideBackgroundPreview {
   const bgLayer = slideGroup.layers.find((l): l is BackgroundLayer => l.type === 'background')
-  if (!bgLayer) return { style: { backgroundColor: '#1a1a2e' } }
+  if (!bgLayer) return { style: { backgroundColor: '#F5F5F7' } }
 
   const resolvedFill = resolveFill(bgLayer.fill, brandColors)
   const fillCss = fillToCss(resolvedFill)
@@ -165,13 +165,16 @@ export function getFileLabel(
   return slashParts[slashParts.length - 1] || value
 }
 
-export function getPlatformBadge(ownerFormat?: CanvasFormatId): { label: string; color: string } | null {
+export function getPlatformBadge(
+  ownerFormat?: CanvasFormatId,
+): { label: string; platform: 'ios' | 'android'; color: string } | null {
   if (!ownerFormat) return null
   const preset = CANVAS_FORMAT_PRESETS.find((f) => f.id === ownerFormat)
   if (!preset) return null
   const isIos = ownerFormat === 'iphone-69' || ownerFormat === 'ipad-13'
   return {
     label: preset.label,
-    color: isIos ? '#5ac8fa' : '#a4c639',
+    platform: isIos ? 'ios' : 'android',
+    color: isIos ? '#0369a1' : '#3f6212',
   }
 }

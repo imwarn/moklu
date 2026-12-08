@@ -10,7 +10,7 @@ type ShortcutRow = { keys: ReactNode; desc: string }
 
 export function Kbd({ children }: { children: ReactNode }) {
   return (
-    <kbd className="inline-flex min-h-6 items-center whitespace-nowrap rounded-md border border-[rgba(255,255,255,0.13)] bg-[#20202a] px-1.5 font-mono text-[10px] font-medium text-[#c8c8d8] shadow-[inset_0_-1px_0_rgba(255,255,255,0.06)]">
+    <kbd className="inline-flex min-h-6 items-center whitespace-nowrap rounded-md border border-border bg-panel-subtle px-1.5 font-mono text-[10px] font-medium text-ink-secondary shadow-[inset_0_-1px_0_var(--color-border-subtle)]">
       {children}
     </kbd>
   )
@@ -18,7 +18,7 @@ export function Kbd({ children }: { children: ReactNode }) {
 
 export function SectionHeader({ children }: { children: ReactNode }) {
   return (
-    <div className="mb-2.5 mt-7 border-b border-[rgba(255,255,255,0.06)] pb-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-accent-text first:mt-0">
+    <div className="mb-2.5 mt-7 border-b border-border-subtle pb-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-accent-text first:mt-0">
       {children}
     </div>
   )
@@ -26,15 +26,15 @@ export function SectionHeader({ children }: { children: ReactNode }) {
 
 export function ShortcutTable({ rows }: { rows: ShortcutRow[] }) {
   return (
-    <div className="overflow-hidden rounded-xl border border-[rgba(255,255,255,0.07)]">
+    <div className="overflow-hidden rounded-xl border border-border-subtle">
       <table className="w-full border-collapse text-[12px]">
         <tbody>
           {rows.map((row, index) => (
-            <tr key={index} className={index % 2 === 0 ? 'bg-[rgba(255,255,255,0.022)]' : 'bg-transparent'}>
-              <td className="w-[46%] border-r border-[rgba(255,255,255,0.045)] px-3 py-2.5 text-[#777786] sm:w-[42%]">
+            <tr key={index} className={index % 2 === 0 ? 'bg-panel-subtle/60' : 'bg-transparent'}>
+              <td className="w-[46%] border-r border-border-subtle px-3 py-2.5 text-muted sm:w-[42%]">
                 <span className="flex flex-wrap items-center gap-1">{row.keys}</span>
               </td>
-              <td className="px-3 py-2.5 text-[#b6b6c3]">{row.desc}</td>
+              <td className="px-3 py-2.5 text-ink-secondary">{row.desc}</td>
             </tr>
           ))}
         </tbody>
@@ -44,7 +44,7 @@ export function ShortcutTable({ rows }: { rows: ShortcutRow[] }) {
 }
 
 export function GuideText({ children }: { children: ReactNode }) {
-  return <p className="m-0 text-[13px] leading-7 text-[#aaaab7]">{children}</p>
+  return <p className="m-0 text-[13px] leading-7 text-ink-secondary">{children}</p>
 }
 
 export function P({ children }: { children: ReactNode }) {
@@ -52,11 +52,11 @@ export function P({ children }: { children: ReactNode }) {
 }
 
 export function GuideList({ children }: { children: ReactNode }) {
-  return <ul className="m-0 space-y-3.5 p-0 text-[13px] leading-6 text-[#a7a7b4]">{children}</ul>
+  return <ul className="m-0 space-y-3.5 p-0 text-[13px] leading-6 text-ink-secondary">{children}</ul>
 }
 
 export function GuideItem({ children, tone = 'accent' }: { children: ReactNode; tone?: 'accent' | 'amber' | 'teal' }) {
-  const dot = tone === 'amber' ? 'bg-[#f2b84b]' : tone === 'teal' ? 'bg-[#48c7bf]' : 'bg-accent'
+  const dot = tone === 'amber' ? 'bg-warning' : tone === 'teal' ? 'bg-success' : 'bg-accent'
   return (
     <li className="relative list-none pl-5">
       <span className={`absolute left-0 top-[10px] h-1.5 w-1.5 rounded-full ${dot} shadow-[0_0_8px_currentColor]`} />
@@ -70,14 +70,14 @@ export function Li({ children }: { children: ReactNode }) {
 }
 
 export function Strong({ children }: { children: ReactNode }) {
-  return <strong className="font-semibold text-[#dedee8]">{children}</strong>
+  return <strong className="font-semibold text-ink">{children}</strong>
 }
 
 export function Callout({ children, tone = 'accent', label }: { children: ReactNode; tone?: 'accent' | 'amber' | 'teal'; label?: string }) {
   const styles = {
     accent: 'border-accent/25 bg-accent-soft text-accent-text',
-    amber: 'border-[rgba(242,184,75,0.22)] bg-[rgba(242,184,75,0.055)] text-[#d8b96f]',
-    teal: 'border-[rgba(72,199,191,0.22)] bg-[rgba(72,199,191,0.055)] text-[#7dcec8]',
+    amber: 'border-warning/30 bg-warning/10 text-warning',
+    teal: 'border-success/30 bg-success/10 text-success',
   }
   return (
     <div className={`my-5 rounded-xl border px-4 py-3.5 text-[12px] leading-6 ${styles[tone]}`}>

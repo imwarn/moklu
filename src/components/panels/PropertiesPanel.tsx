@@ -1,7 +1,7 @@
 /**
- * [INPUT]: depends on react, zustand useShallow, useEditorStore, PropertyControls, OverrideDot, ShadowControls, panelConstants contrast tokens, per-layer property editors, canvasFormats, alignLayers, locale, and useStudioLocale from @/i18n
- * [OUTPUT]: exports PropertiesPanel component with WCAG AA contrast, ARIA-labeled controls, localized Layout/Style/Content tabs, alignment controls, copy/paste style, and empty selection hint
- * [POS]: right inspector panel of StudioPage inside src/components/panels
+ * [INPUT]: depends on react, zustand useShallow, useEditorStore, PropertyControls, OverrideDot, ShadowControls, panelConstants contrast tokens, STUDIO_ISLAND_CLS from @/components/ui/studioTokens, XIcon from @/components/ui/StudioIcons, per-layer property editors, canvasFormats, alignLayers, locale, and useStudioLocale from @/i18n
+ * [OUTPUT]: exports PropertiesPanel and PropertiesPanelProps floating inspector component with WCAG AA contrast, ARIA-labeled controls, localized Layout/Style/Content tabs, alignment controls, copy/paste style, explicit onClose button, and empty selection hint
+ * [POS]: selection-driven right floating inspector island of StudioPage inside src/components/panels
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
 import { useEffect, useMemo, useState } from 'react'
@@ -49,6 +49,8 @@ import { getCanvasFormat, getFormatCanvasDims, getFormatLabel, getProjectActiveF
 import type { CanvasFormatId } from '@/types'
 import { getLayerBBox, getUnionBBox, computeAlignPatch, type AlignAxis } from '@/utils/alignLayers'
 import { getLanguageName } from '@/utils/locale'
+import { STUDIO_ISLAND_CLS } from '@/components/ui/studioTokens'
+import { XIcon } from '@/components/ui/StudioIcons'
 import { useStudioLocale } from '@/i18n'
 
 // ─── Alignment Section ────────────────────────────────────────────────────────
@@ -120,7 +122,7 @@ function AlignmentSection({
     }
   }
 
-  const btnCls = `flex items-center justify-center rounded border border-[rgba(255,255,255,0.1)] p-1.5 ${STUDIO_TEXT_MUTED_CLS} hover:border-accent/50 hover:text-[#e8e8f0] hover:bg-[rgba(255,255,255,0.04)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/70 transition-colors`
+  const btnCls = `flex items-center justify-center rounded-lg border border-border-subtle p-1.5 ${STUDIO_TEXT_MUTED_CLS} hover:border-border-strong hover:text-ink hover:bg-panel-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/70 transition-colors`
 
   // SVG icons for alignment axes
   const icons: Record<AlignAxis, React.ReactNode> = {
@@ -245,11 +247,11 @@ function LayoutTab({ layer }: { layer: Layer }) {
                 aria-pressed={layer.visible}
                 title={layer.visible ? t.properties.hideLayer : t.properties.showLayer}
                 onClick={() => upd({ visible: !layer.visible })}
-                className={`h-[30px] w-[30px] flex items-center justify-center rounded border text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/70 ${
+                className={`flex h-[30px] w-[30px] items-center justify-center rounded-lg border text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/70 ${
                   layer.visible
-                    ? 'border-[rgba(255,255,255,0.12)] text-[#e8e8f0]'
-                    : `border-[rgba(255,255,255,0.06)] ${STUDIO_TEXT_SUBTLE_CLS}`
-                } hover:border-[rgba(255,255,255,0.22)]`}
+                    ? 'border-border text-ink'
+                    : `border-border-subtle ${STUDIO_TEXT_SUBTLE_CLS}`
+                } hover:border-border-strong hover:bg-panel-hover`}
               >
                 <span aria-hidden="true">{layer.visible ? '●' : '○'}</span>
               </button>
@@ -259,11 +261,11 @@ function LayoutTab({ layer }: { layer: Layer }) {
                 aria-pressed={layer.locked}
                 title={layer.locked ? t.properties.unlockLayer : t.properties.lockLayer}
                 onClick={() => upd({ locked: !layer.locked })}
-                className={`h-[30px] w-[30px] flex items-center justify-center rounded border text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/70 ${
+                className={`flex h-[30px] w-[30px] items-center justify-center rounded-lg border text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/70 ${
                   layer.locked
-                    ? 'border-accent text-accent-text bg-accent-soft'
-                    : `border-[rgba(255,255,255,0.1)] ${STUDIO_TEXT_MUTED_CLS}`
-                } hover:border-[rgba(255,255,255,0.22)]`}
+                    ? 'border-accent bg-accent-soft text-accent-text'
+                    : `border-border ${STUDIO_TEXT_MUTED_CLS}`
+                } hover:border-border-strong hover:bg-panel-hover`}
               >
                 <span aria-hidden="true">{layer.locked ? '⚿' : '⚷'}</span>
               </button>
@@ -287,10 +289,10 @@ function LayoutTab({ layer }: { layer: Layer }) {
                   type="button"
                   aria-pressed={isVisible}
                   onClick={() => setLayerFormatVisibility(layer.id, fmtId, isVisible ? false : undefined)}
-                  className={`text-[10px] px-2 py-0.5 rounded border transition-colors ${
+                  className={`rounded-lg border px-2 py-0.5 text-[10px] transition-colors ${
                     isVisible
-                      ? 'border-[rgba(255,255,255,0.15)] text-[#e8e8f0] bg-[rgba(255,255,255,0.06)]'
-                      : `border-[rgba(255,255,255,0.06)] ${STUDIO_TEXT_SUBTLE_CLS} line-through`
+                      ? 'border-border bg-panel text-ink'
+                      : `border-border-subtle ${STUDIO_TEXT_SUBTLE_CLS} line-through`
                   }`}
                 >
                   {getFormatLabel(fmtId, project.settings.customFormats)}
@@ -325,10 +327,10 @@ function LayoutTab({ layer }: { layer: Layer }) {
                       aria-pressed={(layer as TextLayer).height == null}
                       title={(layer as TextLayer).height != null ? t.properties.autoHeightTitle : t.properties.autoHeightActiveTitle}
                       onClick={() => upd({ height: undefined } as Partial<Layer>)}
-                      className={`text-[10px] px-2 py-0.5 rounded border transition-colors ${
+                      className={`rounded-lg border px-2 py-0.5 text-[10px] transition-colors ${
                         (layer as TextLayer).height == null
-                          ? 'border-accent text-accent-text bg-accent-soft cursor-default'
-                          : `border-[rgba(255,255,255,0.1)] ${STUDIO_TEXT_MUTED_CLS} hover:text-[#e8e8f0]`
+                          ? 'cursor-default border-accent bg-accent-soft text-accent-text'
+                          : `border-border ${STUDIO_TEXT_MUTED_CLS} hover:text-ink`
                       }`}
                     >
                       {(layer as TextLayer).height == null ? `✓ ${t.common.auto}` : t.common.auto}
@@ -361,10 +363,35 @@ function LayoutTab({ layer }: { layer: Layer }) {
 
 // ─── Style Tab ────────────────────────────────────────────────────────────────
 
+function resolveDefaultShapeStroke(activeGroup: SlideGroup | undefined): string {
+  const bgLayer = activeGroup?.layers.find((item): item is BackgroundLayer => item.type === 'background')
+  const fill = bgLayer?.fill ?? activeGroup?.background?.fill
+  const hex = typeof fill === 'string'
+    ? fill
+    : fill && 'stops' in fill && fill.stops.length > 0
+      ? fill.stops[0].color
+      : undefined
+  if (!hex) return '#18181B'
+  const clean = hex.trim().replace(/^#/, '')
+  const full = clean.length === 3 ? clean.split('').map((c) => c + c).join('') : clean
+  if (!/^[0-9a-fA-F]{6}$/.test(full)) return '#18181B'
+  const [r, g, b] = [0, 2, 4].map((o) => {
+    const c = parseInt(full.slice(o, o + 2), 16) / 255
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+  })
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.45 ? '#18181B' : '#FFFFFF'
+}
+
 function StyleTab({ layer }: { layer: Layer }) {
   const { t } = useStudioLocale()
-  const updateLayer = useEditorStore((s) => s.updateLayer)
+  const { updateLayer, activeGroup } = useEditorStore(
+    useShallow((s) => ({
+      updateLayer: s.updateLayer,
+      activeGroup: s.project.slideGroups.find((g) => g.id === s.activeSlideGroupId),
+    })),
+  )
   const upd = (patch: Partial<Layer>) => updateLayer(layer.id, patch)
+  const defaultStroke = resolveDefaultShapeStroke(activeGroup)
 
   // Fill value for layers that have one.
   // Text fill is intentionally excluded here — it's managed via the RichTextToolbar
@@ -397,10 +424,24 @@ function StyleTab({ layer }: { layer: Layer }) {
           <div className={rowCls + ' !mb-0'}>
             <div className={fieldCls}>
               <label className={labelCls}>{t.properties.stroke}</label>
-              <ColorField value={(layer as ShapeLayer).stroke ?? '#FFFFFF'} onChange={(value) => upd({ stroke: value } as Partial<Layer>)} onInteractionStart={pauseTemporal} onInteractionEnd={resumeTemporal} />
+              <ColorField value={(layer as ShapeLayer).stroke ?? defaultStroke} onChange={(value) => upd({ stroke: value } as Partial<Layer>)} onInteractionStart={pauseTemporal} onInteractionEnd={resumeTemporal} />
             </div>
             <div className={fieldCls}>
-              <SliderField label={t.properties.width} value={(layer as ShapeLayer).strokeWidth ?? 0} min={0} max={50} unit="px" onChange={(v) => upd({ strokeWidth: v } as Partial<Layer>)} onInteractionStart={pauseTemporal} onInteractionEnd={resumeTemporal} className="!mb-0" />
+              <SliderField
+                label={t.properties.width}
+                value={(layer as ShapeLayer).strokeWidth ?? 0}
+                min={0}
+                max={50}
+                unit="px"
+                onChange={(v) => upd(
+                  (v > 0 && !(layer as ShapeLayer).stroke
+                    ? { strokeWidth: v, stroke: defaultStroke }
+                    : { strokeWidth: v }) as Partial<Layer>,
+                )}
+                onInteractionStart={pauseTemporal}
+                onInteractionEnd={resumeTemporal}
+                className="!mb-0"
+              />
             </div>
           </div>
         </div>
@@ -421,7 +462,7 @@ function ContentTab({ layer }: { layer: Layer }) {
   const { t } = useStudioLocale()
   if (layer.type === 'background') return (
     <div className={panelSectionCls}>
-      <p className="text-sm text-[#e8e8f0]">{t.properties.background}</p>
+      <p className="text-sm font-medium text-ink">{t.properties.background}</p>
       <p className={`mt-1 text-xs ${STUDIO_TEXT_MUTED_CLS}`}>{t.properties.backgroundContentHint}</p>
     </div>
   )
@@ -437,7 +478,11 @@ function ContentTab({ layer }: { layer: Layer }) {
 
 // ─── PropertiesPanel shell ────────────────────────────────────────────────────
 
-export function PropertiesPanel() {
+export interface PropertiesPanelProps {
+  onClose?: () => void
+}
+
+export function PropertiesPanel({ onClose }: PropertiesPanelProps = {}) {
   const { t } = useStudioLocale()
   const {
     project,
@@ -554,50 +599,67 @@ export function PropertiesPanel() {
   const activeLocaleLabel = getLanguageName(activeLocale)
   const isBackgroundSelected = selectedLayer?.type === 'background'
 
-  const borderColor = 'var(--color-border)'
-
   return (
-    <aside data-properties-panel className="h-full w-64 max-w-[calc(100vw-2.5rem)] shrink-0 flex flex-col overflow-hidden lg:max-w-none min-[1440px]:w-72" style={{ background: 'var(--color-panel)', borderLeft: `1px solid ${borderColor}` }}>
-      <div className="shrink-0 border-b px-3 py-2" style={{ borderColor }}>
-        <div className="flex items-center justify-between">
-          <span className={`text-xs font-semibold uppercase tracking-wider ${STUDIO_TEXT_MUTED_CLS}`}>{t.properties.title}</span>
-          {selectedLayer && (
-            <div className="flex gap-1">
-              <button
-                type="button"
-                title={t.properties.copyStyleTitle}
-                onClick={() => copyLayerStyle(selectedLayer!.id)}
-                className={`text-[10px] px-2 py-1 rounded border border-[rgba(255,255,255,0.1)] ${STUDIO_TEXT_MUTED_CLS} hover:text-[#e8e8f0] hover:border-[rgba(255,255,255,0.2)] transition-colors`}
-              >
-                {t.properties.copyStyle}
-              </button>
-              {styleClipboard && (
+    <aside
+      data-properties-panel
+      className={`flex h-full w-[272px] max-w-[calc(100vw-2.5rem)] shrink-0 flex-col overflow-hidden lg:max-w-none min-[1440px]:w-[280px] ${STUDIO_ISLAND_CLS}`}
+      style={{ background: 'var(--color-panel)' }}
+    >
+      <div className="shrink-0 border-b border-border-subtle px-3 pb-2.5 pt-2.5">
+        <div className="flex items-center justify-between gap-2">
+          <span className="truncate text-xs font-semibold text-ink">
+            {selectedLayer ? selectedLayer.name : t.properties.title}
+          </span>
+          <div className="flex shrink-0 items-center gap-1">
+            {selectedLayer && (
+              <>
                 <button
                   type="button"
-                  title={
-                    styleClipboard.layerType === selectedLayer.type
-                      ? t.properties.pasteStyleTitle
-                      : `${t.properties.pasteStyle} (${styleClipboard.layerType})`
-                  }
-                  onClick={() => {
-                    if (styleClipboard.layerType === selectedLayer!.type) pasteLayerStyle(selectedLayer!.id)
-                  }}
-                  disabled={styleClipboard.layerType !== selectedLayer.type}
-                  className={`text-[10px] px-2 py-1 rounded border transition-colors ${
-                    styleClipboard.layerType === selectedLayer.type
-                      ? 'border-accent/40 text-accent-text hover:text-white hover:border-accent hover:bg-accent/15'
-                      : `border-[rgba(255,255,255,0.06)] ${STUDIO_TEXT_SUBTLE_CLS} opacity-60 cursor-not-allowed`
-                  }`}
+                  title={t.properties.copyStyleTitle}
+                  onClick={() => copyLayerStyle(selectedLayer!.id)}
+                  className={`rounded-lg px-2 py-1 text-[10px] font-medium ${STUDIO_TEXT_MUTED_CLS} transition-colors hover:bg-panel-hover hover:text-ink`}
                 >
-                  {t.properties.pasteStyle}
+                  {t.properties.copyStyle}
                 </button>
-              )}
-            </div>
-          )}
+                {styleClipboard && (
+                  <button
+                    type="button"
+                    title={
+                      styleClipboard.layerType === selectedLayer.type
+                        ? t.properties.pasteStyleTitle
+                        : `${t.properties.pasteStyle} (${styleClipboard.layerType})`
+                    }
+                    onClick={() => {
+                      if (styleClipboard.layerType === selectedLayer!.type) pasteLayerStyle(selectedLayer!.id)
+                    }}
+                    disabled={styleClipboard.layerType !== selectedLayer.type}
+                    className={`rounded-lg px-2 py-1 text-[10px] font-medium transition-colors ${
+                      styleClipboard.layerType === selectedLayer.type
+                        ? 'bg-accent-soft text-accent-text hover:bg-accent/20'
+                        : `${STUDIO_TEXT_SUBTLE_CLS} cursor-not-allowed opacity-50`
+                    }`}
+                  >
+                    {t.properties.pasteStyle}
+                  </button>
+                )}
+              </>
+            )}
+            {onClose && (
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label={t.studio.closePropertiesAria}
+                title={t.studio.closePropertiesAria}
+                className="flex h-6 w-6 items-center justify-center rounded-lg text-muted transition-colors hover:bg-panel-hover hover:text-ink"
+              >
+                <XIcon size={13} />
+              </button>
+            )}
+          </div>
         </div>
 
         {selectedLayer && !isBackgroundSelected && (
-          <div role="tablist" aria-label={t.properties.title} className="mt-3 flex gap-4 border-b border-[rgba(255,255,255,0.06)]">
+          <div role="tablist" aria-label={t.properties.title} className="mt-2.5 flex rounded-xl bg-panel-subtle p-0.5">
             {([
               ['layout', t.properties.tabs.layout],
               ['style', t.properties.tabs.style],
@@ -609,7 +671,11 @@ export function PropertiesPanel() {
                 role="tab"
                 aria-selected={activeTab === value}
                 onClick={() => setActiveTab(value)}
-                className={`h-7 border-b-2 text-[11px] font-medium transition-colors ${activeTab === value ? 'border-accent text-white' : `border-transparent ${STUDIO_TEXT_MUTED_CLS} hover:text-[#e8e8f0]`}`}
+                className={`flex-1 rounded-[10px] py-1 text-[11px] font-medium transition-colors ${
+                  activeTab === value
+                    ? 'bg-pill-active-bg text-pill-active-fg shadow-xs'
+                    : `${STUDIO_TEXT_MUTED_CLS} hover:text-ink`
+                }`}
               >
                 {label}
               </button>
@@ -626,20 +692,20 @@ export function PropertiesPanel() {
         ) : (
           <>
             {editingGroupId && selection?.layerId && (
-              <div className="mb-4 rounded-xl border border-accent/30 bg-accent-soft px-3 py-2 text-xs text-accent-text">
+              <div className="mb-3.5 rounded-xl border border-accent/30 bg-accent-soft px-3 py-2 text-xs text-accent-text">
                 {t.properties.editingInsideGroup}
               </div>
             )}
 
             {rawSelectedLayer && !isBaseFormat && rawSelectedLayer.ownerFormat === activeCanvasFormat && (
-              <div className="mb-3 rounded-lg border border-accent/30 bg-accent-soft px-3 py-2">
+              <div className="mb-3 rounded-xl border border-accent/30 bg-accent-soft px-3 py-2">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-[10px] text-accent-text">
                     {activeFormatInfo.label}
                   </span>
                   <button
                     onClick={() => makeLayerShared(rawSelectedLayer!.id)}
-                    className="text-[10px] text-accent-text hover:text-white underline shrink-0"
+                    className="shrink-0 text-[10px] text-accent-text underline hover:opacity-80"
                   >
                     {t.properties.makeShared}
                   </button>
@@ -648,14 +714,14 @@ export function PropertiesPanel() {
             )}
 
             {rawSelectedLayer && !isBaseFormat && !rawSelectedLayer.ownerFormat && selectedHasFormatOverride && (
-              <div className="mb-3 rounded-lg border border-[rgba(245,158,11,0.25)] bg-[rgba(245,158,11,0.06)] px-3 py-2">
+              <div className="mb-3 rounded-xl border border-warning/30 bg-warning/10 px-3 py-2">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[10px] text-[#fbbf24]">
+                  <span className="text-[10px] text-warning">
                     {activeFormatInfo.label} ({Object.keys(rawSelectedLayer.formatOverrides?.[activeCanvasFormat] ?? {}).length})
                   </span>
                   <div className="flex gap-1.5">
-                    <button onClick={() => clearLayerFormatOverride(rawSelectedLayer!.id)} className="text-[10px] text-[#fbbf24] hover:text-white underline">{t.common.reset}</button>
-                    <button onClick={() => syncLayerFormatToShared(rawSelectedLayer!.id)} className="text-[10px] text-[#fbbf24] hover:text-white underline">{t.common.share}</button>
+                    <button onClick={() => clearLayerFormatOverride(rawSelectedLayer!.id)} className="text-[10px] text-warning underline hover:opacity-80">{t.common.reset}</button>
+                    <button onClick={() => syncLayerFormatToShared(rawSelectedLayer!.id)} className="text-[10px] text-warning underline hover:opacity-80">{t.common.share}</button>
                   </div>
                 </div>
               </div>
@@ -663,20 +729,19 @@ export function PropertiesPanel() {
 
             {rawSelectedLayer && !isDefaultLocale && localeAdjustCount > 0 && (
               <div
-                className="mb-3 rounded-lg border px-3 py-2"
+                className="mb-3 rounded-xl border px-3 py-2"
                 style={{
-                  borderColor: isBaseFormat ? 'color-mix(in srgb, var(--color-accent) 30%, transparent)' : 'rgba(34,211,238,0.25)',
-                  background: isBaseFormat ? 'var(--color-accent-soft)' : 'rgba(34,211,238,0.08)',
+                  borderColor: isBaseFormat ? 'color-mix(in srgb, var(--color-accent) 30%, transparent)' : 'rgba(20,184,166,0.3)',
+                  background: isBaseFormat ? 'var(--color-accent-soft)' : 'rgba(20,184,166,0.08)',
                 }}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[10px]" style={{ color: isBaseFormat ? 'var(--color-accent-text)' : '#22d3ee' }}>
+                  <span className={`text-[10px] ${isBaseFormat ? 'text-accent-text' : 'text-[#0f766e] dark:text-[#22d3c5]'}`}>
                     {activeLocaleLabel} · {isBaseFormat ? t.context.base : activeFormatInfo.label} ({localeAdjustCount})
                   </span>
                   <button
                     onClick={() => clearLayerLocaleAdjust(rawSelectedLayer!.id, activeLocale, activeCanvasFormat)}
-                    className="shrink-0 text-[10px] underline hover:text-white"
-                    style={{ color: isBaseFormat ? 'var(--color-accent-text)' : '#22d3ee' }}
+                    className={`shrink-0 text-[10px] underline hover:opacity-80 ${isBaseFormat ? 'text-accent-text' : 'text-[#0f766e] dark:text-[#22d3c5]'}`}
                   >
                     {t.common.reset}
                   </button>

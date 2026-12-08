@@ -1,14 +1,14 @@
 /**
- * [INPUT]: depends on react, react-dom, zustand useShallow, useEditorStore, canvasFormats, locale, scopedEditingIndicator, EditingContextChrome, CreateFormatLayoutModal, ContentSyncModal, ConfirmDialog, studioTokens from @/components/ui/studioTokens, and useStudioLocale from @/i18n
- * [OUTPUT]: exports EditingContextBar and EditingContextAlert with WCAG AA contrast and localized Format, Base, Locale, Actions, and scoped editing banners
- * [POS]: persistent top canvas-context bar above StageCanvas inside src/components/canvas
+ * [INPUT]: depends on react, react-dom createPortal, zustand useShallow, useEditorStore, canvasFormats, locale, scopedEditingIndicator, EditingContextChrome, CreateFormatLayoutModal, ContentSyncModal, ConfirmDialog, studioTokens from @/components/ui/studioTokens, and useStudioLocale from @/i18n
+ * [OUTPUT]: exports on-demand floating EditingContextBar (`autoHideWhenSingle`/`forceVisible`) and EditingContextAlert with WCAG AA contrast, Escape-dismissible body-portaled Format/Actions popovers, and localized Format, Base, Locale, Actions, and scoped editing banners
+ * [POS]: on-demand floating canvas-context pill and scoped editing alert inside src/components/canvas mounted by StudioPage
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useShallow } from 'zustand/react/shallow'
 import { useEditorStore } from '@/store'
-import { STUDIO_TEXT_MUTED_CLS, STUDIO_TEXT_SUBTLE_CLS } from '@/components/ui/studioTokens'
+import { STUDIO_ISLAND_CLS, STUDIO_POPOVER_CLS, STUDIO_TEXT_MUTED_CLS, STUDIO_TEXT_SUBTLE_CLS } from '@/components/ui/studioTokens'
 import type { BuiltInFormatId, CanvasFormatId, CustomFormatId } from '@/types'
 import {
   CANVAS_FORMAT_PRESETS,
@@ -49,15 +49,34 @@ function useDismissOnOutsideClick(
       const targets = Array.isArray(refs) ? refs : [refs]
       if (!targets.some((ref) => ref.current?.contains(event.target as Node))) close()
     }
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault()
+        event.stopPropagation()
+        close()
+      }
+    }
     document.addEventListener('mousedown', handlePointerDown)
-    return () => document.removeEventListener('mousedown', handlePointerDown)
+    window.addEventListener('keydown', handleKeyDown, true)
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown)
+      window.removeEventListener('keydown', handleKeyDown, true)
+    }
   }, [open, refs, close])
 }
 
 /** Width of the format popover; also used to clamp it inside the viewport. */
 const FORMAT_MENU_WIDTH = 250
+/** Width of the actions popover; also used to clamp it inside the viewport. */
+const ACTIONS_MENU_WIDTH = 288
 
-export function EditingContextBar() {
+export function EditingContextBar({
+  autoHideWhenSingle = false,
+  forceVisible = false,
+}: {
+  autoHideWhenSingle?: boolean
+  forceVisible?: boolean
+} = {}) {
   const { t } = useStudioLocale()
   const {
     project,
@@ -114,12 +133,14 @@ export function EditingContextBar() {
   const [customW, setCustomW] = useState('')
   const [customH, setCustomH] = useState('')
   const [formatMenuPosition, setFormatMenuPosition] = useState({ left: 0, top: 0 })
+  const [actionsMenuPosition, setActionsMenuPosition] = useState({ left: 0, top: 0 })
   const dropdownRef = useRef<HTMLDivElement>(null)
   const mobileFormatRef = useRef<HTMLDivElement>(null)
   const formatMenuRef = useRef<HTMLDivElement>(null)
   const actionsRef = useRef<HTMLDivElement>(null)
+  const actionsMenuRef = useRef<HTMLDivElement>(null)
   useDismissOnOutsideClick(dropdownOpen || showCustomInput, [dropdownRef, mobileFormatRef, formatMenuRef], () => { setDropdownOpen(false); setShowCustomInput(false) })
-  useDismissOnOutsideClick(actionsOpen, actionsRef, () => setActionsOpen(false))
+  useDismissOnOutsideClick(actionsOpen, [actionsRef, actionsMenuRef], () => setActionsOpen(false))
 
   const baseFormat = getProjectBaseFormat({ settings })
   const activeFormats: CanvasFormatId[] = getProjectActiveFormats({ settings })
@@ -216,6 +237,15 @@ export function EditingContextBar() {
     }
     setDropdownOpen((open) => !open)
   }
+  const openActionsMenu = (event: React.MouseEvent<HTMLButtonElement>) => {
+    const rect = event.currentTarget.getBoundingClientRect()
+    if (rect) {
+      const menuWidth = Math.min(ACTIONS_MENU_WIDTH, window.innerWidth - 16)
+      const left = Math.min(rect.right - menuWidth, window.innerWidth - menuWidth - 8)
+      setActionsMenuPosition({ left: Math.max(8, left), top: rect.bottom + 8 })
+    }
+    setActionsOpen((open) => !open)
+  }
   const runFormatAction = (action: (format: CanvasFormatId) => void) => {
     action(activeCanvasFormat)
     setActionsOpen(false)
@@ -227,13 +257,13 @@ export function EditingContextBar() {
     resetActiveLocaleAdjust()
     setActionsOpen(false)
   }
-  const actionItemClass = 'w-full px-3 py-2 text-left text-[11px] text-zinc-100 transition-colors hover:bg-[rgba(255,255,255,0.06)]'
+  const actionItemClass = 'w-full px-3 py-2 text-left text-[11px] text-ink transition-colors hover:bg-panel-hover'
 
   // `border-b-2 border-transparent` reserves the 2px the old inline underline
   // occupied, so removing it shifts no text.  The sliding bar overlays this strip.
   const tabClass = (active: boolean) =>
     `flex h-full shrink-0 items-center gap-1 whitespace-nowrap border-b-2 border-transparent px-2.5 text-[11px] font-medium transition-colors ${
-      active ? 'text-white' : `${STUDIO_TEXT_MUTED_CLS} hover:text-zinc-100`
+      active ? 'text-ink' : `${STUDIO_TEXT_MUTED_CLS} hover:text-ink`
     }`
   // Base is deliberately rendered inside EVERY family strip: `selectFormatViewGroups`
   // scopes the base view to that family's groups, so Base is per-family in effect.
@@ -253,10 +283,10 @@ export function EditingContextBar() {
     const label = getFormatLabel(formatId, settings.customFormats)
     return <div key={formatId} className="group/tab flex h-full shrink-0 items-center">
       <button onClick={() => setActiveCanvasFormat(formatId)} data-tab-key={formatId} className={tabClass(isActive)} title={`${label} format · ${count} layout adjustment${count !== 1 ? 's' : ''}`}>
-        {label}{count > 0 && <span className="text-[9px] font-bold text-[#fbbf24]">●{count}</span>}
+        {label}{count > 0 && <span className="text-[9px] font-bold text-warning">●{count}</span>}
       </button>
       <div className="pointer-events-none -ml-0.5 flex h-full w-4 shrink-0 items-center justify-center opacity-0 transition-opacity group-hover/tab:pointer-events-auto group-hover/tab:opacity-100 group-focus-within/tab:pointer-events-auto group-focus-within/tab:opacity-100">
-        <button type="button" onClick={() => setDeleteTarget(formatId)} className={`flex h-4 w-4 items-center justify-center rounded text-xs ${STUDIO_TEXT_MUTED_CLS} transition-colors hover:bg-[rgba(248,113,113,0.1)] hover:text-[#f87171]`} title={`Delete ${label} layout`} aria-label={`Delete ${label} layout`}>×</button>
+        <button type="button" onClick={() => setDeleteTarget(formatId)} className={`flex h-4 w-4 items-center justify-center rounded text-xs ${STUDIO_TEXT_MUTED_CLS} transition-colors hover:bg-danger/10 hover:text-danger`} title={`Delete ${label} layout`} aria-label={`Delete ${label} layout`}>×</button>
       </div>
     </div>
   }
@@ -265,7 +295,7 @@ export function EditingContextBar() {
       <button onClick={() => setActiveCanvasFormat(formatId)} data-tab-key={formatId} className={tabClass(activeCanvasFormat === formatId)}>
         {getFormatLabel(formatId, settings.customFormats)}
       </button>
-      <button type="button" onClick={() => removeCustomFormat(formatId)} className={`-ml-2 pr-1 text-xs ${STUDIO_TEXT_MUTED_CLS} opacity-0 transition-opacity group-hover/tab:opacity-100 group-focus-within/tab:opacity-100 focus-visible:opacity-100 hover:text-[#f87171]`} title="Remove format" aria-label="Remove format">×</button>
+      <button type="button" onClick={() => removeCustomFormat(formatId)} className={`-ml-2 pr-1 text-xs ${STUDIO_TEXT_MUTED_CLS} opacity-0 transition-opacity group-hover/tab:opacity-100 group-focus-within/tab:opacity-100 focus-visible:opacity-100 hover:text-danger`} title="Remove format" aria-label="Remove format">×</button>
     </div>
   )
   const renderFormatAddButton = () => (
@@ -273,7 +303,7 @@ export function EditingContextBar() {
       <button
         type="button"
         onClick={openFormatMenu}
-        className={`flex h-7 w-7 items-center justify-center rounded-md border border-transparent text-sm ${STUDIO_TEXT_MUTED_CLS} transition-colors hover:border-[rgba(245,158,11,0.18)] hover:bg-[rgba(245,158,11,0.07)] hover:text-[#fbbf24]`}
+        className={`flex h-7 w-7 items-center justify-center rounded-md border border-transparent text-sm ${STUDIO_TEXT_MUTED_CLS} transition-colors hover:border-warning/30 hover:bg-warning/10 hover:text-warning`}
         title={t.context.addFormatTitle}
         aria-label={t.context.addFormatTitle}
       >
@@ -293,9 +323,9 @@ export function EditingContextBar() {
         {familyFormats.map((formatId) => {
           const { width, height } = getCanvasFormat(formatId)
           return (
-            <button key={formatId} onClick={() => onSelect(formatId)} className="flex w-full items-center justify-between gap-4 px-3 py-1.5 text-left text-xs font-medium text-[#c2c2cf] transition-colors hover:bg-[rgba(255,255,255,0.06)] hover:text-white">
+            <button key={formatId} onClick={() => onSelect(formatId)} className="flex w-full items-center justify-between gap-4 px-3 py-1.5 text-left text-xs font-medium text-ink-secondary transition-colors hover:bg-panel-hover hover:text-ink">
               <span>{getFormatLabel(formatId, settings.customFormats)}</span>
-              <span className="shrink-0 font-normal tabular-nums text-[#656574]">{width} × {height}</span>
+              <span className="shrink-0 font-normal tabular-nums text-muted">{width} × {height}</span>
             </button>
           )
         })}
@@ -303,13 +333,26 @@ export function EditingContextBar() {
     )
   })
 
+  if (
+    autoHideWhenSingle &&
+    !forceVisible &&
+    !hasMultipleFamilies &&
+    !hasMultipleLocales &&
+    !isFormatScoped &&
+    !isLocaleScoped &&
+    !dropdownOpen &&
+    !showCustomInput
+  ) {
+    return null
+  }
+
   return (
-    <div className={`relative ${actionsOpen ? 'z-40' : 'z-20'} h-11 shrink-0 border-b border-border bg-panel px-3`}>
+    <div className={`pointer-events-auto relative ${actionsOpen ? 'z-40' : 'z-20'} inline-flex h-9 max-w-[calc(100vw-24px)] shrink-0 items-stretch px-3 ${STUDIO_ISLAND_CLS}`}>
       <div className="flex h-full min-w-0 items-stretch">
-        <section className="flex min-w-0 flex-1 items-stretch" aria-label={t.context.canvasFormatAria}>
+        <section className="flex min-w-0 items-stretch" aria-label={t.context.canvasFormatAria}>
           <div className="mr-1.5 hidden shrink-0 items-center gap-1.5 lg:flex">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#f59e0b] shadow-[0_0_7px_rgba(245,158,11,0.35)]" />
-            <span className="text-[9px] font-semibold uppercase tracking-[0.16em] text-[#6b6254]">{t.context.format}</span>
+            <span className="h-1.5 w-1.5 rounded-full bg-[#f59e0b]" />
+            <span className="text-[9px] font-semibold uppercase tracking-[0.16em] text-muted">{t.context.format}</span>
           </div>
           <label className="flex min-w-0 flex-1 items-center gap-2 lg:hidden">
             <span className="sr-only">{t.context.canvasFormatAria}</span>
@@ -317,7 +360,7 @@ export function EditingContextBar() {
               aria-label={t.context.canvasFormatAria}
               value={activeCanvasFormat}
               onChange={(event) => selectFormat(event.target.value as CanvasFormatId)}
-              className="w-full min-w-0 rounded-md border border-white/20 bg-[#222330] px-2 py-1.5 text-xs text-white"
+              className="w-full min-w-0 rounded-lg border border-border bg-panel-subtle px-2 py-1 text-xs text-ink"
             >
               {Array.from(new Set([baseFormat, ...familyEntries.flatMap(({ presetFormats, customFormats }) => [...presetFormats, ...customFormats])])).map((formatId) => (
                 <option key={formatId} value={formatId}>
@@ -329,7 +372,7 @@ export function EditingContextBar() {
           <div className="flex shrink-0 items-center lg:hidden" ref={mobileFormatRef}>
             <button type="button" onClick={openFormatMenu} title={t.context.addFormatTitle} aria-label={t.context.addFormatTitle}
               aria-expanded={dropdownOpen || showCustomInput}
-              className="ml-2 flex h-8 w-8 items-center justify-center rounded-md border border-white/20 bg-[#222330] text-base text-[#fbbf24] focus-visible:outline-2 focus-visible:outline-accent">+</button>
+              className="ml-1.5 flex h-7 w-7 items-center justify-center rounded-lg border border-border bg-panel-subtle text-sm text-warning focus-visible:outline-2 focus-visible:outline-accent">+</button>
           </div>
           <div className="hidden min-w-0 flex-1 lg:flex">
           {hasMultipleFamilies ? (
@@ -344,8 +387,8 @@ export function EditingContextBar() {
                     key={family}
                     className={`flex h-full shrink-0 items-stretch rounded-t-[5px] transition-[background-color,box-shadow] duration-200 ease-out motion-reduce:transition-none ${
                       expanded
-                        ? 'bg-[rgba(255,255,255,0.035)] shadow-[inset_0_1px_0_rgba(245,158,11,0.14)]'
-                        : 'hover:bg-[rgba(255,255,255,0.02)]'
+                        ? 'bg-panel-subtle'
+                        : 'hover:bg-panel-hover'
                     }`}
                   >
                     <button
@@ -359,7 +402,7 @@ export function EditingContextBar() {
                       }
                       className={`flex h-full shrink-0 items-center gap-1.5 whitespace-nowrap px-2 text-[8px] font-semibold uppercase tracking-[0.16em] transition-colors duration-200 ease-out motion-reduce:transition-none ${
                         expanded
-                          ? 'text-[#e0a951]' : 'text-[#5c5967] hover:text-[#a29daa]'
+                          ? 'text-warning' : 'text-muted hover:text-ink'
                       }`}
                     >
                       {FORMAT_FAMILY_LABELS[family]}
@@ -367,8 +410,8 @@ export function EditingContextBar() {
                         aria-hidden="true"
                         className={`grid h-3.5 min-w-3.5 place-items-center rounded-[3px] px-1 text-[8px] font-bold leading-none tabular-nums transition-colors duration-200 ease-out motion-reduce:transition-none ${
                           expanded
-                            ? 'bg-[rgba(245,158,11,0.10)] text-[#e0a951]'
-                            : 'bg-[rgba(255,255,255,0.05)] text-[#6f6b7b]'
+                            ? 'bg-warning/15 text-warning'
+                            : 'bg-panel-subtle text-muted'
                         }`}
                       >
                         {memberCount}
@@ -392,7 +435,7 @@ export function EditingContextBar() {
                         <div
                           className={`relative flex h-full min-w-max items-stretch border-l transition-[opacity,translate,transform,border-color] duration-150 ease-out motion-reduce:transition-none ${
                             expanded
-                              ? 'translate-x-0 border-[rgba(255,255,255,0.07)] opacity-100 delay-[50ms]'
+                              ? 'translate-x-0 border-border-subtle opacity-100 delay-[50ms]'
                               : '-translate-x-1.5 border-transparent opacity-0 delay-0'
                           }`}
                         >
@@ -433,9 +476,9 @@ export function EditingContextBar() {
               style={{ left: formatMenuPosition.left, top: formatMenuPosition.top }}
             >
             {dropdownOpen && (
-              <div className="absolute left-0 top-full z-50 mt-1 min-w-[250px] max-w-[calc(100vw-8px)] max-h-[min(30rem,calc(100vh-5rem))] overflow-y-auto rounded-lg border border-[rgba(255,255,255,0.1)] bg-[#1e1e2a] py-1 shadow-xl">
+              <div className={`absolute left-0 top-full z-50 mt-1 min-w-[250px] max-w-[calc(100vw-8px)] max-h-[min(30rem,calc(100vh-5rem))] overflow-y-auto py-1 ${STUDIO_POPOVER_CLS}`}>
                 {uncreatedFormats.length > 0 && <section aria-label={t.context.createNewLayout}>
-                  <p className="px-3 pb-1 pt-1 text-[9px] font-semibold uppercase tracking-[0.15em] text-[#fbbf24]">{t.context.createNewLayout}</p>
+                  <p className="px-3 pb-1 pt-1 text-[9px] font-semibold uppercase tracking-[0.15em] text-warning">{t.context.createNewLayout}</p>
                   {renderFormatMenuFamilies(uncreatedFormats, (formatId) => {
                     const family = getFormatFamilyKey(formatId) ?? 'phone'
                     if (selectFamilyGroups(project, family).length > 0) {
@@ -447,12 +490,12 @@ export function EditingContextBar() {
                     setDropdownOpen(false)
                   })}
                 </section>}
-                {uncreatedFormats.length > 0 && <div className="mx-2 my-1 h-px bg-[rgba(255,255,255,0.08)]" />}
+                {uncreatedFormats.length > 0 && <div className="mx-2 my-1 h-px bg-border-subtle" />}
                 <section aria-label={t.context.addCustomCanvasSize}>
-                  <p className="px-3 pb-1 pt-1 text-[9px] font-semibold uppercase tracking-[0.15em] text-[#b7b7c5]">{t.context.addCustomCanvasSize}</p>
+                  <p className="px-3 pb-1 pt-1 text-[9px] font-semibold uppercase tracking-[0.15em] text-muted">{t.context.addCustomCanvasSize}</p>
                   <button
                     onClick={() => { setShowCustomInput(true); setDropdownOpen(false) }}
-                    className="w-full px-3 py-1.5 text-left text-xs text-[#a0a0b0] transition-colors hover:bg-[rgba(255,255,255,0.06)] hover:text-zinc-100"
+                    className="w-full px-3 py-1.5 text-left text-xs text-ink-secondary transition-colors hover:bg-panel-hover hover:text-ink"
                   >
                     {t.context.customSize}
                   </button>
@@ -460,14 +503,14 @@ export function EditingContextBar() {
               </div>
             )}
             {showCustomInput && (
-              <div className="absolute left-0 top-full z-50 mt-1 min-w-[210px] max-w-[calc(100vw-8px)] rounded-lg border border-[rgba(255,255,255,0.1)] bg-[#1e1e2a] p-3 shadow-xl">
+              <div className={`absolute left-0 top-full z-50 mt-1 min-w-[210px] max-w-[calc(100vw-8px)] p-3 ${STUDIO_POPOVER_CLS}`}>
                 <p className={`mb-2 text-[10px] ${STUDIO_TEXT_MUTED_CLS}`}>{t.context.customCanvasFormat}</p>
                 <input
                   type="text"
                   placeholder={t.context.labelOptional}
                   value={customLabel}
                   onChange={(event) => setCustomLabel(event.target.value)}
-                  className="mb-2 w-full rounded border border-border bg-surface px-2 py-1 text-xs text-zinc-100 focus:outline-none"
+                  className="mb-2 w-full rounded-lg border border-border bg-panel-subtle px-2 py-1 text-xs text-ink focus:outline-none"
                 />
                 <div className="mb-2 flex items-center gap-2">
                   <input
@@ -475,7 +518,7 @@ export function EditingContextBar() {
                     placeholder="W"
                     value={customW}
                     onChange={(event) => setCustomW(event.target.value)}
-                    className="w-20 rounded border border-border bg-surface px-2 py-1 text-xs text-zinc-100 [appearance:textfield] focus:outline-none"
+                    className="w-20 rounded-lg border border-border bg-panel-subtle px-2 py-1 text-xs text-ink [appearance:textfield] focus:outline-none"
                   />
                   <span className={`text-xs ${STUDIO_TEXT_MUTED_CLS}`}>×</span>
                   <input
@@ -483,7 +526,7 @@ export function EditingContextBar() {
                     placeholder="H"
                     value={customH}
                     onChange={(event) => setCustomH(event.target.value)}
-                    className="w-20 rounded border border-border bg-surface px-2 py-1 text-xs text-zinc-100 [appearance:textfield] focus:outline-none"
+                    className="w-20 rounded-lg border border-border bg-panel-subtle px-2 py-1 text-xs text-ink [appearance:textfield] focus:outline-none"
                   />
                 </div>
                 <div className="flex gap-2">
@@ -496,11 +539,11 @@ export function EditingContextBar() {
                       }
                       clearCustomForm()
                     }}
-                    className="flex-1 rounded bg-accent-strong px-2 py-1 text-xs text-accent-fg hover:bg-accent-strong/90"
+                    className="flex-1 rounded-lg bg-accent-strong px-2 py-1 text-xs text-accent-fg hover:bg-accent"
                   >
                     {t.common.apply}
                   </button>
-                  <button onClick={clearCustomForm} className={`px-2 py-1 text-xs ${STUDIO_TEXT_MUTED_CLS} hover:text-zinc-100`}>{t.common.cancel}</button>
+                  <button onClick={clearCustomForm} className={`px-2 py-1 text-xs ${STUDIO_TEXT_MUTED_CLS} hover:text-ink`}>{t.common.cancel}</button>
                 </div>
               </div>
             )}
@@ -510,10 +553,10 @@ export function EditingContextBar() {
         </section>
 
         {hasMultipleLocales && (
-          <section className="ml-3 flex w-fit min-w-0 max-w-[38%] shrink items-stretch border-l border-[rgba(255,255,255,0.08)] pl-3" aria-label={t.context.editingLocaleAria}>
+          <section className="ml-3 flex w-fit min-w-0 max-w-[38%] shrink items-stretch border-l border-border-subtle pl-3" aria-label={t.context.editingLocaleAria}>
             <div className="mr-1.5 flex shrink-0 items-center gap-1.5">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#22d3c5] shadow-[0_0_7px_rgba(34,211,197,0.35)]" />
-              <span className="text-[9px] font-semibold uppercase tracking-[0.16em] text-[#526d69]">{t.context.locale}</span>
+              <span className="h-1.5 w-1.5 rounded-full bg-[#14b8a6]" />
+              <span className="text-[9px] font-semibold uppercase tracking-[0.16em] text-muted">{t.context.locale}</span>
             </div>
             <HorizontalScrollAffordance containerClassName="w-fit max-w-full flex-none">
               <div className="relative flex h-full min-w-max items-stretch">
@@ -541,7 +584,7 @@ export function EditingContextBar() {
                     title={`${label} locale · ${count} locale layout adjustment${count !== 1 ? 's' : ''}`}
                   >
                     {label}
-                    {count > 0 && <span className="text-[9px] font-bold text-[#22d3c5]">●{count}</span>}
+                    {count > 0 && <span className="text-[9px] font-bold text-[#0f766e] dark:text-[#22d3c5]">●{count}</span>}
                   </button>
                 )
                 })}
@@ -551,18 +594,24 @@ export function EditingContextBar() {
           </section>
         )}
         {hasActions && (
-          <div className="relative ml-3 flex shrink-0 items-center border-l border-[rgba(255,255,255,0.08)] pl-3" ref={actionsRef}>
+          <div className="relative ml-3 flex shrink-0 items-center border-l border-border-subtle pl-3" ref={actionsRef}>
             <button
-              onClick={() => setActionsOpen((open) => !open)}
-              className="rounded-md border border-[rgba(255,255,255,0.12)] bg-[rgba(255,255,255,0.035)] px-2 py-1 text-[10px] text-[#c9c9d4] transition-colors hover:border-[rgba(255,255,255,0.2)] hover:bg-[rgba(255,255,255,0.07)] hover:text-white"
+              type="button"
+              aria-expanded={actionsOpen}
+              onClick={openActionsMenu}
+              className="rounded-lg bg-panel-subtle px-2 py-1 text-[10px] font-medium text-ink-secondary transition-colors hover:bg-panel-hover hover:text-ink"
             >
               {t.context.actions} ▾
             </button>
-            {actionsOpen && (
-              <div className="absolute right-0 top-full z-50 mt-1.5 w-72 max-w-[calc(100vw-1rem)] overflow-hidden rounded-lg border border-[rgba(255,255,255,0.12)] bg-[#1c1c26] shadow-2xl">
+            {actionsOpen && createPortal(
+              <div
+                ref={actionsMenuRef}
+                className={`fixed z-[80] w-72 max-w-[calc(100vw-1rem)] overflow-hidden ${STUDIO_POPOVER_CLS}`}
+                style={{ left: actionsMenuPosition.left, top: actionsMenuPosition.top }}
+              >
                 {isFormatScoped && <>
-                  <div className="border-b border-[rgba(255,255,255,0.08)] px-3 py-2">
-                    <p className="text-[9px] font-semibold uppercase tracking-[0.15em] text-[#fbbf24]">{formatLabel} {t.context.formatActionsSuffix}</p>
+                  <div className="border-b border-border-subtle px-3 py-2">
+                    <p className="text-[9px] font-semibold uppercase tracking-[0.15em] text-warning">{formatLabel} {t.context.formatActionsSuffix}</p>
                     <p className={`mt-0.5 text-[10px] ${STUDIO_TEXT_MUTED_CLS}`}>{formatCount}</p>
                   </div>
                   <button className={actionItemClass} onClick={() => runFormatAction(resetActiveFormatLayout)}>
@@ -577,29 +626,29 @@ export function EditingContextBar() {
                     {t.context.resetFormatVisibility}
                     <span className={`mt-0.5 block text-[10px] ${STUDIO_TEXT_MUTED_CLS}`}>{t.context.resetFormatVisibilityDesc}</span>
                   </button>
-                  <div className="h-px bg-[rgba(255,255,255,0.08)]" />
+                  <div className="h-px bg-border-subtle" />
                   <button className={actionItemClass} onClick={handlePromoteLayout}>
                     {t.context.useFormatLayoutAsShared}
-                    <span className="mt-0.5 block text-[10px] text-[#f59e0b]">{t.context.useFormatLayoutAsSharedDesc}</span>
+                    <span className="mt-0.5 block text-[10px] text-warning">{t.context.useFormatLayoutAsSharedDesc}</span>
                   </button>
                 </>}
                 {isLocaleScoped && (
-                  <section className="mt-1 border-t border-[rgba(255,255,255,0.12)]" aria-label={`${formatLabel} × ${localeLabel}`}>
-                    <div className="border-b border-[rgba(255,255,255,0.08)] px-3 py-2">
-                      <p className="text-[9px] font-semibold uppercase tracking-[0.15em] text-[#22d3c5]">{isFormatScoped ? `${formatLabel} × ${localeLabel}` : `${localeLabel} · ${t.context.base}`}</p>
+                  <section className="mt-1 border-t border-border-subtle" aria-label={`${formatLabel} × ${localeLabel}`}>
+                    <div className="border-b border-border-subtle px-3 py-2">
+                      <p className="text-[9px] font-semibold uppercase tracking-[0.15em] text-[#0f766e] dark:text-[#22d3c5]">{isFormatScoped ? `${formatLabel} × ${localeLabel}` : `${localeLabel} · ${t.context.base}`}</p>
                       <p className={`mt-0.5 text-[10px] ${STUDIO_TEXT_MUTED_CLS}`}>{localeCount}</p>
                     </div>
                     <button className={actionItemClass} onClick={handleLocaleAdjustReset}>
                       {isFormatScoped ? t.context.resetPairingLayout : t.context.resetLocaleBaseLayout}
-                      <span className="mt-0.5 block text-[10px] text-[#22d3c5]">
+                      <span className="mt-0.5 block text-[10px] text-[#0f766e] dark:text-[#22d3c5]">
                         {isFormatScoped ? t.context.resetPairingLayoutDesc : t.context.resetLocaleBaseLayoutDesc}
                       </span>
                     </button>
                   </section>
                 )}
                 {hasMultipleFamilies && (
-                  <section className={`${isFormatScoped || isLocaleScoped ? 'mt-1 border-t border-[rgba(255,255,255,0.12)]' : ''}`} aria-label={t.context.content}>
-                    <div className="border-b border-[rgba(255,255,255,0.08)] px-3 py-2">
+                  <section className={`${isFormatScoped || isLocaleScoped ? 'mt-1 border-t border-border-subtle' : ''}`} aria-label={t.context.content}>
+                    <div className="border-b border-border-subtle px-3 py-2">
                       <p className="text-[9px] font-semibold uppercase tracking-[0.15em] text-accent-text">{t.context.content}</p>
                     </div>
                     <button className={actionItemClass} onClick={() => { setContentSyncOpen(true); setActionsOpen(false) }}>
@@ -608,7 +657,8 @@ export function EditingContextBar() {
                     </button>
                   </section>
                 )}
-              </div>
+              </div>,
+              document.body,
             )}
           </div>
         )}
@@ -661,19 +711,19 @@ export function EditingContextAlert() {
   const localeLabel = getLanguageName(activeLocale)
 
   return (
-    <div className="flex h-9 shrink-0 items-center justify-center border-b border-border bg-panel px-3">
-      <div className="flex min-w-0 max-w-full items-center justify-center gap-3">
+    <div className={`pointer-events-auto inline-flex h-8 max-w-[calc(100vw-24px)] shrink-0 items-center justify-center rounded-full px-3 ${STUDIO_ISLAND_CLS}`}>
+      <div className="flex min-w-0 max-w-full items-center justify-center gap-2.5">
         <div className="flex shrink-0 items-center gap-1.5" aria-hidden="true">
-          {isFormatScoped && <span className="h-1.5 w-1.5 rounded-full bg-[#f59e0b] shadow-[0_0_7px_rgba(245,158,11,0.75)]" />}
-          {isLocaleScoped && <span className="h-1.5 w-1.5 rounded-full bg-[#22d3c5] shadow-[0_0_7px_rgba(34,211,197,0.7)]" />}
+          {isFormatScoped && <span className="h-1.5 w-1.5 rounded-full bg-[#f59e0b]" />}
+          {isLocaleScoped && <span className="h-1.5 w-1.5 rounded-full bg-[#14b8a6]" />}
         </div>
-        <p className="min-w-0 truncate text-[11px] leading-4 text-[#b7b7c5]">
+        <p className="min-w-0 truncate text-[11px] leading-4 text-ink-secondary">
           <strong className="font-semibold">
-            {isFormatScoped && <span className="text-[#f59e0b]">{formatLabel}</span>}
-            {isFormatScoped && isLocaleScoped && <span className="mx-1 text-[#565664]">×</span>}
-            {isLocaleScoped && <span className="text-[#22d3c5]">{localeLabel}</span>}
+            {isFormatScoped && <span className="text-warning">{formatLabel}</span>}
+            {isFormatScoped && isLocaleScoped && <span className="mx-1 text-muted">×</span>}
+            {isLocaleScoped && <span className="text-[#0f766e] dark:text-[#22d3c5]">{localeLabel}</span>}
           </strong>
-          <span className="mx-1.5 text-[#565664]">—</span>
+          <span className="mx-1.5 text-muted">—</span>
           {isFormatScoped && isLocaleScoped
             ? t.context.scopedBoth
             : isFormatScoped
@@ -685,7 +735,7 @@ export function EditingContextAlert() {
             setActiveCanvasFormat(baseFormat)
             setActiveLocale(defaultLocale)
           }}
-          className="shrink-0 rounded-md border border-[rgba(255,255,255,0.12)] bg-[rgba(255,255,255,0.035)] px-2 py-1 text-[10px] text-[#c9c9d4] transition-colors hover:border-[rgba(255,255,255,0.2)] hover:bg-[rgba(255,255,255,0.07)] hover:text-white"
+          className="shrink-0 rounded-full bg-panel-subtle px-2.5 py-0.5 text-[10px] font-medium text-ink-secondary transition-colors hover:bg-panel-hover hover:text-ink"
           title={t.context.returnBaseDefaultTitle}
         >
           {t.context.returnBaseDefault}

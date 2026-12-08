@@ -1,13 +1,14 @@
 /**
- * [INPUT]: depends on Layer union types from @/types, canvasFormats helpers from @/utils/canvasFormats, computePhoneFitScale/getPhoneSpec from @/assets/mockups/specs, DEFAULT_TEXT_WIDTH from @/utils/textRendering, EditorStore/EditorSet/EditorGet from ../types, and layer helpers from ../helpers
- * [OUTPUT]: exports createLayerSlice slice creator implementing layer CRUD, ordering, visibility/locking, and typed layer factories (addPhone, addText, addImage, addImageAt, addShape, addEmoji, addBrand)
+ * [INPUT]: depends on Layer/BrandColor types from @/types, resolveBrandColor from @/utils/brandColors, canvasFormats helpers from @/utils/canvasFormats, computePhoneFitScale/getPhoneSpec from @/assets/mockups/specs, DEFAULT_TEXT_WIDTH from @/utils/textRendering, EditorStore/EditorSet/EditorGet from ../types, and layer helpers from ../helpers
+ * [OUTPUT]: exports resolveDefaultTextFill (background-luminance-adaptive default text color helper) and createLayerSlice slice creator implementing layer CRUD, ordering, visibility/locking, and typed layer factories (addPhone, addText, addImage, addImageAt, addShape, addEmoji, addBrand, addChipGroup)
  * [POS]: primary layer lifecycle and factory slice in src/store/slices/; composed into useEditorStore by src/store/index.ts
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
 import type {
-  Layer, GroupLayer,
+  BrandColor, Layer, GroupLayer, BackgroundLayer, SlideGroup,
   PhoneLayer, TextLayer, ImageLayer, ShapeLayer, EmojiLayer, BrandLayer,
 } from '@/types'
+import { resolveBrandColor } from '@/utils/brandColors'
 import {
   BASE_CANVAS_FORMAT,
   getFamilyDefaultPhoneModel,
@@ -29,6 +30,40 @@ import {
   patchLayerForFormat,
   seedLocaleContent,
 } from '../helpers'
+
+function parseHexLuminance(hex: string | undefined): number | null {
+  if (!hex || typeof hex !== 'string') return null
+  const clean = hex.trim().replace(/^#/, '')
+  const full = clean.length === 3
+    ? clean.split('').map((c) => c + c).join('')
+    : clean.length === 6 ? clean : null
+  if (!full || !/^[0-9a-fA-F]{6}$/.test(full)) return null
+  const [r, g, b] = [0, 2, 4].map((offset) => {
+    const srgb = parseInt(full.slice(offset, offset + 2), 16) / 255
+    return srgb <= 0.03928 ? srgb / 12.92 : ((srgb + 0.055) / 1.055) ** 2.4
+  })
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b
+}
+
+/** Pick dark ink on light backgrounds and crisp white on dark backgrounds (resolving brand color tokens). */
+export function resolveDefaultTextFill(
+  group: SlideGroup | undefined,
+  brandColors: readonly BrandColor[] = [],
+): string {
+  if (!group) return '#18181B'
+  const bgLayer = group.layers.find((layer): layer is BackgroundLayer => layer.type === 'background')
+  const fill = bgLayer?.fill ?? group.background?.fill
+  const rawSample = typeof fill === 'string'
+    ? fill
+    : fill && 'stops' in fill && fill.stops.length > 0
+      ? fill.stops[0].color
+      : undefined
+  const sampleHex = rawSample
+    ? resolveBrandColor(rawSample, brandColors as BrandColor[])
+    : undefined
+  const luminance = parseHexLuminance(sampleHex)
+  return luminance !== null && luminance > 0.45 ? '#18181B' : '#ffffff'
+}
 
 export const createLayerSlice = (
   set: EditorSet,
@@ -282,7 +317,7 @@ export const createLayerSlice = (
       fontFamily: 'Sora',
       fontSize: 100 * factor,
       fontWeight: 800,
-      fill: '#ffffff',
+      fill: resolveDefaultTextFill(group, get().project.settings.brandColors),
       letterSpacing: -4,
       lineHeight: 1.0,
       align: 'left',

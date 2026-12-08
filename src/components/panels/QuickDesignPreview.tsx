@@ -75,8 +75,8 @@ export function QuickDesignPreview({
     <div
       className={
         variant === 'workspace'
-          ? 'flex h-[280px] sm:h-[340px] items-center justify-center overflow-hidden rounded-lg border border-white/10 bg-[#111119] p-3'
-          : 'flex h-[225px] items-center justify-center overflow-hidden rounded-lg border border-white/10 bg-[#111119] p-3'
+          ? 'flex h-[280px] sm:h-[340px] items-center justify-center overflow-hidden rounded-lg border border-border bg-[#111119] p-3'
+          : 'flex h-[225px] items-center justify-center overflow-hidden rounded-lg border border-border bg-[#111119] p-3'
       }
     >
       <svg
@@ -139,15 +139,15 @@ export function QuickDesignPreview({
   }
 
   return (
-    <section aria-label="Quick Design live preview" className="mt-5 rounded-xl border border-white/10 bg-white/[0.025] p-3">
+    <section aria-label="Quick Design live preview" className="mt-5 rounded-xl border border-border-subtle bg-panel-subtle/60 p-3">
       <div className="mb-3 flex items-center justify-between gap-2">
-        <span className="text-xs font-semibold uppercase tracking-widest text-[#dedee8]">4. Live preview</span>
-        <span className="text-[11px] tabular-nums text-[#9da0b5]">
+        <span className="text-xs font-semibold uppercase tracking-widest text-ink">4. Live preview</span>
+        <span className="text-[11px] tabular-nums text-muted">
           {dimsValid ? `${width} × ${height}` : 'Invalid canvas size'}
         </span>
       </div>
       {stage}
-      <p className="mt-2 text-[11px] leading-4 text-[#9194a9]">
+      <p className="mt-2 text-[11px] leading-4 text-muted">
         Updates as you choose a frame, size or style. This is a lightweight preview; use the editor for pixel-accurate adjustments and export.
       </p>
     </section>

@@ -101,15 +101,14 @@ export function BrandKitButton({ defaultOpen = false, className = '' }: BrandKit
       role="dialog"
       aria-label={t.toolbar.brandKit}
       data-testid="brand-kit-popover"
-      className="fixed z-[70] w-72 rounded-xl border border-[rgba(255,255,255,0.1)] bg-[#18181f] p-3 shadow-2xl"
+      className="fixed z-[70] w-72 rounded-xl border border-border bg-panel-elevated p-3 shadow-[var(--shadow-popover)]"
       style={{
         left: position.left,
         top: position.top,
-        boxShadow: '0 8px 32px rgba(0,0,0,0.6)',
       }}
     >
       <div className="mb-2">
-        <p className="text-[11px] leading-relaxed text-[#a0a0b0]">
+        <p className="text-[11px] leading-relaxed text-muted">
           {t.toolbar.brandKitDesc}
         </p>
       </div>
@@ -129,10 +128,10 @@ export function BrandKitButton({ defaultOpen = false, className = '' }: BrandKit
         aria-expanded={open}
         aria-haspopup="dialog"
         aria-controls={open ? popoverId : undefined}
-        className={`inline-flex shrink-0 cursor-pointer items-center gap-[5px] whitespace-nowrap rounded-md border px-2 py-1 text-xs transition-colors min-[1440px]:px-2.5 ${
+        className={`inline-flex shrink-0 cursor-pointer items-center gap-[5px] whitespace-nowrap rounded-xl px-2.5 py-1.5 text-xs transition-colors ${
           open
-            ? 'border-accent/50 bg-accent-soft text-accent-text'
-            : 'border-white/10 bg-transparent text-muted hover:border-white/25 hover:text-[#e8e8f0]'
+            ? 'bg-pill-active-bg text-pill-active-fg'
+            : 'bg-transparent text-muted hover:bg-panel-hover hover:text-ink'
         }`}
       >
         {/* Palette indicator — up to 3 color dots */}
@@ -141,7 +140,7 @@ export function BrandKitButton({ defaultOpen = false, className = '' }: BrandKit
             {brandColors.slice(0, 3).map((c: BrandColor) => (
               <span
                 key={c.id}
-                className="h-3 w-3 rounded-full border border-[rgba(255,255,255,0.2)]"
+                className="h-3 w-3 rounded-full border border-border-strong"
                 style={{ background: c.value }}
               />
             ))}

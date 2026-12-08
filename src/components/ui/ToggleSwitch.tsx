@@ -32,7 +32,7 @@ export function ToggleSwitch({
   className = 'relative h-5 w-9 rounded-full transition-colors',
   knobClassName = 'absolute top-0.5 left-0.5 h-4 w-4 rounded-full bg-white shadow transition-transform',
   checkedClassName = 'bg-accent',
-  uncheckedClassName = 'bg-[rgba(255,255,255,0.12)]',
+  uncheckedClassName = 'bg-border-strong',
   checkedKnobClassName = 'translate-x-[18px]',
   uncheckedKnobClassName = 'translate-x-0',
   variant = 'switch',

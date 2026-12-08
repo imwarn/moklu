@@ -1,12 +1,14 @@
 /**
- * [INPUT]: depends on react (useEffect, useRef, useState), createPortal from react-dom, useRichTextEditor from ./useRichTextEditor, RichTextToolbar from ./RichTextToolbar, isEmptyStyle/normalizeMarks/segmentMarks/MarkStyle from @/utils/richText, fillToCss from @/utils/gradients, and FillValue/TextLayer/TextMark types from @/types
- * [OUTPUT]: exports LocaleRichTextEditorProps interface and LocaleRichTextEditor component with click-to-edit WYSIWYG rich-text editing and optional portaled toolbar
+ * [INPUT]: depends on react (useEffect, useRef, useState), createPortal from react-dom, useBrandColors from @/hooks/useBrandColors, resolveFill from @/utils/brandColors, useRichTextEditor from ./useRichTextEditor, RichTextToolbar from ./RichTextToolbar, isEmptyStyle/normalizeMarks/segmentMarks/MarkStyle from @/utils/richText, fillToCss from @/utils/gradients, and FillValue/TextLayer/TextMark types from @/types
+ * [OUTPUT]: exports LocaleRichTextEditorProps interface and LocaleRichTextEditor component with click-to-edit WYSIWYG rich-text editing, slide-accurate base fill contrast, and optional portaled toolbar
  * [POS]: localization-table rich-text cell editor in src/components/text; mounted by LocalizationView to edit locale-scoped text and marks via a virtual TextLayer
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import type React from 'react'
+import { useBrandColors } from '@/hooks/useBrandColors'
+import { resolveFill } from '@/utils/brandColors'
 import { useRichTextEditor } from './useRichTextEditor'
 import { RichTextToolbar } from './RichTextToolbar'
 import { isEmptyStyle, normalizeMarks, segmentMarks, type MarkStyle } from '@/utils/richText'
@@ -56,6 +58,11 @@ export function LocaleRichTextEditor({
   onEditingChange,
 }: LocaleRichTextEditorProps) {
   const [editing, setEditing] = useState(false)
+  const brandColors = useBrandColors()
+  const resolvedBaseFill = resolveFill(baseLayer.fill, brandColors)
+  const baseTextColor = typeof resolvedBaseFill === 'string'
+    ? resolvedBaseFill
+    : (resolvedBaseFill.stops[0]?.color ?? '#18181B')
 
   if (!editing) {
     return (
@@ -63,14 +70,17 @@ export function LocaleRichTextEditor({
         type="button"
         onClick={() => setEditing(true)}
         title="Click to edit — select text to apply formatting"
-        className="block w-full cursor-text text-left text-sm leading-6 text-[#f4f4f5] outline-none"
+        className="block w-full cursor-text text-left text-sm leading-6 outline-none"
+        style={{ color: baseTextColor }}
       >
         {text ? (
           <span className="whitespace-pre-wrap break-words">
             <RichTextPreview text={text} marks={marks ?? []} />
           </span>
         ) : (
-          <span className="text-muted">{placeholder ?? 'Enter localized text'}</span>
+          <span className="inline-block rounded bg-panel/85 px-1.5 py-0.5 text-xs text-muted backdrop-blur-sm">
+            {placeholder ?? 'Enter localized text'}
+          </span>
         )}
       </button>
     )
@@ -79,6 +89,7 @@ export function LocaleRichTextEditor({
   return (
     <ActiveLocaleEditor
       baseLayer={baseLayer}
+      baseTextColor={baseTextColor}
       text={text}
       marks={marks}
       onCommit={onCommit}
@@ -130,6 +141,7 @@ function applyFillStyle(css: React.CSSProperties, fill: FillValue) {
 
 function ActiveLocaleEditor({
   baseLayer,
+  baseTextColor,
   text,
   marks,
   onCommit,
@@ -138,6 +150,7 @@ function ActiveLocaleEditor({
   onEditingChange,
 }: {
   baseLayer: TextLayer
+  baseTextColor: string
   text: string
   marks?: TextMark[]
   onCommit: (patch: { text: string; marks?: TextMark[] }) => void
@@ -215,9 +228,10 @@ function ActiveLocaleEditor({
         ref={editorRef}
         {...api.editableProps}
         tabIndex={0}
-        className="min-h-[24px] w-full whitespace-pre-wrap break-words border-0 bg-transparent text-sm leading-6 text-[#f4f4f5] outline-none"
+        className="min-h-[24px] w-full whitespace-pre-wrap break-words border-0 bg-transparent text-sm leading-6 outline-none"
+        style={{ color: baseTextColor }}
       />
-      <div className="mt-1 text-[9px] text-[#6b6b7a]">Select text → style with the toolbar · Enter to confirm</div>
+      <div className="mt-1 inline-block rounded bg-panel/85 px-1.5 py-0.5 text-[9px] text-muted backdrop-blur-sm">Select text → style with the toolbar · Enter to confirm</div>
     </div>
   )
 }

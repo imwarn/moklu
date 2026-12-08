@@ -45,12 +45,18 @@ export interface StudioDictionary {
     editorPanelsAria: string
     toggleLayersAria: string
     togglePropertiesAria: string
+    collapseLayersAria: string
+    expandLayersAria: string
+    closePropertiesAria: string
+    filmstripToggleAria: string
+    slideLayoutAria: string
     layersButton: string
     propertiesButton: string
   }
   toolbar: {
     backToToolsTitle: string
     tools: string
+    themeToggleAria: string
     renameProjectTitle: string
     projects: string
     projectsTitle: string

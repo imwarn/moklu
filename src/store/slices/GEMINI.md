@@ -7,7 +7,7 @@ Modular Zustand slice creators composed into `useEditorStore` by `../index.ts`, 
 - `clipboardSlice.ts`: Layer and style copy/cut/paste actions (`createClipboardSlice`).
 - `formatSlice.ts`: Multi-format canvas switching, custom format CRUD, format overrides, and per-format visibility (`createFormatSlice`).
 - `groupSlice.ts`: Layer grouping, dissolving, hierarchy moves, and child-layer mutations (`createGroupSlice`).
-- `layerSlice.ts`: Layer CRUD, z-ordering, lock/visibility toggles, and typed layer factories (`createLayerSlice`).
+- `layerSlice.ts`: Layer CRUD, z-ordering, lock/visibility toggles, background-luminance-adaptive default text fill (`resolveDefaultTextFill`), and typed layer factories (`createLayerSlice`: `addPhone`, `addText`, `addImage`, `addImageAt`, `addShape`, `addEmoji`, `addBrand`, `addChipGroup`).
 - `localeLayoutSlice.ts`: Resetting 3-tier `localeAdjust` deltas at key, layer, or slide-group scope (`createLocaleLayoutSlice`).
 - `localeSlice.ts`: Active locale switching, locale lifecycle (add/remove/relabel/promote), and single or batched `localeContent` updates (`createLocaleSlice`).
 - `projectSlice.ts`: Project metadata/settings/brand-color updates, JSON import/export/reset, and template conversion/application (`createProjectSlice`).

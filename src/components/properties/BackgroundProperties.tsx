@@ -115,7 +115,7 @@ export function BackgroundProperties({ layer }: { layer: BackgroundLayer }) {
       {hasImage && (
         <div className="space-y-3">
           <div
-            className="relative rounded-xl border border-[rgba(255,255,255,0.1)] overflow-hidden cursor-pointer group"
+            className="relative rounded-xl border border-border overflow-hidden cursor-pointer group"
             style={{ height: 80 }}
             onClick={() => bgImageInputRef.current?.click()}
           >
@@ -131,7 +131,7 @@ export function BackgroundProperties({ layer }: { layer: BackgroundLayer }) {
           <button
             type="button"
             onClick={() => upd({ imageDataUrl: undefined })}
-            className="text-xs text-[#f87171] hover:text-[#fca5a5] transition-colors"
+            className="text-xs text-danger hover:text-danger/80 transition-colors"
           >
             {tp.removeImage}
           </button>
@@ -147,7 +147,7 @@ export function BackgroundProperties({ layer }: { layer: BackgroundLayer }) {
                   className={`rounded-lg border px-2 py-1.5 text-xs transition-colors ${
                     (layer.imageFit ?? 'cover') === fit
                       ? 'border-accent-strong bg-accent-strong text-accent-fg'
-                      : 'border-[rgba(255,255,255,0.1)] text-muted hover:text-[#e8e8f0]'
+                      : 'border-border text-muted hover:bg-panel-hover hover:text-ink'
                   }`}
                 >
                   {tp.fitOptions[fit]}
@@ -226,8 +226,8 @@ export function BackgroundProperties({ layer }: { layer: BackgroundLayer }) {
                 onClick={() => selectAccent(i)}
                 className={`flex w-full cursor-pointer items-center gap-2 rounded-lg border px-2.5 py-2 text-left text-xs transition-colors ${
                   selectedAccentIndex === i
-                    ? 'border-accent bg-accent-soft text-[#e8e8f0]'
-                    : 'border-[rgba(255,255,255,0.08)] text-[#9a9aaa] hover:border-accent/50 hover:bg-[rgba(255,255,255,0.04)]'
+                    ? 'border-accent bg-accent-soft text-ink'
+                    : 'border-border-subtle text-muted hover:border-accent/50 hover:bg-panel-hover'
                 }`}
               >
                 <button
@@ -235,7 +235,7 @@ export function BackgroundProperties({ layer }: { layer: BackgroundLayer }) {
                   className="flex min-w-0 flex-1 items-center gap-2 text-left"
                 >
                   <span
-                    className="h-4 w-4 shrink-0 rounded-full border border-[rgba(255,255,255,0.2)]"
+                    className="h-4 w-4 shrink-0 rounded-full border border-border-strong"
                     style={{
                       background: getBackgroundAccentRenderColor(
                         accent,
@@ -253,7 +253,7 @@ export function BackgroundProperties({ layer }: { layer: BackgroundLayer }) {
                     event.stopPropagation()
                     removeAccent(i)
                   }}
-                  className="px-1 text-lg leading-none text-[#f87171] hover:text-[#fca5a5] transition-colors"
+                  className="px-1 text-lg leading-none text-danger hover:text-danger/80 transition-colors"
                 >
                   ×
                 </button>
@@ -264,7 +264,7 @@ export function BackgroundProperties({ layer }: { layer: BackgroundLayer }) {
           {selectedAccentIndex !== null && layer.accents[selectedAccentIndex] ? (() => {
             const accent = layer.accents[selectedAccentIndex]
             return (
-              <div className="space-y-3 border-t border-[rgba(255,255,255,0.08)] pt-3">
+              <div className="space-y-3 border-t border-border-subtle pt-3">
                 <div className={fieldCls}>
                   <label className={labelCls}>{tp.color}</label>
                   <ColorField
@@ -342,7 +342,7 @@ export function BackgroundProperties({ layer }: { layer: BackgroundLayer }) {
               </div>
             )
           })() : (
-            <p className="text-xs text-[#6b6b7a]">{tp.selectAccentHint}</p>
+            <p className="text-xs text-muted">{tp.selectAccentHint}</p>
           )}
 
           <button type="button" onClick={addAccent} className={subtleButtonCls}>

@@ -53,7 +53,7 @@ export function HelpMarkdown({ source }: { source: string }) {
           const value = String(children).replace(/\n$/, '')
           if (value.includes('\n')) {
             return (
-              <code className={`block overflow-x-auto whitespace-pre-wrap break-words rounded-lg border border-[rgba(255,255,255,0.08)] bg-surface p-3 font-mono text-[11px] leading-5 text-[#e4e4e7] ${className ?? ''}`}>
+              <code className={`block overflow-x-auto whitespace-pre-wrap break-words rounded-lg border border-border-subtle bg-panel-subtle p-3 font-mono text-[11px] leading-5 text-ink ${className ?? ''}`}>
                 {value}
               </code>
             )
@@ -62,17 +62,17 @@ export function HelpMarkdown({ source }: { source: string }) {
         },
         pre: ({ children }) => <pre className="my-4">{children}</pre>,
         table: ({ children }) => (
-          <div className="overflow-x-auto rounded-xl border border-[rgba(255,255,255,0.07)]">
+          <div className="overflow-x-auto rounded-xl border border-border-subtle">
             <table className="w-full border-collapse text-[12px]">{children}</table>
           </div>
         ),
         thead: () => null,
         tbody: ({ children }) => <tbody>{children}</tbody>,
         tr: ({ children }) => (
-          <tr className="odd:bg-[rgba(255,255,255,0.022)] even:bg-transparent">{children}</tr>
+          <tr className="odd:bg-panel-subtle/60 even:bg-transparent">{children}</tr>
         ),
         td: ({ children }) => (
-          <td className="px-3 py-2.5 text-[#b6b6c3] first:w-[46%] first:border-r first:border-[rgba(255,255,255,0.045)] first:text-[#777786] sm:first:w-[42%]">
+          <td className="px-3 py-2.5 text-ink-secondary first:w-[46%] first:border-r first:border-border-subtle first:text-muted sm:first:w-[42%]">
             {children}
           </td>
         ),

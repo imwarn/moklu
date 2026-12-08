@@ -1,7 +1,7 @@
 /**
- * [INPUT]: depends on react, react-dom createPortal, StudioIcons from @/components/ui/StudioIcons, clampMenuPosition/useContextMenuKeyboard from @/components/ui/contextMenu, ReplaceScreenshotState from ./useReplaceScreenshot, and useStudioLocale from @/i18n
- * [OUTPUT]: exports ToolbarMoreMenu responsive keyboard-accessible overflow trigger and portal menu for Studio Toolbar actions
- * [POS]: responsive overflow menu component inside src/components/toolbar; mounted by Toolbar for viewports below 1600px
+ * [INPUT]: depends on react, react-dom createPortal, StudioIcons from @/components/ui/StudioIcons, STUDIO_POPOVER_CLS from @/components/ui/studioTokens, clampMenuPosition/useContextMenuKeyboard from @/components/ui/contextMenu, ReplaceScreenshotState from ./useReplaceScreenshot, and useStudioLocale from @/i18n
+ * [OUTPUT]: exports ToolbarMoreMenu and ToolbarMoreMenuProps keyboard-accessible portal menu consolidating secondary Studio actions (Projects, Templates, Brand Kit, Replace Screenshot, Canvas format bar toggle via showFormatsBar/onToggleFormatsBar, Settings, Help, GitHub, plus mobile Canvas Size/Undo/Redo/Localization)
+ * [POS]: overflow & secondary-tools menu inside src/components/toolbar; mounted by floating Toolbar at all viewport widths
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
 import { useState, useRef, useEffect, useCallback } from 'react'
@@ -12,6 +12,7 @@ import {
   HelpCircleIcon,
   LanguagesIcon,
   MoreHorizontalIcon,
+  PaletteIcon,
   ProjectsIcon,
   RedoIcon,
   ReplaceImageIcon,
@@ -19,6 +20,7 @@ import {
   TemplatesIcon,
   UndoIcon,
 } from '@/components/ui/StudioIcons'
+import { STUDIO_POPOVER_CLS } from '@/components/ui/studioTokens'
 import { clampMenuPosition, useContextMenuKeyboard, type MenuPosition } from '@/components/ui/contextMenu'
 import { useStudioLocale } from '@/i18n'
 import type { ReplaceScreenshotState } from './useReplaceScreenshot'
@@ -30,12 +32,12 @@ const MORE_ACTIONS_LABEL: Record<string, string> = {
   ko: '더 보기',
 }
 
-const MORE_MENU_WIDTH = 208
-const MORE_MENU_ESTIMATED_HEIGHT = 232
-const MORE_MENU_GAP = 6
+const MORE_MENU_WIDTH = 220
+const MORE_MENU_ESTIMATED_HEIGHT = 296
+const MORE_MENU_GAP = 8
 
 const MENU_ITEM_CLS =
-  'flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-left text-xs text-[#d6d6e4] transition-colors hover:bg-white/[0.06] hover:text-white focus-visible:bg-white/[0.08] focus-visible:text-white focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40'
+  'flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-xs text-ink-secondary transition-colors hover:bg-panel-hover hover:text-ink focus-visible:bg-panel-hover focus-visible:text-ink focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40'
 
 export interface ToolbarMoreMenuProps {
   mode: 'editor' | 'localization'
@@ -47,10 +49,15 @@ export interface ToolbarMoreMenuProps {
   onOpenCanvasSize: () => void
   onOpenProjects: () => void
   onOpenTemplates: () => void
+  onOpenBrandKit: () => void
   onTriggerReplaceScreenshot: () => void
   onOpenSettings: () => void
   onToggleLocalization: () => void
   onOpenHelp: () => void
+  showFormatsBar?: boolean
+  onToggleFormatsBar?: () => void
+  /** Optional initial open state for deterministic unit tests. */
+  defaultOpen?: boolean
 }
 
 export function ToolbarMoreMenu({
@@ -63,14 +70,18 @@ export function ToolbarMoreMenu({
   onOpenCanvasSize,
   onOpenProjects,
   onOpenTemplates,
+  onOpenBrandKit,
   onTriggerReplaceScreenshot,
   onOpenSettings,
   onToggleLocalization,
   onOpenHelp,
+  showFormatsBar = false,
+  onToggleFormatsBar,
+  defaultOpen = false,
 }: ToolbarMoreMenuProps) {
   const { uiLocale, t } = useStudioLocale()
-  const [open, setOpen] = useState(false)
-  const [menuPos, setMenuPos] = useState<MenuPosition>({ left: 8, top: 54 })
+  const [open, setOpen] = useState(defaultOpen)
+  const [menuPos, setMenuPos] = useState<MenuPosition>({ left: 8, top: 62 })
   const [viewportWidth, setViewportWidth] = useState<number>(() =>
     typeof window !== 'undefined' ? window.innerWidth : 1280,
   )
@@ -91,10 +102,6 @@ export function ToolbarMoreMenu({
     if (!button || typeof window === 'undefined') return
     const vw = window.innerWidth
     setViewportWidth(vw)
-    if (vw >= 1600) {
-      setOpen(false)
-      return
-    }
     const rect = button.getBoundingClientRect()
     const measured = menuRef.current?.getBoundingClientRect()
     const width = measured && measured.width > 0 ? measured.width : MORE_MENU_WIDTH
@@ -144,11 +151,10 @@ export function ToolbarMoreMenu({
       aria-label={moreLabel}
       data-testid="toolbar-more-menu"
       tabIndex={-1}
-      className="fixed z-[70] w-52 overflow-hidden rounded-xl border border-white/15 bg-[#1b1b24] p-1.5 shadow-2xl"
+      className={`fixed z-[70] w-56 overflow-hidden p-1.5 ${STUDIO_POPOVER_CLS}`}
       style={{
         left: menuPos.left,
         top: menuPos.top,
-        boxShadow: '0 12px 36px rgba(0,0,0,0.65)',
       }}
     >
       {viewportWidth < 640 && (
@@ -182,7 +188,7 @@ export function ToolbarMoreMenu({
             <RedoIcon size={14} className="text-muted" />
             <span>{t.toolbar.redoTitle}</span>
           </button>
-          <div role="separator" className="my-1 h-px bg-white/10" />
+          <div role="separator" className="my-1 h-px bg-border-subtle" />
         </>
       )}
 
@@ -198,69 +204,95 @@ export function ToolbarMoreMenu({
         </button>
       )}
 
-      {viewportWidth < 1280 && (
-        <>
-          <button
-            type="button"
-            role="menuitem"
-            onClick={() => { setOpen(false); onOpenProjects() }}
-            className={MENU_ITEM_CLS}
-          >
-            <ProjectsIcon size={14} className="text-muted" />
-            <span>{t.toolbar.projects}</span>
-          </button>
-          <button
-            type="button"
-            role="menuitem"
-            onClick={() => { setOpen(false); onOpenTemplates() }}
-            className={MENU_ITEM_CLS}
-          >
-            <TemplatesIcon size={14} className="text-muted" />
-            <span>{t.toolbar.templates}</span>
-          </button>
-        </>
+      <button
+        type="button"
+        role="menuitem"
+        aria-label={t.toolbar.projects}
+        onClick={() => { setOpen(false); onOpenProjects() }}
+        className={MENU_ITEM_CLS}
+      >
+        <ProjectsIcon size={14} className="text-muted" />
+        <span>{t.toolbar.projects}</span>
+      </button>
+
+      <button
+        type="button"
+        role="menuitem"
+        aria-label={t.toolbar.templates}
+        onClick={() => { setOpen(false); onOpenTemplates() }}
+        className={MENU_ITEM_CLS}
+      >
+        <TemplatesIcon size={14} className="text-muted" />
+        <span>{t.toolbar.templates}</span>
+      </button>
+
+      <button
+        type="button"
+        role="menuitem"
+        aria-label={t.toolbar.brandKit}
+        onClick={() => { setOpen(false); onOpenBrandKit() }}
+        className={MENU_ITEM_CLS}
+      >
+        <PaletteIcon size={14} className="text-muted" />
+        <span>{t.toolbar.brandKit}</span>
+      </button>
+
+      {onToggleFormatsBar && (
+        <button
+          type="button"
+          role="menuitem"
+          aria-label={t.context.canvasFormatAria}
+          onClick={() => { setOpen(false); onToggleFormatsBar() }}
+          className={MENU_ITEM_CLS}
+        >
+          <CanvasSizeIcon size={14} className="text-muted" />
+          <span className="flex-1">{t.context.canvasFormatAria}</span>
+          {showFormatsBar && <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" />}
+        </button>
       )}
 
-      {viewportWidth < 1440 && (
-        <>
-          <button
-            type="button"
-            role="menuitem"
-            disabled={replaceScreenshot.disabled}
-            title={replaceScreenshot.title}
-            onClick={() => { setOpen(false); onTriggerReplaceScreenshot() }}
-            className={MENU_ITEM_CLS}
-          >
-            <ReplaceImageIcon size={14} className="text-muted" />
-            <span>{replaceScreenshot.label}</span>
-          </button>
-          <button
-            type="button"
-            role="menuitem"
-            onClick={() => { setOpen(false); onOpenSettings() }}
-            className={MENU_ITEM_CLS}
-          >
-            <SettingsIcon size={14} className="text-muted" />
-            <span>{t.toolbar.settings}</span>
-          </button>
-          <div role="separator" className="my-1 h-px bg-white/10" />
-          <button
-            type="button"
-            role="menuitem"
-            onClick={() => { setOpen(false); onOpenHelp() }}
-            className={MENU_ITEM_CLS}
-          >
-            <HelpCircleIcon size={14} className="text-muted" />
-            <span>{t.toolbar.help}</span>
-          </button>
-        </>
-      )}
+      <button
+        type="button"
+        role="menuitem"
+        disabled={replaceScreenshot.disabled}
+        title={replaceScreenshot.title}
+        onClick={() => { setOpen(false); onTriggerReplaceScreenshot() }}
+        className={MENU_ITEM_CLS}
+      >
+        <ReplaceImageIcon size={14} className="text-muted" />
+        <span>{replaceScreenshot.label}</span>
+      </button>
+
+      <div role="separator" className="my-1 h-px bg-border-subtle" />
+
+      <button
+        type="button"
+        role="menuitem"
+        aria-label={t.toolbar.settings}
+        onClick={() => { setOpen(false); onOpenSettings() }}
+        className={MENU_ITEM_CLS}
+      >
+        <SettingsIcon size={14} className="text-muted" />
+        <span>{t.toolbar.settings}</span>
+      </button>
+
+      <button
+        type="button"
+        role="menuitem"
+        aria-label={t.toolbar.help}
+        onClick={() => { setOpen(false); onOpenHelp() }}
+        className={MENU_ITEM_CLS}
+      >
+        <HelpCircleIcon size={14} className="text-muted" />
+        <span>{t.toolbar.help}</span>
+      </button>
 
       <a
         href="https://github.com/imwarn/moklu"
         target="_blank"
         rel="noopener noreferrer"
         role="menuitem"
+        aria-label={t.toolbar.githubTitle}
         onClick={() => setOpen(false)}
         className={MENU_ITEM_CLS}
       >
@@ -281,10 +313,10 @@ export function ToolbarMoreMenu({
         aria-haspopup="menu"
         aria-label={moreLabel}
         title={moreLabel}
-        className={`flex h-7 w-7 shrink-0 items-center justify-center rounded border transition-colors min-[1600px]:hidden ${
+        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl transition-colors ${
           open
-            ? 'border-accent/50 bg-accent-soft text-accent-text'
-            : 'border-[rgba(255,255,255,0.1)] text-[#a0a0b0] hover:border-[rgba(255,255,255,0.2)] hover:bg-[rgba(255,255,255,0.05)] hover:text-[#e8e8f0]'
+            ? 'bg-pill-active-bg text-pill-active-fg'
+            : 'text-muted hover:bg-panel-hover hover:text-ink'
         }`}
       >
         <MoreHorizontalIcon size={15} />

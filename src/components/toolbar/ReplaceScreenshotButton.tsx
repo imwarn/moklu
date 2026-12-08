@@ -44,13 +44,13 @@ export function ReplaceScreenshotButton({ state, onTrigger, className = '' }: Re
         disabled={ctrl.disabled}
         title={ctrl.title}
         aria-label={ctrl.label}
-        className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-lg border border-white/15 px-2 py-1.5 text-xs text-[#d6d6e4] transition-colors hover:border-white/30 hover:bg-white/5 disabled:cursor-not-allowed disabled:opacity-40 min-[1680px]:px-3"
+        className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-lg border border-border px-2 py-1.5 text-xs text-ink-secondary transition-colors hover:border-border-strong hover:bg-panel-hover hover:text-ink disabled:cursor-not-allowed disabled:opacity-40 min-[1680px]:px-3"
       >
         <ReplaceImageIcon size={13} />
         <span className="max-[1679px]:hidden">{ctrl.label}</span>
       </button>
       {ctrl.error && (
-        <span role="alert" title={ctrl.error} className="max-w-28 truncate text-[10px] text-red-400">
+        <span role="alert" title={ctrl.error} className="max-w-28 truncate text-[10px] text-danger">
           {t.toolbar.uploadFailed}
         </span>
       )}

@@ -1,7 +1,7 @@
 /**
- * [INPUT]: depends on react, zustand useShallow, @dnd-kit/core, @dnd-kit/sortable, useEditorStore from @/store, layer row/asset/context subcomponents, StudioIcons from @/components/ui/StudioIcons, and useStudioLocale from @/i18n
- * [OUTPUT]: exports LayersPanel component with localized SVG-icon Insert tools, Assets section, and sortable Layers tree
- * [POS]: left sidebar panel of StudioPage inside src/components/panels
+ * [INPUT]: depends on react, zustand useShallow, @dnd-kit/core, @dnd-kit/sortable, useEditorStore from @/store, useAssetStore from @/store/assets, layer row/asset/context subcomponents, StudioIcons from @/components/ui/StudioIcons, STUDIO_ISLAND_CLS from @/components/ui/studioTokens, and useStudioLocale from @/i18n
+ * [OUTPUT]: exports LayersPanel and LayersPanelProps floating-island sidebar component with [Layers | Assets] segmented tabs, onCollapse toggle, compact single-row SVG Insert icon rail, fullTab AssetsSection, and sortable Layers tree
+ * [POS]: collapsible left floating sidebar island of StudioPage inside src/components/panels
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
 import { useState, useEffect, useRef, type ReactNode } from 'react'
@@ -17,17 +17,20 @@ import {
   SortableContext, sortableKeyboardCoordinates,
   verticalListSortingStrategy, arrayMove,
 } from '@dnd-kit/sortable'
+import { useAssetStore } from '@/store/assets'
 import {
   ChipIcon,
   ImageIcon,
   LockIcon,
   PaletteIcon,
+  PanelLeftIcon,
   SmartphoneIcon,
   SmileIcon,
   SquareIcon,
   TagIcon,
   TypeIcon,
 } from '@/components/ui/StudioIcons'
+import { STUDIO_ISLAND_CLS } from '@/components/ui/studioTokens'
 import type { ContextMenu } from './layers/constants'
 import { SortableLayer, SortableGroup, DragPreview } from './layers/SortableLayerRow'
 import { AssetsSection } from './layers/AssetsSection'
@@ -36,7 +39,11 @@ import { useStudioLocale } from '@/i18n'
 
 // ─── LayersPanel ──────────────────────────────────────────────────────────────
 
-export function LayersPanel() {
+export interface LayersPanelProps {
+  onCollapse?: () => void
+}
+
+export function LayersPanel({ onCollapse }: LayersPanelProps = {}) {
   const { t } = useStudioLocale()
   const {
     project, activeSlideGroupId, selection, select,
@@ -87,6 +94,8 @@ export function LayersPanel() {
   const activeGroup = project.slideGroups.find((g) => g.id === activeSlideGroupId)
   const layers = activeGroup?.layers ?? []
 
+  const assetCount = useAssetStore((s) => Object.keys(s.assets).length)
+  const [sidebarTab, setSidebarTab] = useState<'layers' | 'assets'>('layers')
   const [contextMenu, setContextMenu] = useState<ContextMenu | null>(null)
   const [collapsedGroups, setCollapsedGroups] = useState<Set<string>>(new Set())
   const [activeDragId, setActiveDragId] = useState<string | null>(null)
@@ -123,17 +132,6 @@ export function LayersPanel() {
     window.addEventListener('click', close)
     return () => window.removeEventListener('click', close)
   }, [contextMenu])
-
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key !== 'Delete' && e.key !== 'Backspace') return
-      const active = document.activeElement as HTMLElement | null
-      if (active?.closest('[role="dialog"], [aria-modal="true"]') || active?.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(active?.tagName ?? '')) return
-      if (selection?.layerId) removeLayer(selection.layerId)
-    }
-    window.addEventListener('keydown', handleKeyDown)
-    return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [selection, removeLayer])
 
   const handleContextMenu = (e: React.MouseEvent, layerId: string) => {
     const layer = layers.find((l) => l.id === layerId)
@@ -288,7 +286,6 @@ export function LayersPanel() {
   // ── Insert toolbar ───────────────────────────────────────────────────────────
 
   const panelBg = 'var(--color-panel)'
-  const borderColor = 'var(--color-border)'
   const handleInsertToolClick = (key: string) => {
     if (key === 'phone') addPhone()
     else if (key === 'text') addText()
@@ -310,56 +307,114 @@ export function LayersPanel() {
 
   return (
     <aside
-      className="h-full w-52 max-w-[calc(100vw-2.5rem)] shrink-0 flex flex-col overflow-hidden lg:max-w-none min-[1440px]:w-56"
-      style={{ background: panelBg, borderRight: `1px solid ${borderColor}` }}
+      className={`flex h-full w-[228px] max-w-[calc(100vw-2.5rem)] shrink-0 flex-col overflow-hidden lg:max-w-none min-[1440px]:w-[236px] ${STUDIO_ISLAND_CLS}`}
+      style={{ background: panelBg }}
     >
-      {/* Insert toolbar */}
-      <div className="px-3 pt-3 pb-2 shrink-0 border-b" style={{ borderColor }}>
-        <div className="mb-3 flex items-center justify-between">
-          <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-muted">{t.layers.insert}</span>
+      {/* Top header: Layers / Assets segmented tabs + collapse */}
+      <div className="shrink-0 border-b border-border-subtle px-2.5 pb-2 pt-2.5">
+        <div className="flex items-center gap-1.5">
+          <div
+            role="tablist"
+            aria-label={`${t.layers.layers} / ${t.layers.assets}`}
+            className="flex flex-1 rounded-xl bg-panel-subtle p-0.5"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={sidebarTab === 'layers'}
+              onClick={() => setSidebarTab('layers')}
+              className={`flex-1 rounded-[10px] px-2 py-1 text-[11px] font-medium transition-colors ${
+                sidebarTab === 'layers'
+                  ? 'bg-pill-active-bg text-pill-active-fg shadow-xs'
+                  : 'text-muted hover:text-ink'
+              }`}
+            >
+              {t.layers.layers}
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={sidebarTab === 'assets'}
+              onClick={() => setSidebarTab('assets')}
+              className={`flex flex-1 items-center justify-center gap-1 rounded-[10px] px-2 py-1 text-[11px] font-medium transition-colors ${
+                sidebarTab === 'assets'
+                  ? 'bg-pill-active-bg text-pill-active-fg shadow-xs'
+                  : 'text-muted hover:text-ink'
+              }`}
+            >
+              <span>{t.layers.assets}</span>
+              {assetCount > 0 && (
+                <span className={`rounded-full px-1.5 text-[9px] tabular-nums ${
+                  sidebarTab === 'assets' ? 'bg-pill-active-fg/15 text-pill-active-fg' : 'bg-panel text-muted'
+                }`}>
+                  {assetCount}
+                </span>
+              )}
+            </button>
+          </div>
+          {onCollapse && (
+            <button
+              type="button"
+              onClick={onCollapse}
+              aria-label={t.studio.collapseLayersAria}
+              title={t.studio.collapseLayersAria}
+              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-muted transition-colors hover:bg-panel-hover hover:text-ink"
+            >
+              <PanelLeftIcon size={14} />
+            </button>
+          )}
         </div>
 
-        {selectedLayerIds.length > 0 && (
-          <div className="mb-2 flex items-center justify-between rounded-md bg-accent-soft border border-accent/30 px-2 py-1">
-            <span className="text-[10px] text-accent-text">{selectedLayerIds.length} {t.layers.selectedSuffix}</span>
-            <button onClick={() => clearMultiSelection()} className="text-[10px] text-accent-text hover:text-[#e8e8f0] transition-colors">{t.common.clear}</button>
-          </div>
-        )}
-
-        <div className="grid grid-cols-4 gap-2">
+        {/* Single-row compact borderless Insert icon rail */}
+        <div
+          role="toolbar"
+          aria-label={t.layers.insert}
+          className="mt-2 grid grid-cols-7 gap-0.5 rounded-xl bg-panel-subtle/70 p-0.5"
+        >
+          <span className="sr-only">{t.layers.insert}</span>
           {insertTools.map((tool) => (
             <button
               key={tool.key}
+              type="button"
               onClick={() => handleInsertToolClick(tool.key)}
-              className="flex flex-col items-center gap-1.5 rounded-xl border px-1 py-2 text-center transition-colors hover:border-accent/40 hover:bg-accent/15"
-              style={{ borderColor: 'rgba(255,255,255,0.08)' }}
+              aria-label={`${t.layers.addPrefix} ${tool.label}`}
               title={`${t.layers.addPrefix} ${tool.label}`}
+              className="flex h-7 items-center justify-center rounded-lg text-ink-secondary transition-colors hover:bg-panel hover:text-ink hover:shadow-xs"
             >
-              <span className="flex h-6 items-center justify-center text-base text-[#e8e8f0]">{tool.icon}</span>
-              <span className="text-[10px] leading-none text-[#b0b0c4]">{tool.label}</span>
+              {tool.icon}
             </button>
           ))}
         </div>
 
-        <div className="mt-3 h-px w-full bg-[rgba(255,255,255,0.06)]" />
+        {selectedLayerIds.length > 0 && (
+          <div className="mt-2 flex items-center justify-between rounded-lg bg-accent-soft px-2.5 py-1">
+            <span className="text-[10px] font-medium text-accent-text">{selectedLayerIds.length} {t.layers.selectedSuffix}</span>
+            <button
+              type="button"
+              onClick={() => clearMultiSelection()}
+              className="text-[10px] font-medium text-accent-text transition-colors hover:underline"
+            >
+              {t.common.clear}
+            </button>
+          </div>
+        )}
+      </div>
 
+      {/* Assets tab — always mounted so imageInputRef stays wired for Insert > Image */}
+      <div className={sidebarTab === 'assets' ? 'flex-1 overflow-hidden' : 'hidden'}>
         <AssetsSection
+          fullTab
           imageInputRef={imageInputRef}
           selectedLayer={selectedLayer}
           addImage={addImage}
           updateLayer={updateLayer}
         />
-
-        <div className="mt-3 h-px w-full bg-border" />
-        <div className="pt-2">
-          <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-muted">{t.layers.layers}</span>
-        </div>
       </div>
 
-      {/* Layer list */}
-      <div className="flex-1 overflow-y-auto">
+      {/* Layer list — enjoys full vertical breathing room */}
+      <div className={sidebarTab === 'layers' ? 'flex-1 overflow-y-auto py-1.5' : 'hidden'}>
         {layers.length === 0 && (
-          <p className="text-xs text-muted px-3 py-4 text-center">{t.layers.noLayersYet}</p>
+          <p className="px-3 py-6 text-center text-xs text-muted">{t.layers.noLayersYet}</p>
         )}
 
         <DndContext
@@ -422,27 +477,45 @@ export function LayersPanel() {
         {/* Background — fixed, non-sortable */}
         {backgroundLayer && (
           <div
-            className={`relative flex items-center gap-1 px-2 py-1.5 border-l-2 transition-colors ${
+            className={`relative mx-1.5 my-0.5 flex items-center gap-1 rounded-xl px-2 py-1.5 transition-colors ${
               selection?.layerId === backgroundLayer.id
-                ? 'bg-accent/15 border-accent'
-                : 'border-transparent hover:bg-[rgba(255,255,255,0.04)]'
+                ? 'bg-pill-active-bg text-pill-active-fg'
+                : 'text-ink-secondary hover:bg-panel-hover hover:text-ink'
             }`}
             onClick={() => select(backgroundLayer.id)}
           >
-            <div className="w-4 h-5 shrink-0" />
+            <div className="h-5 w-4 shrink-0" />
             <button
+              type="button"
               aria-label={backgroundLayer.visible ? t.layers.hideBackground : t.layers.showBackground}
               onClick={(e) => { e.stopPropagation(); setLayerVisibility(backgroundLayer.id, !backgroundLayer.visible) }}
-              className="w-5 h-5 flex items-center justify-center text-xs rounded hover:bg-[rgba(255,255,255,0.08)] shrink-0"
-              style={{ color: backgroundLayer.visible ? '#e8e8f0' : '#3a3a4a' }}
+              className={`flex h-5 w-5 shrink-0 items-center justify-center rounded text-xs transition-colors ${
+                selection?.layerId === backgroundLayer.id
+                  ? 'text-pill-active-fg hover:bg-pill-active-fg/12'
+                  : (backgroundLayer.visible ? 'text-ink hover:bg-panel-hover' : 'text-muted opacity-75 hover:bg-panel-hover')
+              }`}
             >{backgroundLayer.visible ? '◉' : '○'}</button>
-            <span className="flex h-4 w-4 shrink-0 items-center justify-center" style={{ color: '#9494a8' }} aria-hidden="true">
+            <span
+              className={`flex h-4 w-4 shrink-0 items-center justify-center ${
+                selection?.layerId === backgroundLayer.id ? 'text-pill-active-fg/80' : 'text-muted'
+              }`}
+              aria-hidden="true"
+            >
               <PaletteIcon size={13} />
             </span>
-            <span className="flex-1 text-xs truncate" style={{ color: selection?.layerId === backgroundLayer.id ? '#e8e8f0' : '#b0b0c4' }}>
+            <span
+              className={`flex-1 truncate text-xs font-medium ${
+                selection?.layerId === backgroundLayer.id ? 'text-pill-active-fg' : 'text-ink-secondary'
+              }`}
+            >
               {backgroundLayer.name}
             </span>
-            <span className="flex h-5 w-5 shrink-0 items-center justify-center text-muted" title={t.layers.backgroundLockedTitle}>
+            <span
+              className={`flex h-5 w-5 shrink-0 items-center justify-center ${
+                selection?.layerId === backgroundLayer.id ? 'text-pill-active-fg/70' : 'text-muted'
+              }`}
+              title={t.layers.backgroundLockedTitle}
+            >
               <LockIcon size={12} />
             </span>
           </div>

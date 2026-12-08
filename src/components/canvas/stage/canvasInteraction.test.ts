@@ -1,6 +1,6 @@
 /**
- * [INPUT]: depends on vitest, resolveMultiDragStartPositions from ./multiDrag, computeViewportTransition and shouldIgnoreSpacePanTarget from ./useStageViewport, and Project/SlideGroup/TextLayer types
- * [OUTPUT]: Vitest suite verifying view-resolved multi-select drag coordinates, unified viewport fit vs same-family relative zoom transitions, and Space pan interactive target filtering
+ * [INPUT]: depends on vitest, resolveMultiDragStartPositions from ./multiDrag, computeFitViewport, computeViewportTransition, shouldIgnoreSpacePanTarget, and ViewportInsets/ViewportSnapshot from ./useStageViewport, and Project/SlideGroup/TextLayer types
+ * [OUTPUT]: Vitest suite verifying view-resolved multi-select drag coordinates, unified inset-aware viewport fit vs same-family relative zoom transitions, and Space pan interactive target filtering
  * [POS]: automated canvas interaction regression suite inside src/components/canvas/stage
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
@@ -11,6 +11,7 @@ import {
   computeFitViewport,
   computeViewportTransition,
   shouldIgnoreSpacePanTarget,
+  type ViewportInsets,
   type ViewportSnapshot,
 } from './useStageViewport'
 
@@ -288,6 +289,57 @@ describe('computeViewportTransition', () => {
       current: { zoom: 0.2, viewportX: 50, viewportY: 50 },
     })
     expect(noop).toBeNull()
+  })
+
+  it('respects non-zero ViewportInsets in computeFitViewport and computeViewportTransition', () => {
+    const baseInsets: ViewportInsets = { top: 76, bottom: 72, left: 260, right: 300 }
+    const expandedTopInsets: ViewportInsets = { ...baseInsets, top: 120 }
+
+    const fitBase = computeFitViewport(1320, 2868, 1440, 900, 32, baseInsets)
+    const availW = 1440 - 260 - 300 - 32
+    const availH = 900 - 76 - 72 - 32
+    const expectedZoom = Math.min(availW / 1320, availH / 2868)
+    expect(fitBase.zoom).toBeCloseTo(expectedZoom, 6)
+    expect(fitBase.viewportX).toBeCloseTo(260 + (1440 - 260 - 300 - 1320 * expectedZoom) / 2, 6)
+    expect(fitBase.viewportY).toBeCloseTo(76 + (900 - 76 - 72 - 2868 * expectedZoom) / 2, 6)
+    expect(fitBase.viewportY).toBeGreaterThanOrEqual(baseInsets.top)
+
+    const fitExpandedTop = computeFitViewport(1320, 2868, 1440, 900, 32, expandedTopInsets)
+    expect(fitExpandedTop.zoom).toBeLessThan(fitBase.zoom)
+    expect(fitExpandedTop.viewportY).toBeGreaterThan(fitBase.viewportY)
+
+    const initialWithInsets = computeViewportTransition({
+      prev: null,
+      next: { ...baseSnapshot, containerW: 1440 },
+      containerH: 900,
+      current: { zoom: 1, viewportX: 0, viewportY: 0 },
+      insets: baseInsets,
+    })
+    expect(initialWithInsets).toEqual(fitBase)
+
+    const resizedWithInsets = computeViewportTransition({
+      prev: { ...baseSnapshot, containerW: 1440 },
+      next: { ...baseSnapshot, containerW: 1360 },
+      containerH: 900,
+      current: { zoom: 0.2, viewportX: 10, viewportY: 10 },
+      insets: expandedTopInsets,
+    })
+    expect(resizedWithInsets).toEqual({
+      zoom: 0.2,
+      viewportX: 260 + (1360 - 260 - 300 - 1320 * 0.2) / 2,
+      viewportY: 120 + (900 - 120 - 72 - 2868 * 0.2) / 2,
+    })
+
+    // Changing topInset alone (e.g. toggling EditingContextBar or EditingContextAlert) re-centers/re-fits.
+    const topInsetChanged = computeViewportTransition({
+      prev: { ...baseSnapshot, containerW: 1440, topInset: 76 },
+      next: { ...baseSnapshot, containerW: 1440, topInset: 120 },
+      containerH: 900,
+      current: { zoom: 0.2, viewportX: 10, viewportY: 10 },
+      insets: expandedTopInsets,
+    })
+    expect(topInsetChanged).not.toBeNull()
+    expect(topInsetChanged!.viewportY).toBeGreaterThanOrEqual(expandedTopInsets.top)
   })
 })
 

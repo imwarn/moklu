@@ -6,9 +6,9 @@ Konva interactive stage, polymorphic layer renderer, concrete device/text/shape/
 ## Member list
 - `BackgroundNode.tsx`: Multi-stage canvas background renderer (`BackgroundNode`) composing solid/gradient fill, blurred image, tint overlay, interactive radial accents, and procedural noise.
 - `BrandNode.tsx`: App-icon + title lockup Konva renderer (`BrandNode`) supporting row and column layouts around a center pivot.
-- `CanvasTextEditor.tsx`: Transform-aligned in-canvas WYSIWYG `contentEditable` overlay (`CanvasTextEditor`) portaling `RichTextToolbar` into `PropertiesPanel` while `TextNode` hides.
+- `CanvasTextEditor.tsx`: Transform-aligned in-canvas WYSIWYG `contentEditable` overlay (`CanvasTextEditor`) portaled to `document.body` at `z-[45]` with luminance-aware scrim, portaling `RichTextToolbar` into `PropertiesPanel` (or a clamped floating mobile fallback when `#rich-text-toolbar-slot` is hidden) while `TextNode` hides.
 - `EditingContext.test.ts`: Vitest suite verifying format/locale context switching and scoped-editing indicator behavior.
-- `EditingContext.tsx`: Persistent top canvas-context bar (`EditingContextBar`, `EditingContextAlert`) managing canvas format tabs, locale switching, sync/fork modal triggers, and scoped override banners.
+- `EditingContext.tsx`: On-demand floating canvas-context pill (`EditingContextBar` with `autoHideWhenSingle`/`forceVisible`, `EditingContextAlert`) managing canvas format tabs, locale switching, sync/fork modal triggers, and scoped override banners.
 - `EditingContextChrome.tsx`: Animated tab-strip layout helpers (`SlidingUnderline`, `HorizontalScrollAffordance`) extracted from `EditingContext.tsx`.
 - `effects.ts`: Shared Konva shadow mapper (`getShadowProps`) and halo-free padded CSS blur filter hook (`useKonvaBlur`).
 - `EmojiNode.tsx`: Offscreen-canvas Unicode emoji renderer (`EmojiNode`) normalizing Konva transform scales into `fontSize`.

@@ -9,15 +9,15 @@ This is how Moklu lets you fine-tune a design for one specific platform, one spe
 
 - The top editing bar has two scopes: **amber = Format**, **teal = Locale**. A floating alert appears over the canvas whenever you're not on the fully shared Base + Default view, telling you exactly what's currently scoped.
 
-<div class="my-5 rounded-xl border border-[rgba(124,110,246,0.22)] bg-[rgba(124,110,246,0.065)] px-4 py-3.5 text-[12px] leading-6 text-[#bcb5f5]">
-  <div class="mb-1 text-[9px] font-bold uppercase tracking-[0.14em] opacity-80">Example</div>
-  You switch to <strong>Android</strong> format and <strong>German</strong> locale, then move a text layer. That change applies <strong>only to German on Android</strong> — it does not affect English on Android, German on iPhone, or the shared Base layout.
+<div class="my-5 rounded-xl border border-accent/25 bg-accent-soft px-4 py-3.5 text-[12px] leading-6 text-ink-secondary">
+  <div class="mb-1 text-[9px] font-bold uppercase tracking-[0.14em] text-accent-text">Example</div>
+  You switch to <strong class="font-semibold text-ink">Android</strong> format and <strong class="font-semibold text-ink">German</strong> locale, then move a text layer. That change applies <strong class="font-semibold text-ink">only to German on Android</strong> — it does not affect English on Android, German on iPhone, or the shared Base layout.
   <div class="mt-3 flex flex-wrap items-center gap-2 text-[10px]">
-    <span class="rounded-md border border-[rgba(242,184,75,0.25)] bg-[rgba(242,184,75,0.08)] px-2 py-1 text-[#e1bd68]">Android · Format</span>
-    <span class="text-[#5f5f70]">×</span>
-    <span class="rounded-md border border-[rgba(72,199,191,0.25)] bg-[rgba(72,199,191,0.08)] px-2 py-1 text-[#80d2cc]">German · Locale</span>
-    <span class="text-[#5f5f70]">→</span>
-    <span class="rounded-md border border-[rgba(124,110,246,0.28)] bg-[rgba(124,110,246,0.1)] px-2 py-1 text-[#b8afff]">German on Android only</span>
+    <span class="rounded-md border border-warning/30 bg-warning/10 px-2 py-1 text-warning">Android · Format</span>
+    <span class="text-muted">×</span>
+    <span class="rounded-md border border-[#0f766e]/30 bg-[#0f766e]/10 px-2 py-1 text-[#0f766e] dark:border-[#22d3c5]/30 dark:bg-[#22d3c5]/10 dark:text-[#22d3c5]">German · Locale</span>
+    <span class="text-muted">→</span>
+    <span class="rounded-md border border-accent/30 bg-panel px-2 py-1 text-accent-text">German on Android only</span>
   </div>
 </div>
 

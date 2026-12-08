@@ -1,7 +1,7 @@
 /**
  * [INPUT]: depends on useEditorStore from @/store; useBrandColors; AiProviderSettings, BrandColorList, ModalShell, NumberInput, ToggleSwitch; shared contrast tokens from @/components/properties/panelConstants; useStudioLocale from @/i18n
- * [OUTPUT]: exports SettingsModal component for global AI provider config and per-project Brand/Pano preferences with WCAG AA contrast
- * [POS]: settings dialog within src/components/panels, mounted by StudioPage
+ * [OUTPUT]: exports SettingsModal component for global AI provider config and per-project Brand/Pano preferences with initialTab deep-linking and WCAG AA contrast
+ * [POS]: settings dialog within src/components/panels, mounted by Toolbar and opened from ToolbarMoreMenu
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
 import { useState } from 'react'
@@ -23,6 +23,7 @@ import { useStudioLocale } from '@/i18n'
 interface SettingsModalProps {
   open: boolean
   onClose: () => void
+  initialTab?: Tab
 }
 
 // ─── Tab definitions ─────────────────────────────────────────────────────────
@@ -51,7 +52,7 @@ function BrandSettingsContent() {
 
   return (
     <div>
-      <h3 className="text-sm font-semibold text-[#e8e8f0] mb-1">{sm.brandTitle}</h3>
+      <h3 className="text-sm font-semibold text-ink mb-1">{sm.brandTitle}</h3>
       <p className={`text-[12px] ${STUDIO_TEXT_MUTED_CLS} mb-5 leading-relaxed`}>
         {sm.brandDesc}
       </p>
@@ -77,14 +78,14 @@ function PanoSettingsContent() {
 
   return (
     <div>
-      <h3 className="text-sm font-semibold text-[#e8e8f0] mb-1">{sm.panoTitle}</h3>
+      <h3 className="text-sm font-semibold text-ink mb-1">{sm.panoTitle}</h3>
       <p className={`text-[12px] ${STUDIO_TEXT_MUTED_CLS} mb-5 leading-relaxed`}>
         {sm.panoDesc}
       </p>
 
       <div className="space-y-5">
         {/* Gap input */}
-        <div className="rounded-xl border border-[rgba(255,255,255,0.08)] p-4 bg-[rgba(255,255,255,0.02)]">
+        <div className="rounded-xl border border-border-subtle p-4 bg-panel-subtle/60">
           <label htmlFor="pano-gap-px" className={labelCls}>{sm.storePreviewGap}</label>
           <p className={`text-[11px] ${STUDIO_TEXT_SUBTLE_CLS} mb-3 leading-relaxed`}>
             {sm.storePreviewGapDesc}
@@ -98,7 +99,7 @@ function PanoSettingsContent() {
               onValueChange={(value) =>
                 updatePanoSettings({ gapPx: Math.max(0, Math.min(300, value)) })
               }
-              className="bg-surface border border-[rgba(255,255,255,0.1)] rounded px-3 py-2 text-sm text-[#e8e8f0] w-24 focus:outline-none focus:border-accent/60"
+              className="bg-panel border border-border rounded-lg px-3 py-2 text-sm text-ink w-24 focus:outline-none focus:border-accent/60"
             />
             <span className={`text-xs ${STUDIO_TEXT_MUTED_CLS}`}>px</span>
             <input
@@ -114,7 +115,7 @@ function PanoSettingsContent() {
         </div>
 
         {/* Compensate checkbox */}
-        <div className="rounded-xl border border-[rgba(255,255,255,0.08)] p-4 bg-[rgba(255,255,255,0.02)]">
+        <div className="rounded-xl border border-border-subtle p-4 bg-panel-subtle/60">
           <div className="flex items-start gap-3">
             <ToggleSwitch
               variant="checkbox"
@@ -126,7 +127,7 @@ function PanoSettingsContent() {
             <div>
               <label
                 htmlFor="pano-compensate"
-                className="text-xs font-medium text-[#e8e8f0] cursor-pointer"
+                className="text-xs font-medium text-ink cursor-pointer"
               >
                 {sm.compensateOnExport}
               </label>
@@ -138,7 +139,7 @@ function PanoSettingsContent() {
         </div>
 
         {/* Status summary */}
-        <div className="rounded-lg border border-[rgba(255,255,255,0.05)] bg-[rgba(255,255,255,0.01)] px-4 py-3">
+        <div className="rounded-xl border border-border-subtle bg-panel-subtle/40 px-4 py-3">
           <p className={`text-[11px] ${STUDIO_TEXT_MUTED_CLS} leading-relaxed`}>
             <span className="text-accent-text">{sm.current}</span>{' '}
             {panoSettings.gapPx ?? 24}px
@@ -151,10 +152,10 @@ function PanoSettingsContent() {
 
 // ─── Main modal ───────────────────────────────────────────────────────────────
 
-export function SettingsModal({ open, onClose }: SettingsModalProps) {
+export function SettingsModal({ open, onClose, initialTab = 'ai' }: SettingsModalProps) {
   const { t } = useStudioLocale()
   const sm = t.modals.settings
-  const [tab, setTab] = useState<Tab>('ai')
+  const [tab, setTab] = useState<Tab>(initialTab)
 
   const sections = ['GLOBAL', 'PROJECT'] as const
   const tabsBySection = (section: (typeof sections)[number]) =>
@@ -168,7 +169,7 @@ export function SettingsModal({ open, onClose }: SettingsModalProps) {
       closeLabel={sm.closeAria}
       maxWidth="max-w-5xl"
       panelClassName="relative rounded-2xl border shadow-2xl w-full h-[88dvh] max-h-[88dvh] flex flex-col overflow-hidden"
-      footerClassName="shrink-0 px-4 md:px-5 py-2.5 border-t border-[rgba(255,255,255,0.06)] flex flex-wrap items-center gap-x-3 gap-y-1"
+      footerClassName="shrink-0 px-4 md:px-5 py-2.5 border-t border-border-subtle flex flex-wrap items-center gap-x-3 gap-y-1"
       footer={(
         <>
           <span className={`text-[11px] ${STUDIO_TEXT_SUBTLE_CLS} font-mono select-all`}>v{typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : 'dev'}</span>
@@ -184,8 +185,7 @@ export function SettingsModal({ open, onClose }: SettingsModalProps) {
           {/* Sidebar */}
           <nav
             aria-label={sm.title}
-            className="flex md:block items-center gap-1.5 w-full md:w-44 shrink-0 border-b md:border-b-0 md:border-r border-[rgba(255,255,255,0.06)] p-2.5 md:p-3 overflow-x-auto md:overflow-y-auto"
-            style={{ background: 'rgba(0,0,0,0.15)' }}
+            className="flex md:block items-center gap-1.5 w-full md:w-44 shrink-0 border-b md:border-b-0 md:border-r border-border-subtle bg-panel-subtle/50 p-2.5 md:p-3 overflow-x-auto md:overflow-y-auto"
           >
             {sections.map((section) => (
               <div key={section} className="flex md:block items-center gap-1.5 shrink-0">
@@ -198,10 +198,10 @@ export function SettingsModal({ open, onClose }: SettingsModalProps) {
                     type="button"
                     aria-current={tab === item.id ? 'page' : undefined}
                     onClick={() => setTab(item.id)}
-                    className={`shrink-0 md:w-full whitespace-nowrap text-left px-2.5 md:px-2 py-1.5 rounded-md text-xs transition-colors flex items-center gap-2 ${
+                    className={`shrink-0 md:w-full whitespace-nowrap text-left px-2.5 md:px-2 py-1.5 rounded-lg text-xs transition-colors flex items-center gap-2 ${
                       tab === item.id
-                        ? 'bg-accent-soft text-accent-text'
-                        : `${STUDIO_TEXT_MUTED_CLS} hover:text-[#e8e8f0] hover:bg-[rgba(255,255,255,0.05)]`
+                        ? 'bg-pill-active-bg text-pill-active-fg font-medium'
+                        : `${STUDIO_TEXT_MUTED_CLS} hover:text-ink hover:bg-panel-hover`
                     }`}
                   >
                     <span aria-hidden="true">{item.icon}</span>
@@ -216,7 +216,7 @@ export function SettingsModal({ open, onClose }: SettingsModalProps) {
           <div className="flex-1 min-w-0 min-h-0 overflow-y-auto p-4 md:p-6">
             {tab === 'ai' && (
               <div>
-                <h3 className="text-sm font-semibold text-[#e8e8f0] mb-1">{sm.aiTitle}</h3>
+                <h3 className="text-sm font-semibold text-ink mb-1">{sm.aiTitle}</h3>
                 <p className={`text-[12px] ${STUDIO_TEXT_MUTED_CLS} mb-5 leading-relaxed`}>
                   {sm.aiDesc}
                 </p>

@@ -38,8 +38,8 @@ export function ContentSyncModal({ open, onClose }: ContentSyncModalProps) {
   const updates = plan?.entries.filter((entry) => entry.status === 'updated') ?? []
 
   if (candidates.length === 0) {
-    return <ModalShell open={open} onClose={onClose} title={cs.title} maxWidth="max-w-md" bodyClassName="min-h-0 flex-1 overflow-y-auto px-4 py-4 sm:px-5 sm:py-5" footerClassName="flex flex-wrap justify-end border-t border-[rgba(255,255,255,0.06)] px-4 py-3.5 sm:px-5 sm:py-4 shrink-0" footer={<button type="button" onClick={onClose} className="rounded-lg px-3 py-2 text-xs text-[#8f90a3] hover:bg-[rgba(255,255,255,0.06)] hover:text-white">{t.common.close}</button>}>
-      <p className="text-sm leading-6 text-[#b7b7c5]">{cs.noOtherFamilies}</p>
+    return <ModalShell open={open} onClose={onClose} title={cs.title} maxWidth="max-w-md" bodyClassName="min-h-0 flex-1 overflow-y-auto px-4 py-4 sm:px-5 sm:py-5" footerClassName="flex flex-wrap justify-end border-t border-border-subtle px-4 py-3.5 sm:px-5 sm:py-4 shrink-0" footer={<button type="button" onClick={onClose} className="rounded-lg px-3 py-2 text-xs text-muted transition-colors hover:bg-panel-hover hover:text-ink">{t.common.close}</button>}>
+      <p className="text-sm leading-6 text-ink-secondary">{cs.noOtherFamilies}</p>
     </ModalShell>
   }
 
@@ -49,13 +49,13 @@ export function ContentSyncModal({ open, onClose }: ContentSyncModalProps) {
     onClose()
   }
 
-  return <ModalShell open={open} onClose={onClose} title={cs.title} maxWidth="max-w-md" bodyClassName="min-h-0 flex-1 overflow-y-auto px-4 py-4 sm:px-5 sm:py-5" footerClassName="flex flex-wrap justify-end gap-2 border-t border-[rgba(255,255,255,0.06)] px-4 py-3.5 sm:px-5 sm:py-4 shrink-0" footer={<><button type="button" onClick={onClose} className="rounded-lg px-3 py-2 text-xs text-[#8f90a3] hover:bg-[rgba(255,255,255,0.06)] hover:text-white">{t.common.cancel}</button><button type="button" onClick={handleConfirm} disabled={!plan || plan.updatedCount === 0} className="rounded-lg bg-accent-strong px-3 py-2 text-xs font-medium text-accent-fg hover:bg-accent-strong/90 disabled:cursor-not-allowed disabled:opacity-50">{cs.confirm}</button></>}>
+  return <ModalShell open={open} onClose={onClose} title={cs.title} maxWidth="max-w-md" bodyClassName="min-h-0 flex-1 overflow-y-auto px-4 py-4 sm:px-5 sm:py-5" footerClassName="flex flex-wrap justify-end gap-2 border-t border-border-subtle px-4 py-3.5 sm:px-5 sm:py-4 shrink-0" footer={<><button type="button" onClick={onClose} className="rounded-lg px-3 py-2 text-xs text-muted transition-colors hover:bg-panel-hover hover:text-ink">{t.common.cancel}</button><button type="button" onClick={handleConfirm} disabled={!plan || plan.updatedCount === 0} className="rounded-lg bg-accent-strong px-3 py-2 text-xs font-medium text-accent-fg hover:bg-accent-strong/90 disabled:cursor-not-allowed disabled:opacity-50">{cs.confirm}</button></>}>
     {candidates.length === 1 && selectedFamily && (
-      <p className="text-sm leading-6 text-[#b7b7c5]">
+      <p className="text-sm leading-6 text-ink-secondary">
         {splitMessageTemplate(cs.fromFamilyLead).map((part, idx) => (
           <Fragment key={idx}>
             {part.type === 'token' && part.key === 'family' ? (
-              <span className="font-medium text-[#f4f4f7]">{familyLabel(selectedFamily)}</span>
+              <span className="font-medium text-ink">{familyLabel(selectedFamily)}</span>
             ) : (
               part.type === 'text' ? part.value : ''
             )}
@@ -63,13 +63,13 @@ export function ContentSyncModal({ open, onClose }: ContentSyncModalProps) {
         ))}
       </p>
     )}
-    {candidates.length > 1 && <label className="block text-[10px] font-semibold uppercase tracking-[0.15em] text-[#6b6b7a]">{cs.sourceLabel}<select value={selectedFamily} onChange={(event) => setSourceFamily(event.target.value as typeof candidates[number])} className="mt-2 w-full rounded border border-[rgba(255,255,255,0.1)] bg-[#0f0f13] px-2 py-1.5 text-xs font-normal normal-case tracking-normal text-[#e8e8f0] focus:outline-none">{candidates.map((family) => <option key={family} value={family}>{familyLabel(family)}</option>)}</select></label>}
+    {candidates.length > 1 && <label className="block text-[10px] font-semibold uppercase tracking-[0.15em] text-muted">{cs.sourceLabel}<select value={selectedFamily} onChange={(event) => setSourceFamily(event.target.value as typeof candidates[number])} className="mt-2 w-full rounded border border-border bg-surface px-2 py-1.5 text-xs font-normal normal-case tracking-normal text-ink focus:border-accent focus:outline-none">{candidates.map((family) => <option key={family} value={family}>{familyLabel(family)}</option>)}</select></label>}
     {sourceGroup && selectedFamily && (
-      <p className="mt-4 text-sm leading-6 text-[#b7b7c5]">
+      <p className="mt-4 text-sm leading-6 text-ink-secondary">
         {splitMessageTemplate(cs.pullFrom).map((part, idx) => (
           <Fragment key={idx}>
             {part.type === 'token' && part.key === 'target' ? (
-              <span className="font-medium text-[#f4f4f7]">{familyLabel(selectedFamily)} → “{sourceGroup.name}”</span>
+              <span className="font-medium text-ink">{familyLabel(selectedFamily)} → “{sourceGroup.name}”</span>
             ) : (
               part.type === 'text' ? part.value : ''
             )}
@@ -77,10 +77,10 @@ export function ContentSyncModal({ open, onClose }: ContentSyncModalProps) {
         ))}
       </p>
     )}
-    {!sourceGroup && <p className="mt-4 text-[11px] text-[#d7c08b]">{cs.noMatchingScreen}</p>}
-    {updates.length > 0 && <div className="mt-4 max-h-52 overflow-y-auto rounded-lg border border-[rgba(255,255,255,0.08)] bg-[#0f0f13]">{updates.map((entry) => <div key={entry.path.join('.')} className="flex items-center gap-2 border-b border-[rgba(255,255,255,0.06)] px-3 py-2 text-xs last:border-b-0"><span className="min-w-0 flex-1 truncate text-[#e8e8f0]">{entry.layerName}</span><span className="text-[#6b6b7a]">←</span><span className="min-w-0 flex-1 truncate text-right text-[#a6a7b8]">{entry.preview ?? entry.changedKeys.join(', ')}</span></div>)}</div>}
+    {!sourceGroup && <p className="mt-4 text-[11px] text-warning">{cs.noMatchingScreen}</p>}
+    {updates.length > 0 && <div className="mt-4 max-h-52 overflow-y-auto rounded-lg border border-border-subtle bg-panel-subtle/60">{updates.map((entry) => <div key={entry.path.join('.')} className="flex items-center gap-2 border-b border-border-subtle px-3 py-2 text-xs last:border-b-0"><span className="min-w-0 flex-1 truncate text-ink">{entry.layerName}</span><span className="text-muted">←</span><span className="min-w-0 flex-1 truncate text-right text-ink-secondary">{entry.preview ?? entry.changedKeys.join(', ')}</span></div>)}</div>}
     {(plan?.skippedCount ?? 0) > 0 && (
-      <p className="mt-3 text-[11px] text-[#6b6b7a]">
+      <p className="mt-3 text-[11px] text-muted">
         {formatMessage(plan!.skippedCount === 1 ? cs.skippedOne : cs.skippedOther, { count: plan!.skippedCount })}
       </p>
     )}

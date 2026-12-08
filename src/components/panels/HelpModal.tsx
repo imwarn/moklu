@@ -1,7 +1,7 @@
 /**
  * [INPUT]: depends on ModalShell, HELP_CHAPTERS, HelpMarkdown; useStudioLocale from @/i18n
  * [OUTPUT]: exports HelpModal component rendering the interactive Moklu user guide
- * [POS]: documentation modal within src/components/panels, mounted by StudioPage
+ * [POS]: documentation modal within src/components/panels, lazy-mounted by Toolbar behind ChunkErrorBoundary and opened from ToolbarMoreMenu
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
 import { useMemo, useRef, useState } from 'react'
@@ -45,29 +45,28 @@ export function HelpModal({ open, onClose }: HelpModalProps) {
       closeLabel={hm.closeAria}
       maxWidth="max-w-[1120px]"
       backdropClassName="fixed inset-0 z-[9999] flex items-center justify-center p-2.5 sm:p-5"
-      backdropStyle={{ background: 'rgba(4,4,7,0.72)', backdropFilter: 'blur(6px)' }}
-      panelClassName="relative w-full h-[90dvh] sm:h-[88dvh] max-h-[90dvh] flex flex-col overflow-hidden rounded-2xl border shadow-2xl"
+      backdropStyle={{ background: 'rgba(9,9,11,0.56)', backdropFilter: 'blur(6px)' }}
+      panelClassName="relative w-full h-[90dvh] sm:h-[88dvh] max-h-[90dvh] flex flex-col overflow-hidden rounded-2xl border shadow-[var(--shadow-popover)]"
       panelStyle={{
         background: 'var(--color-panel)',
         borderColor: 'var(--color-border)',
-        boxShadow: '0 32px 100px rgba(0,0,0,0.65)',
       }}
-      closeButtonClassName="absolute top-4 right-4 z-10 text-muted hover:text-[#e8e8f0] transition-colors text-base w-8 h-8 flex items-center justify-center rounded-lg hover:bg-[rgba(255,255,255,0.07)]"
+      closeButtonClassName="absolute top-4 right-4 z-10 text-muted hover:text-ink transition-colors text-base w-8 h-8 flex items-center justify-center rounded-lg hover:bg-panel-hover"
       header={(
-        <header className="relative shrink-0 overflow-hidden border-b border-[rgba(255,255,255,0.07)] px-4 py-3.5 sm:px-6 sm:py-4">
+        <header className="relative shrink-0 overflow-hidden border-b border-border-subtle px-4 py-3.5 sm:px-6 sm:py-4">
           <div className="relative flex items-center gap-3 pr-10">
             <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-accent/30 bg-accent-soft text-accent-text">
               <span aria-hidden="true" className="text-base">?</span>
             </div>
             <div className="min-w-0">
-              <h2 className="text-[15px] font-semibold tracking-[-0.01em] text-[#f0eff8]">
+              <h2 className="text-[15px] font-semibold tracking-[-0.01em] text-ink">
                 {hm.title}
               </h2>
-              <p className="mt-0.5 text-[11px] text-[#6b6b7a]">
+              <p className="mt-0.5 text-[11px] text-muted">
                 {hm.subtitle}
               </p>
             </div>
-            <span className="ml-auto hidden rounded-full border border-[rgba(255,255,255,0.07)] bg-[rgba(255,255,255,0.025)] px-2.5 py-1 text-[10px] font-medium tracking-wide text-[#6b6b7a] sm:block">
+            <span className="ml-auto hidden rounded-full border border-border-subtle bg-panel-subtle px-2.5 py-1 text-[10px] font-medium tracking-wide text-muted sm:block">
               {HELP_CHAPTERS.length} {hm.sectionsLabel}
             </span>
           </div>
@@ -75,17 +74,17 @@ export function HelpModal({ open, onClose }: HelpModalProps) {
       )}
     >
       <div className="flex flex-col md:flex-row min-h-0 flex-1">
-        <aside className="hidden w-[230px] shrink-0 flex-col border-r border-[rgba(255,255,255,0.06)] bg-[#131318] md:flex">
-          <div className="border-b border-[rgba(255,255,255,0.055)] p-3">
+        <aside className="hidden w-[230px] shrink-0 flex-col border-r border-border-subtle bg-panel-subtle/60 md:flex">
+          <div className="border-b border-border-subtle p-3">
             <label className="relative block">
-              <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[12px] text-[#525260]">⌕</span>
+              <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[12px] text-muted">⌕</span>
               <input
                 type="search"
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder={hm.findSectionPlaceholder}
                 aria-label={hm.findSectionPlaceholder}
-                className="h-9 w-full rounded-lg border border-[rgba(255,255,255,0.075)] bg-surface pl-8 pr-3 text-[11px] text-[#d8d8e2] outline-none transition placeholder:text-muted/60 focus:border-accent/60 focus:ring-2 focus:ring-accent/15"
+                className="h-9 w-full rounded-lg border border-border bg-surface pl-8 pr-3 text-[11px] text-ink outline-none transition placeholder:text-muted/60 focus:border-accent/60 focus:ring-2 focus:ring-accent/15"
               />
             </label>
           </div>
@@ -96,7 +95,7 @@ export function HelpModal({ open, onClose }: HelpModalProps) {
               if (sections.length === 0) return null
               return (
                 <div key={group} className="mb-4 last:mb-0">
-                  <p className="mb-1.5 px-2 text-[9px] font-semibold tracking-[0.18em] text-[#4e4e5b]">
+                  <p className="mb-1.5 px-2 text-[9px] font-semibold tracking-[0.18em] text-muted">
                     {group}
                   </p>
                   <div className="space-y-0.5">
@@ -111,11 +110,11 @@ export function HelpModal({ open, onClose }: HelpModalProps) {
                           className={`group relative flex w-full items-center gap-2.5 rounded-lg px-2 py-2 text-left text-[11px] transition-colors ${
                             isActive
                               ? 'bg-accent-soft text-accent-text'
-                              : 'text-muted hover:bg-[rgba(255,255,255,0.04)] hover:text-[#d1d1dc]'
+                              : 'text-muted hover:bg-panel-hover hover:text-ink'
                           }`}
                         >
                           {isActive && <span className="absolute inset-y-2 left-0 w-0.5 rounded-full bg-accent" />}
-                          <span className={`w-5 shrink-0 text-right font-mono text-[9px] ${isActive ? 'text-accent-text' : 'text-[#444451] group-hover:text-[#666675]'}`}>
+                          <span className={`w-5 shrink-0 text-right font-mono text-[9px] ${isActive ? 'text-accent-text' : 'text-muted/70 group-hover:text-muted'}`}>
                             {String(section.number).padStart(2, '0')}
                           </span>
                           <span className="truncate">{section.title}</span>
@@ -127,24 +126,24 @@ export function HelpModal({ open, onClose }: HelpModalProps) {
               )
             })}
             {filteredSections.length === 0 && (
-              <div className="px-2 py-8 text-center text-[11px] leading-relaxed text-[#555562]">
+              <div className="px-2 py-8 text-center text-[11px] leading-relaxed text-muted">
                 “{query}”
               </div>
             )}
           </nav>
-          <div className="border-t border-[rgba(255,255,255,0.055)] px-5 py-3 text-[10px] text-[#454552]">
+          <div className="border-t border-border-subtle px-5 py-3 text-[10px] text-muted">
             {hm.selectSectionHint}
           </div>
         </aside>
 
-        <main className="flex min-w-0 min-h-0 flex-1 flex-col bg-[#18181f]">
-          <div className="shrink-0 border-b border-[rgba(255,255,255,0.06)] bg-[#15151b] px-4 py-2.5 md:hidden">
+        <main className="flex min-w-0 min-h-0 flex-1 flex-col bg-panel">
+          <div className="shrink-0 border-b border-border-subtle bg-panel-subtle px-4 py-2.5 md:hidden">
             <label className="flex min-w-0 items-center gap-2.5">
-              <span className="shrink-0 text-[10px] font-semibold tracking-[0.12em] text-[#575765]">{hm.sectionsLabel}</span>
+              <span className="shrink-0 text-[10px] font-semibold tracking-[0.12em] text-muted">{hm.sectionsLabel}</span>
               <select
                 value={activeId}
                 onChange={(event) => selectSection(event.target.value as HelpSectionId)}
-                className="min-w-0 flex-1 rounded-lg border border-[rgba(255,255,255,0.08)] bg-surface px-3 py-2 text-[11px] text-[#d8d8e2] outline-none focus:border-accent/60"
+                className="min-w-0 flex-1 rounded-lg border border-border bg-surface px-3 py-2 text-[11px] text-ink outline-none focus:border-accent/60"
                 aria-label={hm.chooseSection}
               >
                 {HELP_CHAPTERS.map((section) => (
@@ -158,15 +157,15 @@ export function HelpModal({ open, onClose }: HelpModalProps) {
 
           <div ref={contentRef} className="min-h-0 flex-1 overflow-y-auto scroll-smooth">
             <article className="mx-auto max-w-[760px] min-w-0 break-words px-4 py-5 sm:px-8 sm:py-9 lg:px-10 lg:py-10">
-              <div className="mb-6 sm:mb-7 flex items-start gap-3 sm:gap-4 border-b border-[rgba(255,255,255,0.065)] pb-5 sm:pb-6">
+              <div className="mb-6 sm:mb-7 flex items-start gap-3 sm:gap-4 border-b border-border-subtle pb-5 sm:pb-6">
                 <span className="mt-0.5 font-mono text-[11px] font-medium tracking-[0.12em] text-accent-text">
                   {String(activeSection.number).padStart(2, '0')}
                 </span>
                 <div className="min-w-0">
-                  <p className="mb-2 text-[9px] font-semibold tracking-[0.18em] text-[#565664]">
+                  <p className="mb-2 text-[9px] font-semibold tracking-[0.18em] text-muted">
                     {activeSection.group}
                   </p>
-                  <h3 className="text-xl font-semibold leading-tight tracking-[-0.025em] text-[#f0eff8] sm:text-2xl">
+                  <h3 className="text-xl font-semibold leading-tight tracking-[-0.025em] text-ink sm:text-2xl">
                     {activeSection.title}
                   </h3>
                 </div>
@@ -176,16 +175,16 @@ export function HelpModal({ open, onClose }: HelpModalProps) {
                 <HelpMarkdown source={activeSection.body} />
               </div>
 
-              <div className="mt-10 flex flex-wrap items-center justify-between gap-2 border-t border-[rgba(255,255,255,0.06)] pt-5">
+              <div className="mt-10 flex flex-wrap items-center justify-between gap-2 border-t border-border-subtle pt-5">
                 <button
                   type="button"
                   disabled={activeIndex === 0}
                   onClick={() => selectSection(HELP_CHAPTERS[activeIndex - 1].id)}
-                  className="rounded-lg border border-[rgba(255,255,255,0.08)] px-3 py-2 text-[11px] text-[#858594] transition hover:border-[rgba(255,255,255,0.15)] hover:text-[#e0e0e9] disabled:pointer-events-none disabled:opacity-0"
+                  className="rounded-lg border border-border px-3 py-2 text-[11px] text-muted transition hover:border-border-strong hover:bg-panel-hover hover:text-ink disabled:pointer-events-none disabled:opacity-0"
                 >
                   ← {t.common.previous}
                 </button>
-                <span className="font-mono text-[9px] text-[#484855]">{activeIndex + 1} / {HELP_CHAPTERS.length}</span>
+                <span className="font-mono text-[9px] text-muted">{activeIndex + 1} / {HELP_CHAPTERS.length}</span>
                 <button
                   type="button"
                   disabled={activeIndex === HELP_CHAPTERS.length - 1}

@@ -39,14 +39,14 @@ export function ModeSelector({ layer, onUpdate }: ModeSelectorProps) {
             onClick={() => onUpdate(opt.value === 'auto' ? undefined : opt.value)}
             className={`rounded px-1.5 py-0.5 text-[9px] font-medium uppercase tracking-wide transition ${
               disabled
-                ? 'cursor-not-allowed text-[#3a3a4a] border border-[rgba(255,255,255,0.04)]'
+                ? 'cursor-not-allowed text-muted/40 border border-border-subtle'
                 : active
                   ? opt.value === 'skip'
-                    ? 'bg-[rgba(239,68,68,0.18)] border border-[rgba(239,68,68,0.4)] text-[#fca5a5]'
+                    ? 'bg-danger/15 border border-danger/40 text-danger'
                     : opt.value === 'manual'
-                      ? 'bg-[rgba(245,158,11,0.18)] border border-[rgba(245,158,11,0.4)] text-[#fbbf24]'
+                      ? 'bg-warning/15 border border-warning/40 text-warning'
                       : 'bg-accent-soft border border-accent/50 text-accent-text'
-                  : 'border border-[rgba(255,255,255,0.08)] text-[#555665] hover:text-[#9a9ab0] hover:border-[rgba(255,255,255,0.14)]'
+                  : 'border border-border-subtle text-muted hover:text-ink hover:border-border-strong'
             }`}
           >
             {opt.label}

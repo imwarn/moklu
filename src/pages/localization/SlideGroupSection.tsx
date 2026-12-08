@@ -82,21 +82,21 @@ export function SlideGroupSection({
 
   return (
     <section
-      className="overflow-hidden rounded-[24px] border border-border bg-panel shadow-[0_24px_80px_rgba(0,0,0,0.28)]"
+      className="overflow-hidden rounded-[24px] border border-border bg-panel shadow-[var(--shadow-island)]"
     >
       {/* Section header */}
       <button
         type="button"
         onClick={onToggleCollapse}
-        className="flex w-full flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6 sm:py-5 text-left transition hover:bg-white/[0.03]"
+        className="flex w-full flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6 sm:py-5 text-left transition hover:bg-panel-hover"
       >
         <div className="flex items-center gap-3">
-          <span className="text-sm text-[#d4d4d8]">{collapsed ? '▸' : '▾'}</span>
+          <span className="text-sm text-ink-secondary">{collapsed ? '▸' : '▾'}</span>
           <div>
-            <div className="text-xl text-[#f4f4f5]" style={{ fontFamily: 'Iowan Old Style, Palatino Linotype, serif' }}>
+            <div className="text-xl text-ink" style={{ fontFamily: 'Iowan Old Style, Palatino Linotype, serif' }}>
               {slideGroup.name}
             </div>
-            <div className="mt-1 text-sm text-[#7f8094]">
+            <div className="mt-1 text-sm text-muted">
               {splitMessageTemplate(tl.sectionSummary).map((part, idx) => (
                 <Fragment key={idx}>
                   {part.type === 'token' ? (
@@ -119,21 +119,21 @@ export function SlideGroupSection({
             </div>
           </div>
         </div>
-        <div className="rounded-full border border-white/8 bg-white/4 px-3 py-1 text-xs uppercase tracking-[0.18em] text-[#8d8ea3]">
+        <div className="rounded-full border border-border-subtle bg-panel-subtle px-3 py-1 text-xs uppercase tracking-[0.18em] text-muted">
           {slideGroup.slideWidth} × {slideGroup.slideHeight}
         </div>
       </button>
 
       {!collapsed && (
         <div
-          className="overflow-x-auto border-t border-white/8 pr-4 py-4"
+          className="overflow-x-auto border-t border-border-subtle pr-4 py-4"
           ref={scrollContainerRef}
           onScroll={(e) => onHorizontalScroll(e.currentTarget.scrollLeft)}
         >
           <div className="w-max">
             {/* Column headers */}
             <div
-              className="grid gap-3 pr-6 pb-3 text-xs font-semibold uppercase tracking-[0.18em] text-[#78798b]"
+              className="grid gap-3 pr-6 pb-3 text-xs font-semibold uppercase tracking-[0.18em] text-muted"
               style={{ gridTemplateColumns }}
             >
               <div className="py-2 pl-4 pr-3 md:sticky md:left-0 z-10 bg-panel">{tl.layerColumn}</div>
@@ -166,11 +166,11 @@ export function SlideGroupSection({
                   >
                     {/* Layer column — sticky left on md+ */}
                     <div className="md:sticky md:left-0 z-10 flex h-full flex-col pl-4 bg-panel">
-                      <div className="flex min-h-[80px] flex-1 flex-col justify-between rounded-xl border border-white/8 bg-white/[0.02] px-4 py-3 mb-3">
+                      <div className="flex min-h-[80px] flex-1 flex-col justify-between rounded-xl border border-border-subtle bg-panel-subtle/60 px-4 py-3 mb-3">
                         <div className="flex items-start gap-3" style={{ paddingLeft: row.depth * 16 }}>
                           <div
-                            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-[#111118] text-sm font-semibold mt-0.5"
-                            style={{ color: row.layerType === 'text' ? 'var(--color-accent-text)' : '#d9d9e6' }}
+                            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border bg-surface text-sm font-semibold mt-0.5"
+                            style={{ color: row.layerType === 'text' ? 'var(--color-accent-text)' : 'var(--color-ink)' }}
                           >
                             {row.layerType === 'text' ? 'T' : row.layerType === 'phone' ? '📱' : '🖼'}
                           </div>
@@ -178,7 +178,7 @@ export function SlideGroupSection({
                             <button
                               type="button"
                               onClick={() => onNavigateToLayer(row)}
-                              className="truncate font-medium text-[#d5d5df] text-sm hover:text-white transition text-left w-full"
+                              className="truncate font-medium text-ink text-sm hover:text-accent-text transition text-left w-full"
                               title={tl.goToLayerTitle}
                             >
                               {row.layerName}
@@ -189,23 +189,22 @@ export function SlideGroupSection({
                               </span>
                               {platformBadge && (
                                 <span
-                                  className="text-[9px] px-1.5 py-0.5 rounded border font-medium"
-                                  style={{
-                                    color: platformBadge.color,
-                                    borderColor: `${platformBadge.color}40`,
-                                    background: `${platformBadge.color}12`,
-                                  }}
+                                  className={`text-[9px] px-1.5 py-0.5 rounded border font-medium ${
+                                    platformBadge.platform === 'ios'
+                                      ? 'border-[#0284c7]/30 bg-[#0284c7]/10 text-[#0369a1] dark:border-[#5ac8fa]/40 dark:bg-[#5ac8fa]/12 dark:text-[#5ac8fa]'
+                                      : 'border-[#65a30d]/30 bg-[#65a30d]/10 text-[#3f6212] dark:border-[#a4c639]/40 dark:bg-[#a4c639]/12 dark:text-[#a4c639]'
+                                  }`}
                                 >
                                   {formatMessage(tl.platformOnly, { platform: platformBadge.label })}
                                 </span>
                               )}
                               {mode === 'skip' && (
-                                <span className="text-[9px] px-1.5 py-0.5 rounded border border-[rgba(239,68,68,0.3)] bg-[rgba(239,68,68,0.08)] text-[#fca5a5]">
+                                <span className="text-[9px] px-1.5 py-0.5 rounded border border-danger/30 bg-danger/10 text-danger">
                                   {tl.badgeSkip}
                                 </span>
                               )}
                               {mode === 'manual' && row.layerType === 'text' && (
-                                <span className="text-[9px] px-1.5 py-0.5 rounded border border-[rgba(245,158,11,0.3)] bg-[rgba(245,158,11,0.08)] text-[#fbbf24]">
+                                <span className="text-[9px] px-1.5 py-0.5 rounded border border-warning/30 bg-warning/10 text-warning">
                                   {tl.badgeManual}
                                 </span>
                               )}

@@ -1,6 +1,6 @@
 /**
  * [INPUT]: depends on react (useEffect, useRef, useMemo), react-konva (Text, Image), konva type, TextLayer type from @/types, resolveFill from @/utils/brandColors, layerFillToKonvaProps from @/utils/konvaFill, DEFAULT_TEXT_WIDTH/renderSpansToCanvas/spansRenderKey from @/utils/textRendering, useEditorStore from @/store, hooks (useBrandColors, useLayerEffects, useLayerInteraction, useLayerTransform) from @/hooks, and useKonvaBlur from ./effects
- * [OUTPUT]: exports TextNode component rendering plain Konva Text or offscreen-rasterized rich-text canvases with box-only resizing and double-click edit entry
+ * [OUTPUT]: exports TextNode component rendering plain Konva Text or offscreen-rasterized rich-text canvases with box-only resizing and double-click/double-tap edit entry
  * [POS]: text Konva renderer in src/components/canvas; dispatched by LayerNode for type 'text' and hides itself when CanvasTextEditor takes over editing
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
@@ -183,8 +183,8 @@ export function TextNode({ layer, onSelect, onDragEnd, onTransformEnd, forceNotD
     },
   })
 
-  // ── Double-click → in-canvas WYSIWYG editor (overlay mounted by StageCanvas)
-  const handleDblClick = (e: Konva.KonvaEventObject<MouseEvent>) => {
+  // ── Double-click / double-tap → in-canvas WYSIWYG editor (overlay mounted by StageCanvas)
+  const handleDblClick = (e: Konva.KonvaEventObject<MouseEvent | TouchEvent>) => {
     if (layer.locked) return
     const { activeLocale, project, startTextEdit } = useEditorStore.getState()
     if (activeLocale !== project.settings.defaultLocale) return
@@ -219,6 +219,7 @@ export function TextNode({ layer, onSelect, onDragEnd, onTransformEnd, forceNotD
         {...shadowProps}
         {...richInteractionProps}
         onDblClick={handleDblClick}
+        onDblTap={handleDblClick}
         onTransformStart={() => {
           const node = imageRef.current
           if (!node) return
@@ -339,6 +340,7 @@ export function TextNode({ layer, onSelect, onDragEnd, onTransformEnd, forceNotD
       // layer.x/y are the box top-left; the handler persists node position minus offset.
       onTransformEnd={handlePlainTransformEnd}
       onDblClick={handleDblClick}
+      onDblTap={handleDblClick}
     />
   )
 }

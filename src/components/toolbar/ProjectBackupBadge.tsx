@@ -66,7 +66,7 @@ export function ProjectBackupBadge() {
       onClick={handleBackupClick}
       title={t.toolbar.backupReminderTitle}
       aria-label={t.toolbar.backupReminderTitle}
-      className="hidden max-w-[250px] shrink-0 items-center gap-1.5 rounded-full border border-amber-400/30 bg-amber-500/10 px-2.5 py-1 text-[11px] font-medium text-amber-200 transition-colors hover:border-amber-400/50 hover:bg-amber-500/20 hover:text-amber-100 min-[1180px]:inline-flex"
+      className="hidden max-w-[230px] shrink-0 items-center gap-1.5 rounded-full border border-warning/30 bg-warning/10 px-2.5 py-1 text-[11px] font-medium text-warning transition-colors hover:border-warning/50 hover:bg-warning/15 min-[1280px]:inline-flex"
     >
       <DownloadIcon size={12} />
       <span className="truncate">{t.toolbar.backupReminderLabel}</span>

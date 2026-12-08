@@ -9,7 +9,7 @@ import { useEditorStore } from '@/store'
 import { useBrandColors } from '@/hooks/useBrandColors'
 import type { BrandColor } from '@/types'
 
-const inputCls = 'bg-surface border border-border rounded px-2 py-1 text-sm text-zinc-100 w-full focus:outline-none focus:border-accent/60'
+const inputCls = 'bg-surface border border-border rounded px-2 py-1 text-sm text-ink w-full focus:outline-none focus:border-accent/60'
 
 interface BrandColorListProps {
   /** If true, shows a compact layout suitable for popovers/toolbars */
@@ -40,7 +40,7 @@ export function BrandColorList({ compact = false }: BrandColorListProps) {
       {/* Header with Add button */}
       <div className="flex items-center justify-between mb-2">
         {!compact && (
-          <span className={`text-xs font-semibold uppercase tracking-wider text-[#6b6b7a]`}>
+          <span className={`text-xs font-semibold uppercase tracking-wider text-muted`}>
             Brand Colors
           </span>
         )}
@@ -70,7 +70,7 @@ export function BrandColorList({ compact = false }: BrandColorListProps) {
               type="color"
               value={newValue}
               onChange={(e) => setNewValue(e.target.value)}
-              className="h-8 w-8 rounded-md cursor-pointer border border-[rgba(255,255,255,0.1)] bg-transparent shrink-0"
+              className="h-8 w-8 rounded-md cursor-pointer border border-border bg-transparent shrink-0"
             />
             <input
               type="text"
@@ -91,7 +91,7 @@ export function BrandColorList({ compact = false }: BrandColorListProps) {
 
       {/* Empty state */}
       {brandColors.length === 0 && !adding && (
-        <p className="text-xs text-[#4a4a5a] py-1">
+        <p className="text-xs text-muted py-1">
           No colors yet. Click ＋ Add to create your first brand color.
         </p>
       )}
@@ -101,19 +101,19 @@ export function BrandColorList({ compact = false }: BrandColorListProps) {
         {brandColors.map((bc: BrandColor) => (
           <div key={bc.id}>
             <div
-              className="flex items-center gap-2 rounded-lg px-2 py-1.5 hover:bg-[rgba(255,255,255,0.04)] cursor-pointer transition-colors"
+              className="flex items-center gap-2 rounded-lg px-2 py-1.5 hover:bg-panel-hover cursor-pointer transition-colors"
               onClick={() => setEditingId(editingId === bc.id ? null : bc.id)}
             >
               <div
-                className="w-5 h-5 rounded-full border border-[rgba(255,255,255,0.2)] shrink-0"
+                className="w-5 h-5 rounded-full border border-border-strong shrink-0"
                 style={{ background: bc.value }}
               />
-              <span className="text-xs text-zinc-100 flex-1 truncate">{bc.name}</span>
-              <span className="text-[10px] text-[#4a4a5a] font-mono">{bc.value.toUpperCase()}</span>
+              <span className="text-xs text-ink flex-1 truncate">{bc.name}</span>
+              <span className="text-[10px] text-muted font-mono">{bc.value.toUpperCase()}</span>
               <button
                 type="button"
                 onClick={(e) => { e.stopPropagation(); removeBrandColor(bc.id) }}
-                className="text-xs text-[#4a4a5a] hover:text-[#f87171] transition-colors shrink-0 ml-1"
+                className="text-xs text-muted hover:text-danger transition-colors shrink-0 ml-1"
                 aria-label={`Delete brand color ${bc.name}`}
               >
                 ✕
@@ -134,7 +134,7 @@ export function BrandColorList({ compact = false }: BrandColorListProps) {
                     type="color"
                     value={bc.value}
                     onChange={(e) => updateBrandColor(bc.id, { value: e.target.value })}
-                    className="h-8 w-8 rounded-md cursor-pointer border border-[rgba(255,255,255,0.1)] bg-transparent shrink-0"
+                    className="h-8 w-8 rounded-md cursor-pointer border border-border bg-transparent shrink-0"
                   />
                   <input
                     type="text"

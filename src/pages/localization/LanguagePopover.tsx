@@ -55,8 +55,8 @@ function LanguageCombobox({
   }
 
   return (
-    <div className="relative z-50 w-72 rounded-2xl border border-white/12 bg-[#1a1a24] shadow-2xl">
-      <div className="p-2 border-b border-white/8">
+    <div className="relative z-50 w-72 rounded-2xl border border-border bg-panel-elevated shadow-[var(--shadow-popover)]">
+      <div className="p-2 border-b border-border-subtle">
         <input
           ref={inputRef}
           value={query}
@@ -67,7 +67,7 @@ function LanguageCombobox({
             if (e.key === 'Enter' && filtered.length === 0 && customCodeValid) handleSelect(customCodeValid)
           }}
           placeholder={tl.searchLanguagePlaceholder}
-          className="w-full rounded-lg border border-white/10 bg-surface px-3 py-2 text-sm text-white outline-none placeholder:text-muted/70 focus:border-accent"
+          className="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-ink outline-none placeholder:text-muted/70 focus:border-accent"
         />
       </div>
       <div className="max-h-56 overflow-y-auto py-1">
@@ -82,14 +82,14 @@ function LanguageCombobox({
               onClick={() => handleSelect(lang.code)}
               className={`flex w-full items-center justify-between px-3 py-2 text-left text-sm transition ${
                 disabled
-                  ? 'cursor-default text-[#4a4a5a]'
+                  ? 'cursor-default text-muted/50'
                   : already
-                    ? 'text-[#d9d9e6] hover:bg-accent/10 hover:text-white'
-                  : 'text-[#d9d9e6] hover:bg-white/6 hover:text-white'
+                    ? 'text-ink hover:bg-accent-soft hover:text-ink'
+                  : 'text-ink hover:bg-panel-hover hover:text-ink'
               }`}
             >
               <span>{lang.name}</span>
-              <span className={`text-xs font-mono ${disabled ? 'text-[#3a3a4a]' : already ? 'text-accent-text' : 'text-muted'}`}>
+              <span className={`text-xs font-mono ${disabled ? 'text-muted/40' : already ? 'text-accent-text' : 'text-muted'}`}>
                 {already ? '✓ ' : ''}{lang.code}
               </span>
             </button>
@@ -99,7 +99,7 @@ function LanguageCombobox({
           <button
             type="button"
             onClick={() => handleSelect(customCodeValid)}
-            className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-accent-text hover:bg-accent/10 hover:text-white transition"
+            className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-accent-text hover:bg-accent-soft hover:text-ink transition"
           >
             <span className="text-accent">＋</span>
             <span>
@@ -116,7 +116,7 @@ function LanguageCombobox({
           </button>
         )}
         {filtered.length === 0 && !customCodeValid && (
-          <div className="px-3 py-4 text-center text-xs text-[#6b6b7a]">
+          <div className="px-3 py-4 text-center text-xs text-muted">
             {splitMessageTemplate(tl.noLanguagesFound).map((part, idx) => (
               <Fragment key={idx}>
                 {part.type === 'token' && part.key === 'short' ? (
@@ -131,11 +131,11 @@ function LanguageCombobox({
           </div>
         )}
       </div>
-      <div className="border-t border-white/8 p-2">
+      <div className="border-t border-border-subtle p-2">
         <button
           type="button"
           onClick={onCancel}
-          className="w-full rounded-lg px-3 py-1.5 text-xs text-[#6b6b7a] hover:text-white transition"
+          className="w-full rounded-lg px-3 py-1.5 text-xs text-muted hover:bg-panel-hover hover:text-ink transition"
         >
           {t.common.cancel}
         </button>
@@ -214,7 +214,7 @@ export function LanguagePopover({
           onCancel={onCancel}
         />
         {note && (
-          <div className="mt-2 w-72 rounded-xl border border-white/8 bg-[#111118] px-3 py-2 text-[10px] leading-relaxed text-[#7f8094] shadow-xl">
+          <div className="mt-2 w-72 rounded-xl border border-border bg-panel-elevated px-3 py-2 text-[10px] leading-relaxed text-muted shadow-[var(--shadow-popover)]">
             {note}
           </div>
         )}

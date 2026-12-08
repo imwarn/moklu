@@ -151,26 +151,15 @@ export class ChunkErrorBoundary extends Component<
     const copyTable = surface === 'workspace' ? WORKSPACE_RECOVERY_COPY : STUDIO_RECOVERY_COPY
     const copy = copyTable[locale] ?? copyTable.en
     const homeHref = this.props.homeHref ?? buildLocalizedPath(locale, '')
-    const isWorkspace = surface === 'workspace'
 
     if (this.props.variant === 'inline') {
       return (
         <div
           role="alert"
           data-testid="chunk-error-boundary-inline"
-          className={
-            isWorkspace
-              ? 'fixed bottom-4 right-4 z-50 max-w-sm rounded-xl border border-border bg-panel p-4 text-zinc-950 shadow-2xl dark:text-zinc-100'
-              : 'fixed bottom-4 right-4 z-50 max-w-sm rounded-xl border border-border bg-panel p-4 text-zinc-100 shadow-2xl'
-          }
+          className="fixed bottom-4 right-4 z-50 max-w-sm rounded-xl border border-border bg-panel p-4 text-ink shadow-2xl"
         >
-          <p
-            className={
-              isWorkspace
-                ? 'text-sm font-semibold text-zinc-950 dark:text-zinc-50'
-                : 'text-sm font-semibold text-white'
-            }
-          >
+          <p className="text-sm font-semibold text-ink">
             {copy.title}
           </p>
           <p className="mt-1 text-xs leading-relaxed text-muted">
@@ -187,11 +176,7 @@ export class ChunkErrorBoundary extends Component<
             <button
               type="button"
               onClick={this.handleDismiss}
-              className={
-                isWorkspace
-                  ? 'rounded-lg border border-border px-3 py-1.5 text-xs text-zinc-700 hover:bg-zinc-900/5 dark:text-zinc-300 dark:hover:bg-white/5'
-                  : 'rounded-lg border border-border px-3 py-1.5 text-xs text-zinc-300 hover:bg-white/5'
-              }
+              className="rounded-lg border border-border px-3 py-1.5 text-xs text-ink-secondary transition-colors hover:bg-panel-hover hover:text-ink"
             >
               {copy.dismissLabel}
             </button>
@@ -204,29 +189,13 @@ export class ChunkErrorBoundary extends Component<
       <div
         role="alert"
         data-testid="chunk-error-boundary"
-        className={
-          isWorkspace
-            ? 'flex min-h-[100dvh] w-full items-center justify-center bg-surface px-4 text-zinc-950 dark:text-zinc-100'
-            : 'flex min-h-[100dvh] w-full items-center justify-center bg-surface px-4 text-zinc-100'
-        }
+        className="flex min-h-[100dvh] w-full items-center justify-center bg-surface px-4 text-ink"
       >
-        <div
-          className={
-            isWorkspace
-              ? 'w-full max-w-md rounded-2xl border border-border bg-panel p-6 text-center shadow-lg'
-              : 'w-full max-w-md rounded-2xl border border-border bg-panel p-6 text-center shadow-2xl'
-          }
-        >
+        <div className="w-full max-w-md rounded-2xl border border-border bg-panel p-6 text-center shadow-[var(--shadow-popover)]">
           <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-xl border border-accent/30 bg-accent-soft text-lg text-accent-text">
             ↻
           </div>
-          <h1
-            className={
-              isWorkspace
-                ? 'text-base font-semibold text-zinc-950 dark:text-zinc-50'
-                : 'text-base font-semibold text-white'
-            }
-          >
+          <h1 className="text-base font-semibold text-ink">
             {copy.title}
           </h1>
           <p className="mt-2 text-xs leading-relaxed text-muted">
@@ -243,11 +212,7 @@ export class ChunkErrorBoundary extends Component<
             <a
               href={homeHref}
               onClick={this.handleHomeClick}
-              className={
-                isWorkspace
-                  ? 'rounded-lg border border-border px-4 py-2 text-xs font-medium text-zinc-700 transition-colors hover:bg-zinc-900/5 dark:text-zinc-300 dark:hover:bg-white/5'
-                  : 'rounded-lg border border-border px-4 py-2 text-xs font-medium text-zinc-300 transition-colors hover:bg-white/5 hover:text-white'
-              }
+              className="rounded-lg border border-border px-4 py-2 text-xs font-medium text-ink-secondary transition-colors hover:bg-panel-hover hover:text-ink"
             >
               {copy.backLabel}
             </a>

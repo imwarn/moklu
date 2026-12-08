@@ -82,8 +82,7 @@ export function OverrideDot({ layerId, propKey }: OverrideDotProps) {
     <div className="inline-flex items-center">
       {hasBaseAdjust && (
         <Dot
-          color="var(--color-accent)"
-          hoverColor="var(--color-accent-text)"
+          colorClassName="text-accent hover:text-accent-text"
           title="Locale base layout adjustment — click to manage"
           label="Reset base locale adjustment"
           onReset={() => {
@@ -93,8 +92,7 @@ export function OverrideDot({ layerId, propKey }: OverrideDotProps) {
       )}
       {hasFormatAdjust && (
         <Dot
-          color="#22d3ee"
-          hoverColor="#67e8f9"
+          colorClassName="text-[#0f766e] hover:text-[#0d9488] dark:text-[#22d3ee] dark:hover:text-[#67e8f9]"
           title="Locale format layout adjustment — click to manage"
           label="Reset locale adjustment"
           onReset={() => {
@@ -114,14 +112,12 @@ export function OverrideDot({ layerId, propKey }: OverrideDotProps) {
 
 /** One clickable indicator dot with a single-action menu. */
 function Dot({
-  color,
-  hoverColor,
+  colorClassName,
   title,
   label,
   onReset,
 }: {
-  color: string
-  hoverColor: string
+  colorClassName: string
   title: string
   label: string
   onReset: () => void
@@ -145,10 +141,7 @@ function Dot({
       <button
         type="button"
         title={title}
-        className="text-[10px] cursor-pointer ml-1 leading-none transition-colors"
-        style={{ color }}
-        onMouseEnter={(e) => { e.currentTarget.style.color = hoverColor }}
-        onMouseLeave={(e) => { e.currentTarget.style.color = color }}
+        className={`text-[10px] cursor-pointer ml-1 leading-none transition-colors ${colorClassName}`}
         onClick={(e) => {
           e.stopPropagation()
           setMenuOpen((prev) => !prev)
@@ -159,11 +152,11 @@ function Dot({
       {menuOpen && (
         <div
           ref={menuRef}
-          className="absolute left-0 top-5 z-50 rounded-lg border border-[rgba(255,255,255,0.12)] bg-[#1c1c26] shadow-xl py-1 min-w-[130px]"
+          className="absolute left-0 top-5 z-50 rounded-lg border border-border bg-panel-elevated shadow-[var(--shadow-popover)] py-1 min-w-[130px]"
         >
           <button
             type="button"
-            className="w-full text-left px-3 py-1.5 text-[11px] text-[#e8e8f0] hover:bg-[rgba(255,255,255,0.06)] transition-colors"
+            className="w-full text-left px-3 py-1.5 text-[11px] text-ink hover:bg-panel-hover transition-colors"
             onClick={() => {
               onReset()
               setMenuOpen(false)
@@ -204,7 +197,7 @@ function FormatOverrideDot({
       <button
         type="button"
         title="Format override — click to manage"
-        className="text-[10px] cursor-pointer ml-1 leading-none text-[#f59e0b] hover:text-[#fbbf24] transition-colors"
+        className="text-[10px] cursor-pointer ml-1 leading-none text-warning hover:text-warning/80 transition-colors"
         onClick={(e) => {
           e.stopPropagation()
           setMenuOpen((prev) => !prev)
@@ -215,11 +208,11 @@ function FormatOverrideDot({
       {menuOpen && (
         <div
           ref={menuRef}
-          className="absolute left-0 top-5 z-50 rounded-lg border border-[rgba(255,255,255,0.12)] bg-[#1c1c26] shadow-xl py-1 min-w-[130px]"
+          className="absolute left-0 top-5 z-50 rounded-lg border border-border bg-panel-elevated shadow-[var(--shadow-popover)] py-1 min-w-[130px]"
         >
           <button
             type="button"
-            className="w-full text-left px-3 py-1.5 text-[11px] text-[#e8e8f0] hover:bg-[rgba(255,255,255,0.06)] transition-colors"
+            className="w-full text-left px-3 py-1.5 text-[11px] text-ink hover:bg-panel-hover transition-colors"
             onClick={() => {
               onResetToAuto()
               setMenuOpen(false)
@@ -229,7 +222,7 @@ function FormatOverrideDot({
           </button>
           <button
             type="button"
-            className="w-full text-left px-3 py-1.5 text-[11px] text-[#e8e8f0] hover:bg-[rgba(255,255,255,0.06)] transition-colors"
+            className="w-full text-left px-3 py-1.5 text-[11px] text-ink hover:bg-panel-hover transition-colors"
             onClick={() => {
               onUseAsShared()
               setMenuOpen(false)

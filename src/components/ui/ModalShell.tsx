@@ -1,10 +1,11 @@
 /**
- * [INPUT]: depends on useEffect, useRef, CSSProperties, and ReactNode from react; depends on STUDIO_TEXT_MUTED_CLS from ./studioTokens
- * [OUTPUT]: exports accessible ModalShell dialog component with focus trapping, Escape dismissal, overscroll scroll-chaining containment, and AA-compliant close button contrast
+ * [INPUT]: depends on useEffect, useRef, CSSProperties, and ReactNode from react; createPortal from react-dom; depends on STUDIO_TEXT_MUTED_CLS from ./studioTokens
+ * [OUTPUT]: exports accessible body-portaled ModalShell dialog component with focus trapping, Escape dismissal, overscroll scroll-chaining containment, and AA-compliant close button contrast
  * [POS]: foundational modal shell inside src/components/ui used by Studio modals and landing PricingModal
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
 import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import { STUDIO_TEXT_MUTED_CLS } from './studioTokens'
 
 function shouldCloseModalForKey(key: string): boolean {
@@ -115,14 +116,14 @@ export function ModalShell({
   footer,
   header,
   maxWidth = 'max-w-2xl',
-  backdropClassName = 'fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 backdrop-blur-sm overscroll-contain',
+  backdropClassName = 'fixed inset-0 z-[90] flex items-center justify-center p-3 sm:p-4 backdrop-blur-sm overscroll-contain',
   panelClassName = 'relative rounded-2xl border shadow-2xl w-full max-h-[90dvh] flex flex-col overflow-hidden overscroll-contain',
-  headerClassName = 'px-4 sm:px-5 py-3.5 sm:py-4 pr-12 border-b border-[rgba(255,255,255,0.06)] shrink-0',
+  headerClassName = 'px-4 sm:px-5 py-3.5 sm:py-4 pr-12 border-b border-border-subtle shrink-0',
   bodyClassName,
   footerClassName,
-  backdropStyle = { background: 'rgba(0,0,0,0.65)' },
+  backdropStyle = { background: 'rgba(9,9,11,0.48)' },
   panelStyle = { background: 'var(--color-panel)', borderColor: 'var(--color-border)' },
-  closeButtonClassName = `absolute top-4 right-4 z-10 ${STUDIO_TEXT_MUTED_CLS} hover:text-[#e8e8f0] transition-colors text-lg w-7 h-7 flex items-center justify-center rounded hover:bg-[rgba(255,255,255,0.06)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/70`,
+  closeButtonClassName = `absolute top-4 right-4 z-10 ${STUDIO_TEXT_MUTED_CLS} hover:text-ink transition-colors text-lg w-7 h-7 flex items-center justify-center rounded-lg hover:bg-panel-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/70`,
   closeButtonStyle,
   closeLabel = 'Close modal',
   closeGlyph = '✕',
@@ -144,7 +145,7 @@ export function ModalShell({
 
   if (!open) return null
 
-  return (
+  const modalContent = (
     <div
       className={backdropClassName}
       style={backdropStyle}
@@ -163,7 +164,7 @@ export function ModalShell({
       >
         {header ?? (title !== undefined && (
           <div className={headerClassName}>
-            <h2 className="text-base font-semibold text-[#e8e8f0]">{title}</h2>
+            <h2 className="text-base font-semibold text-ink">{title}</h2>
           </div>
         ))}
         {showCloseButton && (
@@ -184,4 +185,8 @@ export function ModalShell({
       </div>
     </div>
   )
+
+  return typeof document !== 'undefined'
+    ? createPortal(modalContent, document.body)
+    : modalContent
 }

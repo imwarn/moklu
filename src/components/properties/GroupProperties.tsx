@@ -50,7 +50,7 @@ export function GroupProperties({ layer }: { layer: GroupLayer }) {
       <div className={panelSectionCls}>
         <div className="mb-1 flex items-center justify-between">
           <label className={labelCls + ' !mb-0'}>{tp.scale}</label>
-          <span className="text-xs text-[#e8e8f0]">{scale.toFixed(2)}×</span>
+          <span className="text-xs text-ink">{scale.toFixed(2)}×</span>
         </div>
         <input type="range" min={0.1} max={4} step={0.05} value={scale} onChange={(e) => upd({ scale: Number(e.target.value) })} onMouseDown={pauseTemporal} onMouseUp={resumeTemporal} className="w-full accent-accent" />
       </div>
@@ -65,13 +65,13 @@ export function GroupProperties({ layer }: { layer: GroupLayer }) {
             {layer.children.map((child) => (
               <div
                 key={child.id}
-                className="flex items-center gap-2 rounded-lg border border-[rgba(255,255,255,0.06)] bg-[#101017] px-2 py-1.5"
+                className="flex items-center gap-2 rounded-lg border border-border-subtle bg-panel-subtle px-2 py-1.5"
               >
-                <span className="text-xs text-[#6b6b7a] w-4 text-center shrink-0">
+                <span className="text-xs text-muted w-4 text-center shrink-0">
                   {LAYER_TYPE_ICON[child.type] ?? '?'}
                 </span>
-                <span className="text-xs text-[#a0a0b0] flex-1 truncate">{child.name}</span>
-                <span className="text-[10px] text-[#4a4a5a] shrink-0 uppercase tracking-wide">
+                <span className="text-xs text-ink-secondary flex-1 truncate">{child.name}</span>
+                <span className="text-[10px] text-muted shrink-0 uppercase tracking-wide">
                   {tp.layerTypes[child.type as keyof typeof tp.layerTypes] ?? child.type}
                 </span>
               </div>

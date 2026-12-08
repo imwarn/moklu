@@ -68,9 +68,9 @@ export function LocaleBar({
                   onClick={() => setActiveLocale(locale)}
                   className="rounded-full border px-4 py-2 text-sm transition"
                   style={{
-                    borderColor: selected ? 'color-mix(in srgb, var(--color-accent) 70%, transparent)' : 'rgba(255,255,255,0.08)',
-                    background: selected ? 'var(--color-accent-soft)' : 'rgba(255,255,255,0.03)',
-                    color: selected ? '#f4f4f5' : '#c6c6d2',
+                    borderColor: selected ? 'color-mix(in srgb, var(--color-accent) 70%, transparent)' : 'var(--color-border-subtle)',
+                    background: selected ? 'var(--color-accent-soft)' : 'var(--color-panel-subtle)',
+                    color: selected ? 'var(--color-ink)' : 'var(--color-ink-secondary)',
                   }}
                 >
                   <span className="font-semibold">{getLanguageName(locale)}</span>
@@ -90,7 +90,7 @@ export function LocaleBar({
                       setShowAddLocale(false)
                       setShowDefaultLocalePicker((open) => !open)
                     }}
-                    className="rounded-full border border-accent/35 bg-accent-soft px-3 py-2 text-xs font-medium text-accent-text transition hover:border-accent/60 hover:bg-accent/20 hover:text-white"
+                    className="rounded-full border border-accent/35 bg-accent-soft px-3 py-2 text-xs font-medium text-accent-text transition hover:border-accent/60 hover:bg-accent/15 hover:text-ink"
                     title={tl.changeDefaultTitle}
                   >
                     {tl.changeDefault}
@@ -99,7 +99,7 @@ export function LocaleBar({
                   <button
                     type="button"
                     onClick={() => handleRemoveLocale(locale)}
-                    className="absolute -top-1 -right-1 h-4 w-4 rounded-full bg-[#1a1a24] border border-white/10 text-[9px] text-[#6b6b7a] hover:text-[#f87171] hover:border-[rgba(239,68,68,0.4)] opacity-0 group-hover:opacity-100 transition flex items-center justify-center"
+                    className="absolute -top-1 -right-1 h-4 w-4 rounded-full bg-panel-elevated border border-border text-[9px] text-muted hover:text-danger hover:border-danger/40 opacity-0 group-hover:opacity-100 transition flex items-center justify-center"
                     title={formatMessage(tl.removeLanguageTitle, { language: getLanguageName(locale) })}
                   >
                     ×
@@ -117,7 +117,7 @@ export function LocaleBar({
                 setShowDefaultLocalePicker(false)
                 setShowAddLocale((open) => !open)
               }}
-              className="rounded-full border border-dashed border-white/12 bg-white/2 px-4 py-2 text-sm font-medium text-[#b7b7c7] transition hover:border-accent/50 hover:bg-accent/10 hover:text-white"
+              className="rounded-full border border-dashed border-border-strong bg-panel-subtle/60 px-4 py-2 text-sm font-medium text-ink-secondary transition hover:border-accent/50 hover:bg-accent-soft hover:text-ink"
             >
               {tl.addLanguage}
             </button>
@@ -130,7 +130,7 @@ export function LocaleBar({
                 type="button"
                 onClick={() => onPreview(activeLocale)}
                 title={formatMessage(tl.previewLanguageTitle, { language: getLanguageName(activeLocale) })}
-                className="rounded-full border border-accent/40 bg-accent-soft px-3 py-1.5 text-xs sm:px-4 sm:py-2 sm:text-sm font-medium text-accent-text transition hover:border-accent/70 hover:bg-accent/20 hover:text-white"
+                className="rounded-full border border-accent/40 bg-accent-soft px-3 py-1.5 text-xs sm:px-4 sm:py-2 sm:text-sm font-medium text-accent-text transition hover:border-accent/70 hover:bg-accent/15 hover:text-ink"
               >
                 {tl.previewButton}
               </button>
@@ -138,7 +138,7 @@ export function LocaleBar({
             <button
               type="button"
               onClick={onBack}
-              className="rounded-full border border-white/10 bg-white/4 px-3.5 py-1.5 text-xs sm:px-5 sm:py-2 sm:text-sm font-medium text-[#d7d7e3] transition hover:border-accent/50 hover:bg-accent/10 hover:text-white"
+              className="rounded-full border border-border bg-panel-subtle/60 px-3.5 py-1.5 text-xs sm:px-5 sm:py-2 sm:text-sm font-medium text-ink transition hover:border-accent/50 hover:bg-accent-soft hover:text-ink"
             >
               {tl.backToEditor}
             </button>

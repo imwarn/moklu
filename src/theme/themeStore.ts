@@ -1,7 +1,7 @@
 /**
  * [INPUT]: depends on create from zustand; reads browser localStorage and matchMedia safely; stays consistent with pre-paint resolution in public/theme-init.js
  * [OUTPUT]: exports ThemePreference, ResolvedTheme, THEME_STORAGE_KEY, loadStoredThemePreference, resolveTheme, readSystemPrefersDark, applyDocumentTheme, and useThemeStore
- * [POS]: sole theme state store in src/theme; consumed by QuickWorkspace, SiteHeader, and ToolLandingPage while /studio keeps dark canvas chrome
+ * [POS]: sole theme state store in src/theme; consumed by QuickWorkspace, SiteHeader, ToolLandingPage, and dual-theme StudioPage
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
 import { create } from 'zustand'
@@ -66,11 +66,11 @@ export function applyDocumentTheme(
   theme: ResolvedTheme,
   surface: 'workspace' | 'studio' = 'workspace',
 ): void {
+  void surface
   if (typeof document === 'undefined') return
-  const effective: ResolvedTheme = surface === 'studio' ? 'dark' : theme
   const root = document.documentElement
-  root.dataset.theme = effective
-  root.style.colorScheme = effective
+  root.dataset.theme = theme
+  root.style.colorScheme = theme
 }
 
 const initialPreference = loadStoredThemePreference()

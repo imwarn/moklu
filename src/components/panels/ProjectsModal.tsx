@@ -183,58 +183,22 @@ export function ProjectsModal({ open, onClose }: ProjectsModalProps) {
         }}
         maxWidth="max-w-lg"
         backdropClassName="fixed inset-0 z-[200] flex items-center justify-center backdrop-blur-sm"
-        panelStyle={{ background: '#18181f', borderColor: 'rgba(255,255,255,0.1)', maxHeight: '85dvh', boxShadow: '0 24px 80px rgba(0,0,0,0.6)' }}
+        panelStyle={{ background: 'var(--color-panel)', borderColor: 'var(--color-border)', maxHeight: '85dvh', boxShadow: 'var(--shadow-popover)' }}
         showCloseButton={false}
-        header={<div
-            style={{
-              padding: '14px 16px 12px',
-              borderBottom: '1px solid rgba(255,255,255,0.07)',
-              display: 'flex',
-              flexWrap: 'wrap',
-              gap: 8,
-              alignItems: 'center',
-              justifyContent: 'space-between',
-            }}
-          >
-            <h2 style={{ margin: 0, fontSize: 15, fontWeight: 600, color: '#e8e8f0' }}>
+        header={<div className="flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle px-4 pt-3.5 pb-3">
+            <h2 className="m-0 text-[15px] font-semibold text-ink">
               {pm.title}
             </h2>
-            <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+            <div className="flex items-center gap-2">
               <button
                 onClick={handleImport}
-                style={{
-                  background: 'none',
-                  border: '1px solid rgba(255,255,255,0.1)',
-                  borderRadius: 6,
-                  color: '#a0a0b0',
-                  cursor: 'pointer',
-                  fontSize: 12,
-                  padding: '5px 12px',
-                  whiteSpace: 'nowrap',
-                }}
-                onMouseEnter={(e) => {
-                  ;(e.currentTarget as HTMLButtonElement).style.color = '#e8e8f0'
-                  ;(e.currentTarget as HTMLButtonElement).style.borderColor = 'rgba(255,255,255,0.25)'
-                }}
-                onMouseLeave={(e) => {
-                  ;(e.currentTarget as HTMLButtonElement).style.color = '#a0a0b0'
-                  ;(e.currentTarget as HTMLButtonElement).style.borderColor = 'rgba(255,255,255,0.1)'
-                }}
+                className="cursor-pointer whitespace-nowrap rounded-md border border-border bg-transparent px-3 py-[5px] text-xs text-muted transition-colors hover:border-border-strong hover:text-ink"
               >
                 {t.common.import}
               </button>
               <button
                 onClick={handleNew}
-                style={{
-                  background: 'var(--color-accent-strong)',
-                  color: 'var(--color-accent-fg)',
-                  border: 'none',
-                  borderRadius: 6,
-                  padding: '5px 14px',
-                  fontSize: 12,
-                  fontWeight: 600,
-                  cursor: 'pointer',
-                }}
+                className="cursor-pointer rounded-md border-none bg-accent-strong px-3.5 py-[5px] text-xs font-semibold text-accent-fg transition-colors hover:bg-accent-strong/90"
               >
                 {pm.newProject}
               </button>
@@ -246,34 +210,20 @@ export function ProjectsModal({ open, onClose }: ProjectsModalProps) {
               >{t.common.import}</FileUploadButton>
               <button
                 onClick={onClose}
-                style={{
-                  background: 'none',
-                  border: 'none',
-                  color: '#6b6b7a',
-                  cursor: 'pointer',
-                  fontSize: 18,
-                  lineHeight: 1,
-                  padding: '2px 4px',
-                }}
+                className="cursor-pointer rounded border-none bg-transparent px-1 py-0.5 text-lg leading-none text-muted transition-colors hover:bg-panel-hover hover:text-ink"
               >
                 ×
               </button>
             </div>
           </div>}
         footerClassName=""
-        footer={<div style={{ padding: '10px 20px', borderTop: '1px solid rgba(255,255,255,0.07)', fontSize: 11, color: '#6b6b7a', textAlign: 'center' }}>{pm.footerHint}</div>}
+        footer={<div className="border-t border-border-subtle px-5 py-2.5 text-center text-[11px] text-muted">{pm.footerHint}</div>}
       >
 
           {/* New project form */}
           {creatingNew && (
-            <div
-              style={{
-                padding: '12px 16px',
-                borderBottom: '1px solid rgba(255,255,255,0.07)',
-                background: 'rgba(255,255,255,0.02)',
-              }}
-            >
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
+            <div className="border-b border-border-subtle bg-panel-subtle/60 px-4 py-3">
+              <div className="flex flex-wrap items-center gap-2">
                 <input
                   ref={newNameInputRef}
                   value={newName}
@@ -287,55 +237,24 @@ export function ProjectsModal({ open, onClose }: ProjectsModalProps) {
                     e.stopPropagation()
                   }}
                   placeholder={pm.namePlaceholder}
-                  style={{
-                    flex: '1 1 160px',
-                    minWidth: 0,
-                    background: 'rgba(255,255,255,0.08)',
-                    border: `1px solid ${newNameError ? '#f87171' : 'rgba(255,255,255,0.1)'}`,
-                    borderRadius: 6,
-                    color: '#e8e8f0',
-                    fontSize: 13,
-                    fontWeight: 500,
-                    padding: '6px 10px',
-                    outline: 'none',
-                  }}
+                  className={`min-w-0 flex-[1_1_160px] rounded-md border bg-surface px-2.5 py-1.5 text-[13px] font-medium text-ink outline-none placeholder:text-muted/70 focus:border-accent ${newNameError ? 'border-danger' : 'border-border'}`}
                 />
                 <button
                   onClick={handleCreateConfirm}
                   disabled={!newName.trim() || creatingBusy}
-                  style={{
-                    background: newName.trim() && !creatingBusy ? 'var(--color-accent-strong)' : 'color-mix(in srgb, var(--color-accent-strong) 40%, transparent)',
-                    color: 'var(--color-accent-fg)',
-                    border: 'none',
-                    borderRadius: 6,
-                    padding: '6px 14px',
-                    fontSize: 12,
-                    fontWeight: 600,
-                    cursor: newName.trim() && !creatingBusy ? 'pointer' : 'not-allowed',
-                    flexShrink: 0,
-                  }}
+                  className="shrink-0 cursor-pointer rounded-md border-none bg-accent-strong px-3.5 py-1.5 text-xs font-semibold text-accent-fg transition-colors hover:bg-accent-strong/90 disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   {creatingBusy ? pm.creating : pm.create}
                 </button>
                 <button
                   onClick={() => setCreatingNew(false)}
-                  style={{
-                    background: 'none',
-                    border: '1px solid rgba(255,255,255,0.1)',
-                    borderRadius: 6,
-                    color: '#6b6b7a',
-                    fontSize: 12,
-                    fontWeight: 500,
-                    padding: '6px 10px',
-                    cursor: 'pointer',
-                    flexShrink: 0,
-                  }}
+                  className="shrink-0 cursor-pointer rounded-md border border-border bg-transparent px-2.5 py-1.5 text-xs font-medium text-muted transition-colors hover:border-border-strong hover:text-ink"
                 >
                   {t.common.cancel}
                 </button>
               </div>
               {newNameError && (
-                <div style={{ fontSize: 11, color: '#f87171', marginTop: 6 }}>
+                <div className="mt-1.5 text-[11px] text-danger">
                   {newNameError}
                 </div>
               )}
@@ -343,9 +262,9 @@ export function ProjectsModal({ open, onClose }: ProjectsModalProps) {
           )}
 
           {/* Project list */}
-          <div style={{ overflowY: 'auto', flex: 1, padding: '8px 8px' }}>
+          <div className="flex-1 overflow-y-auto p-2">
             {sorted.length === 0 && (
-              <p style={{ textAlign: 'center', color: '#6b6b7a', fontSize: 13, padding: '24px 0' }}>
+              <p className="py-6 text-center text-[13px] text-muted">
                 {pm.noProjects}
               </p>
             )}
@@ -358,51 +277,23 @@ export function ProjectsModal({ open, onClose }: ProjectsModalProps) {
                 <div
                   key={p.id}
                   onClick={() => !isRenaming && !openingId && void handleOpen(p.id)}
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 10,
-                    padding: '10px 12px',
-                    borderRadius: 8,
-                    cursor: 'pointer',
-                    background: isActive ? 'var(--color-accent-soft)' : 'transparent',
-                    border: isActive
-                      ? '1px solid color-mix(in srgb, var(--color-accent) 45%, transparent)'
-                      : '1px solid transparent',
-                    marginBottom: 4,
-                    transition: 'background 0.15s',
-                  }}
-                  onMouseEnter={(e) => {
-                    if (!isActive)
-                      (e.currentTarget as HTMLDivElement).style.background =
-                        'rgba(255,255,255,0.04)'
-                  }}
-                  onMouseLeave={(e) => {
-                    if (!isActive)
-                      (e.currentTarget as HTMLDivElement).style.background = 'transparent'
-                  }}
+                  className={`mb-1 flex cursor-pointer items-center gap-2.5 rounded-lg border px-3 py-2.5 transition-colors ${
+                    isActive
+                      ? 'border-accent/45 bg-accent-soft'
+                      : 'border-transparent bg-transparent hover:bg-panel-hover'
+                  }`}
                 >
                   {/* Icon */}
                   <div
-                    style={{
-                      width: 36,
-                      height: 36,
-                      borderRadius: 8,
-                      background: isActive
-                        ? 'color-mix(in srgb, var(--color-accent) 25%, transparent)'
-                        : 'rgba(255,255,255,0.07)',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      fontSize: 18,
-                      flexShrink: 0,
-                    }}
+                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-lg ${
+                      isActive ? 'bg-accent/20' : 'bg-panel-subtle'
+                    }`}
                   >
                     📸
                   </div>
 
                   {/* Name + meta */}
-                  <div style={{ flex: 1, minWidth: 0 }}>
+                  <div className="min-w-0 flex-1">
                     <InlineEditableLabel
                         value={p.name}
                         editing={isRenaming}
@@ -416,10 +307,10 @@ export function ProjectsModal({ open, onClose }: ProjectsModalProps) {
                           })
                         }}
                         inputStyle={{
-                          background: 'rgba(255,255,255,0.08)',
+                          background: 'var(--color-surface)',
                           border: '1px solid color-mix(in srgb, var(--color-accent) 60%, transparent)',
                           borderRadius: 4,
-                          color: '#e8e8f0',
+                          color: 'var(--color-ink)',
                           fontSize: 13,
                           fontWeight: 500,
                           padding: '2px 6px',
@@ -429,7 +320,7 @@ export function ProjectsModal({ open, onClose }: ProjectsModalProps) {
                         style={{
                           fontSize: 13,
                           fontWeight: 500,
-                          color: isActive ? 'var(--color-accent-text)' : '#e8e8f0',
+                          color: isActive ? 'var(--color-accent-text)' : 'var(--color-ink)',
                           overflow: 'hidden',
                           textOverflow: 'ellipsis',
                           whiteSpace: 'nowrap',
@@ -438,48 +329,26 @@ export function ProjectsModal({ open, onClose }: ProjectsModalProps) {
                       >
                         {isActive && (
                           <span
-                            style={{
-                              marginLeft: 8,
-                              fontSize: 10,
-                              background: 'color-mix(in srgb, var(--color-accent) 25%, transparent)',
-                              color: 'var(--color-accent-text)',
-                              borderRadius: 4,
-                              padding: '1px 6px',
-                              fontWeight: 600,
-                            }}
+                            className="ml-2 rounded bg-accent/20 px-1.5 py-px text-[10px] font-semibold text-accent-text"
                           >
                             {pm.current}
                           </span>
                         )}
                       </InlineEditableLabel>
-                    <div style={{ fontSize: 11, color: '#6b6b7a', marginTop: 2 }}>
+                    <div className="mt-0.5 text-[11px] text-muted">
                       {formatRelativeTime(p.updatedAt, uiLocale, pm.justNow)}
                     </div>
                   </div>
 
                   {/* Actions */}
                   <div
-                    style={{ display: 'flex', gap: 4, flexShrink: 0, whiteSpace: 'nowrap' }}
+                    className="flex shrink-0 gap-1 whitespace-nowrap"
                     onClick={(e) => e.stopPropagation()}
                   >
                     <button
                       title={pm.exportJsonTitle}
                       onClick={(e) => { e.stopPropagation(); void handleExportProject(p.id, p.name) }}
-                      style={{
-                        background: 'none',
-                        border: 'none',
-                        color: '#6b6b7a',
-                        cursor: 'pointer',
-                        fontSize: 14,
-                        padding: '4px',
-                        borderRadius: 4,
-                      }}
-                      onMouseEnter={(e) =>
-                        ((e.currentTarget as HTMLButtonElement).style.color = '#e8e8f0')
-                      }
-                      onMouseLeave={(e) =>
-                        ((e.currentTarget as HTMLButtonElement).style.color = '#6b6b7a')
-                      }
+                      className="cursor-pointer rounded border-none bg-transparent p-1 text-sm text-muted transition-colors hover:text-ink"
                     >
                       {t.common.export}
                     </button>
@@ -489,42 +358,14 @@ export function ProjectsModal({ open, onClose }: ProjectsModalProps) {
                         e.stopPropagation()
                         startRename(p.id)
                       }}
-                      style={{
-                        background: 'none',
-                        border: 'none',
-                        color: '#6b6b7a',
-                        cursor: 'pointer',
-                        fontSize: 14,
-                        padding: '4px',
-                        borderRadius: 4,
-                      }}
-                      onMouseEnter={(e) =>
-                        ((e.currentTarget as HTMLButtonElement).style.color = '#e8e8f0')
-                      }
-                      onMouseLeave={(e) =>
-                        ((e.currentTarget as HTMLButtonElement).style.color = '#6b6b7a')
-                      }
+                      className="cursor-pointer rounded border-none bg-transparent p-1 text-sm text-muted transition-colors hover:text-ink"
                     >
                       ✎
                     </button>
                     <button
                       title={pm.deleteTitle}
                       onClick={(e) => handleDelete(e, p.id)}
-                      style={{
-                        background: 'none',
-                        border: 'none',
-                        color: '#6b6b7a',
-                        cursor: 'pointer',
-                        fontSize: 14,
-                        padding: '4px',
-                        borderRadius: 4,
-                      }}
-                      onMouseEnter={(e) =>
-                        ((e.currentTarget as HTMLButtonElement).style.color = '#f87171')
-                      }
-                      onMouseLeave={(e) =>
-                        ((e.currentTarget as HTMLButtonElement).style.color = '#6b6b7a')
-                      }
+                      className="cursor-pointer rounded border-none bg-transparent p-1 text-sm text-muted transition-colors hover:text-danger"
                     >
                       🗑
                     </button>

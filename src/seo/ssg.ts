@@ -51,7 +51,7 @@ export function getRouteRelativeHtmlPath(route: ResolvedRoute): readonly string[
 }
 
 /**
- * Styled dark Neutral Zinc Studio topbar and canvas skeleton for the 4 `/studio`
+ * Styled dual-theme Neutral Zinc Studio topbar and canvas skeleton for the 4 `/studio`
  * routes so Konva never executes in Node while initial paint matches StudioPage.
  */
 export function renderStudioSkeleton(route: ResolvedRoute): string {
@@ -60,18 +60,18 @@ export function renderStudioSkeleton(route: ResolvedRoute): string {
   const homeHref = buildLocalizedPath(route.locale, '')
 
   return [
-    '<div data-testid="studio-ssg-skeleton" class="w-screen h-[100dvh] flex flex-col overflow-hidden bg-surface text-zinc-100">',
+    '<div data-testid="studio-ssg-skeleton" class="w-screen h-[100dvh] flex flex-col overflow-hidden bg-surface text-ink">',
     '  <header class="flex h-12 shrink-0 items-center justify-between gap-2 border-b border-border bg-panel px-3">',
     '    <div class="flex items-center gap-3">',
-    `      <a href="${escapeHtml(homeHref)}" class="inline-flex shrink-0 items-center gap-1 rounded-md border border-border px-2 py-1 text-xs font-medium text-zinc-300">← Tools</a>`,
-    `      <span class="text-sm font-semibold tracking-tight text-white">${escapeHtml(ui.brandName)} <span class="ml-1 text-[10px] font-medium uppercase tracking-widest text-muted">Studio</span></span>`,
+    `      <a href="${escapeHtml(homeHref)}" class="inline-flex shrink-0 items-center gap-1 rounded-md border border-border px-2 py-1 text-xs font-medium text-ink-secondary">← Tools</a>`,
+    `      <span class="text-sm font-semibold tracking-tight text-ink">${escapeHtml(ui.brandName)} <span class="ml-1 text-[10px] font-medium uppercase tracking-widest text-muted">Studio</span></span>`,
     '    </div>',
     '    <span class="text-xs text-muted">Loading Moklu Studio…</span>',
     '  </header>',
     '  <div class="flex min-w-0 flex-1 overflow-hidden">',
     '    <aside aria-hidden="true" class="hidden w-56 shrink-0 border-r border-border bg-panel lg:block"></aside>',
     '    <main class="flex flex-1 flex-col items-center justify-center bg-surface px-6 text-center">',
-    `      <h1 class="text-lg font-semibold tracking-tight text-zinc-100">${escapeHtml(copy.h1)}</h1>`,
+    `      <h1 class="text-lg font-semibold tracking-tight text-ink">${escapeHtml(copy.h1)}</h1>`,
     `      <p class="mt-2 max-w-md text-xs text-muted">${escapeHtml(copy.subtitle)}</p>`,
     '    </main>',
     '    <aside aria-hidden="true" class="hidden w-72 shrink-0 border-l border-border bg-panel lg:block"></aside>',
@@ -150,7 +150,7 @@ export function renderRouteHtml(
   siteUrl?: string,
   bodyHtml?: string,
 ): string {
-  const themeAttr = route.isStudio ? 'dark' : 'light'
+  const themeAttr = 'light'
   const surfaceAttr = route.isStudio ? 'studio' : 'workspace'
   let html = templateHtml.replace(
     /<html\b[^>]*>/i,

@@ -40,10 +40,10 @@ export function BulkTranslateBar({
   const canRunBulk = !isBulkRunning && bulkEligibleCount > 0
 
   return (
-    <section className="border-b border-white/6 bg-[#111118]/70 px-4 py-3 sm:px-8 backdrop-blur-xl shrink-0">
+    <section className="border-b border-border-subtle bg-panel-subtle/80 px-4 py-3 sm:px-8 backdrop-blur-xl shrink-0">
       <div className="flex items-center gap-2.5 sm:gap-4 flex-wrap">
         <div className="flex items-center gap-2">
-          <span className="text-xs text-[#6b6b7a]">{tl.bulkTranslateLabel}</span>
+          <span className="text-xs text-muted">{tl.bulkTranslateLabel}</span>
           <span className="text-xs text-accent-text">
             {formatMessage(bulkEligibleCount === 1 ? tl.cellsCountOne : tl.cellsCountOther, { count: bulkEligibleCount })}
           </span>
@@ -56,7 +56,7 @@ export function BulkTranslateBar({
             onChange={(e) => setOverwriteExisting(e.target.checked)}
             className="accent-accent w-3 h-3"
           />
-          <span className="text-xs text-[#8f90a3]">{tl.overwriteExisting}</span>
+          <span className="text-xs text-ink-secondary">{tl.overwriteExisting}</span>
         </label>
 
         <button
@@ -68,8 +68,8 @@ export function BulkTranslateBar({
             isBulkRunning
               ? 'border-accent/30 text-accent-text cursor-wait'
               : bulkEligibleCount === 0
-                ? 'border-white/8 text-[#4a4a5a] cursor-not-allowed'
-                : 'border-accent/50 bg-accent-soft text-accent-text hover:bg-accent/20 hover:text-white'
+                ? 'border-border-subtle text-muted/60 cursor-not-allowed'
+                : 'border-accent/50 bg-accent-soft text-accent-text hover:bg-accent/15 hover:text-ink'
           }`}
         >
           {isBulkRunning
@@ -86,8 +86,8 @@ export function BulkTranslateBar({
           disabled={!canRunBulk}
           className={`rounded-lg border px-3.5 py-1.5 text-xs font-medium transition ${
             !canRunBulk
-              ? 'border-white/8 text-[#4a4a5a] cursor-not-allowed'
-              : 'border-white/15 bg-white/[0.04] text-[#d6d6e4] hover:border-accent/50 hover:bg-white/[0.08] hover:text-white'
+              ? 'border-border-subtle text-muted/60 cursor-not-allowed'
+              : 'border-border bg-panel text-ink-secondary hover:border-accent/50 hover:bg-panel-hover hover:text-ink'
           }`}
         >
           {tl.copyPasteTranslateBtn}
@@ -97,7 +97,7 @@ export function BulkTranslateBar({
           <button
             type="button"
             onClick={onOpenAiSettings}
-            className="text-xs text-[#f59e0b] hover:text-white underline underline-offset-2 transition"
+            className="text-xs text-warning hover:text-ink underline underline-offset-2 transition"
           >
             {tl.noApiKeyCta}
           </button>
@@ -107,7 +107,7 @@ export function BulkTranslateBar({
           <button
             type="button"
             onClick={() => { bulkCancelRef.current = true }}
-            className="text-xs text-[#f87171] hover:text-white transition"
+            className="text-xs text-danger hover:text-ink transition"
           >
             {tl.stop}
           </button>

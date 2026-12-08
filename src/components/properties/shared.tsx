@@ -32,16 +32,16 @@ export function ShadowControls({ layer }: { layer: Layer }) {
             }
           }}
           className="relative h-6 w-11 rounded-full border transition-colors"
-          knobClassName="absolute top-0.5 h-4.5 w-4.5 rounded-full bg-white transition-[left]"
+          knobClassName="absolute top-0.5 h-4.5 w-4.5 rounded-full bg-white shadow transition-[left]"
           checkedClassName="border-accent bg-accent"
-          uncheckedClassName="border-[rgba(255,255,255,0.12)] bg-surface"
+          uncheckedClassName="border-border bg-border-strong"
           checkedKnobClassName="left-[22px]"
           uncheckedKnobClassName="left-0.5"
         />
       </div>
 
       {layer.shadow && (
-        <div className="space-y-3 rounded-lg border border-[rgba(255,255,255,0.06)] bg-[rgba(255,255,255,0.03)] p-3">
+        <div className="space-y-3 rounded-lg border border-border-subtle bg-panel-subtle/60 p-3">
           <div>
             <label className={labelCls}>{t.properties.color}</label>
             <ColorField value={layer.shadow.color} onChange={(value) => upd({ shadow: { ...layer.shadow!, color: value } })} onInteractionStart={pauseTemporal} onInteractionEnd={resumeTemporal} />

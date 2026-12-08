@@ -1,6 +1,6 @@
 /**
- * [INPUT]: depends on react (lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState), resolvePathname/buildLocalizedPath/useSeoHead from @/seo, applyPreferredFallbackLocale from @/seo/notFoundCopy, hasSeoLocale/preloadSeoLocale from @/seo/i18n, hasWorkspaceLocale/preloadWorkspaceLocale from @/workspace/i18n, hasWorkspaceTool/preloadWorkspaceTool from @/workspace/QuickWorkspace, applyDocumentTheme from @/theme/themeStore, attemptChunkErrorRecovery from @/utils/chunkRecovery, ChunkErrorBoundary from @/components/common/ChunkErrorBoundary, ToolLandingPage from @/pages/ToolLandingPage, lazy-loaded StudioPage from @/pages/StudioPage, and Studio-only dynamic import of @/utils/fonts
- * [OUTPUT]: exports default App SPA router mapping '/', localized SEO/info/404 fallback slugs (with browser preferred-language matching on unprefixed 404 URLs) to ChunkErrorBoundary-wrapped ToolLandingPage and '/studio' (plus '/<locale>/studio') to lazy-loaded StudioPage with pre-navigation locale/tool chunk preloading, automatic leaf-chunk reload recovery, race-safe transitions, and pre-paint dark theme lock
+ * [INPUT]: depends on react (lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState), resolvePathname/buildLocalizedPath/useSeoHead from @/seo, applyPreferredFallbackLocale from @/seo/notFoundCopy, hasSeoLocale/preloadSeoLocale from @/seo/i18n, hasWorkspaceLocale/preloadWorkspaceLocale from @/workspace/i18n, hasWorkspaceTool/preloadWorkspaceTool from @/workspace/QuickWorkspace, applyDocumentTheme/useThemeStore from @/theme/themeStore, attemptChunkErrorRecovery from @/utils/chunkRecovery, ChunkErrorBoundary from @/components/common/ChunkErrorBoundary, ToolLandingPage from @/pages/ToolLandingPage, lazy-loaded StudioPage from @/pages/StudioPage, and Studio-only dynamic import of @/utils/fonts
+ * [OUTPUT]: exports default App SPA router mapping '/', localized SEO/info/404 fallback slugs (with browser preferred-language matching on unprefixed 404 URLs) to ChunkErrorBoundary-wrapped ToolLandingPage and '/studio' (plus '/<locale>/studio') to lazy-loaded StudioPage with pre-navigation locale/tool chunk preloading, automatic leaf-chunk reload recovery, race-safe transitions, and dual-theme resolvedTheme sync
  * [POS]: root router shell of src/; ensures landing and 404 routes render instantaneously without loading Konva, Studio stores, editor font sheets, or inactive locales/tools
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
@@ -8,7 +8,7 @@ import { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useRef, useSta
 import { buildLocalizedPath, resolvePathname, useSeoHead, type ResolvedRoute } from '@/seo'
 import { hasSeoLocale, preloadSeoLocale } from '@/seo/i18n'
 import { applyPreferredFallbackLocale } from '@/seo/notFoundCopy'
-import { applyDocumentTheme } from '@/theme/themeStore'
+import { applyDocumentTheme, useThemeStore } from '@/theme/themeStore'
 import { ChunkErrorBoundary } from '@/components/common/ChunkErrorBoundary'
 import { ToolLandingPage } from '@/pages/ToolLandingPage'
 import { attemptChunkErrorRecovery } from '@/utils/chunkRecovery'
@@ -67,11 +67,12 @@ function StudioRouteShell({
 }) {
   useSeoHead(route)
   const homeHref = buildLocalizedPath(route.locale, '')
+  const resolvedTheme = useThemeStore((s) => s.resolvedTheme)
 
   useIsomorphicLayoutEffect(() => {
-    applyDocumentTheme('dark', 'studio')
+    applyDocumentTheme(resolvedTheme, 'studio')
     document.documentElement.dataset.surface = 'studio'
-  }, [])
+  }, [resolvedTheme])
 
   useEffect(() => {
     void import('@/utils/fonts').then((m) => m.loadGoogleFonts())
@@ -85,7 +86,7 @@ function StudioRouteShell({
     >
       <Suspense
         fallback={
-          <div className="flex h-[100dvh] w-full items-center justify-center bg-[#09090b] text-sm text-[#a1a1aa]">
+          <div className="flex h-[100dvh] w-full items-center justify-center bg-surface text-sm text-muted">
             Loading Moklu Studio…
           </div>
         }

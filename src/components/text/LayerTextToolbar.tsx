@@ -1,10 +1,11 @@
 /**
- * [INPUT]: depends on useEditorStore from @/store, TextLayer/Layer types from @/types, spansToMarks from @/utils/textRendering, applyMarkStyle/normalizeMarks/getRangeStyle/StylePatch from @/utils/richText, RichTextEditorApi from ./useRichTextEditor, and RichTextToolbar from ./RichTextToolbar
+ * [INPUT]: depends on useEditorStore from @/store, resolveDefaultTextFill from @/store/slices/layerSlice, TextLayer/Layer types from @/types, spansToMarks from @/utils/textRendering, applyMarkStyle/normalizeMarks/getRangeStyle/StylePatch from @/utils/richText, RichTextEditorApi from ./useRichTextEditor, and RichTextToolbar from ./RichTextToolbar
  * [OUTPUT]: exports LayerTextToolbar component applying whole-layer rich-text styling patches when the inline canvas editor is inactive
  * [POS]: non-interactive fallback adapter in src/components/text; supplies a RichTextEditorApi shim to RichTextToolbar inside TextProperties
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
 import { useEditorStore } from '@/store'
+import { resolveDefaultTextFill } from '@/store/slices/layerSlice'
 import type { TextLayer, Layer } from '@/types'
 import { spansToMarks } from '@/utils/textRendering'
 import { applyMarkStyle, normalizeMarks, getRangeStyle, type StylePatch } from '@/utils/richText'
@@ -53,15 +54,18 @@ function useWholeTextStyler(layer: TextLayer): RichTextEditorApi {
   }
 
   const clearAll = () => {
-    // Clear mark overrides AND reset the layer fill to white, so the result
-    // is always plain white text (no inherited gradient from layer.fill).
+    // Clear mark overrides AND reset layer.fill to background-contrasting ink
+    // so no gradient bleeds through and text stays legible on light or dark slides.
+    const { project, activeSlideGroupId } = useEditorStore.getState()
+    const activeGroup = project.slideGroups.find((g) => g.id === activeSlideGroupId)
+    const defaultFill = resolveDefaultTextFill(activeGroup, project.settings.brandColors)
     const newMarks = applyMarkStyle(marks, textLen, 0, textLen, {
       fill: null, fontWeight: null, italic: null, underline: null, strikethrough: null,
     })
     const norm = normalizeMarks(newMarks, textLen)
     updateLayer(layer.id, {
       text,
-      fill: '#ffffff',
+      fill: defaultFill,
       marks: norm.length ? norm : undefined,
       spans: undefined,
     } as Partial<Layer>)

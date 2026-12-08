@@ -29,6 +29,7 @@ import type {
   TextLayer,
 } from '@/types'
 import { Toolbar } from '@/components/toolbar/Toolbar'
+import { ToolbarMoreMenu } from '@/components/toolbar/ToolbarMoreMenu'
 import { LayersPanel } from '@/components/panels/LayersPanel'
 import { PropertiesPanel } from '@/components/panels/PropertiesPanel'
 import { SlideNavigator } from '@/components/panels/SlideNavigator'
@@ -183,6 +184,23 @@ describe('Studio UI localized rendering and content-locale isolation', () => {
             onSetMode={() => {}}
             homeHref={locale === 'en' ? '/' : `/${locale}/`}
             onNavigateHome={() => {}}
+          />
+          <ToolbarMoreMenu
+            defaultOpen
+            mode="editor"
+            canUndo={false}
+            canRedo={false}
+            replaceScreenshot={{ disabled: false, working: false, error: null, label: 'Replace', title: 'Replace', onUpload: async () => {} }}
+            onUndo={() => {}}
+            onRedo={() => {}}
+            onOpenCanvasSize={() => {}}
+            onOpenProjects={() => {}}
+            onOpenTemplates={() => {}}
+            onOpenBrandKit={() => {}}
+            onTriggerReplaceScreenshot={() => {}}
+            onOpenSettings={() => {}}
+            onToggleLocalization={() => {}}
+            onOpenHelp={() => {}}
           />
         </StudioLocaleProvider>,
       )

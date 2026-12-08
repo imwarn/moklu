@@ -47,13 +47,13 @@ export function PromoteLocaleDialog({
       title={tl.promoteTitle}
       maxWidth="max-w-2xl"
       bodyClassName="min-h-0 flex-1 overflow-y-auto px-4 py-4 sm:px-6 sm:py-5"
-      footerClassName="flex flex-wrap items-center justify-end gap-2 sm:gap-3 border-t border-white/8 bg-[#14141b] px-4 py-3.5 sm:px-6 sm:py-4 shrink-0"
+      footerClassName="flex flex-wrap items-center justify-end gap-2 sm:gap-3 border-t border-border-subtle bg-panel-subtle/60 px-4 py-3.5 sm:px-6 sm:py-4 shrink-0"
       footer={(
         <>
           <button
             type="button"
             onClick={onCancel}
-            className="rounded-full border border-white/10 bg-white/4 px-4 py-2 text-sm font-medium text-[#c9c9d5] transition hover:border-white/20 hover:text-white"
+            className="rounded-full border border-border bg-panel px-4 py-2 text-sm font-medium text-ink-secondary transition hover:border-border-strong hover:bg-panel-hover hover:text-ink"
           >
             {t.common.cancel}
           </button>
@@ -72,11 +72,11 @@ export function PromoteLocaleDialog({
           <div className="inline-flex items-center rounded-full border border-accent/30 bg-accent-soft px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-accent-text">
             {targetName} · {locale}
           </div>
-          <p className="text-sm leading-relaxed text-[#d6d6e2]">
+          <p className="text-sm leading-relaxed text-ink-secondary">
             {splitMessageTemplate(tl.promoteLead).map((part, idx) => (
               <Fragment key={idx}>
                 {part.type === 'token' && part.key === 'language' ? (
-                  <span className="font-semibold text-white">{targetName}</span>
+                  <span className="font-semibold text-ink">{targetName}</span>
                 ) : (
                   part.type === 'text' ? part.value : ''
                 )}
@@ -85,13 +85,13 @@ export function PromoteLocaleDialog({
           </p>
         </div>
 
-        <div className="rounded-2xl border border-white/8 bg-[#13131a] p-4">
+        <div className="rounded-2xl border border-border-subtle bg-panel-subtle/60 p-4">
           <div className="flex items-end justify-between gap-4">
             <div>
-              <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#6b6b7a]">{tl.translationCoverage}</div>
-              <div className="mt-1 text-2xl font-semibold text-white">{complete}/{total}</div>
+              <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted">{tl.translationCoverage}</div>
+              <div className="mt-1 text-2xl font-semibold text-ink">{complete}/{total}</div>
             </div>
-            <div className="text-right text-xs text-[#8d8ea0]">
+            <div className="text-right text-xs text-muted">
               {isComplete
                 ? tl.everythingTranslated
                 : formatMessage(incompleteCount === 1 ? tl.layersNeedReviewOne : tl.layersNeedReviewOther, {
@@ -99,7 +99,7 @@ export function PromoteLocaleDialog({
                   })}
             </div>
           </div>
-          <div className="mt-4 h-2 overflow-hidden rounded-full bg-white/6">
+          <div className="mt-4 h-2 overflow-hidden rounded-full bg-border-subtle">
             <div
               className="h-full rounded-full transition-all"
               style={{
@@ -111,17 +111,17 @@ export function PromoteLocaleDialog({
         </div>
 
         {!isComplete && (
-          <div className="rounded-2xl border border-[rgba(245,158,11,0.35)] bg-[rgba(245,158,11,0.08)] p-4">
+          <div className="rounded-2xl border border-warning/35 bg-warning/10 p-4">
             <div className="flex items-start gap-3">
-              <div className="mt-0.5 text-sm text-[#f59e0b]">⚠</div>
+              <div className="mt-0.5 text-sm text-warning">⚠</div>
               <div className="space-y-3">
                 <div>
-                  <div className="text-sm font-semibold text-[#fde68a]">{tl.someIncompleteTitle}</div>
-                  <p className="mt-1 text-sm leading-relaxed text-[#e7dbc0]">
+                  <div className="text-sm font-semibold text-warning">{tl.someIncompleteTitle}</div>
+                  <p className="mt-1 text-sm leading-relaxed text-ink-secondary">
                     {splitMessageTemplate(tl.someIncompleteBody).map((part, idx) => (
                       <Fragment key={idx}>
                         {part.type === 'token' && part.key === 'language' ? (
-                          <span className="font-medium text-white">{currentDefaultName}</span>
+                          <span className="font-medium text-ink">{currentDefaultName}</span>
                         ) : (
                           part.type === 'text' ? part.value : ''
                         )}
@@ -130,18 +130,18 @@ export function PromoteLocaleDialog({
                   </p>
                 </div>
 
-                <div className="rounded-xl border border-white/8 bg-[#111118] px-3 py-3">
-                  <div className="mb-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#8d8ea0]">{tl.affectedLayers}</div>
-                  <ul className="space-y-2 text-sm text-[#d9d9e6]">
+                <div className="rounded-xl border border-border-subtle bg-panel px-3 py-3">
+                  <div className="mb-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-muted">{tl.affectedLayers}</div>
+                  <ul className="space-y-2 text-sm text-ink-secondary">
                     {incompleteLabels.map((label) => (
                       <li key={label} className="flex gap-2">
-                        <span className="text-[#f59e0b]">•</span>
+                        <span className="text-warning">•</span>
                         <span>{label}</span>
                       </li>
                     ))}
                   </ul>
                   {remainingCount > 0 && (
-                    <div className="mt-3 text-xs text-[#8d8ea0]">
+                    <div className="mt-3 text-xs text-muted">
                       {formatMessage(tl.moreCount, { count: remainingCount })}
                     </div>
                   )}

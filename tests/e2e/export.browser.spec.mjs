@@ -224,6 +224,9 @@ test('Quick Design preserves visible canvas after portrait-sized mobile apply', 
 test('mobile format selector is unobstructed and switches formats', async ({ page }) => {
   await page.setViewportSize({ width: 393, height: 852 })
   await page.goto('/studio')
+  // Reveal the on-demand Canvas format bar via More actions on a fresh single-family project.
+  await page.getByTestId('toolbar-more-btn').click()
+  await page.getByRole('menuitem', { name: 'Canvas format' }).click()
   const format = page.getByRole('combobox', { name: 'Canvas format' })
   await expect(format).toBeVisible()
   const controls = page.getByRole('navigation', { name: 'Editor panels' })
@@ -247,6 +250,9 @@ test('mobile format selector is unobstructed and switches formats', async ({ pag
 test('mobile add-format action opens the existing creation menu', async ({ page }) => {
   await page.setViewportSize({ width: 393, height: 852 })
   await page.goto('/studio')
+  // Reveal the on-demand Canvas format bar via More actions on a fresh single-family project.
+  await page.getByTestId('toolbar-more-btn').click()
+  await page.getByRole('menuitem', { name: 'Canvas format' }).click()
   const add = page.getByRole('button', { name: 'Add a canvas format' })
   await expect(add).toBeVisible()
   await add.click()

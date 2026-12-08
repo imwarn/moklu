@@ -1,6 +1,6 @@
 /**
  * [INPUT]: depends on react (SVGProps) and Layer type from @/types
- * [OUTPUT]: exports zero-dependency monochrome SVG icon components for Studio Toolbar, Insert panel, and Layers tree plus LayerTypeIcon dispatcher
+ * [OUTPUT]: exports zero-dependency monochrome SVG icon components for Studio Toolbar, theme switcher (SunIcon, MoonIcon), floating panels/inspector (PanelLeftIcon, XIcon, ChevronLeftIcon, ChevronRightIcon, ChevronDownIcon), bottom SlideNavigator dock (SlidersHorizontalIcon, LayoutGridIcon, EyeIcon, FitViewIcon), Insert rail, and Layers tree plus LayerTypeIcon dispatcher
  * [POS]: shared SVG icon set inside src/components/ui replacing emoji glyphs across Studio chrome without adding npm dependencies
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
@@ -305,6 +305,119 @@ export function UnlockIcon(props: StudioIconProps) {
     <svg {...strokeProps(props)}>
       <rect x="5" y="11" width="14" height="10" rx="2" />
       <path d="M8 11V7a4 4 0 0 1 7.46-2" />
+    </svg>
+  )
+}
+
+export function SunIcon(props: StudioIconProps) {
+  return (
+    <svg {...strokeProps(props)}>
+      <circle cx="12" cy="12" r="4" />
+      <path d="M12 2v2" />
+      <path d="M12 20v2" />
+      <path d="m4.93 4.93 1.41 1.41" />
+      <path d="m17.66 17.66 1.41 1.41" />
+      <path d="M2 12h2" />
+      <path d="M20 12h2" />
+      <path d="m6.34 17.66-1.41 1.41" />
+      <path d="m19.07 4.93-1.41 1.41" />
+    </svg>
+  )
+}
+
+export function MoonIcon(props: StudioIconProps) {
+  return (
+    <svg {...strokeProps(props)}>
+      <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+    </svg>
+  )
+}
+
+export function PanelLeftIcon(props: StudioIconProps) {
+  return (
+    <svg {...strokeProps(props)}>
+      <rect x="3" y="4" width="18" height="16" rx="2" />
+      <path d="M9 4v16" />
+    </svg>
+  )
+}
+
+export function XIcon(props: StudioIconProps) {
+  return (
+    <svg {...strokeProps(props)}>
+      <path d="M18 6 6 18" />
+      <path d="m6 6 12 12" />
+    </svg>
+  )
+}
+
+export function ChevronLeftIcon(props: StudioIconProps) {
+  return (
+    <svg {...strokeProps(props)}>
+      <path d="m15 18-6-6 6-6" />
+    </svg>
+  )
+}
+
+export function ChevronRightIcon(props: StudioIconProps) {
+  return (
+    <svg {...strokeProps(props)}>
+      <path d="m9 18 6-6-6-6" />
+    </svg>
+  )
+}
+
+export function ChevronDownIcon(props: StudioIconProps) {
+  return (
+    <svg {...strokeProps(props)}>
+      <path d="m6 9 6 6 6-6" />
+    </svg>
+  )
+}
+
+export function SlidersHorizontalIcon(props: StudioIconProps) {
+  return (
+    <svg {...strokeProps(props)}>
+      <line x1="21" y1="6" x2="14" y2="6" />
+      <line x1="10" y1="6" x2="3" y2="6" />
+      <line x1="21" y1="12" x2="12" y2="12" />
+      <line x1="8" y1="12" x2="3" y2="12" />
+      <line x1="21" y1="18" x2="16" y2="18" />
+      <line x1="12" y1="18" x2="3" y2="18" />
+      <circle cx="12" cy="6" r="2" />
+      <circle cx="10" cy="12" r="2" />
+      <circle cx="14" cy="18" r="2" />
+    </svg>
+  )
+}
+
+export function LayoutGridIcon(props: StudioIconProps) {
+  return (
+    <svg {...strokeProps(props)}>
+      <rect x="3" y="3" width="7" height="7" rx="1.5" />
+      <rect x="14" y="3" width="7" height="7" rx="1.5" />
+      <rect x="3" y="14" width="7" height="7" rx="1.5" />
+      <rect x="14" y="14" width="7" height="7" rx="1.5" />
+    </svg>
+  )
+}
+
+export function EyeIcon(props: StudioIconProps) {
+  return (
+    <svg {...strokeProps(props)}>
+      <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" />
+      <circle cx="12" cy="12" r="3" />
+    </svg>
+  )
+}
+
+export function FitViewIcon(props: StudioIconProps) {
+  return (
+    <svg {...strokeProps(props)}>
+      <path d="M4 9V5a1 1 0 0 1 1-1h4" />
+      <path d="M15 4h4a1 1 0 0 1 1 1v4" />
+      <path d="M20 15v4a1 1 0 0 1-1 1h-4" />
+      <path d="M9 20H5a1 1 0 0 1-1-1v-4" />
     </svg>
   )
 }

@@ -1,7 +1,7 @@
 /**
  * [INPUT]: depends on react hooks, useEditorStore from @/store, getPanoTotalWidth from @/utils/panoGeometry, and CanvasFormatId/SlideGroup types
- * [OUTPUT]: exports useStageViewport hook, ViewportSnapshot/ViewportState/ViewportTransitionInput types, and pure helpers computeFitViewport, computeViewportTransition, and shouldIgnoreSpacePanTarget
- * [POS]: viewport zoom, pan, fit, and resize controller for StageCanvas inside src/components/canvas/stage
+ * [OUTPUT]: exports useStageViewport hook, ViewportSnapshot/ViewportState/ViewportInsets/ViewportTransitionInput types, and inset-aware pure helpers computeFitViewport, computeViewportTransition, and shouldIgnoreSpacePanTarget
+ * [POS]: viewport zoom, pan, safe-inset fit, and resize controller for StageCanvas inside src/components/canvas/stage
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
 import { useCallback, useEffect, useRef, useState } from 'react'
@@ -47,6 +47,7 @@ export interface ViewportSnapshot {
   totalW: number
   totalH: number
   containerW: number
+  topInset?: number
 }
 
 export interface ViewportState {
@@ -55,11 +56,19 @@ export interface ViewportState {
   viewportY: number
 }
 
+export interface ViewportInsets {
+  top: number
+  bottom: number
+  left: number
+  right: number
+}
+
 export interface ViewportTransitionInput {
   prev: ViewportSnapshot | null
   next: ViewportSnapshot
   containerH: number
   current: ViewportState
+  insets?: ViewportInsets
 }
 
 export function computeFitViewport(
@@ -68,15 +77,19 @@ export function computeFitViewport(
   containerW: number,
   containerH: number,
   padding: number,
+  insets?: ViewportInsets,
 ): ViewportState {
-  const zoom = clampZoom(Math.min(
-    (containerW - padding) / totalW,
-    (containerH - padding) / totalH,
-  ))
+  const left = insets?.left ?? 0
+  const right = insets?.right ?? 0
+  const top = insets?.top ?? 0
+  const bottom = insets?.bottom ?? 0
+  const availW = Math.max(80, containerW - left - right - padding)
+  const availH = Math.max(80, containerH - top - bottom - padding)
+  const zoom = clampZoom(Math.min(availW / totalW, availH / totalH))
   return {
     zoom,
-    viewportX: (containerW - totalW * zoom) / 2,
-    viewportY: (containerH - totalH * zoom) / 2,
+    viewportX: left + (containerW - left - right - totalW * zoom) / 2,
+    viewportY: top + (containerH - top - bottom - totalH * zoom) / 2,
   }
 }
 
@@ -91,20 +104,21 @@ export function computeViewportTransition({
   next,
   containerH,
   current,
+  insets,
 }: ViewportTransitionInput): ViewportState | null {
   if (next.containerW <= 0 || containerH <= 0 || next.totalW <= 0 || next.totalH <= 0) {
     return null
   }
 
-  // 1. Initial mount: fit the canvas into the viewport.
+  // 1. Initial mount: fit the canvas into the clear viewport area.
   if (!prev) {
-    return computeFitViewport(next.totalW, next.totalH, next.containerW, containerH, AUTO_FIT_PADDING)
+    return computeFitViewport(next.totalW, next.totalH, next.containerW, containerH, AUTO_FIT_PADDING, insets)
   }
 
   // 2. Switching device family (e.g. phone -> watch/vr): full fit so drastically
   //    different dimensions never appear tiny or oversized.
   if (prev.family !== next.family) {
-    return computeFitViewport(next.totalW, next.totalH, next.containerW, containerH, MANUAL_FIT_PADDING)
+    return computeFitViewport(next.totalW, next.totalH, next.containerW, containerH, MANUAL_FIT_PADDING, insets)
   }
 
   // 3. Switching format within the same family & group: preserve visual scale
@@ -132,23 +146,32 @@ export function computeViewportTransition({
     prev.totalW !== next.totalW ||
     prev.totalH !== next.totalH
   if (geometryChanged) {
-    return computeFitViewport(next.totalW, next.totalH, next.containerW, containerH, AUTO_FIT_PADDING)
+    return computeFitViewport(next.totalW, next.totalH, next.containerW, containerH, AUTO_FIT_PADDING, insets)
   }
 
-  // 5. Container width changed (e.g. sidebar toggled / window resized):
+  // 5. Container width or top safe inset changed (e.g. sidebar/format-bar toggled / window resized):
   //    fit only when the canvas would overflow; otherwise keep user zoom and re-center.
-  if (prev.containerW !== next.containerW) {
-    const shouldFit = next.totalW * current.zoom > next.containerW - RESIZE_OVERFLOW_MARGIN
+  const topInsetChanged = (prev.topInset ?? 0) !== (next.topInset ?? 0)
+  if (prev.containerW !== next.containerW || topInsetChanged) {
+    const left = insets?.left ?? 0
+    const right = insets?.right ?? 0
+    const top = insets?.top ?? 0
+    const bottom = insets?.bottom ?? 0
+    const usableW = Math.max(80, next.containerW - left - right)
+    const usableH = Math.max(80, containerH - top - bottom)
+    const shouldFit =
+      next.totalW * current.zoom > usableW - RESIZE_OVERFLOW_MARGIN ||
+      (topInsetChanged && next.totalH * current.zoom > usableH - RESIZE_OVERFLOW_MARGIN)
     const zoom = shouldFit
       ? clampZoom(Math.min(
-          (next.containerW - AUTO_FIT_PADDING) / next.totalW,
-          (containerH - AUTO_FIT_PADDING) / next.totalH,
+          Math.max(80, usableW - AUTO_FIT_PADDING) / next.totalW,
+          Math.max(80, usableH - AUTO_FIT_PADDING) / next.totalH,
         ))
       : current.zoom
     return {
       zoom,
-      viewportX: (next.containerW - next.totalW * zoom) / 2,
-      viewportY: (containerH - next.totalH * zoom) / 2,
+      viewportX: left + (usableW - next.totalW * zoom) / 2,
+      viewportY: top + (usableH - next.totalH * zoom) / 2,
     }
   }
 
@@ -189,6 +212,15 @@ interface UseStageViewportOptions {
   activeFamily: string
   /** Active canvas format id — switching formats within the same family re-anchors pan by relative position, rescaling zoom by diagonal ratio. */
   activeCanvasFormat: CanvasFormatId
+  /** Safe chrome insets around floating top/bottom/side islands. */
+  safeInsets?: ViewportInsets
+}
+
+const DEFAULT_FLOATING_INSETS: ViewportInsets = {
+  top: 118,
+  bottom: 76,
+  left: 44,
+  right: 44,
 }
 
 export function useStageViewport({
@@ -199,6 +231,7 @@ export function useStageViewport({
   setViewportPosition,
   activeFamily,
   activeCanvasFormat,
+  safeInsets = DEFAULT_FLOATING_INSETS,
 }: UseStageViewportOptions) {
   const containerRef = useRef<HTMLDivElement>(null)
   const [containerSize, setContainerSize] = useState({ w: 0, h: 0 })
@@ -240,6 +273,7 @@ export function useStageViewport({
       totalW,
       totalH,
       containerW: containerSize.w,
+      topInset: safeInsets.top,
     }
     const { zoom, viewportX, viewportY } = useEditorStore.getState()
     const transition = computeViewportTransition({
@@ -247,6 +281,7 @@ export function useStageViewport({
       next: nextSnapshot,
       containerH: containerSize.h,
       current: { zoom, viewportX, viewportY },
+      insets: safeInsets,
     })
     prevSnapshotRef.current = nextSnapshot
 
@@ -261,6 +296,7 @@ export function useStageViewport({
     totalH,
     activeFamily,
     activeCanvasFormat,
+    safeInsets,
     setZoom,
     setViewportPosition,
   ])
@@ -345,10 +381,10 @@ export function useStageViewport({
 
   const handleFit = useCallback(() => {
     if (!groupId || totalW <= 0 || totalH <= 0 || !containerSize.w || !containerSize.h) return
-    const fit = computeFitViewport(totalW, totalH, containerSize.w, containerSize.h, MANUAL_FIT_PADDING)
+    const fit = computeFitViewport(totalW, totalH, containerSize.w, containerSize.h, MANUAL_FIT_PADDING, safeInsets)
     setZoom(fit.zoom)
     setViewportPosition(fit.viewportX, fit.viewportY)
-  }, [groupId, totalW, totalH, containerSize.w, containerSize.h, setZoom, setViewportPosition])
+  }, [groupId, totalW, totalH, containerSize.w, containerSize.h, safeInsets, setZoom, setViewportPosition])
 
   return {
     containerRef,

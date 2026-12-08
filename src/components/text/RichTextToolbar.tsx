@@ -19,7 +19,7 @@ const toolbarBtnCls = (active: boolean) =>
   `h-7 min-w-7 px-1.5 flex items-center justify-center rounded border text-xs transition-colors ${
     active
       ? 'border-accent bg-accent-soft text-accent-text'
-      : 'border-border text-[#a0a0b0] hover:text-zinc-100 hover:border-zinc-600'
+      : 'border-border text-muted hover:text-ink hover:border-border-strong hover:bg-panel-hover'
   }`
 
 /** B / I / U / S / fill / clear toolbar for the rich text editors (panel + canvas). */
@@ -78,7 +78,7 @@ export function RichTextToolbar({
           className={toolbarBtnCls(fillOpen)}
         >
           <span
-            className="inline-block h-4 w-4 rounded border border-[rgba(255,255,255,0.25)]"
+            className="inline-block h-4 w-4 rounded border border-border-strong"
             style={{ background: fillToCss(api.swatchFill) }}
           />
         </button>
@@ -102,7 +102,7 @@ export function RichTextToolbar({
         <select
           value={rangeStyle.fontWeight === 'mixed' ? '' : rangeStyle.fontWeight}
           onChange={(e) => api.applyPatch({ fontWeight: Number(e.target.value) })}
-          className="h-7 rounded-md border border-border bg-surface px-2 text-xs text-zinc-100"
+          className="h-7 rounded-md border border-border bg-surface px-2 text-xs text-ink"
         >
           {rangeStyle.fontWeight === 'mixed' && <option value="">Mixed</option>}
           {weights.map((w) => (
@@ -123,7 +123,7 @@ export function RichTextToolbar({
           <button
             type="button"
             onClick={() => api.applyPatch({ fill: null })}
-            className="mt-2 text-[10px] text-muted hover:text-zinc-100 transition-colors"
+            className="mt-2 text-[10px] text-muted hover:text-ink transition-colors"
           >
             ↺ Use layer fill
           </button>

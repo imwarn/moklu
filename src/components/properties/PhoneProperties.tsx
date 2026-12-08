@@ -1,5 +1,5 @@
 /**
- * [INPUT]: depends on react, zustand useShallow, useEditorStore, useAssetStore, PhoneLayer/Layer types, screenshotAssets, PropertyControls, OverrideDot, ToggleSwitch, SegmentedControl, FileUploadButton, mockup specs/browser, panelConstants, and useStudioLocale from @/i18n
+ * [INPUT]: depends on react, zustand useShallow, useEditorStore, resolveDefaultTextFill from @/store/slices/layerSlice, useAssetStore, PhoneLayer/Layer types, screenshotAssets, PropertyControls, OverrideDot, ToggleSwitch, SegmentedControl, FileUploadButton, mockup specs/browser, panelConstants, and useStudioLocale from @/i18n
  * [OUTPUT]: exports PhoneProperties inspector with localized device/browser, chrome, composition, status bar, screenshot fit, and border controls
  * [POS]: Content-tab inspector for phone and browser mockup layers inside src/components/properties
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
@@ -7,6 +7,7 @@
 import { useRef, useState } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 import { useEditorStore } from '@/store'
+import { resolveDefaultTextFill } from '@/store/slices/layerSlice'
 import { useAssetStore } from '@/store/assets'
 import type { PhoneLayer, Layer } from '@/types'
 import { prepareScreenshotUpload } from '@/utils/screenshotAssets'
@@ -43,10 +44,10 @@ function LocaleScreenshotRow({
   const inputRef = useRef<HTMLInputElement>(null)
   return (
     <div className="flex items-center gap-2">
-      <span className="text-[10px] text-[#6b6b7a] uppercase w-8 shrink-0 font-mono">{locale}</span>
+      <span className="text-[10px] text-muted uppercase w-8 shrink-0 font-mono">{locale}</span>
       {previewSrc ? (
         <>
-          <img src={previewSrc} alt={locale} className="h-8 w-5 rounded object-cover border border-[rgba(255,255,255,0.12)] shrink-0" />
+          <img src={previewSrc} alt={locale} className="h-8 w-5 rounded object-cover border border-border shrink-0" />
           <button
             type="button"
             onClick={() => inputRef.current?.click()}
@@ -57,7 +58,7 @@ function LocaleScreenshotRow({
           <button
             type="button"
             onClick={onClear}
-            className="text-[10px] text-[#f87171] hover:text-[#fca5a5] transition-colors shrink-0"
+            className="text-[10px] text-danger hover:text-danger/80 transition-colors shrink-0"
           >
             ✕
           </button>
@@ -66,7 +67,7 @@ function LocaleScreenshotRow({
         <button
           type="button"
           onClick={() => inputRef.current?.click()}
-          className="flex-1 text-left text-[10px] text-[#6b6b7a] hover:text-[#e8e8f0] border border-dashed border-[rgba(255,255,255,0.1)] rounded px-2 py-1 transition-colors hover:border-accent/40"
+          className="flex-1 text-left text-[10px] text-muted hover:text-ink border border-dashed border-border rounded px-2 py-1 transition-colors hover:border-accent/40"
         >
           {t.properties.uploadFor} {locale}
         </button>
@@ -163,13 +164,13 @@ export function PhoneProperties({ layer }: { layer: PhoneLayer }) {
         <div className={panelSectionCls}>
           <label className={labelCls}>{t.properties.browserWindow}</label>
           <div className="space-y-3">
-            <label className="block text-xs text-[#a0a0b0]">{t.properties.windowTitle}
+            <label className="block text-xs text-ink-secondary">{t.properties.windowTitle}
               <input type="text" maxLength={120} className={inputCls + ' mt-1'}
                 value={chrome.title ?? 'Your website'}
                 onChange={(event) => updChrome({ title: event.target.value })}
                 placeholder="My product" />
             </label>
-            <label className="block text-xs text-[#a0a0b0]">{t.properties.addressBarText}
+            <label className="block text-xs text-ink-secondary">{t.properties.addressBarText}
               <input type="text" maxLength={240} className={inputCls + ' mt-1'}
                 value={chrome.address ?? 'https://example.com'}
                 onChange={(event) => updChrome({ address: event.target.value })}
@@ -190,7 +191,7 @@ export function PhoneProperties({ layer }: { layer: PhoneLayer }) {
                 onChange={(showAddressBar) => updChrome({ showAddressBar })}
                 ariaLabel={t.properties.showAddress} />
             </div>
-            <p className="text-[10px] leading-4 text-[#7f849a]">
+            <p className="text-[10px] leading-4 text-muted">
               {t.properties.browserChromeNote}
             </p>
           </div>
@@ -224,7 +225,7 @@ export function PhoneProperties({ layer }: { layer: PhoneLayer }) {
                   key={preset.label}
                   type="button"
                   onClick={() => upd(preset.patch as Partial<PhoneLayer>)}
-                  className="rounded border border-[rgba(255,255,255,0.1)] px-1 py-1.5 text-[10px] text-[#8f90a3] hover:border-accent/50 hover:text-[#e8e8f0] hover:bg-[rgba(255,255,255,0.04)] transition-colors leading-tight text-center"
+                  className="rounded border border-border px-1 py-1.5 text-[10px] text-muted hover:border-accent/50 hover:text-ink hover:bg-panel-hover transition-colors leading-tight text-center"
                 >
                   {preset.label}
                 </button>
@@ -298,7 +299,7 @@ export function PhoneProperties({ layer }: { layer: PhoneLayer }) {
       <div className={panelSectionCls}>
         <div className="mb-1 flex items-center justify-between">
           <label className={labelCls + ' !mb-0'}>{t.properties.scale}</label>
-          <span className="text-xs text-[#e8e8f0]">{layer.scale.toFixed(2)}×</span>
+          <span className="text-xs text-ink">{layer.scale.toFixed(2)}×</span>
         </div>
         <input type="range" min={0.5} max={4} step={0.05} value={layer.scale} onChange={(e) => upd({ scale: Number(e.target.value) })} onMouseDown={pauseTemporal} onMouseUp={resumeTemporal} className="w-full accent-accent" />
       </div>
@@ -310,17 +311,17 @@ export function PhoneProperties({ layer }: { layer: PhoneLayer }) {
           variant="dropzone"
           accept="image/*"
           ariaLabel={t.properties.screenshot}
-          className="rounded-xl border border-dashed border-[rgba(255,255,255,0.14)] bg-surface p-4 text-center transition-colors hover:border-accent/55 cursor-pointer"
+          className="rounded-xl border border-dashed border-border-strong bg-surface p-4 text-center transition-colors hover:border-accent/55 cursor-pointer"
           onFiles={async (files) => {
             const file = files[0]
             if (!file) return
             await handleScreenshotFile(file)
           }}
         >
-          {previewSrc ? <img src={previewSrc} alt={t.properties.screenshot} className="mx-auto max-h-24 rounded-lg object-contain" /> : <span className="text-xs text-[#6b6b7a]">{t.properties.uploadScreenshotHint}</span>}
+          {previewSrc ? <img src={previewSrc} alt={t.properties.screenshot} className="mx-auto max-h-24 rounded-lg object-contain" /> : <span className="text-xs text-muted">{t.properties.uploadScreenshotHint}</span>}
         </FileUploadButton>
-        {screenshotLabel && <p className="mt-2 truncate text-[10px] text-[#6b6b7a]">{screenshotLabel}</p>}
-        {screenshotError && <p role="alert" className="mt-2 text-[10px] text-red-400">{screenshotError}</p>}
+        {screenshotLabel && <p className="mt-2 truncate text-[10px] text-muted">{screenshotLabel}</p>}
+        {screenshotError && <p role="alert" className="mt-2 text-[10px] text-danger">{screenshotError}</p>}
       </div>
 
       <div className={panelSectionCls}>
@@ -346,7 +347,15 @@ export function PhoneProperties({ layer }: { layer: PhoneLayer }) {
           <label className={labelCls + ' !mb-0'}>{t.properties.border}</label>
           <ToggleSwitch
             checked={Boolean(layer.border)}
-            onChange={(checked) => upd({ border: checked ? { color: '#FFFFFF', width: 2, opacity: 0.5 } : undefined })}
+            onChange={(checked) => {
+              if (!checked) {
+                upd({ border: undefined })
+                return
+              }
+              const activeGroup = project.slideGroups.find((g) => g.id === activeSlideGroupId)
+              const defaultColor = resolveDefaultTextFill(activeGroup, project.settings.brandColors)
+              upd({ border: { color: defaultColor, width: 2, opacity: 0.5 } })
+            }}
             ariaLabel={t.properties.border}
           />
         </div>
