@@ -1,6 +1,6 @@
 /**
  * [INPUT]: depends on react, react-dom createPortal, zustand useShallow, useEditorStore, canvasFormats, locale, scopedEditingIndicator, EditingContextChrome, CreateFormatLayoutModal, ContentSyncModal, ConfirmDialog, studioTokens from @/components/ui/studioTokens, and useStudioLocale from @/i18n
- * [OUTPUT]: exports on-demand floating EditingContextBar (`autoHideWhenSingle`/`forceVisible`) and EditingContextAlert with WCAG AA contrast, Escape-dismissible body-portaled Format/Actions popovers, and localized Format, Base, Locale, Actions, and scoped editing banners
+ * [OUTPUT]: exports on-demand floating EditingContextBar (`autoHideWhenSingle`/`forceVisible`) and EditingContextAlert with WCAG AA contrast, Escape-dismissible body-portaled Format/Actions popovers, Wear OS frameless compliance hint badge, and localized Format, Base, Locale, Actions, and scoped editing banners
  * [POS]: on-demand floating canvas-context pill and scoped editing alert inside src/components/canvas mounted by StudioPage
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
@@ -709,38 +709,55 @@ export function EditingContextAlert() {
 
   const formatLabel = getFormatLabel(activeCanvasFormat, project.settings.customFormats)
   const localeLabel = getLanguageName(activeLocale)
+  const wearOsHint = activeCanvasFormat === 'wear-os'
+    ? ((t.context as Record<string, unknown>).wearOsFramelessHint as string | undefined)
+      ?? 'Google Play Wear OS requires frameless 1:1 UI'
+    : null
 
   return (
-    <div className={`pointer-events-auto inline-flex h-8 max-w-[calc(100vw-24px)] shrink-0 items-center justify-center rounded-full px-3 ${STUDIO_ISLAND_CLS}`}>
-      <div className="flex min-w-0 max-w-full items-center justify-center gap-2.5">
-        <div className="flex shrink-0 items-center gap-1.5" aria-hidden="true">
-          {isFormatScoped && <span className="h-1.5 w-1.5 rounded-full bg-[#f59e0b]" />}
-          {isLocaleScoped && <span className="h-1.5 w-1.5 rounded-full bg-[#14b8a6]" />}
+    <div className="pointer-events-auto flex max-w-[calc(100vw-24px)] flex-wrap items-center justify-center gap-1.5">
+      <div className={`inline-flex h-8 max-w-full shrink-0 items-center justify-center rounded-full px-3 ${STUDIO_ISLAND_CLS}`}>
+        <div className="flex min-w-0 max-w-full items-center justify-center gap-2.5">
+          <div className="flex shrink-0 items-center gap-1.5" aria-hidden="true">
+            {isFormatScoped && <span className="h-1.5 w-1.5 rounded-full bg-[#f59e0b]" />}
+            {isLocaleScoped && <span className="h-1.5 w-1.5 rounded-full bg-[#14b8a6]" />}
+          </div>
+          <p className="min-w-0 truncate text-[11px] leading-4 text-ink-secondary">
+            <strong className="font-semibold">
+              {isFormatScoped && <span className="text-warning">{formatLabel}</span>}
+              {isFormatScoped && isLocaleScoped && <span className="mx-1 text-muted">×</span>}
+              {isLocaleScoped && <span className="text-[#0f766e] dark:text-[#22d3c5]">{localeLabel}</span>}
+            </strong>
+            <span className="mx-1.5 text-muted">—</span>
+            {isFormatScoped && isLocaleScoped
+              ? t.context.scopedBoth
+              : isFormatScoped
+                ? t.context.scopedFormat
+                : `${t.context.scopedLocalePrefix}${localeLabel}${t.context.scopedLocaleSuffix}`}
+          </p>
+          <button
+            onClick={() => {
+              setActiveCanvasFormat(baseFormat)
+              setActiveLocale(defaultLocale)
+            }}
+            className="shrink-0 rounded-full bg-panel-subtle px-2.5 py-0.5 text-[10px] font-medium text-ink-secondary transition-colors hover:bg-panel-hover hover:text-ink"
+            title={t.context.returnBaseDefaultTitle}
+          >
+            {t.context.returnBaseDefault}
+          </button>
         </div>
-        <p className="min-w-0 truncate text-[11px] leading-4 text-ink-secondary">
-          <strong className="font-semibold">
-            {isFormatScoped && <span className="text-warning">{formatLabel}</span>}
-            {isFormatScoped && isLocaleScoped && <span className="mx-1 text-muted">×</span>}
-            {isLocaleScoped && <span className="text-[#0f766e] dark:text-[#22d3c5]">{localeLabel}</span>}
-          </strong>
-          <span className="mx-1.5 text-muted">—</span>
-          {isFormatScoped && isLocaleScoped
-            ? t.context.scopedBoth
-            : isFormatScoped
-              ? t.context.scopedFormat
-              : `${t.context.scopedLocalePrefix}${localeLabel}${t.context.scopedLocaleSuffix}`}
-        </p>
-        <button
-          onClick={() => {
-            setActiveCanvasFormat(baseFormat)
-            setActiveLocale(defaultLocale)
-          }}
-          className="shrink-0 rounded-full bg-panel-subtle px-2.5 py-0.5 text-[10px] font-medium text-ink-secondary transition-colors hover:bg-panel-hover hover:text-ink"
-          title={t.context.returnBaseDefaultTitle}
-        >
-          {t.context.returnBaseDefault}
-        </button>
       </div>
+      {wearOsHint && (
+        <div
+          role="note"
+          data-testid="wear-os-compliance-hint"
+          className={`inline-flex h-7 max-w-full shrink-0 items-center gap-1.5 rounded-full px-2.5 text-[10px] font-medium text-ink-secondary ${STUDIO_ISLAND_CLS}`}
+          title={wearOsHint}
+        >
+          <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#f59e0b]" aria-hidden="true" />
+          <span className="truncate">{wearOsHint}</span>
+        </div>
+      )}
     </div>
   )
 }

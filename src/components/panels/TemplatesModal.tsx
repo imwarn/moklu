@@ -1,19 +1,24 @@
 /**
- * [INPUT]: depends on react, zustand useShallow, useTemplatesStore, useEditorStore, importValidation, export, templateAppearance, ModalShell, FileUploadButton, and useStudioLocale from @/i18n
- * [OUTPUT]: exports TemplatesModal gallery, import/export, and appearance restyling dialog localized across EN/ZH/JA/KO
+ * [INPUT]: depends on react, zustand useShallow, useTemplatesStore, toAbsolute, TemplateManifestEntry from @/store/templates, useEditorStore, importValidation, export, templateAppearance, ModalShell, FileUploadButton, useStudioLocale/formatMessage from @/i18n, and resolveLocalizedTemplateMeta/matchesTemplateSearch from @/i18n/locales/templatesLocale
+ * [OUTPUT]: exports TemplatesModal gallery, WebP thumbnail preview cards, import/export, and appearance restyling dialog localized across EN/ZH/JA/KO
  * [POS]: template discovery and application modal inside src/components/panels
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
 import { useState, useEffect, useRef } from 'react'
 import { useShallow } from 'zustand/react/shallow'
-import { useTemplatesStore, toAbsolute } from '@/store/templates'
+import { useTemplatesStore, toAbsolute, type TemplateManifestEntry } from '@/store/templates'
 import { useEditorStore } from '@/store'
 import { checkImportFileSize, parseBoundedImportJson, validateTemplateImport } from '@/utils/importValidation'
 import { downloadDataUrl } from '@/utils/export'
 import type { TemplateApplyMode, TemplateAppearanceParts } from '@/utils/templateAppearance'
 import { ModalShell } from '@/components/ui/ModalShell'
 import { FileUploadButton } from '@/components/ui/FileUploadButton'
-import { useStudioLocale } from '@/i18n'
+import { formatMessage, useStudioLocale } from '@/i18n'
+import {
+  matchesTemplateSearch,
+  resolveLocalizedTemplateMeta,
+  type TemplateManifestI18nEntry,
+} from '@/i18n/locales/templatesLocale'
 
 interface TemplatesModalProps {
   open: boolean
@@ -21,7 +26,7 @@ interface TemplatesModalProps {
 }
 
 export function TemplatesModal({ open, onClose }: TemplatesModalProps) {
-  const { t } = useStudioLocale()
+  const { uiLocale, t } = useStudioLocale()
   const tm = t.modals.templates
   const { manifest, loading, error, loadManifest, fetchTemplate } = useTemplatesStore()
   const { project, exportActiveAsTemplate, addTemplateSlideGroups, applyTemplateToActiveCanvas } =
@@ -34,11 +39,29 @@ export function TemplatesModal({ open, onClose }: TemplatesModalProps) {
 
   const [searchTerm, setSearchTerm] = useState('')
   const [categoryFilter, setCategoryFilter] = useState('all')
-  const categories = Array.from(new Set(manifest.map((entry) => entry.category).filter((value): value is string => Boolean(value)))).sort()
+  const [brokenThumbs, setBrokenThumbs] = useState<Record<string, true>>({})
+
+  const categoryLabels = new Map<string, string>()
+  for (const entry of manifest) {
+    if (!entry.category) continue
+    const { displayCategory } = resolveLocalizedTemplateMeta(
+      entry as TemplateManifestEntry & TemplateManifestI18nEntry,
+      uiLocale,
+    )
+    if (!categoryLabels.has(entry.category) || (displayCategory && displayCategory !== entry.category)) {
+      categoryLabels.set(entry.category, displayCategory || entry.category)
+    }
+  }
+  const categories = Array.from(categoryLabels.keys()).sort()
   const normalizedSearch = searchTerm.trim().toLocaleLowerCase()
-  const filteredManifest = manifest.filter((entry) =>
-    (categoryFilter === 'all' || entry.category === categoryFilter) &&
-    (!normalizedSearch || [entry.name, entry.description, entry.category].some((value) => value?.toLocaleLowerCase().includes(normalizedSearch))),
+  const filteredManifest = manifest.filter(
+    (entry) =>
+      (categoryFilter === 'all' || entry.category === categoryFilter) &&
+      matchesTemplateSearch(
+        entry as TemplateManifestEntry & TemplateManifestI18nEntry,
+        uiLocale,
+        normalizedSearch,
+      ),
   )
   const [applying, setApplying] = useState<string | null>(null)
   const [importError, setImportError] = useState<string | null>(null)
@@ -76,17 +99,17 @@ export function TemplatesModal({ open, onClose }: TemplatesModalProps) {
         const state = useEditorStore.getState()
         const active = state.project.slideGroups.find((g) => g.id === state.activeSlideGroupId)
         if (!active || active.numSlides !== 1) {
-          throw new Error('Choose a single-slide canvas before applying a style.')
+          throw new Error(tm.singleSlideOnlyError)
         }
         const hasExtra = active.layers.some((layer) => layer.type !== 'background' && layer.type !== 'phone')
-        if (canvasApplyMode === 'layout' && hasExtra && !window.confirm('Apply this template? Existing text and decorations will be replaced, but your screenshot will be preserved.')) return
+        if (canvasApplyMode === 'layout' && hasExtra && !window.confirm(tm.replaceCanvasConfirm)) return
         applyTemplateToActiveCanvas(tpl, canvasApplyMode, appearanceParts)
       } else {
         addTemplateSlideGroups(tpl)
       }
       onClose()
     } catch (error) {
-      setGalleryError(error instanceof Error ? error.message : 'Unable to apply template.')
+      setGalleryError(error instanceof Error ? error.message : tm.applyFailedError)
     } finally {
       setApplying(null)
     }
@@ -122,7 +145,7 @@ export function TemplatesModal({ open, onClose }: TemplatesModalProps) {
       addTemplateSlideGroups(tpl)
       onClose()
     } catch (error) {
-      setImportError(error instanceof Error ? error.message : 'Could not read template file.')
+      setImportError(error instanceof Error ? error.message : tm.importFailedError)
     }
   }
 
@@ -191,6 +214,7 @@ export function TemplatesModal({ open, onClose }: TemplatesModalProps) {
             {/* Close */}
             <button
               onClick={onClose}
+              aria-label={tm.closeAria}
               className="cursor-pointer rounded border-none bg-transparent px-1 py-0.5 text-lg leading-none text-muted transition-colors hover:bg-panel-hover hover:text-ink"
             >
               ×
@@ -198,7 +222,7 @@ export function TemplatesModal({ open, onClose }: TemplatesModalProps) {
           </div>
         </div>}
       footerClassName=""
-      footer={<div className="shrink-0 break-words border-t border-border-subtle px-4 py-2.5 text-center text-[11px] text-muted">Add templates to <code className="rounded bg-panel-subtle px-1 py-px text-ink-secondary">public/templates/</code> to include them in the gallery</div>}
+      footer={<div className="shrink-0 break-words border-t border-border-subtle px-4 py-2.5 text-center text-[11px] text-muted">{tm.footerHintPrefix}<code className="rounded bg-panel-subtle px-1 py-px text-ink-secondary">public/templates/</code>{tm.footerHintSuffix}</div>}
     >
 
         {/* ── Export panel (inline collapsible) ──────────────── */}
@@ -206,11 +230,11 @@ export function TemplatesModal({ open, onClose }: TemplatesModalProps) {
           <div className="shrink-0 border-b border-accent/20 bg-accent-soft/50 px-5 py-4">
             {/* Description */}
             <p className="m-0 mb-3.5 text-xs leading-relaxed text-muted">
-              Export the current project as a shareable{' '}
+              {tm.exportIntroPrefix}
               <code className="rounded bg-panel-subtle px-1.5 py-px text-[11px] text-ink-secondary">
                 .template.json
-              </code>{' '}
-              file. Screenshots and asset references are removed — each user adds their own.
+              </code>
+              {tm.exportIntroSuffix}
             </p>
 
             {/* Form: Name + Category in one row */}
@@ -220,7 +244,7 @@ export function TemplatesModal({ open, onClose }: TemplatesModalProps) {
                 <input
                   value={exportName}
                   onChange={(e) => setExportName(e.target.value)}
-                  placeholder="e.g. Minimal Hero"
+                  placeholder={tm.namePlaceholder}
                   style={inputStyle}
                 />
               </label>
@@ -229,7 +253,7 @@ export function TemplatesModal({ open, onClose }: TemplatesModalProps) {
                 <input
                   value={exportCategory}
                   onChange={(e) => setExportCategory(e.target.value)}
-                  placeholder="minimal, bold…"
+                  placeholder={tm.categoryPlaceholder}
                   style={inputStyle}
                 />
               </label>
@@ -272,7 +296,7 @@ export function TemplatesModal({ open, onClose }: TemplatesModalProps) {
             accept=".json"
             className="hidden"
             onFiles={handleImportFile}
-          >Import template</FileUploadButton>
+          >{tm.importTitle}</FileUploadButton>
 
           {/* Import error (shown inline in gallery area) */}
           {importError && (
@@ -281,6 +305,7 @@ export function TemplatesModal({ open, onClose }: TemplatesModalProps) {
               {importError}
               <button
                 onClick={() => setImportError(null)}
+                aria-label={t.common.close}
                 className="ml-auto cursor-pointer border-none bg-transparent p-0 text-sm leading-none text-danger opacity-70 hover:opacity-100"
               >
                 ×
@@ -360,7 +385,11 @@ export function TemplatesModal({ open, onClose }: TemplatesModalProps) {
                 <select value={categoryFilter} onChange={(event) => setCategoryFilter(event.target.value)}
                   className="mt-1 w-full rounded-lg border border-border bg-surface p-2 text-sm text-ink sm:min-w-40">
                   <option value="all">{tm.allCategories}</option>
-                  {categories.map((category) => <option key={category} value={category}>{category}</option>)}
+                  {categories.map((category) => (
+                    <option key={category} value={category}>
+                      {categoryLabels.get(category) ?? category}
+                    </option>
+                  ))}
                 </select>
               </label>
             </div>
@@ -378,75 +407,106 @@ export function TemplatesModal({ open, onClose }: TemplatesModalProps) {
                 gap: 12,
               }}
             >
-              {filteredManifest.map((entry) => (
-                <div
-                  key={entry.slug}
-                  className="overflow-hidden rounded-[10px] border border-border-subtle bg-panel-subtle/50"
-                >
-                  {/* Thumbnail */}
-                  <div className="relative aspect-video overflow-hidden bg-panel-subtle">
-                    {entry.thumbnail ? (
-                      <img
-                        src={toAbsolute(entry.thumbnail)}
-                        alt={entry.name}
-                        className="h-full w-full object-cover"
-                      />
-                    ) : (
-                      <div className="flex h-full w-full flex-col items-center justify-center gap-2 px-2.5 py-3">
-                        {entry.category && (
-                          <div className="rounded-full border border-accent/30 bg-accent-soft px-2 py-0.5 text-[9px] font-semibold uppercase tracking-[0.06em] text-accent-text">
-                            {entry.category}
-                          </div>
-                        )}
-                        <div className="text-center text-[13px] font-bold leading-snug text-ink">
-                          {entry.name}
-                        </div>
-                        <div className="mt-1 flex flex-col items-center gap-0.5">
-                          {entry.slides != null && (
-                            <div className="text-[10px] text-muted">
-                              {entry.slides} {entry.slides === 1 ? 'slide' : 'slides'}
-                            </div>
-                          )}
-                          {entry.previewSize && (
-                            <div className="font-mono text-[9px] text-muted">
-                              {entry.previewSize}
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                    )}
-                  </div>
+              {filteredManifest.map((entry) => {
+                const { displayName, displayDescription, displayCategory } = resolveLocalizedTemplateMeta(
+                  entry as TemplateManifestEntry & TemplateManifestI18nEntry,
+                  uiLocale,
+                )
+                const slideCountLabel = entry.slides != null
+                  ? formatMessage(
+                      entry.slides === 1 ? tm.slideCountOne : tm.slideCountOther,
+                      { count: entry.slides },
+                    )
+                  : null
+                const thumbKey = entry.thumbnail ? `${entry.slug}:${entry.thumbnail}` : ''
+                const showThumbnail = Boolean(entry.thumbnail) && !brokenThumbs[thumbKey]
 
-                  {/* Info + actions */}
-                  <div className="px-2.5 pt-2.5 pb-2">
-                    <div className="mb-0.5 text-[13px] font-semibold text-ink">
-                      {entry.name}
+                return (
+                  <div
+                    key={entry.slug}
+                    className="group overflow-hidden rounded-[10px] border border-border-subtle bg-panel-subtle/50 transition-colors hover:border-border-strong"
+                  >
+                    {/* Thumbnail */}
+                    <div className="relative aspect-video overflow-hidden bg-panel-subtle">
+                      {showThumbnail && entry.thumbnail ? (
+                        <>
+                          <img
+                            src={toAbsolute(entry.thumbnail)}
+                            alt={displayName}
+                            loading="lazy"
+                            onError={() => {
+                              setBrokenThumbs((prev) => (prev[thumbKey] ? prev : { ...prev, [thumbKey]: true }))
+                            }}
+                            className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-[1.02]"
+                          />
+                          {displayCategory && (
+                            <span className="pointer-events-none absolute top-2 left-2 max-w-[68%] truncate rounded-full border border-white/15 bg-black/55 px-2 py-0.5 text-[9px] font-semibold tracking-[0.04em] text-white backdrop-blur-sm">
+                              {displayCategory}
+                            </span>
+                          )}
+                          {(slideCountLabel || entry.previewSize) && (
+                            <span className="pointer-events-none absolute right-2 bottom-2 max-w-[85%] truncate rounded-md border border-white/15 bg-black/55 px-1.5 py-0.5 font-mono text-[9px] text-white/95 backdrop-blur-sm">
+                              {[slideCountLabel, entry.previewSize].filter(Boolean).join(' · ')}
+                            </span>
+                          )}
+                        </>
+                      ) : (
+                        <div className="flex h-full w-full flex-col items-center justify-center gap-2 px-2.5 py-3">
+                          {displayCategory && (
+                            <div className="rounded-full border border-accent/30 bg-accent-soft px-2 py-0.5 text-[9px] font-semibold uppercase tracking-[0.06em] text-accent-text">
+                              {displayCategory}
+                            </div>
+                          )}
+                          <div className="text-center text-[13px] font-bold leading-snug text-ink">
+                            {displayName}
+                          </div>
+                          <div className="mt-1 flex flex-col items-center gap-0.5">
+                            {slideCountLabel && (
+                              <div className="text-[10px] text-muted">
+                                {slideCountLabel}
+                              </div>
+                            )}
+                            {entry.previewSize && (
+                              <div className="font-mono text-[9px] text-muted">
+                                {entry.previewSize}
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      )}
                     </div>
-                    {entry.description && (
-                      <div className="mb-2 text-[11px] leading-snug text-muted">
-                        {entry.description}
+
+                    {/* Info + actions */}
+                    <div className="px-2.5 pt-2.5 pb-2">
+                      <div className="mb-0.5 text-[13px] font-semibold text-ink">
+                        {displayName}
                       </div>
-                    )}
-                    <div className="mt-2 flex flex-col gap-2">
-                      <button
-                        disabled={applying === entry.slug || (canvasApplyMode === 'appearance' && selectedAppearancePartCount === 0)}
-                        onClick={() => { void handleGalleryApply(entry, 'canvas') }}
-                        className="rounded-md bg-accent-strong px-3 py-2 text-xs font-semibold text-accent-fg hover:bg-accent-strong/90 disabled:opacity-50"
-                        title={canvasApplyMode === 'appearance' ? 'Change appearance without replacing any content or geometry' : 'Use template composition, preserving the main screenshot'}
-                      >
-                        {applying === entry.slug ? tm.applying : canvasApplyMode === 'appearance' ? tm.applyStyleKeepLayers : tm.useOnCurrentCanvas}
-                      </button>
-                      <button
-                        disabled={applying === entry.slug}
-                        onClick={() => { void handleGalleryApply(entry, 'append') }}
-                        className="rounded-md border border-border px-3 py-2 text-xs text-ink-secondary transition-colors hover:border-border-strong hover:bg-panel-hover hover:text-ink disabled:opacity-50"
-                      >
-                        {tm.addSlidesToProject}
-                      </button>
+                      {displayDescription && (
+                        <div className="mb-2 text-[11px] leading-snug text-muted">
+                          {displayDescription}
+                        </div>
+                      )}
+                      <div className="mt-2 flex flex-col gap-2">
+                        <button
+                          disabled={applying === entry.slug || (canvasApplyMode === 'appearance' && selectedAppearancePartCount === 0)}
+                          onClick={() => { void handleGalleryApply(entry, 'canvas') }}
+                          className="rounded-md bg-accent-strong px-3 py-2 text-xs font-semibold text-accent-fg hover:bg-accent-strong/90 disabled:opacity-50"
+                          title={canvasApplyMode === 'appearance' ? tm.applyAppearanceTitle : tm.applyLayoutTitle}
+                        >
+                          {applying === entry.slug ? tm.applying : canvasApplyMode === 'appearance' ? tm.applyStyleKeepLayers : tm.useOnCurrentCanvas}
+                        </button>
+                        <button
+                          disabled={applying === entry.slug}
+                          onClick={() => { void handleGalleryApply(entry, 'append') }}
+                          className="rounded-md border border-border px-3 py-2 text-xs text-ink-secondary transition-colors hover:border-border-strong hover:bg-panel-hover hover:text-ink disabled:opacity-50"
+                        >
+                          {tm.addSlidesToProject}
+                        </button>
+                      </div>
                     </div>
                   </div>
-                </div>
-              ))}
+                )
+              })}
             </div>
           )}
         </div>

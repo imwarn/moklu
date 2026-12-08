@@ -7,7 +7,7 @@
 - `studioShortcuts.ts`: Pure keyboard shortcut command resolver and locked/background layer mutability guards consumed by `StudioPage.tsx`.
 - `studioShortcuts.test.ts`: Vitest unit tests covering case-insensitive shortcuts, view gating, mobile drawer Escape handling, and locked/background layer protection.
 - `LocalizationView.tsx`: Embedded multi-locale copy translation and preview workspace inside Studio subscribing reactively to `useAssetStore.assets`, forwarding `ThumbnailMap` slide previews, and supporting both BYOK API and Zero-Key Web AI copy/paste bulk translation.
-- `ExportApp.tsx`: Headless Playwright CLI export renderer triggered when `window.__EXPORT_CONFIG__` is present.
+- `ExportApp.tsx`: Headless Playwright CLI export renderer triggered when `window.__EXPORT_CONFIG__` is present, running `encodeCompliantSlideDataUrl` for store-compliant PNG/JPEG/byte-cap/opaque output and reporting actual dimensions, MIME type, and file extension via `window.__EXPORT_RESULTS__`.
 - `localization/`: Helper modules, Zero-Key dual-track translation modal/parser, and unit tests supporting `LocalizationView.tsx`.
 
 [PROTOCOL]: Update this header on change, then check GEMINI.md

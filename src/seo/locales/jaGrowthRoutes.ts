@@ -1,6 +1,6 @@
 /**
- * [INPUT]: depends on GrowthRouteSlug and RouteCopy types from ../types.ts; depends on JA_ID_PHOTO_ROUTES from ./jaIdPhotoRoutes.ts and JA_LONG_TAIL_ROUTES from ./jaLongTailRoutes.ts
- * [OUTPUT]: exports JA_GROWTH_ROUTES containing Japanese SEO copy for the 17 high-intent growth and long-tail slugs (ipad-mockup, watch-mockup, stitch-screenshots, heic-to-jpg, remove-exif, compress-image-to-200kb, redact-screenshot, annotate-image & draw-on-image with semantic specTables, plus JA_ID_PHOTO_ROUTES and JA_LONG_TAIL_ROUTES)
+ * [INPUT]: depends on GrowthRouteSlug and RouteCopy types from ../types.ts; depends on JA_ID_PHOTO_ROUTES from ./jaIdPhotoRoutes.ts, JA_LONG_TAIL_ROUTES from ./jaLongTailRoutes.ts, and JA_STORE_MOCKUP_ROUTES from ./jaStoreMockupRoutes.ts
+ * [OUTPUT]: exports JA_GROWTH_ROUTES containing Japanese SEO copy for the 19 high-intent growth and long-tail slugs (ipad-mockup, watch-mockup, stitch-screenshots, heic-to-jpg, remove-exif, compress-image-to-200kb, redact-screenshot, annotate-image & draw-on-image with semantic specTables, plus JA_ID_PHOTO_ROUTES, JA_LONG_TAIL_ROUTES, and JA_STORE_MOCKUP_ROUTES)
  * [POS]: growth route-copy chunk for ja within src/seo/locales, merged into JA_LOCALE by ./ja.ts to keep every file <= 800 lines
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
@@ -8,10 +8,12 @@
 import type { GrowthRouteSlug, RouteCopy } from '../types.ts'
 import { JA_ID_PHOTO_ROUTES } from './jaIdPhotoRoutes.ts'
 import { JA_LONG_TAIL_ROUTES } from './jaLongTailRoutes.ts'
+import { JA_STORE_MOCKUP_ROUTES } from './jaStoreMockupRoutes.ts'
 
 export const JA_GROWTH_ROUTES: Record<GrowthRouteSlug, RouteCopy> = {
   ...JA_ID_PHOTO_ROUTES,
   ...JA_LONG_TAIL_ROUTES,
+  ...JA_STORE_MOCKUP_ROUTES,
   'ipad-mockup': {
     navLabel: 'iPad モックアップ',
     title: '無料 iPad Pro 13 タブレットモックアップ生成（ローカル）| Moklu',
@@ -52,7 +54,7 @@ export const JA_GROWTH_ROUTES: Record<GrowthRouteSlug, RouteCopy> = {
     faqs: [
       {
         question: 'iPad モックアップではどのタブレット・デバイス枠が使えますか？',
-        answer: 'iPad Pro 13 と Android タブレットに加え、Chrome・Safari・ミニマル枠・iPhone 16 Pro・Pixel 9・Apple Watch・Wear OS・フレームレスの全 13 種類を切り替えられます。',
+        answer: 'iPad Pro 13・折りたたみ端末・Android タブレットに加え、スマホ・デスクトップ＆MacBook・Watch Ultra・ブラウザ・フレームレスの 6 カテゴリ全 23 種のデバイス＆ブラウザ枠を切り替えられます。',
       },
       {
         question: '横向きと縦向きどちらの iPad スクショにも対応していますか？',

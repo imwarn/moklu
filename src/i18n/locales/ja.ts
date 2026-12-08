@@ -1,11 +1,12 @@
 /**
- * [INPUT]: depends on StudioDictionary type from ../types
+ * [INPUT]: depends on StudioDictionary type from ../types and JA_TEMPLATES_MODAL from ./templatesLocale
  * [OUTPUT]: exports JA_STUDIO Japanese Studio UI dictionary for /ja/studio
  * [POS]: Japanese Studio UI dictionary within src/i18n/locales
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
 
 import type { StudioDictionary } from '../types'
+import { JA_TEMPLATES_MODAL } from './templatesLocale'
 
 export const JA_STUDIO: StudioDictionary = {
   common: {
@@ -189,6 +190,7 @@ export const JA_STUDIO: StudioDictionary = {
       vr: 'VR',
       game: 'ゲーム',
     },
+    wearOsFramelessHint: 'Google Play Wear OS はフレームなしの 1:1 画面を必須としています',
   },
   properties: {
     title: 'プロパティ',
@@ -263,6 +265,15 @@ export const JA_STUDIO: StudioDictionary = {
     namePlaceholder: '名前…',
     clearBrandBinding: 'ブランド紐付けを解除',
     deviceBrowserModel: '端末 / ブラウザモデル',
+    mockupCategories: { browser: 'ブラウザ', phone: 'スマホ', tablet: 'タブレット', desktop: 'デスクトップ', watch: 'ウォッチ', screen: '無枠' },
+    deviceOrientation: '画面の向き',
+    portrait: '縦向き',
+    landscape: '横向き',
+    cameraCutout: 'カメラ切り欠き',
+    frameFinish: 'フレーム仕上げ',
+    finishDark: 'ダーク',
+    finishSilver: 'シルバー',
+    finishGold: 'ゴールド',
     browserWindow: 'ブラウザウィンドウ',
     windowTitle: 'ウィンドウタイトル',
     addressBarText: 'アドレスバー表示',
@@ -483,39 +494,7 @@ export const JA_STUDIO: StudioDictionary = {
         'プロジェクトを読み込みましたが、参照画像 {count} 件がファイル内に見つからず空白表示になります。',
       importOpenFailedAlert: 'プロジェクトファイルを開けませんでした。',
     },
-    templates: {
-      title: 'テンプレート',
-      exportTitle: '現在のプロジェクトをテンプレートとして書き出し',
-      importTitle: '.template.json ファイルを読み込み',
-      nameRequired: '名前 *',
-      category: 'カテゴリ',
-      description: '説明',
-      downloadTemplate: '.template.json をダウンロード',
-      loading: 'テンプレートを読み込み中…',
-      loadFailed: 'テンプレートの読み込みに失敗しました',
-      emptyTitle: '同梱テンプレートがありません',
-      applyModeLegend: '現在のキャンバスへの適用方法',
-      layoutModeTitle: 'テンプレートのレイアウトを使用',
-      layoutModeDesc: '新しい枠と構成を適用。メインスクショは保持し、既存の文字と装飾を置き換えます。',
-      styleOnlyTitle: 'スタイルのみ適用 · 内容を保持',
-      styleOnlyDesc: '配色・フォント・枠効果のみ更新。全レイヤー、スクショ、配置をそのまま維持します。',
-      restyleLegend: '更新するスタイル項目を選択',
-      restyleBg: '背景',
-      restyleBgDesc: 'グラデーション・アクセント・質感',
-      restyleFrame: '枠エフェクト',
-      restyleFrameDesc: '影と縁取り（端末モデルは維持）',
-      restyleText: 'テキストスタイル',
-      restyleTextDesc: 'フォント・太さ・基本色（文言は維持）',
-      selectOneWarning: '続行するには 1 つ以上のスタイル項目を選択してください。',
-      searchLabel: 'テンプレート検索',
-      searchPlaceholder: '名前・説明・カテゴリ',
-      allCategories: 'すべてのカテゴリ',
-      noMatches: '該当するテンプレートがありません。',
-      applying: '適用中…',
-      applyStyleKeepLayers: 'スタイル適用 · レイヤー維持',
-      useOnCurrentCanvas: '現在のキャンバスに適用',
-      addSlidesToProject: '+ プロジェクトへスライド追加',
-    },
+    templates: JA_TEMPLATES_MODAL,
     export: {
       title: '画像を書き出し',
       closeAria: '書き出しを閉じる',
@@ -530,12 +509,20 @@ export const JA_STUDIO: StudioDictionary = {
       compensateStoreGap: 'ストア隙間を補正',
       compensateStoreGapHint: '書き出し時にパノラマ境界の指定ピクセル幅をスキップします。',
       output: '出力形式',
+      imageFormat: '画像形式',
+      formatPngOpaque: 'PNG（24-bit 不透明）',
+      formatJpeg: 'JPEG',
+      maxFileSize: '最大ファイルサイズ',
+      sizeUnlimited: '無制限',
+      sizeUnder1Mb: '1 MB 未満（OPPO）',
+      sizeUnder2Mb: '2 MB 未満（Huawei/vivo）',
       zipHelp: 'アーカイブ',
       folder: 'フォルダ',
       folderHelp: '直接保存',
       files: '個別ファイル',
       filesHelp: '1枚ずつ保存',
       exportPngs: 'PNG を書き出し',
+      exportImages: '画像を書き出し',
       cancelling: 'キャンセル中…',
       preparingZip: 'ZIP を作成中…',
       startingDownloads: 'ダウンロードを開始中…',

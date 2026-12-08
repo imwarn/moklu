@@ -1,7 +1,7 @@
 /**
- * [INPUT]: depends on react, react-konva, editor/asset/font stores, buildExportPlan, stageCapture, fonts, LayerNode, and assertPngExportDimensions
+ * [INPUT]: depends on react, react-konva, editor/asset/font stores, buildExportPlan, stageCapture, fonts, LayerNode, assertPngExportDimensions, and encodeCompliantSlideDataUrl/getExportFileExtension from @/utils/export
  * [OUTPUT]: exports ExportApp component and ExportConfig/ExportResult window contract types
- * [POS]: headless Playwright CLI export renderer in src/pages/; mounted by src/main.tsx when window.__EXPORT_CONFIG__ is injected and reports results or errors via window.__EXPORT_* globals
+ * [POS]: headless Playwright CLI export renderer in src/pages/; mounted by src/main.tsx when window.__EXPORT_CONFIG__ is injected, applies store-compliant PNG/JPEG/byte-cap encoding, and reports results or errors via window.__EXPORT_* globals
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -16,6 +16,13 @@ import { acquireCaptureLock, waitForStage, waitForStageCaptureReady } from '@/ut
 import { loadGoogleFonts, registerCustomFonts } from '@/utils/fonts'
 import { LayerNode } from '@/components/canvas/LayerNode'
 import { assertPngExportDimensions } from '@/utils/pngIntegrity'
+import {
+  encodeCompliantSlideDataUrl,
+  getExportFileExtension,
+  type ExportEncodeOptions,
+  type ExportImageFormat,
+  type ExportMaxBytesPreset,
+} from '@/utils/export'
 import type { Layer as AppLayer, Project, SlideGroup } from '@/types'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -26,13 +33,25 @@ export interface ExportConfig {
   fonts?: Record<string, string>   // filename → dataUrl (custom fonts)
   /** Locale to export. Defaults to project.settings.defaultLocale if omitted. */
   locale?: string
+  /** Target output format ('png' | 'jpeg'). Defaults to 'png'. */
+  imageFormat?: ExportImageFormat
+  /** Store byte-budget preset ('unlimited' | '1mb' | '2mb'). */
+  maxBytesPreset?: ExportMaxBytesPreset
+  /** Explicit numeric byte ceiling; takes precedence over maxBytesPreset when finite > 0. */
+  maxBytes?: number
+  /** Flatten transparent pixels onto an opaque #ffffff 24-bit canvas before encoding. */
+  opaqueBackground?: boolean
 }
 
 export interface ExportResult {
-  name: string      // slide filename (without .png)
-  dataUrl: string   // PNG data URL
+  name: string      // slide filename (without extension)
+  dataUrl: string   // PNG or JPEG data URL
   width: number
   height: number
+  expectedWidth?: number
+  expectedHeight?: number
+  mimeType?: 'image/png' | 'image/jpeg'
+  extension?: 'png' | 'jpg'
 }
 
 declare global {
@@ -42,6 +61,27 @@ declare global {
     __EXPORT_DONE__?: boolean
     __EXPORT_ERROR__?: string
   }
+}
+
+function readEncodedDimensions(
+  dataUrl: string,
+  fallbackWidth: number,
+  fallbackHeight: number,
+): Promise<{ width: number; height: number }> {
+  if (typeof Image === 'undefined') {
+    return Promise.resolve({ width: fallbackWidth, height: fallbackHeight })
+  }
+  return new Promise((resolve) => {
+    const img = new Image()
+    img.onload = () => {
+      resolve({
+        width: img.naturalWidth || img.width || fallbackWidth,
+        height: img.naturalHeight || img.height || fallbackHeight,
+      })
+    }
+    img.onerror = () => resolve({ width: fallbackWidth, height: fallbackHeight })
+    img.src = dataUrl
+  })
 }
 
 // ─── Single-group headless canvas ────────────────────────────────────────────
@@ -108,25 +148,62 @@ export function ExportApp() {
 
   const config = window.__EXPORT_CONFIG__ as ExportConfig | undefined
 
-  const captureBatch = (batch: ExportPlanBatch) => {
+  const captureBatch = async (batch: ExportPlanBatch) => {
     const stage = stageRef.current
     if (!stage) throw new Error(`Stage not ready for group ${batch.group.id}`)
+
+    const encodeOptions: ExportEncodeOptions | undefined =
+      config && (
+        config.imageFormat !== undefined ||
+        config.maxBytesPreset !== undefined ||
+        config.maxBytes !== undefined ||
+        config.opaqueBackground !== undefined
+      )
+        ? {
+            imageFormat: config.imageFormat,
+            maxBytesPreset: config.maxBytesPreset,
+            maxBytes: config.maxBytes,
+            opaqueBackground: config.opaqueBackground,
+          }
+        : undefined
 
     const batchResults: ExportResult[] = []
     for (const entry of batch.entries) {
       if (entry.slideIndex === null) continue
       try {
-        const dataUrl = stage.toDataURL({
-          x: entry.slideIndex * batch.group.slideWidth,
+        const expectedWidth = batch.group.slideWidth
+        const expectedHeight = batch.group.slideHeight
+        const rawPngDataUrl = stage.toDataURL({
+          x: entry.slideIndex * expectedWidth,
           y: 0,
-          width: batch.group.slideWidth,
-          height: batch.group.slideHeight,
+          width: expectedWidth,
+          height: expectedHeight,
           pixelRatio: 1,
           mimeType: 'image/png',
         })
-        assertPngExportDimensions(dataUrl, batch.group.slideWidth, batch.group.slideHeight)
-        batchResults.push({ name: entry.name, dataUrl, width: batch.group.slideWidth, height: batch.group.slideHeight })
-        console.log(`[ExportApp] captured ${entry.name}`)
+        assertPngExportDimensions(rawPngDataUrl, expectedWidth, expectedHeight)
+        const finalDataUrl = await encodeCompliantSlideDataUrl(
+          rawPngDataUrl,
+          expectedWidth,
+          expectedHeight,
+          encodeOptions,
+        )
+        const extension = getExportFileExtension(finalDataUrl)
+        const mimeType: 'image/png' | 'image/jpeg' = extension === 'jpg' ? 'image/jpeg' : 'image/png'
+        const { width, height } = finalDataUrl === rawPngDataUrl
+          ? { width: expectedWidth, height: expectedHeight }
+          : await readEncodedDimensions(finalDataUrl, expectedWidth, expectedHeight)
+        batchResults.push({
+          name: entry.name,
+          dataUrl: finalDataUrl,
+          width,
+          height,
+          expectedWidth,
+          expectedHeight,
+          mimeType,
+          extension,
+        })
+        console.log(`[ExportApp] captured ${entry.name}.${extension} (${width}×${height})`)
       } catch (err) {
         throw new Error(`Unable to export ${entry.name}: ${err instanceof Error ? err.message : String(err)}`, { cause: err })
       }
@@ -265,7 +342,8 @@ export function ExportApp() {
         if (stage) await waitForStageCaptureReady(stage)
         if (cancelled) return
 
-        captureBatch(batch)
+        await captureBatch(batch)
+        if (cancelled) return
 
         const next = currentBatchIndex + 1
         if (next < batches.length) {

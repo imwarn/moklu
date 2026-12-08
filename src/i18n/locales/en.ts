@@ -1,11 +1,12 @@
 /**
- * [INPUT]: depends on StudioDictionary type from ../types
+ * [INPUT]: depends on StudioDictionary type from ../types and EN_TEMPLATES_MODAL from ./templatesLocale
  * [OUTPUT]: exports EN_STUDIO English Studio UI dictionary matching all default /studio labels and Playwright accessible selectors
  * [POS]: default English Studio UI dictionary within src/i18n/locales
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
 
 import type { StudioDictionary } from '../types'
+import { EN_TEMPLATES_MODAL } from './templatesLocale'
 
 export const EN_STUDIO: StudioDictionary = {
   common: {
@@ -190,6 +191,7 @@ export const EN_STUDIO: StudioDictionary = {
       vr: 'VR',
       game: 'Game',
     },
+    wearOsFramelessHint: 'Google Play Wear OS requires frameless 1:1 UI',
   },
   properties: {
     title: 'Properties',
@@ -265,6 +267,15 @@ export const EN_STUDIO: StudioDictionary = {
     namePlaceholder: 'Name…',
     clearBrandBinding: 'Clear brand binding',
     deviceBrowserModel: 'Device / Browser Model',
+    mockupCategories: { browser: 'Browser', phone: 'Phone', tablet: 'Tablet', desktop: 'Desktop', watch: 'Watch', screen: 'Frameless' },
+    deviceOrientation: 'Orientation',
+    portrait: 'Portrait',
+    landscape: 'Landscape',
+    cameraCutout: 'Camera cutout',
+    frameFinish: 'Frame finish',
+    finishDark: 'Dark',
+    finishSilver: 'Silver',
+    finishGold: 'Gold',
     browserWindow: 'Browser Window',
     windowTitle: 'Window title',
     addressBarText: 'Address bar text',
@@ -489,41 +500,7 @@ export const EN_STUDIO: StudioDictionary = {
         'Project imported. {count} referenced image(s) were missing from the file and will appear blank.',
       importOpenFailedAlert: 'Failed to open project file.',
     },
-    templates: {
-      title: 'Templates',
-      exportTitle: 'Export current project as a template',
-      importTitle: 'Import a .template.json file',
-      nameRequired: 'Name *',
-      category: 'Category',
-      description: 'Description',
-      downloadTemplate: 'Download .template.json',
-      loading: 'Loading templates…',
-      loadFailed: 'Failed to load templates',
-      emptyTitle: 'No bundled templates yet',
-      applyModeLegend: 'Apply template to current canvas',
-      layoutModeTitle: 'Use template layout',
-      layoutModeDesc:
-        'New frame and composition. Keeps your main screenshot; replaces existing text and decorations.',
-      styleOnlyTitle: 'Style only · keep content',
-      styleOnlyDesc:
-        'New colors, typography and frame effects. Keeps every layer, screenshot and its position.',
-      restyleLegend: 'Choose what to restyle',
-      restyleBg: 'Background',
-      restyleBgDesc: 'Gradient, accents and texture',
-      restyleFrame: 'Frame effects',
-      restyleFrameDesc: 'Shadow and screen border; keeps device model',
-      restyleText: 'Text style',
-      restyleTextDesc: 'Font, weight and base color; keeps wording',
-      selectOneWarning: 'Select at least one style option to continue.',
-      searchLabel: 'Search templates',
-      searchPlaceholder: 'Name, description or category',
-      allCategories: 'All categories',
-      noMatches: 'No matching templates. Try another search or category.',
-      applying: 'Applying…',
-      applyStyleKeepLayers: 'Apply style · keep layers',
-      useOnCurrentCanvas: 'Use on current canvas',
-      addSlidesToProject: '+ Add slides to project',
-    },
+    templates: EN_TEMPLATES_MODAL,
     export: {
       title: 'Export Images',
       closeAria: 'Close export',
@@ -539,12 +516,20 @@ export const EN_STUDIO: StudioDictionary = {
       compensateStoreGap: 'Compensate store gap',
       compensateStoreGapHint: 'Skips this many source pixels between pano slides during export.',
       output: 'Output',
+      imageFormat: 'Image format',
+      formatPngOpaque: 'PNG (24-bit opaque)',
+      formatJpeg: 'JPEG',
+      maxFileSize: 'Max file size',
+      sizeUnlimited: 'Unlimited',
+      sizeUnder1Mb: '< 1 MB (OPPO)',
+      sizeUnder2Mb: '< 2 MB (Huawei/vivo)',
       zipHelp: 'Archive',
       folder: 'Folder',
       folderHelp: 'Directory',
       files: 'Files',
       filesHelp: 'Individual',
       exportPngs: 'Export PNGs',
+      exportImages: 'Export Images',
       cancelling: 'Cancelling…',
       preparingZip: 'Preparing ZIP…',
       startingDownloads: 'Starting downloads…',

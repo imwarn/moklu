@@ -1,6 +1,6 @@
 /**
  * [INPUT]: none (leaf domain contract for the SEO, i18n, and SSG subsystem)
- * [OUTPUT]: exports LocaleCode, HtmlLangCode, HreflangCode, ToolId, RouteCategory, InfoPageSlug, RouteSlug, SecondaryToolSlug, IdPhotoRouteSlug, LongTailRouteSlug, GrowthRouteSlug, ComplianceProfileId, RoutePreset, RouteDefinition, ResolvedRoute, HreflangLink, RouteSpecTable, RouteCopy, UiLabels, and LocaleBundle types
+ * [OUTPUT]: exports LocaleCode, HtmlLangCode, HreflangCode, ToolId, RouteCategory, InfoPageSlug, RouteSlug, SecondaryToolSlug, IdPhotoRouteSlug, LongTailRouteSlug, StoreMockupRouteSlug, GrowthRouteSlug, ComplianceProfileId, RoutePreset, RouteDefinition, ResolvedRoute, HreflangLink, RouteSpecTable, RouteCopy, UiLabels, and LocaleBundle types
  * [POS]: foundational type contract within src/seo, imported by routes.ts, locales/*.ts, i18n.ts, schema.ts, useSeoHead.ts, UI chrome, and prerender-seo.mjs
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
@@ -21,11 +21,13 @@ export type RouteSlug =
   | ''
   | 'studio'
   | 'browser-mockup'
+  | 'macbook-mockup'
   | 'iphone-mockup'
   | 'ipad-mockup'
   | 'watch-mockup'
   | 'device-mockup'
   | 'app-store-screenshots'
+  | 'android-store-screenshots'
   | 'redact-screenshot'
   | 'merge-images'
   | 'combine-photos-side-by-side'
@@ -87,6 +89,11 @@ export type LongTailRouteSlug = Extract<
   | 'discord-emoji-resizer'
 >
 
+export type StoreMockupRouteSlug = Extract<
+  RouteSlug,
+  'macbook-mockup' | 'android-store-screenshots'
+>
+
 export type GrowthRouteSlug = Extract<
   RouteSlug,
   | 'ipad-mockup'
@@ -100,6 +107,7 @@ export type GrowthRouteSlug = Extract<
   | 'draw-on-image'
   | IdPhotoRouteSlug
   | LongTailRouteSlug
+  | StoreMockupRouteSlug
 >
 
 export type ComplianceProfileId =

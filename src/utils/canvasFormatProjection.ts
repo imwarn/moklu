@@ -1,12 +1,13 @@
 /**
- * [INPUT]: depends on CanvasFormatId, CustomCanvasFormat, GroupLayer, Layer, PhoneLayer, Project, and SlideGroup from @/types; depends on getModelForPlatform and getPhoneSpec from @/assets/mockups/specs; depends on format metadata from ./canvasFormatRegistry and getGroupFamilyKey from ./canvasFormatSelectors
+ * [INPUT]: depends on CanvasFormatId, CustomCanvasFormat, DeviceOrientation, GroupLayer, Layer, PhoneLayer, Project, and SlideGroup from @/types; depends on getModelForPlatform and getPhoneSpec from @/assets/mockups/specs; depends on supportsDeviceOrientation from @/assets/mockups/registry; depends on format metadata from ./canvasFormatRegistry and getGroupFamilyKey from ./canvasFormatSelectors
  * [OUTPUT]: exports rebasePhoneModelSwap, getFormatScaleFactor, scaleLayerToCanvas, resolveLayerFormat, applyCanvasFormatToGroup, applyCanvasFormat, and mapLayerToAuthoringSpace
- * [POS]: geometric canvas-format projection and inverse authoring-space mapping engine in src/utils; consumed by canvasFormatLayout and re-exported by canvasFormats.ts
+ * [POS]: geometric canvas-format projection (including foldable auto-surface and upright landscape device orientation projection) and inverse authoring-space mapping engine in src/utils; consumed by canvasFormatLayout and re-exported by canvasFormats.ts
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
 import type {
   CanvasFormatId,
   CustomCanvasFormat,
+  DeviceOrientation,
   GroupLayer,
   Layer,
   PhoneLayer,
@@ -14,6 +15,7 @@ import type {
   SlideGroup,
 } from '@/types'
 import { getModelForPlatform, getPhoneSpec } from '@/assets/mockups/specs'
+import { supportsDeviceOrientation } from '@/assets/mockups/registry'
 import {
   FAMILY_SURFACE,
   getCanvasFormat,
@@ -28,18 +30,28 @@ import { getGroupFamilyKey } from './canvasFormatSelectors'
 
 /**
  * Preserve a phone layer's visual area and centre when its intrinsic device
- * surface changes during format projection.
+ * surface or orientation changes during format projection.
  */
 export function rebasePhoneModelSwap(
   layer: PhoneLayer,
   nextModel: PhoneLayer['model'],
   canvasW: number,
   canvasH: number,
+  nextOrientation?: DeviceOrientation,
 ): PhoneLayer {
-  if (nextModel === layer.model || layer.scale <= 0) return layer
+  const resolvedNextOrientation = nextOrientation ?? layer.deviceOrientation
+  if ((nextModel === layer.model && resolvedNextOrientation === layer.deviceOrientation) || layer.scale <= 0) {
+    return layer
+  }
 
-  const oldSpec = getPhoneSpec(layer.model)
-  const newSpec = getPhoneSpec(nextModel)
+  const oldSpec = getPhoneSpec(layer.model, {
+    orientation: layer.deviceOrientation,
+    showCameraCutout: layer.showCameraCutout,
+  })
+  const newSpec = getPhoneSpec(nextModel, {
+    orientation: resolvedNextOrientation,
+    showCameraCutout: layer.showCameraCutout,
+  })
   const oldW = oldSpec.frameWidth * layer.scale
   const oldH = oldSpec.frameHeight * layer.scale
   const areaScale = layer.scale * Math.sqrt(
@@ -53,6 +65,7 @@ export function rebasePhoneModelSwap(
   const next: PhoneLayer = {
     ...layer,
     model: nextModel,
+    ...(nextOrientation !== undefined ? { deviceOrientation: resolvedNextOrientation } : {}),
     scale: nextScale,
     x: layer.x + (oldW - nextW) / 2,
     y: layer.y + (oldH - nextH) / 2,
@@ -197,25 +210,50 @@ export function resolveLayerFormat(
       ? rebasePhoneModelSwap(layer as PhoneLayer, familyDefault, fromW, fromH)
       : layer
   } else {
-    // Phone model auto-swap: a format family's surface takes precedence; phone
-    // and tablet retain the established platform-keyed iOS/Android behavior.
+    // Phone model auto-swap: foldable targets foldable-inner; a format family's surface
+    // takes precedence; phone/tablet retain platform-keyed iOS/Android behavior; landscape
+    // store formats auto-project upright landscape orientation when supported.
+    const patch = layer.formatOverrides?.[format]
+    const patchRecord = patch as Record<string, unknown> | undefined
     let effectiveLayer: Layer = layer
     if (layer.type === 'phone') {
       const targetPlatform = getFormatPlatform(format)
       const phoneLayer = layer as PhoneLayer
-      if ((layer.formatOverrides?.[format] as Record<string, unknown> | undefined)?.model === undefined) {
-        const family = getFormatFamilyKey(format)
-        const surface = family ? FAMILY_SURFACE[family] : undefined
-        const swappedModel = surface?.default
-          ?? (targetPlatform ? surface?.[targetPlatform] : undefined)
-          ?? (targetPlatform ? getModelForPlatform(phoneLayer.model, targetPlatform) : phoneLayer.model)
-        if (swappedModel !== phoneLayer.model) {
-          effectiveLayer = rebasePhoneModelSwap(phoneLayer, swappedModel, fromW, fromH)
+      const hasModelOverride = patchRecord?.model !== undefined
+      const hasOrientationOverride = patchRecord?.deviceOrientation !== undefined
+
+      let targetModel: PhoneLayer['model']
+      if (!hasModelOverride) {
+        if (format === 'foldable') {
+          targetModel = 'foldable-inner'
+        } else {
+          const targetFamily = getFormatFamilyKey(format)
+          const surface = targetFamily ? FAMILY_SURFACE[targetFamily] : undefined
+          targetModel = surface?.default
+            ?? (targetPlatform ? surface?.[targetPlatform] : undefined)
+            ?? (targetPlatform ? getModelForPlatform(phoneLayer.model, targetPlatform) : phoneLayer.model)
         }
+      } else {
+        targetModel = patchRecord.model as PhoneLayer['model']
+      }
+
+      const isLandscapeFormat = format === 'android-phone-landscape' || format === 'android-tablet-landscape'
+      const nextOrientation: DeviceOrientation | undefined =
+        isLandscapeFormat && !hasOrientationOverride && supportsDeviceOrientation(targetModel)
+          ? 'landscape'
+          : undefined
+
+      if ((!hasModelOverride && targetModel !== phoneLayer.model) || nextOrientation !== undefined) {
+        effectiveLayer = rebasePhoneModelSwap(
+          phoneLayer,
+          hasModelOverride ? phoneLayer.model : targetModel,
+          fromW,
+          fromH,
+          nextOrientation,
+        )
       }
     }
     const scaled = scaleLayer(effectiveLayer, fromW, fromH, toW, toH, undefined, anchor)
-    const patch = layer.formatOverrides?.[format]
     resolved = patch ? ({ ...scaled, ...patch, id: layer.id, type: layer.type } as Layer) : scaled
   }
 

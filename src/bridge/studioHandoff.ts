@@ -1,15 +1,16 @@
 /**
- * [INPUT]: depends on nanoid from nanoid; depends on BackgroundLayer, BrowserChromeOptions, FillValue, GradientStop, ImageLayer, Layer, PhoneLayer, PhoneModel, ShapeLayer, and SlideGroup from @/types; depends on getPhoneSpec from @/assets/mockups/specs; depends on calcScreenshotLayout from @/components/canvas/PhoneNode.geometry; depends on useEditorStore from @/store; depends on useAssetStore from @/store/assets; depends on ensureProjectsBootstrapped from @/store/projects; depends on createBackgroundLayer, newId, newSlideGroup, and seedLocaleContent from @/store/helpers; depends on BASE_CANVAS_FORMAT from @/utils/canvasFormats; depends on QUICK_SIZES, QuickScreenshotFit, QuickSize, QuickTheme, getQuickMockupPlacement, and makeQuickLayers from @/utils/quickDesign
+ * [INPUT]: depends on nanoid from nanoid; depends on BackgroundLayer, BrowserChromeOptions, DeviceFrameFinish, DeviceFrameOptions, DeviceOrientation, FillValue, GradientStop, ImageLayer, Layer, PhoneLayer, PhoneModel, ShapeLayer, and SlideGroup from @/types; depends on getPhoneSpec from @/assets/mockups/specs; depends on getMockupCategory from @/assets/mockups/registry; depends on calcScreenshotLayout from @/components/canvas/PhoneNode.geometry; depends on useEditorStore from @/store; depends on useAssetStore from @/store/assets; depends on ensureProjectsBootstrapped from @/store/projects; depends on createBackgroundLayer, newId, newSlideGroup, and seedLocaleContent from @/store/helpers; depends on BASE_CANVAS_FORMAT from @/utils/canvasFormats; depends on QUICK_SIZES, QuickScreenshotFit, QuickSize, QuickTheme, getQuickMockupPlacement, and makeQuickLayers from @/utils/quickDesign
  * [OUTPUT]: exports StudioHandoffImage, StudioHandoffLayer, StudioHandoffMode, StudioRedactionRegion, StudioHandoffPayload, CanvasLike, renderRedactionCropOnCanvas(), stageImagesIntoStudio(), and stageImagesIntoStudioAfterBootstrap()
- * [POS]: Quick-Workspace-to-Studio handoff bridge; registers browser-generated images in useAssetStore and stages editable SlideGroup layouts (including non-destructive Blur, Pixelate, and Spotlight overlay layers) in useEditorStore
+ * [POS]: Quick-Workspace-to-Studio handoff bridge; registers browser-generated images in useAssetStore and stages editable SlideGroup layouts (including parametric device orientation/cutout/finish options and non-destructive Blur, Pixelate, and Spotlight overlay layers) in useEditorStore
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
 import { nanoid } from 'nanoid'
 import type {
-  BackgroundLayer, BrowserChromeOptions, FillValue, GradientStop, ImageLayer,
-  Layer, PhoneLayer, PhoneModel, ShapeLayer, SlideGroup,
+  BackgroundLayer, BrowserChromeOptions, DeviceFrameFinish, DeviceFrameOptions, DeviceOrientation,
+  FillValue, GradientStop, ImageLayer, Layer, PhoneLayer, PhoneModel, ShapeLayer, SlideGroup,
 } from '@/types'
 import { getPhoneSpec } from '@/assets/mockups/specs'
+import { getMockupCategory } from '@/assets/mockups/registry'
 import { calcScreenshotLayout } from '@/components/canvas/PhoneNode.geometry'
 import { useEditorStore } from '@/store'
 import { useAssetStore } from '@/store/assets'
@@ -47,6 +48,9 @@ export interface StudioHandoffPayload {
   screenshotFit?: QuickScreenshotFit
   scaleFactor?: number
   browserChrome?: BrowserChromeOptions
+  deviceOrientation?: DeviceOrientation
+  showCameraCutout?: boolean
+  frameFinish?: DeviceFrameFinish
   layers?: Array<StudioHandoffLayer>
   background?: string
   redactions?: StudioRedactionRegion[]
@@ -139,15 +143,32 @@ function fitImageCentered(
   return { x: offsetX + Math.round((boxWidth - width) / 2), y: Math.round((boxHeight - height) / 2), width, height }
 }
 
-function pickQuickSizeForModel(model: PhoneModel): QuickSize {
-  if (model.startsWith('browser-') || model.startsWith('screen-')) return 'wide'
-  if (model === 'apple-watch' || model === 'wear-os') return 'square'
+function pickQuickSizeForModel(model: PhoneModel, deviceOrientation?: DeviceOrientation): QuickSize {
+  const category = getMockupCategory(model)
+  if (category === 'desktop' || category === 'browser' || model === 'screen-16-9' || model === 'screen-16-10') {
+    return 'wide'
+  }
+  if (category === 'watch' || model === 'screen-1-1' || model === 'foldable-inner') {
+    return 'square'
+  }
+  if (deviceOrientation === 'landscape') {
+    return 'wide'
+  }
   return 'portrait'
 }
 
-function computeModelPlacement(model: PhoneModel, width: number, height: number, scaleFactor = 1) {
-  const spec = getPhoneSpec(model)
-  const base = getQuickMockupPlacement(model, width, height)
+function computeModelPlacement(
+  model: PhoneModel,
+  width: number,
+  height: number,
+  scaleFactor = 1,
+  frameOptions?: DeviceFrameOptions,
+) {
+  const spec = getPhoneSpec(model, {
+    orientation: frameOptions?.orientation,
+    showCameraCutout: frameOptions?.showCameraCutout,
+  })
+  const base = getQuickMockupPlacement(model, width, height, frameOptions)
   const clampedFactor = Number.isFinite(scaleFactor) ? Math.max(0.65, Math.min(1.15, scaleFactor)) : 1
   if (clampedFactor === 1) return base
   const scale = base.scale * clampedFactor
@@ -334,7 +355,19 @@ function buildRedactionLayers(
 
 function resolveMockupGeometry(primary: Pick<StudioHandoffImage, 'width' | 'height'>, payload: StudioHandoffPayload) {
   const targetModel: PhoneModel = payload.mockupModel ?? 'browser-chrome'
-  const baseSize = pickQuickSizeForModel(targetModel)
+  const frameOptions: DeviceFrameOptions | undefined =
+    payload.browserChrome !== undefined
+      || payload.deviceOrientation !== undefined
+      || payload.showCameraCutout !== undefined
+      || payload.frameFinish !== undefined
+      ? {
+          ...(payload.browserChrome ? { browserChrome: payload.browserChrome } : {}),
+          ...(payload.deviceOrientation !== undefined ? { orientation: payload.deviceOrientation } : {}),
+          ...(payload.showCameraCutout !== undefined ? { showCameraCutout: payload.showCameraCutout } : {}),
+          ...(payload.frameFinish !== undefined ? { frameFinish: payload.frameFinish } : {}),
+        }
+      : undefined
+  const baseSize = pickQuickSizeForModel(targetModel, payload.deviceOrientation)
   const presetDims = QUICK_SIZES[baseSize]
   const hasCustomDims =
     typeof payload.slideWidth === 'number' && Number.isFinite(payload.slideWidth) && payload.slideWidth > 0 &&
@@ -342,8 +375,11 @@ function resolveMockupGeometry(primary: Pick<StudioHandoffImage, 'width' | 'heig
   const slideWidth = hasCustomDims ? clampSlideDimension(payload.slideWidth!) : presetDims.width
   const slideHeight = hasCustomDims ? clampSlideDimension(payload.slideHeight!) : presetDims.height
   const resolvedFit: QuickScreenshotFit = payload.screenshotFit ?? 'cover'
-  const spec = getPhoneSpec(targetModel)
-  const placement = computeModelPlacement(targetModel, slideWidth, slideHeight, payload.scaleFactor)
+  const spec = getPhoneSpec(targetModel, {
+    orientation: payload.deviceOrientation,
+    showCameraCutout: payload.showCameraCutout,
+  })
+  const placement = computeModelPlacement(targetModel, slideWidth, slideHeight, payload.scaleFactor, frameOptions)
   const screenRect: RectBox = {
     x: placement.x + spec.screen.x * placement.scale,
     y: placement.y + spec.screen.y * placement.scale,
@@ -357,7 +393,7 @@ function resolveMockupGeometry(primary: Pick<StudioHandoffImage, 'width' | 'heig
     width: shotLayout.width * placement.scale,
     height: shotLayout.height * placement.scale,
   }
-  return { targetModel, baseSize, presetDims, hasCustomDims, slideWidth, slideHeight, resolvedFit, spec, placement, screenRect, imageRect }
+  return { targetModel, frameOptions, baseSize, presetDims, hasCustomDims, slideWidth, slideHeight, resolvedFit, spec, placement, screenRect, imageRect }
 }
 
 function buildMockupGroupSpec(
@@ -366,7 +402,7 @@ function buildMockupGroupSpec(
   const primary = registered[0]
   const geo = resolveMockupGeometry(primary, payload)
   const resolvedTheme: QuickTheme = payload.theme ?? 'aurora'
-  const quickLayers = makeQuickLayers([], geo.baseSize, resolvedTheme, geo.targetModel, geo.resolvedFit)
+  const quickLayers = makeQuickLayers([], geo.baseSize, resolvedTheme, geo.targetModel, geo.resolvedFit, geo.frameOptions)
   const bgLayer = quickLayers[0] as BackgroundLayer
   const phoneLayer = quickLayers[1] as PhoneLayer
 
@@ -385,6 +421,9 @@ function buildMockupGroupSpec(
     screenshotFit: geo.resolvedFit,
     showStatusBar: geo.spec.statusBar.height > 0 && !geo.targetModel.startsWith('browser-'),
     ...(payload.browserChrome ? { browserChrome: { ...payload.browserChrome } } : {}),
+    ...(payload.deviceOrientation !== undefined ? { deviceOrientation: payload.deviceOrientation } : {}),
+    ...(payload.showCameraCutout !== undefined ? { showCameraCutout: payload.showCameraCutout } : {}),
+    ...(payload.frameFinish !== undefined ? { frameFinish: payload.frameFinish } : {}),
   }
   const seededPhone = seedLocaleContent(configuredPhone, defaultLocale)
   const redactionLayers = buildRedactionLayers(payload.redactions, primary, geo.screenRect, geo.imageRect, defaultLocale, precomputedCrops)

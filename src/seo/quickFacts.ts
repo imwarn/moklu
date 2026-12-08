@@ -53,7 +53,7 @@ const QUICK_FACTS_BY_LOCALE: Record<
       mockup: {
         facts: [
           { label: 'Processing', value: '100% browser-local HTML5 Canvas (zero uploads)' },
-          { label: 'Frames', value: '13 built-in frames: Chrome, Safari, Minimal, iPhone 16 Pro, Pixel 9, iPad, Android Tablet, Apple Watch, Wear OS, Frameless' },
+          { label: 'Frames', value: '23 device & browser frames across 6 categories: Phone (iPhone 16 Pro, Pixel 9, CN Flagship), Tablet & Foldable (iPad, Android Tablet, Foldable), Desktop & MacBook (MacBook Pro/Air, Studio Display, iMac, Chromebook, Surface), Watch Ultra & Wear OS, Browser (Chrome, Safari, Minimal), and Frameless' },
           { label: 'Redaction', value: 'Local Blur, Pixelate, Solid Mask, and Spotlight callout boxes before framing' },
           { label: 'Customization', value: 'Padding, radius, soft shadows, light/dark frames, backdrops' },
           { label: 'Output', value: 'Free 2K PNG export (zero watermarks) or 1-click non-destructive handoff to Moklu Studio' },
@@ -187,7 +187,7 @@ const QUICK_FACTS_BY_LOCALE: Record<
       mockup: {
         facts: [
           { label: '处理方式', value: '100% 浏览器本地 HTML5 Canvas（零上传）' },
-          { label: '支持设备框', value: '13 款内置样机：Chrome、Safari、极简窗口、iPhone 16 Pro、Pixel 9、iPad、安卓平板、Apple Watch、Wear OS、无边框' },
+          { label: '支持设备框', value: '6 大类共 23 款设备与浏览器样机：手机（iPhone 16 Pro、Pixel 9、国产旗舰全面屏）、平板与折叠屏（iPad、安卓平板、折叠屏）、桌面与 MacBook（MacBook Pro/Air、Studio Display、iMac、Chromebook、Surface）、Watch Ultra 与 Wear OS、浏览器（Chrome、Safari、极简）及无边框' },
           { label: '隐私打码', value: '支持本地模糊、马赛克、纯色实心遮盖与聚光灯高亮，脱敏后再套壳' },
           { label: '外观控制', value: '内边距、圆角、柔和投影、浅深色窗口与渐变背景' },
           { label: '进阶联动', value: '2K 高清 PNG 免费无水印，支持一键无损转入 Moklu Studio 多图层精修' },
@@ -321,7 +321,7 @@ const QUICK_FACTS_BY_LOCALE: Record<
       mockup: {
         facts: [
           { label: '処理方式', value: '100% ブラウザ内 HTML5 Canvas（送信ゼロ）' },
-          { label: '対応フレーム', value: '全 13 種：Chrome・Safari・ミニマル枠・iPhone 16 Pro・Pixel 9・iPad・Android タブレット・Apple Watch・Wear OS・フレームレス' },
+          { label: '対応フレーム', value: '6 カテゴリ全 23 種のデバイス＆ブラウザ枠：スマホ（iPhone 16 Pro・Pixel 9・CN フラッグシップ）、タブレット＆折りたたみ（iPad・Android タブレット・Foldable）、デスクトップ＆MacBook（MacBook Pro/Air・Studio Display・iMac・Chromebook・Surface）、Watch Ultra・Wear OS、ブラウザ（Chrome・Safari・ミニマル）、フレームレス' },
           { label: '伏せ字・ぼかし', value: 'ローカルでぼかし・モザイク・塗りつぶし・スポットライト強調を適用可能' },
           { label: '調整項目', value: '余白、角丸、シャドウ、ライト/ダーク枠、背景色' },
           { label: 'Studio 連携', value: '2K PNG 書き出し無料（透かしなし）＋ワンクリックで Moklu Studio 非破壊多層編集へ引き継ぎ' },
@@ -455,7 +455,7 @@ const QUICK_FACTS_BY_LOCALE: Record<
       mockup: {
         facts: [
           { label: '처리 방식', value: '100% 브라우저 로컬 HTML5 Canvas (업로드 제로)' },
-          { label: '지원 프레임', value: '13종 내장 프레임: Chrome, Safari, 미니멀 창, iPhone 16 Pro, Pixel 9, iPad, 안드로이드 태블릿, Apple Watch, Wear OS, 프레임리스' },
+          { label: '지원 프레임', value: '6개 카테고리 총 23종 디바이스 및 브라우저 프레임: 폰(iPhone 16 Pro, Pixel 9, CN 플래그십), 태블릿 & 폴더블(iPad, 안드로이드 태블릿, 폴더블), 데스크톱 & MacBook(MacBook Pro/Air, Studio Display, iMac, Chromebook, Surface), Watch Ultra & Wear OS, 브라우저(Chrome, Safari, 미니멀), 프레임리스' },
           { label: '보안 가리기', value: '로컬 블러, 모자이크, 단색 마스킹, 스포트라이트 강조 지원' },
           { label: '커스터마이즈', value: '여백, 라운드, 그림자, 라이트/다크 프레임, 배경색' },
           { label: 'Studio 연계', value: '무료 2K PNG(워터마크 없음) 또는 원클릭 비파괴 Moklu Studio 레이어 이동' },

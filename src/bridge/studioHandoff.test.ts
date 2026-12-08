@@ -1,6 +1,6 @@
 /**
  * [INPUT]: depends on vitest; depends on renderRedactionCropOnCanvas, stageImagesIntoStudio, and CanvasLike from ./studioHandoff; depends on useEditorStore from @/store; depends on useAssetStore from @/store/assets; depends on BASE_CANVAS_FORMAT from @/utils/canvasFormats; depends on QUICK_THEMES from @/utils/quickDesign; depends on getPhoneSpec from @/assets/mockups/specs; depends on calcScreenshotLayout from @/components/canvas/PhoneNode.geometry; depends on BackgroundLayer, ImageLayer, PhoneLayer, and ShapeLayer from @/types
- * [OUTPUT]: verifies mockup, canvas, carousel, multi-layer collage, and non-destructive blur/pixelate/spotlight redaction handoffs, offscreen pixelation canvas smoothing disablement, user style/fit/scale/chrome preservation, asset registration, non-destructive preservation of existing Studio slides, and empty-payload safety
+ * [OUTPUT]: verifies mockup, canvas, carousel, multi-layer collage, parametric device orientation/cutout/finish forwarding, category-based canvas sizing, and non-destructive blur/pixelate/spotlight redaction handoffs, offscreen pixelation canvas smoothing disablement, user style/fit/scale/chrome preservation, asset registration, non-destructive preservation of existing Studio slides, and empty-payload safety
  * [POS]: Unit test suite for src/bridge/studioHandoff
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
@@ -205,6 +205,52 @@ describe('stageImagesIntoStudio', () => {
       theme: 'dark',
       showAddressBar: true,
     })
+  })
+
+  it('picks wide/square default canvases for desktop, watch, foldable, and landscape models and forwards parametric options', () => {
+    stageImagesIntoStudio({
+      mode: 'mockup',
+      mockupModel: 'macbook-pro',
+      frameFinish: 'silver',
+      showCameraCutout: false,
+      images: [{ dataUrl: TINY_PNG, name: 'desktop.png', width: 1440, height: 900 }],
+    })
+    let state = useEditorStore.getState()
+    let group = state.project.slideGroups.find((g) => g.id === state.activeSlideGroupId)!
+    let phone = group.layers[1] as PhoneLayer
+    expect(group.slideWidth).toBe(1600)
+    expect(group.slideHeight).toBe(900)
+    expect(phone.frameFinish).toBe('silver')
+    expect(phone.showCameraCutout).toBe(false)
+
+    useEditorStore.getState().resetProject()
+    stageImagesIntoStudio({
+      mode: 'mockup',
+      mockupModel: 'foldable-inner',
+      images: [{ dataUrl: TINY_PNG, name: 'fold.png', width: 1000, height: 1100 }],
+    })
+    state = useEditorStore.getState()
+    group = state.project.slideGroups.find((g) => g.id === state.activeSlideGroupId)!
+    expect(group.slideWidth).toBe(1200)
+    expect(group.slideHeight).toBe(1200)
+
+    useEditorStore.getState().resetProject()
+    stageImagesIntoStudio({
+      mode: 'mockup',
+      mockupModel: 'iphone-16-pro',
+      deviceOrientation: 'landscape',
+      frameFinish: 'gold',
+      showCameraCutout: false,
+      images: [{ dataUrl: TINY_PNG, name: 'game.png', width: 1920, height: 1080 }],
+    })
+    state = useEditorStore.getState()
+    group = state.project.slideGroups.find((g) => g.id === state.activeSlideGroupId)!
+    phone = group.layers[1] as PhoneLayer
+    expect(group.slideWidth).toBe(1600)
+    expect(group.slideHeight).toBe(900)
+    expect(phone.deviceOrientation).toBe('landscape')
+    expect(phone.frameFinish).toBe('gold')
+    expect(phone.showCameraCutout).toBe(false)
   })
 
   it('stages layers mode with matched BackgroundLayer and N independently editable ImageLayers without duplicating assets', () => {

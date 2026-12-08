@@ -1,6 +1,6 @@
 /**
  * [INPUT]: depends on vitest, node:fs/promises, node:path, react, and react-dom/server; depends on src/seo/* exports, ./navHelpers.ts, and ./notFoundCopy.ts
- * [OUTPUT]: automated unit test suite for 40-slug / 160-route registry, internal-link reachability & orphan guard, 4-language copy hygiene (zero em/en-dashes, max 1 badge middle-dot, EN subtitles <=20 words, zero decorative Seamless) & specTable rendering/uniqueness, Hub/Spoke quick links, 404 NotFoundContent, unprefixed fallback locale detection, fallback head hygiene, active JSON-LD schemas, OG/Twitter head management, exact aria-current nav, subpage breadcrumbs, and content-visibility sections
+ * [OUTPUT]: automated unit test suite for 42-slug / 168-route registry, internal-link reachability & orphan guard, 4-language copy hygiene (zero em/en-dashes, max 1 badge middle-dot, EN subtitles <=20 words, zero decorative Seamless) & specTable rendering/uniqueness, Hub/Spoke quick links, 404 NotFoundContent, unprefixed fallback locale detection, fallback head hygiene, active JSON-LD schemas, OG/Twitter head management, exact aria-current nav, subpage breadcrumbs, and content-visibility sections
  * [POS]: runtime SEO, routing, and UI chrome verification suite within src/seo alongside seoSsg.test.ts
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
@@ -46,13 +46,13 @@ import { escapeHtml } from './ssg.ts'
 import { renderRouteMarkup } from './ssrEntry.ts'
 
 describe('SEO route registry and pathname resolution', () => {
-  it('defines all 40 route slugs and 160 localized static routes', () => {
-    expect(ROUTE_SLUGS).toHaveLength(40)
-    expect(ROUTE_DEFINITIONS).toHaveLength(40)
-    expect(ALL_ROUTES).toHaveLength(160)
+  it('defines all 42 route slugs and 168 localized static routes', () => {
+    expect(ROUTE_SLUGS).toHaveLength(42)
+    expect(ROUTE_DEFINITIONS).toHaveLength(42)
+    expect(ALL_ROUTES).toHaveLength(168)
 
     const uniquePaths = new Set(ALL_ROUTES.map((r) => r.path))
-    expect(uniquePaths.size).toBe(160)
+    expect(uniquePaths.size).toBe(168)
   })
 
   it('builds root paths for English and trailing-slash paths for all subroutes', () => {
@@ -75,11 +75,13 @@ describe('SEO route registry and pathname resolution', () => {
       ['/studio/', { locale: 'en', slug: 'studio', tool: 'mockup', check: (r) => expect(r.isStudio).toBe(true) }],
       ['/zh/studio', { locale: 'zh', slug: 'studio', tool: 'mockup', check: (r) => expect(r.isStudio).toBe(true) }],
       ['/browser-mockup', { locale: 'en', slug: 'browser-mockup', tool: 'mockup', check: (r) => expect(r.preset.mockupModel).toBe('browser-chrome') }],
+      ['/macbook-mockup/', { locale: 'en', slug: 'macbook-mockup', tool: 'mockup', check: (r) => { expect(r.preset.mockupModel).toBe('macbook-pro'); expect(r.preset.canvasSize).toBe('wide') } }],
       ['/iphone-mockup', { locale: 'en', slug: 'iphone-mockup', tool: 'mockup', check: (r) => expect(r.preset.mockupModel).toBe('iphone-16-pro') }],
       ['/ipad-mockup', { locale: 'en', slug: 'ipad-mockup', tool: 'mockup', check: (r) => { expect(r.preset.mockupModel).toBe('ipad-13'); expect(r.preset.canvasSize).toBe('landscape') } }],
       ['/watch-mockup', { locale: 'en', slug: 'watch-mockup', tool: 'mockup', check: (r) => { expect(r.preset.mockupModel).toBe('apple-watch'); expect(r.preset.canvasSize).toBe('square') } }],
       ['/device-mockup', { locale: 'en', slug: 'device-mockup', tool: 'mockup', check: (r) => expect(r.preset.mockupModel).toBe('pixel-9') }],
       ['/app-store-screenshots', { locale: 'en', slug: 'app-store-screenshots', tool: 'mockup', check: (r) => expect(r.preset.canvasSize).toBe('story') }],
+      ['/zh/android-store-screenshots/', { locale: 'zh', slug: 'android-store-screenshots', tool: 'mockup', check: (r) => { expect(r.preset.mockupModel).toBe('cn-android-flagship'); expect(r.preset.canvasSize).toBe('story') } }],
       ['/redact-screenshot', { locale: 'en', slug: 'redact-screenshot', tool: 'mockup', check: (r) => { expect(r.preset.mockupModel).toBe('browser-chrome'); expect(r.preset.canvasSize).toBe('wide'); expect(r.preset.enableRedact).toBe(true) } }],
       ['/combine-photos-side-by-side', { locale: 'en', slug: 'combine-photos-side-by-side', tool: 'merge', check: (r) => expect(r.preset.mergeDirection).toBe('horizontal') }],
       ['/stitch-images-vertically', { locale: 'en', slug: 'stitch-images-vertically', tool: 'merge', check: (r) => expect(r.preset.mergeDirection).toBe('vertical') }],
@@ -196,6 +198,7 @@ describe('SEO route registry and pathname resolution', () => {
     ])
 
     for (const growthSlug of [
+      'macbook-mockup', 'android-store-screenshots',
       'ipad-mockup', 'watch-mockup', 'stitch-screenshots', 'heic-to-jpg', 'remove-exif',
       'compress-image-to-200kb', 'redact-screenshot', 'annotate-image', 'draw-on-image',
       'passport-photo-maker', 'ds-160-photo-tool', 'dv-lottery-photo-tool',
@@ -250,6 +253,9 @@ describe('SEO route registry and pathname resolution', () => {
     expect(getHubQuickLinks('annotate-image', 'en').map((r) => r.slug)).toEqual(expectedAnnotateCluster)
     expect(getHubQuickLinks('draw-on-image', 'zh').map((r) => r.slug)).toEqual(expectedAnnotateCluster)
     expect(getHubQuickLinks('redact-screenshot', 'ja').map((r) => r.slug)).toEqual(expectedAnnotateCluster)
+    const expectedMockupCluster = ['device-mockup', 'macbook-mockup', 'app-store-screenshots', 'android-store-screenshots', 'iphone-mockup']
+    expect(getHubQuickLinks('macbook-mockup', 'en').map((r) => r.slug)).toEqual(expectedMockupCluster)
+    expect(getHubQuickLinks('android-store-screenshots', 'zh').map((r) => r.slug)).toEqual(expectedMockupCluster)
   })
 })
 
@@ -348,6 +354,8 @@ describe('4-language SEO content uniqueness and completeness', () => {
   it('renders differentiated 4-locale specTables and hub quick links on annotate & core ID photo routes', () => {
     const noop = () => {}
     const targets = [
+      ['macbook-mockup', 5],
+      ['android-store-screenshots', 5],
       ['annotate-image', 5],
       ['draw-on-image', 4],
       ['passport-photo-maker', 5],
@@ -683,37 +691,14 @@ describe('SEO UI chrome SSR rendering', () => {
     expect(isToolNavActive(studio, 'merge')).toBe(false)
 
     // Homepage emits zero aria-current="page" in primary nav
-    const homeHeader = renderToStaticMarkup(
-      createElement(SiteHeader, {
-        route: home,
-        theme: 'light',
-        onNavigate: noop,
-        onToggleTheme: noop,
-      }),
-    )
+    const homeHeader = renderToStaticMarkup(createElement(SiteHeader, { route: home, theme: 'light', onNavigate: noop, onToggleTheme: noop }))
     expect(homeHeader).not.toContain('aria-current="page"')
-
     // Secondary mockup route highlights category pill visually without false aria-current="page" on /browser-mockup/
-    const iphoneHeader = renderToStaticMarkup(
-      createElement(SiteHeader, {
-        route: resolvePathname('/iphone-mockup'),
-        theme: 'light',
-        onNavigate: noop,
-        onToggleTheme: noop,
-      }),
-    )
+    const iphoneHeader = renderToStaticMarkup(createElement(SiteHeader, { route: resolvePathname('/iphone-mockup'), theme: 'light', onNavigate: noop, onToggleTheme: noop }))
     expect(iphoneHeader).toContain('bg-accent-soft text-accent-text')
     expect(iphoneHeader).not.toContain('aria-current="page"')
-
     // Primary tool route emits aria-current="page" on its exact link
-    const browserHeader = renderToStaticMarkup(
-      createElement(SiteHeader, {
-        route: resolvePathname('/browser-mockup'),
-        theme: 'light',
-        onNavigate: noop,
-        onToggleTheme: noop,
-      }),
-    )
+    const browserHeader = renderToStaticMarkup(createElement(SiteHeader, { route: resolvePathname('/browser-mockup'), theme: 'light', onNavigate: noop, onToggleTheme: noop }))
     expect(browserHeader).toContain('href="/browser-mockup/" aria-current="page"')
   })
 

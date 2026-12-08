@@ -1,6 +1,6 @@
 /**
  * [INPUT]: depends on LocaleBundle type from ../types.ts; depends on KO_TOOL_ROUTES from ./koTools.ts, KO_GROWTH_ROUTES from ./koGrowthRoutes.ts, and INFO_PAGE_ROUTES from ./infoRoutes.ts
- * [OUTPUT]: exports KO_LOCALE complete Korean UI labels and 40 intent/info route copy entries
+ * [OUTPUT]: exports KO_LOCALE complete Korean UI labels and 42 intent/info route copy entries
  * [POS]: Korean (`/ko/...`) language pack within src/seo/locales, loaded by src/seo/i18n.ts
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
@@ -309,17 +309,17 @@ export const KO_LOCALE: LocaleBundle = {
     },
     'device-mockup': {
       navLabel: '멀티 디바이스 목업',
-      title: '멀티 디바이스 목업 생성기 (13종 폰 · 태블릿 · 워치 · 브라우저) | Moklu',
+      title: '멀티 디바이스 목업 생성기 (6개 카테고리 23종 기기 & 브라우저 프레임) | Moklu',
       metaDescription:
-        'Chrome, Safari, 미니멀 창, iPhone 16 Pro, Pixel 9, iPad, 안드로이드 태블릿, Apple Watch, Wear OS, 프레임리스까지 13종 프레임을 브라우저 로컬에서 빠르게 제작하세요.',
-      badge: '13종 내장 디바이스 & 브라우저 프레임',
+        '스마트폰, 태블릿 & 폴더블, 데스크톱 & MacBook, Watch Ultra, 브라우저, 프레임리스까지 6개 카테고리 23종 프레임을 브라우저 로컬에서 빠르게 제작하세요.',
+      badge: '23종 디바이스 & 브라우저 프레임 · 6개 카테고리',
       h1: '크로스 플랫폼 멀티 디바이스 목업 생성기',
       subtitle:
-        '스마트폰, 태블릿, 워치, 브라우저 등 13종 내장 프레임을 통일된 조명과 배경으로 로컬 전환하세요.',
+        '스마트폰, 태블릿·폴더블, MacBook·데스크톱, 워치, 브라우저 등 6개 카테고리 23종 프레임을 로컬 전환하세요.',
       steps: [
         {
-          title: '모바일 · 태블릿 · 워치 · 웹 스크린샷 드롭',
-          description: '이미지를 한 번만 불러오면 다시 올리지 않고도 13종 내장 디바이스·브라우저 프레임을 바로 비교할 수 있습니다.',
+          title: '모바일 · 태블릿 · 데스크톱 · 워치 · 웹 스크린샷 드롭',
+          description: '이미지를 한 번만 불러오면 다시 올리지 않고도 6개 카테고리 23종 디바이스·브라우저 프레임을 바로 비교할 수 있습니다.',
         },
         {
           title: '캔버스 비율, 배경 톤 및 로컬 가리기 조정',
@@ -327,17 +327,17 @@ export const KO_LOCALE: LocaleBundle = {
         },
         {
           title: '즉시 저장 또는 Studio에서 복합 연출',
-          description: '단일 기기 목업을 저장하거나 Studio에서 데스크톱·태블릿·워치·모바일을 한 화면에 함께 구성하세요.',
+          description: '단일 기기 목업을 저장하거나 Studio에서 데스크톱·MacBook·태블릿·워치·모바일을 한 화면에 함께 구성하세요.',
         },
       ],
       highlights: [
         {
-          title: '13종 디바이스 · 브라우저 · 프레임리스 기본 탑재',
-          description: 'Chrome, Safari, 미니멀 창, iPhone 16 Pro, Pixel 9, iPad, 안드로이드 태블릿, Apple Watch, Wear OS, 프레임리스를 원클릭으로 전환합니다.',
+          title: '6개 카테고리 23종 디바이스 & 브라우저 프레임 기본 탑재',
+          description: '폰, 태블릿 & 폴더블, 데스크톱 & MacBook, Watch Ultra, 브라우저, 프레임리스를 Dark/Silver/Gold 메탈 마감과 함께 원클릭 전환합니다.',
         },
         {
           title: '일관된 브랜드 비주얼 시스템',
-          description: '웹·안드로이드·iOS·태블릿·웨어러블 목업 전체에 동일한 그림자 깊이와 여백 규칙을 유지합니다.',
+          description: '웹·안드로이드·iOS·태블릿·데스크톱·웨어러블 목업 전체에 동일한 그림자 깊이와 여백 규칙을 유지합니다.',
         },
         {
           title: '지연 없는 60fps 로컬 미리보기',
@@ -347,7 +347,7 @@ export const KO_LOCALE: LocaleBundle = {
       faqs: [
         {
           question: '어떤 디바이스 프레임을 전환해 볼 수 있나요?',
-          answer: 'Chrome, Safari, 미니멀 창, iPhone 16 Pro, Google Pixel 9, iPad, 안드로이드 태블릿, Apple Watch, Wear OS, 프레임리스까지 총 13종 내장 프레임을 지원합니다.',
+          answer: '6개 카테고리 총 23종 디바이스 및 브라우저 프레임을 지원합니다: 폰(iPhone 16 Pro, Pixel 9, 중립 CN 플래그십), 태블릿 & 폴더블(iPad, 안드로이드 태블릿, 폴더블), 데스크톱 & MacBook(MacBook Pro/Air, Studio Display, iMac, Chromebook, Surface), Watch Ultra & Wear OS, 브라우저(Chrome, Safari, 미니멀), 프레임리스.',
         },
         {
           question: '모바일 앱 화면과 PC 웹 화면을 한 장에 같이 넣을 수 있나요?',

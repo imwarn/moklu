@@ -1,11 +1,11 @@
 /**
- * [INPUT]: depends on nanoid from nanoid; depends on BackgroundLayer, Layer, PhoneLayer, and PhoneModel from @/types; depends on getPhoneSpec from @/assets/mockups/specs; depends on getMockupCategory and MockupCategory from @/assets/mockups/registry
+ * [INPUT]: depends on nanoid from nanoid; depends on BackgroundLayer, DeviceFrameOptions, Layer, PhoneLayer, and PhoneModel from @/types; depends on getPhoneSpec from @/assets/mockups/specs; depends on getMockupCategory and MockupCategory from @/assets/mockups/registry
  * [OUTPUT]: exports QuickSize, QuickScreenshotFit, QuickTheme, QuickMockup, MockupCategory, QuickMockupOption, QUICK_SIZES, QUICK_THEMES, QUICK_MOCKUP_CATEGORIES, QUICK_MOCKUPS, getQuickMockupsByCategory, getQuickMockupPlacement, and makeQuickLayers
- * [POS]: Quick Workspace mockup size/theme/device preset registry (all 13 device & browser models) and layer builder in src/utils; consumed by quickPreview, QuickDesignModal, MockupQuickTool, and Studio handoff
+ * [POS]: Quick Workspace mockup size/theme/device preset registry (all 23 primary device, desktop, and browser models across 6 categories) and parametric layer builder in src/utils; consumed by quickPreview, QuickDesignModal, MockupQuickTool, and Studio handoff
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
 import { nanoid } from 'nanoid'
-import type { BackgroundLayer, Layer, PhoneLayer, PhoneModel } from '@/types'
+import type { BackgroundLayer, DeviceFrameOptions, Layer, PhoneLayer, PhoneModel } from '@/types'
 import { getPhoneSpec } from '@/assets/mockups/specs'
 import { getMockupCategory, type MockupCategory } from '@/assets/mockups/registry'
 
@@ -40,6 +40,7 @@ export const QUICK_MOCKUP_CATEGORIES: readonly MockupCategory[] = [
   'browser',
   'phone',
   'tablet',
+  'desktop',
   'watch',
   'screen',
 ]
@@ -49,15 +50,25 @@ export const QUICK_MOCKUPS: QuickMockupOption[] = [
   { id: 'browser-safari', label: 'Safari Browser', category: 'browser' },
   { id: 'browser-minimal', label: 'Minimal Window', category: 'browser' },
   { id: 'iphone-16-pro', label: 'iPhone 16 Pro', category: 'phone' },
-  { id: 'iphone-16-pro-plain', label: 'iPhone 16 Pro (No Island)', category: 'phone' },
   { id: 'pixel-9', label: 'Google Pixel 9', category: 'phone' },
-  { id: 'pixel-9-plain', label: 'Pixel 9 (No Camera)', category: 'phone' },
-  { id: 'ipad-13', label: 'iPad', category: 'tablet' },
+  { id: 'galaxy-s-ultra', label: 'Galaxy S Ultra', category: 'phone' },
+  { id: 'cn-android-flagship', label: 'CN Flagship (Mi / OV)', category: 'phone' },
+  { id: 'huawei-mate', label: 'Huawei Mate (HarmonyOS)', category: 'phone' },
+  { id: 'ipad-13', label: 'iPad Pro 13"', category: 'tablet' },
+  { id: 'ipad-mini', label: 'iPad mini 8.3"', category: 'tablet' },
   { id: 'android-tablet', label: 'Android Tablet', category: 'tablet' },
+  { id: 'foldable-inner', label: 'Foldable Unfolded', category: 'tablet' },
+  { id: 'macbook-pro', label: 'MacBook Pro', category: 'desktop' },
+  { id: 'macbook-air', label: 'MacBook Air', category: 'desktop' },
+  { id: 'pc-laptop', label: 'Chromebook / Surface', category: 'desktop' },
+  { id: 'studio-display', label: 'Studio Display', category: 'desktop' },
+  { id: 'imac-24', label: 'iMac 24"', category: 'desktop' },
   { id: 'apple-watch', label: 'Apple Watch', category: 'watch' },
+  { id: 'apple-watch-ultra', label: 'Apple Watch Ultra', category: 'watch' },
   { id: 'wear-os', label: 'Wear OS', category: 'watch' },
   { id: 'screen-16-9', label: 'Frameless 16:9', category: 'screen' },
   { id: 'screen-16-10', label: 'Frameless 16:10', category: 'screen' },
+  { id: 'screen-1-1', label: 'Frameless 1:1', category: 'screen' },
 ]
 
 export function getQuickMockupsByCategory(category: MockupCategory): QuickMockupOption[] {
@@ -68,16 +79,28 @@ const CATEGORY_FIT_POLICY: Record<MockupCategory, { fitWidth: number; fitHeight:
   browser: { fitWidth: 0.85, fitHeight: 0.75, maxScale: 1.5 },
   phone: { fitWidth: 0.66, fitHeight: 0.78, maxScale: 1.5 },
   tablet: { fitWidth: 0.76, fitHeight: 0.8, maxScale: 1.8 },
+  desktop: { fitWidth: 0.84, fitHeight: 0.78, maxScale: 1.5 },
   watch: { fitWidth: 0.56, fitHeight: 0.64, maxScale: 1.4 },
   screen: { fitWidth: 0.86, fitHeight: 0.8, maxScale: 1.5 },
 }
 
 /** Fit any device or browser mockup cleanly inside an arbitrary canvas without platform-format projection. */
-export function getQuickMockupPlacement(model: QuickMockup, width: number, height: number) {
-  const spec = getPhoneSpec(model)
+export function getQuickMockupPlacement(
+  model: QuickMockup,
+  width: number,
+  height: number,
+  frameOptions?: DeviceFrameOptions,
+) {
+  const spec = getPhoneSpec(model, {
+    orientation: frameOptions?.orientation,
+    showCameraCutout: frameOptions?.showCameraCutout,
+  })
   const category = getMockupCategory(model)
-  const { fitWidth, fitHeight, maxScale } = CATEGORY_FIT_POLICY[category]
-  const scale = Math.min((width * fitWidth) / spec.frameWidth, (height * fitHeight) / spec.frameHeight, maxScale)
+  const policy = CATEGORY_FIT_POLICY[category]
+  const isLandscape = frameOptions?.orientation === 'landscape' && spec.frameWidth > spec.frameHeight
+  const fitWidth = isLandscape ? Math.max(policy.fitWidth, policy.fitHeight) : policy.fitWidth
+  const fitHeight = isLandscape ? Math.min(policy.fitWidth, policy.fitHeight) : policy.fitHeight
+  const scale = Math.min((width * fitWidth) / spec.frameWidth, (height * fitHeight) / spec.frameHeight, policy.maxScale)
   return {
     scale,
     x: Math.round((width - spec.frameWidth * scale) / 2),
@@ -96,6 +119,7 @@ export function makeQuickLayers(
   theme: QuickTheme,
   mockup: QuickMockup,
   screenshotFit: QuickScreenshotFit = 'cover',
+  frameOptions?: DeviceFrameOptions,
 ): Layer[] {
   const { width, height } = QUICK_SIZES[size]
   const palette = QUICK_THEMES[theme]
@@ -103,8 +127,11 @@ export function makeQuickLayers(
   const oldMockup = oldLayers.find((layer): layer is PhoneLayer => layer.type === 'phone')
   const oldImage = oldLayers.find((layer) => layer.type === 'image')
   const isBrowser = mockup.startsWith('browser-')
-  const spec = getPhoneSpec(mockup)
-  const placement = getQuickMockupPlacement(mockup, width, height)
+  const spec = getPhoneSpec(mockup, {
+    orientation: frameOptions?.orientation,
+    showCameraCutout: frameOptions?.showCameraCutout,
+  })
+  const placement = getQuickMockupPlacement(mockup, width, height, frameOptions)
 
   const background: BackgroundLayer = {
     id: previousBackground?.id ?? nanoid(10),
@@ -130,7 +157,14 @@ export function makeQuickLayers(
     ...placement,
     model: mockup,
     templateSlot: 'primary-screenshot',
-    ...(oldMockup?.browserChrome ? { browserChrome: { ...oldMockup.browserChrome } } : {}),
+    ...(frameOptions?.browserChrome
+      ? { browserChrome: { ...frameOptions.browserChrome } }
+      : oldMockup?.browserChrome
+        ? { browserChrome: { ...oldMockup.browserChrome } }
+        : {}),
+    ...(frameOptions?.orientation !== undefined ? { deviceOrientation: frameOptions.orientation } : {}),
+    ...(frameOptions?.showCameraCutout !== undefined ? { showCameraCutout: frameOptions.showCameraCutout } : {}),
+    ...(frameOptions?.frameFinish !== undefined ? { frameFinish: frameOptions.frameFinish } : {}),
     visible: true,
     locked: false,
     opacity: 1,

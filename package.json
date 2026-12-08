@@ -43,7 +43,8 @@
     "cf:deploy-telemetry": "wrangler deploy --config workers/telemetry/wrangler.jsonc",
     "cf:sync-headers": "node scripts/sync-cf-headers.mjs",
     "funnel:report": "node scripts/query-funnel.mjs",
-    "indexnow": "node scripts/push-indexnow.mjs"
+    "indexnow": "node scripts/push-indexnow.mjs",
+    "templates:thumbs": "node scripts/render-template-thumbs.mjs"
   },
   "engines": {
     "node": ">=20.19.0"

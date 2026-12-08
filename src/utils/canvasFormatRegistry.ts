@@ -1,6 +1,6 @@
 /**
  * [INPUT]: depends on BuiltInFormatId, CanvasFormatId, CustomCanvasFormat, CustomFormatId, LayoutDelta, PhoneLayer, Project, and SlideGroup from @/types
- * [OUTPUT]: exports canvas format preset tables, family/platform/delta constants, FormatFamilyKey type, and pure metadata lookup helpers (getFamilyDefaultPhoneModel, isCustomFormatId, getCanvasFormat, getFormatPlatform, getFormatLabel, getProjectBaseFormat, getFormatFamilyKey, getFormatCanvasDims)
+ * [OUTPUT]: exports canvas format preset tables (17 built-in store/device presets), family/platform/delta constants, FormatFamilyKey type, and pure metadata lookup helpers (getFamilyDefaultPhoneModel, isCustomFormatId, getCanvasFormat, getFormatPlatform, getFormatLabel, getProjectBaseFormat, getFormatFamilyKey, getFormatCanvasDims)
  * [POS]: foundational format registry and metadata layer in src/utils; consumed by canvasFormatSelectors, canvasFormatProjection, canvasFormatLayout, and re-exported by canvasFormats.ts
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
@@ -18,12 +18,17 @@ import type {
 export const CANVAS_FORMAT_PRESETS = [
   { id: 'iphone-69', label: 'iPhone 6.9"', width: 1320, height: 2868 },
   { id: 'android-phone', label: 'Android Phone', width: 1080, height: 1920 },
+  { id: 'android-phone-landscape', label: 'Android / Game 16:9', width: 1920, height: 1080 },
   { id: 'ipad-13', label: 'iPad 13"', width: 2064, height: 2752 },
   { id: 'android-tablet', label: 'Android Tablet 10"', width: 1600, height: 2560 },
+  { id: 'android-tablet-7', label: 'Android Tablet 7"', width: 1200, height: 1920 },
+  { id: 'android-tablet-landscape', label: 'Tablet 16:10 Landscape', width: 2560, height: 1600 },
+  { id: 'foldable', label: 'Foldable Inner', width: 2000, height: 2200 },
   { id: 'ipad-11', label: 'iPad 11"', width: 1668, height: 2420 },
   { id: 'apple-watch', label: 'Apple Watch', width: 422, height: 514 },
   { id: 'wear-os', label: 'Wear OS', width: 480, height: 480 },
   { id: 'mac', label: 'Mac', width: 2880, height: 1800 },
+  { id: 'play-feature-graphic', label: 'Play Feature Graphic', width: 1024, height: 500 },
   { id: 'appletv', label: 'Apple TV', width: 3840, height: 2160 },
   { id: 'visionpro', label: 'Vision Pro', width: 3840, height: 2160 },
   { id: 'steam', label: 'Steam', width: 1920, height: 1080 },
@@ -46,11 +51,16 @@ export const FORMAT_PLATFORM: Record<BuiltInFormatId, 'ios' | 'android' | null> 
   'iphone-69': 'ios',
   'ipad-13': 'ios',
   'android-phone': 'android',
+  'android-phone-landscape': 'android',
   'android-tablet': 'android',
+  'android-tablet-7': 'android',
+  'android-tablet-landscape': 'android',
+  foldable: 'android',
   'ipad-11': 'ios',
   'apple-watch': 'ios',
   'wear-os': 'android',
   mac: 'ios',
+  'play-feature-graphic': null,
   appletv: 'ios',
   visionpro: 'ios',
   steam: null,
@@ -67,12 +77,17 @@ export const FORMAT_FAMILY: Record<BuiltInFormatId, FormatFamilyKey> = {
   base: 'phone',
   'iphone-69': 'phone',
   'android-phone': 'phone',
+  'android-phone-landscape': 'phone',
   'ipad-13': 'tablet',
   'android-tablet': 'tablet',
+  'android-tablet-7': 'tablet',
+  'android-tablet-landscape': 'tablet',
+  foldable: 'tablet',
   'ipad-11': 'tablet',
   'apple-watch': 'watch',
   'wear-os': 'watch',
   mac: 'desktop',
+  'play-feature-graphic': 'desktop',
   appletv: 'tv',
   visionpro: 'vr',
   steam: 'game',
@@ -102,8 +117,8 @@ export const FORMAT_FAMILY_ANCHOR: Record<FormatFamilyKey, BuiltInFormatId> = {
 export const FAMILY_SURFACE: Record<FormatFamilyKey, Partial<Record<'ios' | 'android' | 'default', PhoneLayer['model']>>> = {
   phone: {},
   tablet: { ios: 'ipad-13', android: 'android-tablet' },
-  watch: { ios: 'apple-watch', android: 'wear-os' },
-  desktop: { ios: 'screen-16-10' },
+  watch: { ios: 'apple-watch', android: 'screen-1-1' },
+  desktop: { ios: 'macbook-pro', default: 'macbook-pro' },
   tv: { ios: 'screen-16-9' },
   vr: { default: 'screen-16-9' },
   game: { default: 'screen-16-9' },
@@ -115,8 +130,8 @@ export function getFamilyDefaultPhoneModel(family: FormatFamilyKey): PhoneLayer[
   return surface.default ?? surface.ios ?? surface.android
 }
 
-/** Layout keys + model — model forks per format (auto-swap + manual override). */
-export const FORMAT_FORK_KEYS = [...FORMAT_LAYOUT_KEYS, 'model'] as const
+/** Layout keys + model + deviceOrientation — device surface and orientation fork per format. */
+export const FORMAT_FORK_KEYS = [...FORMAT_LAYOUT_KEYS, 'model', 'deviceOrientation'] as const
 
 /** Locale layout forks spatial keys only; it never swaps a device model. */
 export const LOCALE_LAYOUT_FORK_KEYS = FORMAT_LAYOUT_KEYS
@@ -155,12 +170,17 @@ export function getFormatLabel(id: CanvasFormatId, customFormats?: CustomCanvasF
     base: 'Base',
     'iphone-69': 'iPhone',
     'android-phone': 'Android',
+    'android-phone-landscape': 'Android 16:9',
     'ipad-13': 'iPad',
     'android-tablet': 'Android Tab',
+    'android-tablet-7': 'Android Tab 7"',
+    'android-tablet-landscape': 'Tablet 16:10',
+    foldable: 'Foldable',
     'ipad-11': 'iPad 11"',
     'apple-watch': 'Apple Watch',
     'wear-os': 'Wear OS',
     mac: 'Mac',
+    'play-feature-graphic': 'Feature Graphic',
     appletv: 'Apple TV',
     visionpro: 'Vision Pro',
     steam: 'Steam',

@@ -1,12 +1,12 @@
 /**
- * [INPUT]: depends on vitest, react-dom/server renderToStaticMarkup, @/i18n exports, @/store useEditorStore, @/types, and localized Studio UI components (Toolbar, panels, property inspectors, AI settings, and localization subcomponents)
- * [OUTPUT]: Vitest verification suite for 4-language Studio UI i18n completeness, placeholder parity, Intl relative time formatting, E2E selector parity, and localized SSR rendering
+ * [INPUT]: depends on vitest, react-dom/server renderToStaticMarkup, @/i18n exports, @/i18n/locales/templatesLocale, @/store useEditorStore, @/store/templates useTemplatesStore, @/types, and localized Studio UI components (Toolbar, panels, TemplatesModal, property inspectors, AI settings, and localization subcomponents)
+ * [OUTPUT]: Vitest verification suite for 4-language Studio UI i18n completeness, placeholder parity, Intl relative time formatting, E2E selector parity, and localized SSR rendering including TemplatesModal cards and bilingual search
  * [POS]: automated test suite within src/i18n guarding every localized Studio UI surface
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
 import { createRef } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import {
   STUDIO_UI_LOCALES,
   StudioLocaleProvider,
@@ -18,12 +18,33 @@ import {
   type StudioUiLocale,
 } from '@/i18n'
 import { useEditorStore } from '@/store'
+import { useTemplatesStore, type TemplateManifestEntry } from '@/store/templates'
+import {
+  matchesTemplateSearch,
+  resolveLocalizedTemplateMeta,
+  type TemplateManifestI18nEntry,
+} from '@/i18n/locales/templatesLocale'
+
+// In Vitest's node environment, React 19's renderToStaticMarkup reads Zustand's
+// frozen getInitialState() snapshot instead of live store mutations. Routing
+// useTemplatesStore reads through getState() lets SSR markup assertions reflect
+// the localized manifest entries populated by the TemplatesModal test.
+vi.mock('@/store/templates', async () => {
+  const actual = await vi.importActual<typeof import('@/store/templates')>('@/store/templates')
+  const liveHook = Object.assign(
+    <T,>(selector?: (state: ReturnType<typeof actual.useTemplatesStore.getState>) => T) =>
+      selector ? selector(actual.useTemplatesStore.getState()) : actual.useTemplatesStore.getState(),
+    actual.useTemplatesStore,
+  )
+  return { ...actual, useTemplatesStore: liveHook }
+})
 import type {
   BackgroundLayer,
   BrandLayer,
   EmojiLayer,
   GroupLayer,
   ImageLayer,
+  PhoneLayer,
   ShapeLayer,
   SlideGroup,
   TextLayer,
@@ -35,11 +56,13 @@ import { PropertiesPanel } from '@/components/panels/PropertiesPanel'
 import { SlideNavigator } from '@/components/panels/SlideNavigator'
 import { EditingContextBar } from '@/components/canvas/EditingContext'
 import { QuickDesignModal } from '@/components/panels/QuickDesignModal'
+import { TemplatesModal } from '@/components/panels/TemplatesModal'
 import { BackgroundProperties } from '@/components/properties/BackgroundProperties'
 import { BrandProperties } from '@/components/properties/BrandProperties'
 import { EmojiProperties } from '@/components/properties/EmojiProperties'
 import { GroupProperties } from '@/components/properties/GroupProperties'
 import { ImageProperties } from '@/components/properties/ImageProperties'
+import { PhoneProperties } from '@/components/properties/PhoneProperties'
 import { ShapeProperties } from '@/components/properties/ShapeProperties'
 import { TextProperties } from '@/components/properties/TextProperties'
 import { ContentSyncModal } from '@/components/panels/ContentSyncModal'
@@ -144,6 +167,50 @@ describe('Studio UI i18n dictionaries', () => {
     expect(zh.layers.insert).toBe('插入')
     expect(ja.layers.insert).toBe('挿入')
     expect(ko.layers.insert).toBe('삽입')
+
+    expect(en.properties.mockupCategories.desktop).toBe('Desktop')
+    expect(zh.properties.mockupCategories.desktop).toBe('桌面')
+    expect(ja.properties.mockupCategories.desktop).toBe('デスクトップ')
+    expect(ko.properties.mockupCategories.desktop).toBe('데스크톱')
+    expect(zh.context.wearOsFramelessHint).toContain('Wear OS')
+    expect(zh.modals.export.sizeUnder1Mb).toContain('OPPO')
+    expect(zh.modals.export.exportImages).not.toBe(en.modals.export.exportImages)
+  })
+
+  it('maintains 4-locale parity and zero em-dashes for all TemplatesModal keys', () => {
+    const requiredNewKeys = [
+      'closeAria',
+      'footerHintPrefix',
+      'footerHintSuffix',
+      'exportIntroPrefix',
+      'exportIntroSuffix',
+      'namePlaceholder',
+      'categoryPlaceholder',
+      'slideCountOne',
+      'slideCountOther',
+      'singleSlideOnlyError',
+      'replaceCanvasConfirm',
+      'applyFailedError',
+      'importFailedError',
+      'applyLayoutTitle',
+      'applyAppearanceTitle',
+    ] as const
+
+    const enTemplates = getStudioDictionary('en').modals.templates
+    for (const locale of ['en', 'zh', 'ja', 'ko'] as StudioUiLocale[]) {
+      const tm = getStudioDictionary(locale).modals.templates
+      for (const [, value] of collectLeafEntries(tm)) {
+        expect(value, `${locale}:modals.templates must not contain em-dash`).not.toContain('—')
+      }
+      for (const key of requiredNewKeys) {
+        expect(tm[key].trim().length, `${locale}:modals.templates.${key} must be non-empty`).toBeGreaterThan(0)
+        if (locale !== 'en') {
+          expect(tm[key], `${locale}:modals.templates.${key} should be localized`).not.toBe(enTemplates[key])
+        }
+      }
+      expect(formatMessage(tm.slideCountOne, { count: 1 })).toContain('1')
+      expect(formatMessage(tm.slideCountOther, { count: 7 })).toContain('7')
+    }
   })
 
   it('preserves exact English Playwright E2E selector strings on en and when unmounted', () => {
@@ -330,6 +397,23 @@ describe('Studio UI localized rendering and content-locale isolation', () => {
       height: 200,
       cornerRadius: 16,
     }
+    const phoneLayer: PhoneLayer = {
+      ...baseCommon,
+      id: 'phone-1',
+      name: 'Device',
+      type: 'phone',
+      model: 'iphone-16-pro-plain',
+      scale: 1,
+      screenshotFit: 'cover',
+      screenshotOffsetX: 0,
+      screenshotOffsetY: 0,
+    }
+    const desktopLayer: PhoneLayer = {
+      ...phoneLayer,
+      id: 'desktop-1',
+      model: 'macbook-pro',
+      frameFinish: 'silver',
+    }
     const shapeLayer: ShapeLayer = {
       ...baseCommon,
       id: 'shape-1',
@@ -403,6 +487,8 @@ describe('Studio UI localized rendering and content-locale isolation', () => {
           <EmojiProperties layer={emojiLayer} />
           <GroupProperties layer={groupLayer} />
           <ImageProperties layer={imageLayer} />
+          <PhoneProperties layer={phoneLayer} />
+          <PhoneProperties layer={desktopLayer} />
           <ShapeProperties layer={shapeLayer} />
           <TextProperties layer={textLayer} />
           <ContentSyncModal open onClose={() => {}} />
@@ -517,10 +603,24 @@ describe('Studio UI localized rendering and content-locale isolation', () => {
     expect(zhHtml).toContain('批量 AI 翻译：')
     expect(zhHtml).toContain('语言列表')
     expect(zhHtml).toContain('将该语言设为默认语言')
+    for (const cat of ['browser', 'phone', 'tablet', 'desktop', 'watch', 'screen']) {
+      expect(zhHtml).toContain(`data-testid="studio-mockup-category-${cat}"`)
+    }
+    expect(zhHtml).toContain('data-testid="studio-orientation-control"')
+    expect(zhHtml).toContain('data-testid="studio-cutout-control"')
+    expect(zhHtml).toContain('data-testid="studio-finish-control"')
+    expect(zhHtml).toContain('设备方向')
+    expect(zhHtml).toContain('机身材质')
+    // Legacy iphone-16-pro-plain normalizes to iphone-16-pro with cutout switch unchecked.
+    expect(zhHtml).toContain('value="iphone-16-pro"')
+    expect(zhHtml).not.toContain('value="iphone-16-pro-plain"')
+    expect(zhHtml).toContain('value="macbook-pro"')
 
     const jaHtml = renderSurface('ja')
     expect(jaHtml).toContain('背景タイプ')
     expect(jaHtml).toContain('図形の種類')
+    expect(jaHtml).toContain('画面の向き')
+    expect(jaHtml).toContain('フレーム仕上げ')
     expect(jaHtml).toContain('AI プロバイダ')
     expect(jaHtml).toContain('一括 AI 翻訳：')
     expect(jaHtml).toContain('この言語を既定に昇格')
@@ -528,8 +628,113 @@ describe('Studio UI localized rendering and content-locale isolation', () => {
     const koHtml = renderSurface('ko')
     expect(koHtml).toContain('배경 유형')
     expect(koHtml).toContain('도형 유형')
+    expect(koHtml).toContain('기기 방향')
+    expect(koHtml).toContain('프레임 마감')
     expect(koHtml).toContain('AI 공급자')
     expect(koHtml).toContain('일괄 AI 번역:')
     expect(koHtml).toContain('기본 언어로 승격')
+  })
+
+  it('renders TemplatesModal fully localized in zh with WebP thumbnail cards, fallback cards, and bilingual search', () => {
+    const previousTemplatesState = useTemplatesStore.getState()
+    const harmonyEntry: TemplateManifestEntry & TemplateManifestI18nEntry = {
+      slug: 'harmony-multi-device',
+      name: 'HarmonyOS & CN Store Multi-Device',
+      description: 'Store-compliant Chinese Android & HarmonyOS NEXT kit with Foldable spread.',
+      category: 'Multi-Device',
+      thumbnail: '/templates/thumbs/harmony-multi-device.webp',
+      file: '/templates/harmony-multi-device.template.json',
+      slides: 3,
+      previewSize: '1080×1920',
+      i18n: {
+        zh: {
+          name: '鸿蒙与国内安卓多设备套装',
+          description: '符合华为、OPPO、vivo 规范的直板与折叠屏多设备套图。',
+          category: '多设备',
+        },
+        ja: {
+          name: 'HarmonyOS マルチデバイスセット',
+          description: '折りたたみ端末を含むマルチデバイス構成。',
+          category: 'マルチデバイス',
+        },
+        ko: {
+          name: 'HarmonyOS 멀티 디바이스 키트',
+          description: '폴더블 포함 멀티 디바이스 구성.',
+          category: '멀티 디바이스',
+        },
+      },
+    }
+    const fallbackEntry: TemplateManifestEntry & TemplateManifestI18nEntry = {
+      slug: 'minimal-fallback',
+      name: 'Minimal Fallback',
+      description: 'Clean single-slide hero without a thumbnail.',
+      category: 'Productivity',
+      file: '/templates/minimal-fallback.template.json',
+      slides: 1,
+      previewSize: '1290×2796',
+      i18n: {
+        zh: {
+          name: '极简无缩略图卡片',
+          description: '无缩略图时展示的本地化回退卡片。',
+          category: '效率',
+        },
+      },
+    }
+
+    try {
+      useTemplatesStore.setState({
+        manifest: [harmonyEntry, fallbackEntry],
+        loading: false,
+        error: null,
+      })
+
+      const zhHtml = renderToStaticMarkup(
+        <StudioLocaleProvider locale="zh">
+          <TemplatesModal open onClose={() => {}} />
+        </StudioLocaleProvider>,
+      )
+
+      expect(zhHtml).not.toContain('Add templates to')
+      expect(zhHtml).not.toContain('Import template')
+      expect(zhHtml).not.toContain('Use template composition')
+      expect(zhHtml).not.toContain(' slides')
+      expect(zhHtml).toContain('将模板放入 ')
+      expect(zhHtml).toContain('public/templates/')
+      expect(zhHtml).toContain(' 即可在模板库中展示')
+      expect(zhHtml).toContain('aria-label="关闭模板库"')
+      expect(zhHtml).toContain('title="使用模板排版构图，同时保留当前主截图"')
+      expect(zhHtml).toContain('<option value="Multi-Device">多设备</option>')
+      expect(zhHtml).toContain('<option value="Productivity">效率</option>')
+      expect(zhHtml).toContain('src="/templates/thumbs/harmony-multi-device.webp"')
+      expect(zhHtml).toContain('alt="鸿蒙与国内安卓多设备套装"')
+      expect(zhHtml).toContain('loading="lazy"')
+      expect(zhHtml).toContain('鸿蒙与国内安卓多设备套装')
+      expect(zhHtml).toContain('符合华为、OPPO、vivo 规范的直板与折叠屏多设备套图。')
+      expect(zhHtml).toContain('3 张画布 · 1080×1920')
+      expect(zhHtml).toContain('极简无缩略图卡片')
+      expect(zhHtml).toContain('1 张画布')
+
+      // Fallback to canonical English when a locale entry is omitted
+      expect(resolveLocalizedTemplateMeta(fallbackEntry, 'ko')).toEqual({
+        displayName: 'Minimal Fallback',
+        displayDescription: 'Clean single-slide hero without a thumbnail.',
+        displayCategory: 'Productivity',
+      })
+
+      // Bilingual search in zh matches both localized Chinese and canonical English terms
+      expect(matchesTemplateSearch(harmonyEntry, 'zh', '鸿蒙')).toBe(true)
+      expect(matchesTemplateSearch(harmonyEntry, 'zh', 'harmonyos')).toBe(true)
+      expect(matchesTemplateSearch(harmonyEntry, 'zh', '多设备')).toBe(true)
+      expect(matchesTemplateSearch(harmonyEntry, 'zh', 'multi-device')).toBe(true)
+      expect(matchesTemplateSearch(harmonyEntry, 'zh', '折叠屏')).toBe(true)
+      expect(matchesTemplateSearch(harmonyEntry, 'zh', 'foldable')).toBe(true)
+      expect(matchesTemplateSearch(harmonyEntry, 'zh', 'finance')).toBe(false)
+    } finally {
+      useTemplatesStore.setState({
+        manifest: previousTemplatesState.manifest,
+        loading: previousTemplatesState.loading,
+        error: previousTemplatesState.error,
+      })
+    }
   })
 })

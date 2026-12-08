@@ -1,9 +1,13 @@
 /**
- * [INPUT]: none (leaf contract for Studio UI internationalization, decoupled from project slide content locales)
- * [OUTPUT]: exports StudioUiLocale, StudioUiLocaleOption, and StudioDictionary types
+ * [INPUT]: depends on StudioTemplatesModalDictionary type from ./locales/templatesLocale
+ * [OUTPUT]: exports StudioUiLocale, StudioUiLocaleOption, StudioTemplatesModalDictionary, and StudioDictionary types
  * [POS]: foundational type contract within src/i18n, implemented by locales/{en,zh,ja,ko}.ts and consumed via StudioLocaleContext
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
+
+import type { StudioTemplatesModalDictionary } from './locales/templatesLocale'
+
+export type { StudioTemplatesModalDictionary }
 
 export type StudioUiLocale = 'en' | 'zh' | 'ja' | 'ko'
 
@@ -194,6 +198,7 @@ export interface StudioDictionary {
       vr: string
       game: string
     }
+    wearOsFramelessHint: string
   }
   properties: {
     title: string
@@ -268,6 +273,15 @@ export interface StudioDictionary {
     namePlaceholder: string
     clearBrandBinding: string
     deviceBrowserModel: string
+    mockupCategories: { browser: string; phone: string; tablet: string; desktop: string; watch: string; screen: string }
+    deviceOrientation: string
+    portrait: string
+    landscape: string
+    cameraCutout: string
+    frameFinish: string
+    finishDark: string
+    finishSilver: string
+    finishGold: string
     browserWindow: string
     windowTitle: string
     addressBarText: string
@@ -485,39 +499,7 @@ export interface StudioDictionary {
       importMissingImagesAlert: string
       importOpenFailedAlert: string
     }
-    templates: {
-      title: string
-      exportTitle: string
-      importTitle: string
-      nameRequired: string
-      category: string
-      description: string
-      downloadTemplate: string
-      loading: string
-      loadFailed: string
-      emptyTitle: string
-      applyModeLegend: string
-      layoutModeTitle: string
-      layoutModeDesc: string
-      styleOnlyTitle: string
-      styleOnlyDesc: string
-      restyleLegend: string
-      restyleBg: string
-      restyleBgDesc: string
-      restyleFrame: string
-      restyleFrameDesc: string
-      restyleText: string
-      restyleTextDesc: string
-      selectOneWarning: string
-      searchLabel: string
-      searchPlaceholder: string
-      allCategories: string
-      noMatches: string
-      applying: string
-      applyStyleKeepLayers: string
-      useOnCurrentCanvas: string
-      addSlidesToProject: string
-    }
+    templates: StudioTemplatesModalDictionary
     export: {
       title: string
       closeAria: string
@@ -532,12 +514,20 @@ export interface StudioDictionary {
       compensateStoreGap: string
       compensateStoreGapHint: string
       output: string
+      imageFormat: string
+      formatPngOpaque: string
+      formatJpeg: string
+      maxFileSize: string
+      sizeUnlimited: string
+      sizeUnder1Mb: string
+      sizeUnder2Mb: string
       zipHelp: string
       folder: string
       folderHelp: string
       files: string
       filesHelp: string
       exportPngs: string
+      exportImages: string
       cancelling: string
       preparingZip: string
       startingDownloads: string

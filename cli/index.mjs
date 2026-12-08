@@ -69,17 +69,20 @@ function printHelp() {
 PixelDeck CLI
 
 Commands:
-  export          Export a project to PNG files
+  export          Export a project to PNG or store-compliant JPEG files
   locale-manifest Export a locale manifest JSON from a project
   locale-import   Import a locale manifest JSON into a project
 
 Options for export:
   --project=<path>      Path to project JSON file
   --screenshots=<dir>   Directory containing screenshot PNG files
-  --output=<dir>        Output directory for composed PNGs
+  --output=<dir>        Output directory for composed images
   --locale=<code>       Export only this locale (e.g. --locale=es)
   --all-locales         Export all locales defined in the project
   --config=<path>       Batch config YAML (alternative to single project)
+  --format=<fmt>        Output format: png (default) or jpeg/jpg
+  --max-bytes=<limit>   Byte ceiling: unlimited, 1mb, 2mb, 500kb, or integer bytes
+  --opaque[=true|false] Flatten onto opaque #ffffff backdrop (auto-on for jpeg/max-bytes)
   --port=<n>            Port for the local server (default: 4321)
   --timeout=<ms>        Max wait for export (default: 60000)
 
@@ -94,6 +97,8 @@ Options for locale-import:
 
 Examples:
   node cli/index.mjs export --project=./project.json --output=./output
+  node cli/index.mjs export --project=./project.json --output=./output --format=jpeg --max-bytes=1mb
+  node cli/index.mjs export --project=./project.json --output=./output --opaque
   node cli/index.mjs export --project=./project.json --output=./output --locale=es
   node cli/index.mjs export --project=./project.json --output=./output --all-locales
   node cli/index.mjs locale-manifest --project=./project.json --output=./locales.json

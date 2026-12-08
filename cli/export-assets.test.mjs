@@ -1,3 +1,9 @@
+/**
+ * [INPUT]: depends on vitest and collectAssetRefsFromProject/resolveAssetAliases from ./export.mjs
+ * [OUTPUT]: Vitest suite verifying project asset reference collection and filename alias resolution
+ * [POS]: unit test suite for asset resolution helpers in cli/export.mjs
+ * [PROTOCOL]: Update this header on change, then check GEMINI.md
+ */
 import { describe, it, expect } from 'vitest'
 import { collectAssetRefsFromProject, resolveAssetAliases } from './export.mjs'
 

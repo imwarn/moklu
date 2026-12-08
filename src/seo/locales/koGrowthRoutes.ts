@@ -1,6 +1,6 @@
 /**
- * [INPUT]: depends on GrowthRouteSlug and RouteCopy types from ../types.ts; depends on KO_ID_PHOTO_ROUTES from ./koIdPhotoRoutes.ts and KO_LONG_TAIL_ROUTES from ./koLongTailRoutes.ts
- * [OUTPUT]: exports KO_GROWTH_ROUTES containing Korean SEO copy for the 17 high-intent growth and long-tail slugs (ipad-mockup, watch-mockup, stitch-screenshots, heic-to-jpg, remove-exif, compress-image-to-200kb, redact-screenshot, annotate-image & draw-on-image with semantic specTables, plus KO_ID_PHOTO_ROUTES and KO_LONG_TAIL_ROUTES)
+ * [INPUT]: depends on GrowthRouteSlug and RouteCopy types from ../types.ts; depends on KO_ID_PHOTO_ROUTES from ./koIdPhotoRoutes.ts, KO_LONG_TAIL_ROUTES from ./koLongTailRoutes.ts, and KO_STORE_MOCKUP_ROUTES from ./koStoreMockupRoutes.ts
+ * [OUTPUT]: exports KO_GROWTH_ROUTES containing Korean SEO copy for the 19 high-intent growth and long-tail slugs (ipad-mockup, watch-mockup, stitch-screenshots, heic-to-jpg, remove-exif, compress-image-to-200kb, redact-screenshot, annotate-image & draw-on-image with semantic specTables, plus KO_ID_PHOTO_ROUTES, KO_LONG_TAIL_ROUTES, and KO_STORE_MOCKUP_ROUTES)
  * [POS]: growth route-copy chunk for ko within src/seo/locales, merged into KO_LOCALE by ./ko.ts to keep every file <= 800 lines
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
@@ -8,10 +8,12 @@
 import type { GrowthRouteSlug, RouteCopy } from '../types.ts'
 import { KO_ID_PHOTO_ROUTES } from './koIdPhotoRoutes.ts'
 import { KO_LONG_TAIL_ROUTES } from './koLongTailRoutes.ts'
+import { KO_STORE_MOCKUP_ROUTES } from './koStoreMockupRoutes.ts'
 
 export const KO_GROWTH_ROUTES: Record<GrowthRouteSlug, RouteCopy> = {
   ...KO_ID_PHOTO_ROUTES,
   ...KO_LONG_TAIL_ROUTES,
+  ...KO_STORE_MOCKUP_ROUTES,
   'ipad-mockup': {
     navLabel: 'iPad 목업',
     title: '무료 iPad Pro 13 태블릿 목업 생성기 (100% 로컬) | Moklu',
@@ -52,7 +54,7 @@ export const KO_GROWTH_ROUTES: Record<GrowthRouteSlug, RouteCopy> = {
     faqs: [
       {
         question: 'iPad 목업 도구에서 어떤 태블릿과 기기 프레임을 전환할 수 있나요?',
-        answer: 'iPad Pro 13과 안드로이드 태블릿은 물론 Chrome, Safari, 미니멀 창, iPhone 16 Pro, Pixel 9, Apple Watch, Wear OS, 프레임리스까지 총 13개 프레임을 즉시 전환할 수 있습니다.',
+        answer: 'iPad Pro 13, 폴더블, 안드로이드 태블릿은 물론 스마트폰, 데스크톱 & MacBook, Watch Ultra, 브라우저, 프레임리스까지 6개 카테고리 총 23종 디바이스 및 브라우저 프레임을 즉시 전환할 수 있습니다.',
       },
       {
         question: '가로 모드와 세로 모드 iPad 스크린샷을 모두 지원하나요?',

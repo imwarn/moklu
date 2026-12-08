@@ -1,6 +1,6 @@
 /**
  * [INPUT]: depends on vitest, node:fs/promises, node:path, react, react-dom/server, src/seo/* exports, and @/i18n getStudioDictionary
- * [OUTPUT]: automated GEO verification suite covering 40-route / 160-URL llms.txt non-HTML contract, semantic specTable & Hub/Spoke quick-links strip rendering, native <details>/<summary> FAQ DOM parity, 9 Merge FAQs, Quick Facts & capability boundaries, /about /privacy /terms pages with visible breadcrumbs, route-archetype JSON-LD compliance, zh-CN/zh-Hans tags, /merge-photos-to-pdf preset, and cross-file em-dash bans
+ * [OUTPUT]: automated GEO verification suite covering 42-route / 168-URL llms.txt non-HTML contract, semantic specTable & Hub/Spoke quick-links strip rendering, native <details>/<summary> FAQ DOM parity, 9 Merge FAQs, Quick Facts & capability boundaries (incl. 23 device & browser frames across 6 categories), /about /privacy /terms pages with visible breadcrumbs, route-archetype JSON-LD compliance, zh-CN/zh-Hans tags, /merge-photos-to-pdf preset, and cross-file em-dash bans
  * [POS]: dedicated GEO and E-E-A-T regression test suite within src/seo alongside seo.test.ts
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
@@ -51,13 +51,16 @@ describe('GEO deliverables: llms.txt, native details FAQ, Quick Facts, trust pag
     expect(llms).toContain('在线图片拼接')
     expect(llms).toContain('https://moklu.app/zh/merge-images/')
     expect(llms).toContain('https://moklu.app/merge-photos-to-pdf/')
+    expect(llms).toContain('https://moklu.app/macbook-mockup/')
+    expect(llms).toContain('https://moklu.app/android-store-screenshots/')
+    expect(llms).toContain('https://moklu.app/zh/android-store-screenshots/')
     expect(llms).toContain('https://moklu.app/ipad-mockup/')
     expect(llms).toContain('https://moklu.app/watch-mockup/')
     expect(llms).toContain('https://moklu.app/stitch-screenshots/')
     expect(llms).toContain('https://moklu.app/heic-to-jpg/')
     expect(llms).toContain('https://moklu.app/remove-exif/')
-    expect(llms).toContain('40 dedicated routes')
-    expect(llms).toContain('160 localized SSG URLs')
+    expect(llms).toContain('42 dedicated routes')
+    expect(llms).toContain('168 localized SSG URLs')
     expect(llms).toContain('https://moklu.app/compress-image-to-50kb/')
     expect(llms).toContain('https://moklu.app/compress-image-to-100kb/')
     expect(llms).toContain('https://moklu.app/compress-image-to-200kb/')
@@ -88,7 +91,9 @@ describe('GEO deliverables: llms.txt, native details FAQ, Quick Facts, trust pag
     expect(llms).toContain('HEIC')
     expect(llms).toContain('EXIF')
     expect(llms).toContain('200KB')
-    expect(llms).toContain('13 built-in frames')
+    expect(llms).toContain('23 device & browser frames across 6 categories')
+    expect(llms).toContain('2880x1800')
+    expect(llms).toContain('HarmonyOS NEXT')
     expect(llms).not.toContain('does not auto-remove overlapping scroll regions')
   })
 
@@ -358,9 +363,11 @@ describe('GEO deliverables: llms.txt, native details FAQ, Quick Facts, trust pag
     }
   })
 
-  it('renders semantic specTable and Hub & Spoke quick-links strip across all 6 long-tail & print-sheet routes in 4 locales', () => {
+  it('renders semantic specTable and Hub & Spoke quick-links strip across long-tail, print-sheet, and store-mockup routes in 4 locales', () => {
     const noop = () => {}
     const specSlugs = [
+      'macbook-mockup',
+      'android-store-screenshots',
       'ds-160-photo-tool',
       'dv-lottery-photo-tool',
       'compress-image-to-50kb',
@@ -393,6 +400,22 @@ describe('GEO deliverables: llms.txt, native details FAQ, Quick Facts, trust pag
     ])
     expect(getHubQuickLinks('browser-mockup', 'en')).toEqual([])
     expect(renderRouteMarkup(resolvePathname('/browser-mockup'))).not.toContain('data-testid="hub-quick-links"')
+
+    // Verify 23-device Quick Facts refresh on mockup family across all 4 locales
+    for (const locale of LOCALE_CODES) {
+      const macRoute = resolvePathname(locale === 'en' ? '/macbook-mockup' : `/${locale}/macbook-mockup`)
+      const androidRoute = resolvePathname(
+        locale === 'en' ? '/android-store-screenshots' : `/${locale}/android-store-screenshots`,
+      )
+      expect(macRoute.preset).toEqual({ tool: 'mockup', mockupModel: 'macbook-pro', canvasSize: 'wide' })
+      expect(androidRoute.preset).toEqual({
+        tool: 'mockup',
+        mockupModel: 'cn-android-flagship',
+        canvasSize: 'story',
+      })
+      const mockupFacts = getToolQuickFacts(locale, macRoute)
+      expect(mockupFacts.facts.map((f) => f.value).join(' ')).toContain('23')
+    }
 
     for (const locale of LOCALE_CODES) {
       const ui = getUiLabels(locale)

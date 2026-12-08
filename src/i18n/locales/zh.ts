@@ -1,11 +1,12 @@
 /**
- * [INPUT]: depends on StudioDictionary type from ../types
+ * [INPUT]: depends on StudioDictionary type from ../types and ZH_TEMPLATES_MODAL from ./templatesLocale
  * [OUTPUT]: exports ZH_STUDIO Simplified Chinese Studio UI dictionary for /zh/studio
  * [POS]: Simplified Chinese Studio UI dictionary within src/i18n/locales
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
 
 import type { StudioDictionary } from '../types'
+import { ZH_TEMPLATES_MODAL } from './templatesLocale'
 
 export const ZH_STUDIO: StudioDictionary = {
   common: {
@@ -189,6 +190,7 @@ export const ZH_STUDIO: StudioDictionary = {
       vr: 'VR',
       game: '游戏',
     },
+    wearOsFramelessHint: 'Google Play Wear OS 要求 1:1 纯表盘无外壳截图',
   },
   properties: {
     title: '属性',
@@ -263,6 +265,15 @@ export const ZH_STUDIO: StudioDictionary = {
     namePlaceholder: '名称…',
     clearBrandBinding: '解除品牌色绑定',
     deviceBrowserModel: '设备 / 浏览器模型',
+    mockupCategories: { browser: '浏览器', phone: '手机', tablet: '平板', desktop: '桌面', watch: '手表', screen: '无框' },
+    deviceOrientation: '设备方向',
+    portrait: '竖屏',
+    landscape: '横屏',
+    cameraCutout: '摄像头开孔',
+    frameFinish: '机身材质',
+    finishDark: '深空钛黑',
+    finishSilver: '原色亮银',
+    finishGold: '暖沙钛金',
     browserWindow: '浏览器窗口',
     windowTitle: '窗口标题',
     addressBarText: '地址栏文字',
@@ -481,39 +492,7 @@ export const ZH_STUDIO: StudioDictionary = {
       importMissingImagesAlert: '项目已导入，但文件缺少 {count} 张引用图片，这些图片将显示为空白。',
       importOpenFailedAlert: '无法打开该项目文件。',
     },
-    templates: {
-      title: '模板库',
-      exportTitle: '将当前项目导出为可复用模板',
-      importTitle: '导入 .template.json 模板文件',
-      nameRequired: '模板名称 *',
-      category: '分类',
-      description: '简介',
-      downloadTemplate: '下载 .template.json',
-      loading: '正在加载模板…',
-      loadFailed: '模板加载失败',
-      emptyTitle: '暂无内置模板',
-      applyModeLegend: '应用到当前画布方式',
-      layoutModeTitle: '套用模板完整版式',
-      layoutModeDesc: '应用新边框与排版，保留你的主截图，替换原有文字与装饰。',
-      styleOnlyTitle: '仅套用风格 · 保留内容',
-      styleOnlyDesc: '更新配色、字体与阴影质感，完整保留所有图层、截图与位置。',
-      restyleLegend: '选择要更新的样式项',
-      restyleBg: '背景',
-      restyleBgDesc: '渐变、柔光与纹理',
-      restyleFrame: '外框质感',
-      restyleFrameDesc: '阴影与边框，保持原机型',
-      restyleText: '文字样式',
-      restyleTextDesc: '字体、字重与基础色，保留原文字',
-      selectOneWarning: '请至少勾选一项样式选项。',
-      searchLabel: '搜索模板',
-      searchPlaceholder: '搜索名称、描述或分类',
-      allCategories: '全部分类',
-      noMatches: '未找到匹配模板，请尝试其他关键词或分类。',
-      applying: '应用中…',
-      applyStyleKeepLayers: '应用风格 · 保留图层',
-      useOnCurrentCanvas: '应用到当前画布',
-      addSlidesToProject: '+ 追加到当前项目',
-    },
+    templates: ZH_TEMPLATES_MODAL,
     export: {
       title: '批量导出图片',
       closeAria: '关闭导出窗口',
@@ -528,12 +507,20 @@ export const ZH_STUDIO: StudioDictionary = {
       compensateStoreGap: '跨缝间距补偿',
       compensateStoreGapHint: '导出时自动跳过相邻全景切片间的商店间隙像素。',
       output: '输出方式',
+      imageFormat: '图片格式',
+      formatPngOpaque: 'PNG（24-bit 不透明）',
+      formatJpeg: 'JPEG',
+      maxFileSize: '单张体积上限',
+      sizeUnlimited: '不限制',
+      sizeUnder1Mb: '< 1 MB（OPPO）',
+      sizeUnder2Mb: '< 2 MB（华为 / vivo）',
       zipHelp: '打包压缩',
       folder: '文件夹',
       folderHelp: '直接写入目录',
       files: '逐张下载',
       filesHelp: '独立 PNG',
       exportPngs: '开始导出 PNG',
+      exportImages: '开始导出图片',
       cancelling: '取消中…',
       preparingZip: '正在打包 ZIP…',
       startingDownloads: '正在启动下载…',

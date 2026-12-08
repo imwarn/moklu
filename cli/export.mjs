@@ -1,7 +1,7 @@
 /**
- * [INPUT]: depends on @playwright/test, js-yaml, node fs/http/path/url, and decodeValidatedPng from ./png-output.mjs
- * [OUTPUT]: exports runExport, collectAssetRefsFromProject, resolveAssetAliases, startServer, and closeServer
- * [POS]: headless Playwright export runner in cli/; serves dist/, injects window.__EXPORT_CONFIG__, validates PNG outputs, and cleans up browser/server lifecycles
+ * [INPUT]: depends on @playwright/test, js-yaml, node fs/http/path/url, and decodeValidatedExportImage from ./png-output.mjs
+ * [OUTPUT]: exports runExport, parseExportFormat, parseMaxBytes, parseOpaqueFlag, resolveExportComplianceOptions, resolveOutputFilename, collectAssetRefsFromProject, resolveAssetAliases, startServer, and closeServer
+ * [POS]: headless Playwright export runner in cli/; serves dist/, injects window.__EXPORT_CONFIG__ with store-compliance format/byte-cap/opaque flags, validates PNG/JPEG outputs, and cleans up browser/server lifecycles
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
 import { chromium } from '@playwright/test'
@@ -11,7 +11,7 @@ import { createServer } from 'http'
 import { dirname, extname, join, resolve } from 'path'
 import { fileURLToPath } from 'url'
 import yaml from 'js-yaml'
-import { decodeValidatedPng } from './png-output.mjs'
+import { decodeValidatedExportImage } from './png-output.mjs'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const distPath = resolve(__dirname, '../dist')
@@ -37,6 +37,83 @@ function parsePositiveInteger(value, field, fallback) {
     throw new Error(`Export option "${field}" must be a positive integer.`)
   }
   return parsed
+}
+
+// ─── Store-compliance option parsers ──────────────────────────────────────────
+
+export function parseExportFormat(value, context = 'Export options') {
+  if (value === undefined || value === null) return 'png'
+  if (typeof value !== 'string') {
+    throw new Error(`${context}: invalid format "${value}". Expected "png", "jpeg", or "jpg".`)
+  }
+  const normalized = value.trim().toLowerCase()
+  if (normalized === 'png') return 'png'
+  if (normalized === 'jpeg' || normalized === 'jpg') return 'jpeg'
+  throw new Error(`${context}: invalid format "${value}". Expected "png", "jpeg", or "jpg".`)
+}
+
+export function parseMaxBytes(value, context = 'Export options') {
+  if (value === undefined || value === null) return undefined
+  if (typeof value === 'number') {
+    if (!Number.isSafeInteger(value) || value <= 0) {
+      throw new Error(`${context}: invalid max-bytes "${value}". Expected "unlimited", a positive byte count (e.g. 1000000), or a size with kb/mb suffix (e.g. 500kb, 1mb, 2mb).`)
+    }
+    return value
+  }
+  if (typeof value !== 'string') {
+    throw new Error(`${context}: invalid max-bytes "${value}". Expected "unlimited", a positive byte count (e.g. 1000000), or a size with kb/mb suffix (e.g. 500kb, 1mb, 2mb).`)
+  }
+  const trimmed = value.trim().toLowerCase()
+  if (trimmed === 'unlimited') return undefined
+  if (/^\d+$/.test(trimmed)) {
+    const parsed = Number(trimmed)
+    if (!Number.isSafeInteger(parsed) || parsed <= 0) {
+      throw new Error(`${context}: invalid max-bytes "${value}". Expected "unlimited", a positive byte count (e.g. 1000000), or a size with kb/mb suffix (e.g. 500kb, 1mb, 2mb).`)
+    }
+    return parsed
+  }
+  const unitMatch = /^(\d+(?:\.\d+)?)\s*(b|kb|mb)$/i.exec(trimmed)
+  if (unitMatch) {
+    const amount = Number(unitMatch[1])
+    const unit = unitMatch[2].toLowerCase()
+    const multiplier = unit === 'mb' ? 1_000_000 : unit === 'kb' ? 1_000 : 1
+    const computed = amount * multiplier
+    if (unit === 'b' && !Number.isInteger(computed)) {
+      throw new Error(`${context}: invalid max-bytes "${value}". Byte counts must be whole integers.`)
+    }
+    const bytes = Math.round(computed)
+    if (Number.isSafeInteger(bytes) && bytes > 0) {
+      return bytes
+    }
+  }
+  throw new Error(`${context}: invalid max-bytes "${value}". Expected "unlimited", a positive byte count (e.g. 1000000), or a size with kb/mb suffix (e.g. 500kb, 1mb, 2mb).`)
+}
+
+export function parseOpaqueFlag(value, context = 'Export options') {
+  if (value === undefined || value === null) return false
+  if (typeof value === 'boolean') return value
+  if (typeof value === 'string') {
+    const normalized = value.trim().toLowerCase()
+    if (normalized === 'true') return true
+    if (normalized === 'false') return false
+  }
+  throw new Error(`${context}: invalid opaque value "${value}". Expected "true" or "false".`)
+}
+
+export function resolveExportComplianceOptions(raw, context = 'Export options') {
+  const imageFormat = parseExportFormat(raw?.format, context)
+  const maxBytes = parseMaxBytes(raw?.maxBytes, context)
+  const explicitOpaque = parseOpaqueFlag(raw?.opaque, context)
+  const opaqueBackground = explicitOpaque || imageFormat === 'jpeg' || maxBytes !== undefined
+  return { imageFormat, maxBytes, opaqueBackground }
+}
+
+export function resolveOutputFilename(name, extension) {
+  const ext = extension === 'jpg' ? 'jpg' : 'png'
+  if (/\.(png|jpe?g)$/i.test(name)) {
+    return name.replace(/\.(png|jpe?g)$/i, `.${ext}`)
+  }
+  return `${name}.${ext}`
 }
 
 function validateBuild() {
@@ -232,7 +309,17 @@ async function loadScreenshots(screenshotsDir, projectJson) {
 
 // ─── Single export run ────────────────────────────────────────────────────────
 
-async function runSingle({ project, screenshotsDir, outputDir, locale, port = DEFAULTS.port, timeout = DEFAULTS.timeoutMs }) {
+async function runSingle({
+  project,
+  screenshotsDir,
+  outputDir,
+  locale,
+  imageFormat = 'png',
+  maxBytes,
+  opaqueBackground = false,
+  port = DEFAULTS.port,
+  timeout = DEFAULTS.timeoutMs,
+}) {
   validateBuild()
   const { projectJson } = validateJob({ project, screenshotsDir, outputDir, locale })
   
@@ -257,11 +344,25 @@ async function runSingle({ project, screenshotsDir, outputDir, locale, port = DE
       viewport: DEFAULTS.viewport,
     })
 
+    const hasComplianceOverrides = imageFormat !== 'png' || maxBytes !== undefined || opaqueBackground
+    const exportConfig = {
+      project: projectJson,
+      assets,
+      locale: locale ?? null,
+      ...(hasComplianceOverrides
+        ? {
+            imageFormat,
+            ...(maxBytes !== undefined ? { maxBytes } : {}),
+            opaqueBackground,
+          }
+        : {}),
+    }
+
     // Inject config BEFORE navigation (addInitScript runs before page scripts)
     await page.addInitScript((config) => {
       // @ts-ignore
       window.__EXPORT_CONFIG__ = config
-    }, { project: projectJson, assets, locale: locale ?? null })
+    }, exportConfig)
 
     // Navigate to the app
     await page.goto(`http://localhost:${boundPort}/`, { waitUntil: 'networkidle' })
@@ -286,12 +387,29 @@ async function runSingle({ project, screenshotsDir, outputDir, locale, port = DE
       throw new Error('No slides were exported')
     }
 
-    // Validate the whole batch before writing anything: a corrupt or wrong-sized
-    // PNG must not leave a misleading partial success on disk.
-    const validated = results.map(({ name, dataUrl, width, height }) => ({
-      filename: name.endsWith('.png') ? name : `${name}.png`,
-      bytes: decodeValidatedPng(dataUrl, width, height),
-    }))
+    // Validate the whole batch before writing anything: a corrupt, wrong-sized,
+    // or over-budget image must not leave a misleading partial success on disk.
+    const validated = results.map(({ name, dataUrl, width, height, expectedWidth, expectedHeight }) => {
+      const decoded = decodeValidatedExportImage(
+        dataUrl,
+        expectedWidth ?? width,
+        expectedHeight ?? height,
+        {
+          allowDownscaled: maxBytes !== undefined,
+          maxBytes,
+        },
+      )
+      if (imageFormat === 'jpeg' && decoded.mimeType !== 'image/jpeg') {
+        throw new Error(`CLI export expected JPEG output for "${name}", got ${decoded.mimeType}`)
+      }
+      if (imageFormat === 'png' && maxBytes === undefined && decoded.mimeType !== 'image/png') {
+        throw new Error(`CLI export expected PNG output for "${name}", got ${decoded.mimeType}`)
+      }
+      return {
+        filename: resolveOutputFilename(name, decoded.extension),
+        bytes: decoded.bytes,
+      }
+    })
     let saved = 0
     for (const { filename, bytes } of validated) {
       writeFileSync(join(localeOutput, filename), bytes)
@@ -319,6 +437,10 @@ export async function runExport(opts) {
   }
   const port = parsePositiveInteger(opts.port, 'port', DEFAULTS.port)
   const timeout = parsePositiveInteger(opts.timeout, 'timeout', DEFAULTS.timeoutMs)
+  const cliCompliance = resolveExportComplianceOptions(
+    { format: opts.format, maxBytes: opts['max-bytes'], opaque: opts.opaque },
+    'Export options',
+  )
 
   // Batch mode: --config=batch.yaml
   if (opts.config) {
@@ -344,13 +466,24 @@ export async function runExport(opts) {
       if (!job || typeof job !== 'object' || Array.isArray(job)) {
         throw new Error(`Batch job ${i + 1} must be an object.`)
       }
+      const jobContext = `Batch job ${i + 1}`
+      const jobMaxBytes = job['max-bytes'] ?? job.maxBytes ?? job.max_bytes
+      const compliance = resolveExportComplianceOptions(
+        {
+          format: job.format ?? opts.format,
+          maxBytes: jobMaxBytes !== undefined ? jobMaxBytes : opts['max-bytes'],
+          opaque: job.opaque !== undefined ? job.opaque : opts.opaque,
+        },
+        jobContext,
+      )
       const normalized = {
         project: job.project,
         screenshotsDir: job.screenshots,
         outputDir: job.output,
         locale: job.locale ?? null,
+        ...compliance,
       }
-      validateJob(normalized, `Batch job ${i + 1}`)
+      validateJob(normalized, jobContext)
       return normalized
     })
 
@@ -362,6 +495,9 @@ export async function runExport(opts) {
         screenshotsDir: job.screenshotsDir,
         outputDir: job.outputDir,
         locale: job.locale,
+        imageFormat: job.imageFormat,
+        maxBytes: job.maxBytes,
+        opaqueBackground: job.opaqueBackground,
         port: opts.port ? port : DEFAULTS.port + i,  // different port per job to avoid conflict
         timeout,
       })
@@ -400,6 +536,9 @@ export async function runExport(opts) {
         screenshotsDir: opts.screenshots,
         outputDir: opts.output,
         locale,
+        imageFormat: cliCompliance.imageFormat,
+        maxBytes: cliCompliance.maxBytes,
+        opaqueBackground: cliCompliance.opaqueBackground,
         port: opts.port ? port : DEFAULTS.port + i,
         timeout,
       })
@@ -414,6 +553,9 @@ export async function runExport(opts) {
     screenshotsDir: opts.screenshots,
     outputDir: opts.output,
     locale: opts.locale ?? null,
+    imageFormat: cliCompliance.imageFormat,
+    maxBytes: cliCompliance.maxBytes,
+    opaqueBackground: cliCompliance.opaqueBackground,
     port,
     timeout,
   })

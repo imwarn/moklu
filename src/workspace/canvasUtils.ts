@@ -1,6 +1,6 @@
 /**
- * [INPUT]: depends on nanoid, getMockupSvg from @/assets/mockups/registry, getPhoneSpec from @/assets/mockups/specs, BRAND from @/theme/brand, canEncodeCanvasFormat/decodeHeicToBlob/encodeWebpWithWasm/isHeicFile/readExifSummary from @/tools, QUICK_THEMES from @/utils/quickDesign, getQuickPreviewGeometry and makeSvgImageDataUrl from @/utils/quickPreview, trackFunnelEvent from @/utils/telemetry, applyRedactionsToCanvas from ./redact, demoAssets, and workspace types from ./types
- * [OUTPUT]: exports low-level canvas primitives, isSupportedImageFile, ReadImageInputOptions, readFileAsImageInput (with local HEIC decode and EXIF extraction), finalizeCanvasOutput (with lazy WASM WebP fallback before JPEG fallback), triggerBlobDownload, copyImageToClipboard, isClipboardImageSupported, formatBytes, renderMockupCanvasToPng (with redactions), and re-exports demoAssets helpers
+ * [INPUT]: depends on nanoid, getMockupSvg from @/assets/mockups/registry, getPhoneSpec from @/assets/mockups/specs, BRAND from @/theme/brand, canEncodeCanvasFormat/decodeHeicToBlob/encodeWebpWithWasm/isHeicFile/readExifSummary from @/tools, BrowserChromeOptions and DeviceFrameOptions from @/types, QUICK_THEMES from @/utils/quickDesign, getQuickPreviewGeometry and makeSvgImageDataUrl from @/utils/quickPreview, trackFunnelEvent from @/utils/telemetry, applyRedactionsToCanvas from ./redact, demoAssets, and workspace types from ./types
+ * [OUTPUT]: exports low-level canvas primitives, isSupportedImageFile, ReadImageInputOptions, readFileAsImageInput (with local HEIC decode and EXIF extraction), finalizeCanvasOutput (with lazy WASM WebP fallback before JPEG fallback), triggerBlobDownload, copyImageToClipboard, isClipboardImageSupported, formatBytes, renderMockupCanvasToPng (with parametric frameOptions and redactions), and re-exports demoAssets helpers
  * [POS]: memory-safe browser image I/O, HEIC/EXIF preprocessing, clipboard export, and offscreen mockup PNG renderer for src/workspace
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
@@ -16,7 +16,7 @@ import {
   readExifSummary,
   type DecodeHeicStage,
 } from '@/tools'
-import type { BrowserChromeOptions } from '@/types'
+import type { BrowserChromeOptions, DeviceFrameOptions } from '@/types'
 import {
   QUICK_THEMES,
   type QuickMockup,
@@ -425,6 +425,7 @@ export interface MockupRenderParams {
   screenshotFit: QuickScreenshotFit
   scaleFactor?: number
   browserChrome?: BrowserChromeOptions
+  frameOptions?: DeviceFrameOptions
   redactions?: WorkspaceRedactionRegion[]
 }
 
@@ -460,8 +461,15 @@ export async function renderMockupCanvasToPng(params: MockupRenderParams): Promi
   ctx.fillRect(0, 0, width, height)
   ctx.restore()
 
-  const baseGeom = getQuickPreviewGeometry(params.mockup, width, height)
-  const spec = getPhoneSpec(params.mockup)
+  const resolvedFrameOptions: DeviceFrameOptions | undefined =
+    params.frameOptions || params.browserChrome
+      ? {
+          ...params.frameOptions,
+          ...(params.browserChrome ? { browserChrome: params.browserChrome } : {}),
+        }
+      : undefined
+  const baseGeom = getQuickPreviewGeometry(params.mockup, width, height, resolvedFrameOptions)
+  const spec = getPhoneSpec(params.mockup, resolvedFrameOptions)
   const scaleFactor = Math.max(0.65, Math.min(1.15, params.scaleFactor ?? 1))
   const scale = baseGeom.scale * scaleFactor
   const frameW = spec.frameWidth * scale
@@ -529,7 +537,7 @@ export async function renderMockupCanvasToPng(params: MockupRenderParams): Promi
   }
   ctx.restore()
 
-  const frameSvgUrl = makeSvgImageDataUrl(getMockupSvg(params.mockup, params.browserChrome))
+  const frameSvgUrl = makeSvgImageDataUrl(getMockupSvg(params.mockup, resolvedFrameOptions))
   const frameImg = await loadHtmlImage(frameSvgUrl)
   ctx.drawImage(frameImg, 0, 0, spec.frameWidth, spec.frameHeight)
   ctx.restore()

@@ -1,6 +1,6 @@
 /**
- * [INPUT]: depends on GrowthRouteSlug and RouteCopy types from ../types.ts; depends on ZH_ID_PHOTO_ROUTES from ./zhIdPhotoRoutes.ts and ZH_LONG_TAIL_ROUTES from ./zhLongTailRoutes.ts
- * [OUTPUT]: exports ZH_GROWTH_ROUTES containing Simplified Chinese SEO copy for the 17 high-intent growth and long-tail slugs (ipad-mockup, watch-mockup, stitch-screenshots, heic-to-jpg, remove-exif, compress-image-to-200kb, redact-screenshot, annotate-image & draw-on-image with semantic specTables, plus ZH_ID_PHOTO_ROUTES and ZH_LONG_TAIL_ROUTES)
+ * [INPUT]: depends on GrowthRouteSlug and RouteCopy types from ../types.ts; depends on ZH_ID_PHOTO_ROUTES from ./zhIdPhotoRoutes.ts, ZH_LONG_TAIL_ROUTES from ./zhLongTailRoutes.ts, and ZH_STORE_MOCKUP_ROUTES from ./zhStoreMockupRoutes.ts
+ * [OUTPUT]: exports ZH_GROWTH_ROUTES containing Simplified Chinese SEO copy for the 19 high-intent growth and long-tail slugs (ipad-mockup, watch-mockup, stitch-screenshots, heic-to-jpg, remove-exif, compress-image-to-200kb, redact-screenshot, annotate-image & draw-on-image with semantic specTables, plus ZH_ID_PHOTO_ROUTES, ZH_LONG_TAIL_ROUTES, and ZH_STORE_MOCKUP_ROUTES)
  * [POS]: growth route-copy chunk for zh within src/seo/locales, merged into ZH_LOCALE by ./zh.ts to keep every file <= 800 lines
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
@@ -8,10 +8,12 @@
 import type { GrowthRouteSlug, RouteCopy } from '../types.ts'
 import { ZH_ID_PHOTO_ROUTES } from './zhIdPhotoRoutes.ts'
 import { ZH_LONG_TAIL_ROUTES } from './zhLongTailRoutes.ts'
+import { ZH_STORE_MOCKUP_ROUTES } from './zhStoreMockupRoutes.ts'
 
 export const ZH_GROWTH_ROUTES: Record<GrowthRouteSlug, RouteCopy> = {
   ...ZH_ID_PHOTO_ROUTES,
   ...ZH_LONG_TAIL_ROUTES,
+  ...ZH_STORE_MOCKUP_ROUTES,
   'ipad-mockup': {
     navLabel: 'iPad 平板样机',
     title: '免费 iPad Pro 13 平板截图套壳生成器（纯本地）| Moklu',
@@ -52,7 +54,7 @@ export const ZH_GROWTH_ROUTES: Record<GrowthRouteSlug, RouteCopy> = {
     faqs: [
       {
         question: '平板样机工具内置了哪些平板和设备边框？',
-        answer: '内置 iPad Pro 13 与安卓平板边框，并可在同一工作台随时切换 Chrome、Safari、iPhone 16 Pro、Pixel 9、Apple Watch、Wear OS 与无边框等共 13 种样机。',
+        answer: '内置 iPad Pro 13、折叠屏与安卓平板边框，并可在同一工作台随时切换手机、平板与折叠屏、桌面与 MacBook、Watch Ultra、浏览器与无边框 6 大类共 23 款设备与浏览器样机。',
       },
       {
         question: 'iPad 样机同时支持横屏和竖屏截图吗？',

@@ -1,22 +1,41 @@
 /**
  * [INPUT]: depends on zustand, Template type from @/types, and parseBoundedImportJson/validateTemplateImport from @/utils/importValidation
- * [OUTPUT]: exports TemplateManifestEntry interface, toAbsolute URL helper, and useTemplatesStore Zustand store
- * [POS]: built-in template catalog loader in src/store/; fetches public/templates/index.json and validates individual template JSON payloads on demand
+ * [OUTPUT]: exports TemplateLocalizedMeta, TemplateManifestEntry, resolveTemplateManifestMeta, toAbsolute URL helper, and useTemplatesStore Zustand store
+ * [POS]: built-in template catalog loader in src/store/; fetches public/templates/index.json, resolves 4-locale metadata, and validates individual template JSON payloads on demand
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
 import { create } from 'zustand'
 import type { Template } from '@/types'
 import { parseBoundedImportJson, validateTemplateImport } from '@/utils/importValidation'
 
+export interface TemplateLocalizedMeta {
+  name: string
+  description: string
+  category?: string
+}
+
 export interface TemplateManifestEntry {
   slug: string
   name: string
   description: string
   category?: string
-  thumbnail?: string   // path relative to BASE_URL e.g. /templates/thumbs/slug.png
+  thumbnail?: string   // path relative to BASE_URL e.g. /templates/thumbs/slug.webp
   file: string         // path relative to BASE_URL e.g. /templates/slug.template.json
   slides?: number      // total slide count across all slide groups
   previewSize?: string // e.g. "1290×2796" — first slide group dimensions
+  i18n?: Partial<Record<'en' | 'zh' | 'ja' | 'ko', TemplateLocalizedMeta>>
+}
+
+export function resolveTemplateManifestMeta(
+  entry: TemplateManifestEntry,
+  locale: 'en' | 'zh' | 'ja' | 'ko',
+): { name: string; description: string; category?: string } {
+  const loc = entry.i18n?.[locale]
+  return {
+    name: loc?.name || entry.name,
+    description: loc?.description || entry.description,
+    category: loc?.category || entry.category,
+  }
 }
 
 interface TemplatesState {

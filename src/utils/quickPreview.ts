@@ -1,9 +1,10 @@
 /**
- * [INPUT]: depends on getPhoneSpec from @/assets/mockups/specs; depends on getQuickMockupPlacement, QuickMockup, and QuickScreenshotFit from @/utils/quickDesign
+ * [INPUT]: depends on DeviceFrameOptions from @/types; depends on getPhoneSpec from @/assets/mockups/specs; depends on getQuickMockupPlacement, QuickMockup, and QuickScreenshotFit from @/utils/quickDesign
  * [OUTPUT]: exports screenshotPreserveAspectRatio, QuickPreviewGeometry, getQuickPreviewGeometry, and makeSvgImageDataUrl
- * [POS]: lightweight SVG mockup preview geometry and data-URL helper in src/utils; aligns Quick Workspace live preview with Konva PhoneNode fit modes
+ * [POS]: lightweight SVG mockup preview geometry and data-URL helper in src/utils; aligns Quick Workspace live preview with Konva PhoneNode fit modes and parametric orientation/cutout specs
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
+import type { DeviceFrameOptions } from '@/types'
 import { getPhoneSpec } from '@/assets/mockups/specs'
 import { getQuickMockupPlacement, type QuickMockup, type QuickScreenshotFit } from '@/utils/quickDesign'
 
@@ -36,9 +37,17 @@ export interface QuickPreviewGeometry {
  * Derive live-preview geometry from the SAME frame spec and placement policy
  * used when saving a Quick Design. Do not store a second set of device sizes.
  */
-export function getQuickPreviewGeometry(model: QuickMockup, width: number, height: number): QuickPreviewGeometry {
-  const spec = getPhoneSpec(model)
-  const placement = getQuickMockupPlacement(model, width, height)
+export function getQuickPreviewGeometry(
+  model: QuickMockup,
+  width: number,
+  height: number,
+  frameOptions?: DeviceFrameOptions,
+): QuickPreviewGeometry {
+  const spec = getPhoneSpec(model, {
+    orientation: frameOptions?.orientation,
+    showCameraCutout: frameOptions?.showCameraCutout,
+  })
+  const placement = getQuickMockupPlacement(model, width, height, frameOptions)
   return {
     frameX: placement.x,
     frameY: placement.y,

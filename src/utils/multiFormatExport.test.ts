@@ -1,3 +1,9 @@
+/**
+ * [INPUT]: depends on vitest, Konva types, ./multiFormatExport, ./export, ./stageCapture, and useEditorStore from @/store
+ * [OUTPUT]: Vitest unit tests verifying multi-format/locale batch export ordering, encodeOptions forwarding, cancellation, and store restoration
+ * [POS]: automated unit test suite for src/utils/multiFormatExport.ts
+ * [PROTOCOL]: Update this header on change, then check GEMINI.md
+ */
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import type Konva from 'konva'
 vi.mock('./export', () => ({ exportGroupImages: vi.fn() }))
@@ -259,5 +265,36 @@ describe('exportProjectImages', () => {
     expect(restored.activeCanvasFormat).toBe('android-phone')
     expect(restored.activeSlideGroupId).toBe(originalGroupId)
     expect(restored.panoRenderOverride).toBeNull()
+  })
+
+  it('forwards store-compliance encodeOptions to exportGroupImages', async () => {
+    mockSingleImage('hero', 'data:image/jpeg;base64,AAAA')
+
+    await exportProjectImages(stage, {
+      formatIds: ['base'],
+      locales: ['en'],
+      scope: 'current-group',
+      imageFormat: 'jpeg',
+      maxBytesPreset: '1mb',
+      opaqueBackground: true,
+    })
+
+    expect(vi.mocked(exportGroupImages).mock.calls[0][6]).toEqual({
+      imageFormat: 'jpeg',
+      maxBytesPreset: '1mb',
+      opaqueBackground: true,
+    })
+  })
+
+  it('passes undefined encodeOptions when no compliance option is supplied', async () => {
+    mockSingleImage('hero', 'data:image/png;base64,AAAA')
+
+    await exportProjectImages(stage, {
+      formatIds: ['base'],
+      locales: ['en'],
+      scope: 'current-group',
+    })
+
+    expect(vi.mocked(exportGroupImages).mock.calls[0][6]).toBeUndefined()
   })
 })

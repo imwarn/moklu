@@ -1,6 +1,6 @@
 /**
  * [INPUT]: depends on LocaleBundle type from ../types.ts; depends on EN_TOOL_ROUTES from ./enTools.ts, EN_GROWTH_ROUTES from ./enGrowthRoutes.ts, and INFO_PAGE_ROUTES from ./infoRoutes.ts
- * [OUTPUT]: exports EN_LOCALE complete English UI labels and 40 intent/info route copy entries
+ * [OUTPUT]: exports EN_LOCALE complete English UI labels and 42 intent/info route copy entries
  * [POS]: default (root `/`) English language pack within src/seo/locales, loaded by src/seo/i18n.ts
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
@@ -309,17 +309,17 @@ export const EN_LOCALE: LocaleBundle = {
     },
     'device-mockup': {
       navLabel: 'Device Mockup',
-      title: 'Free Multi-Device Mockup Generator (13 Phone, Tablet, Watch & Web Frames) | Moklu',
+      title: 'Free Multi-Device Mockup Generator (23 Device & Browser Frames) | Moklu',
       metaDescription:
-        'Generate clean Google Pixel 9, iPhone 16 Pro, iPad, Android Tablet, Apple Watch, Wear OS, Chrome, Safari, Minimal, and Frameless mockups locally in seconds.',
-      badge: '13 Built-In Device & Browser Frames',
+        'Generate clean Phone, Tablet & Foldable, Desktop & MacBook, Watch Ultra, Browser, and Frameless mockups across 23 device & browser frames in 6 categories, 100% locally.',
+      badge: '23 Device & Browser Frames · 6 Categories',
       h1: 'Multi-Device Mockup Generator for Cross-Platform Apps',
       subtitle:
-        'Frame Android, iOS, tablet, smartwatch, and web screenshots across 13 built-in device and browser frames, 100% locally.',
+        'Frame phones, tablets, foldables, MacBooks, watches, and browsers across 23 frames in 6 categories, 100% locally.',
       steps: [
         {
-          title: 'Drop your Android, iOS, tablet, watch, or web screenshot',
-          description: 'Start with Pixel 9 or switch across all 13 built-in hardware, browser, and frameless presets anytime without re-uploading.',
+          title: 'Drop your mobile, tablet, desktop, watch, or web screenshot',
+          description: 'Start with Pixel 9 or switch across 23 device & browser frames across 6 categories anytime without re-uploading.',
         },
         {
           title: 'Match canvas proportions and lighting',
@@ -332,12 +332,12 @@ export const EN_LOCALE: LocaleBundle = {
       ],
       highlights: [
         {
-          title: '13 Hardware, Browser & Frameless Presets',
-          description: 'Switch directly between Chrome, Safari, Minimal, iPhone 16 Pro, Pixel 9, iPad, Android Tablet, Apple Watch, Wear OS, and Frameless shots.',
+          title: '23 Device & Browser Frames Across 6 Categories',
+          description: 'Switch directly across Phone, Tablet & Foldable, Desktop & MacBook, Watch Ultra, Browser, and Frameless presets with Dark, Silver, and Gold vector finishes.',
         },
         {
           title: 'Unified Brand Aesthetics',
-          description: 'Keep identical shadows and background palettes across web, iOS, Android, tablet, and wearable marketing visuals.',
+          description: 'Keep identical shadows and background palettes across web, iOS, Android, tablet, desktop, and wearable marketing visuals.',
         },
         {
           title: 'Fast Client-Side Canvas',
@@ -347,7 +347,7 @@ export const EN_LOCALE: LocaleBundle = {
       faqs: [
         {
           question: 'Which device models can I switch between?',
-          answer: 'Moklu includes 13 built-in frames spanning Chrome, Safari, and Minimal browser windows, iPhone 16 Pro, Google Pixel 9, iPad, Android Tablet, Apple Watch, Wear OS, and Frameless clean screenshots.',
+          answer: 'Moklu includes 23 device & browser frames across 6 categories: Phone (iPhone 16 Pro, Pixel 9, neutral CN Flagship), Tablet & Foldable (iPad, Android Tablet, Foldable), Desktop & MacBook (MacBook Pro/Air, Studio Display, iMac, Chromebook, Surface), Watch Ultra & Wear OS, Browser (Chrome, Safari, Minimal), and Frameless.',
         },
         {
           question: 'Can I showcase an Android phone and a desktop browser in one image?',

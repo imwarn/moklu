@@ -1,7 +1,7 @@
 /**
  * [INPUT]: depends on Layer, PhoneLayer, SlideGroup, Template, and ProjectSettings from @/types; depends on forEachLayerTree and mapLayerTree from @/utils/layerTree, scaleLayerToCanvas from @/utils/canvasFormats, and applyTemplate from @/utils/templates
- * [OUTPUT]: exports ScreenshotBinding, findScreenshotTarget, and applyTemplateToCanvas
- * [POS]: slot-preserving template application helper in src/utils; maps template layers onto the active canvas size while rebinding existing user screenshots
+ * [OUTPUT]: exports ScreenshotBinding, findScreenshotTarget, findSecondaryScreenshotTarget, and applyTemplateToCanvas
+ * [POS]: slot-preserving template application helper in src/utils; maps template layers onto the active canvas size while rebinding primary and secondary user screenshots across multi-device layouts
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
 import type { Layer, PhoneLayer, SlideGroup, Template, ProjectSettings } from '@/types'
@@ -22,17 +22,54 @@ export function findScreenshotTarget(layers: Layer[]): PhoneLayer | undefined {
   return primary ?? fallback
 }
 
-function findSourceScreenshot(layers: Layer[]): PhoneLayer | undefined {
+export function findSecondaryScreenshotTarget(
+  layers: Layer[],
+  excludeId?: string,
+): PhoneLayer | undefined {
+  let secondary: PhoneLayer | undefined
+  forEachLayerTree(layers, (layer) => {
+    if (layer.type !== 'phone' || layer.id === excludeId) return
+    if (layer.templateSlot === 'secondary-screenshot') secondary ??= layer
+  })
+  return secondary
+}
+
+function collectSourceScreenshots(layers: Layer[]): PhoneLayer[] {
   const candidates: PhoneLayer[] = []
   forEachLayerTree(layers, (layer) => {
-    if (layer.type === 'phone' && (layer.screenshotPath || layer.screenshotDataUrl)) candidates.push(layer)
+    if (layer.type === 'phone' && (layer.screenshotPath || layer.screenshotDataUrl)) {
+      candidates.push(layer)
+    }
   })
-  return candidates.find((l) => l.templateSlot === 'primary-screenshot') ?? candidates[0]
+  return candidates
+}
+
+function rebindSlotLayer(
+  layer: PhoneLayer,
+  slot: 'primary-screenshot' | 'secondary-screenshot',
+  source?: PhoneLayer,
+): PhoneLayer {
+  return {
+    ...layer,
+    templateSlot: slot,
+    ...(source ? {
+      screenshotPath: source.screenshotPath,
+      screenshotDataUrl: source.screenshotDataUrl,
+      screenshotFit: source.screenshotFit,
+      // User-authored browser labels survive layout/style switches.
+      browserChrome: source.browserChrome
+        ? { ...source.browserChrome }
+        : layer.browserChrome,
+      localeContent: source.localeContent
+        ? structuredClone(source.localeContent)
+        : layer.localeContent,
+    } : {}),
+  }
 }
 
 /**
  * Bake a template's first slide into an existing independent artboard.
- * Preserve its own size, id, source image asset reference and locale payload.
+ * Preserve its own size, id, source image asset references (primary & secondary) and locale payloads.
  * The returned layers are new, editable objects; source and template are unchanged.
  */
 export function applyTemplateToCanvas(template: Template, destination: SlideGroup): {
@@ -60,28 +97,33 @@ export function applyTemplateToCanvas(template: Template, destination: SlideGrou
       destination.slideWidth, destination.slideHeight)
   })
 
-  const previousScreenshot = findSourceScreenshot(destination.layers)
   // Explicit primary slot wins; legacy templates map to the first device.
-  const target = findScreenshotTarget(layers)
-  const rebound = target ? mapLayerTree(layers, (layer): Layer => {
-    if (layer.type !== 'phone' || layer.id !== target.id) return layer
-    return {
-      ...layer,
-      templateSlot: 'primary-screenshot',
-      ...(previousScreenshot ? {
-        screenshotPath: previousScreenshot.screenshotPath,
-        screenshotDataUrl: previousScreenshot.screenshotDataUrl,
-        screenshotFit: previousScreenshot.screenshotFit,
-        // User-authored browser labels survive layout/style switches.
-        browserChrome: previousScreenshot.browserChrome
-          ? { ...previousScreenshot.browserChrome }
-          : layer.browserChrome,
-        localeContent: previousScreenshot.localeContent
-          ? structuredClone(previousScreenshot.localeContent)
-          : layer.localeContent,
-      } : {}),
-    }
-  }) : layers
+  const primaryTarget = findScreenshotTarget(layers)
+  const secondaryTarget = findSecondaryScreenshotTarget(layers, primaryTarget?.id)
 
-  return { layers: rebound, settings, selectedLayerId: target?.id ?? null }
+  const candidates = collectSourceScreenshots(destination.layers)
+  const explicitPrimary = candidates.find((l) => l.templateSlot === 'primary-screenshot')
+  const explicitSecondary = candidates.find((l) => l.templateSlot === 'secondary-screenshot')
+
+  const previousPrimary = secondaryTarget
+    ? (explicitPrimary ?? candidates.find((l) => l.templateSlot !== 'secondary-screenshot'))
+    : (explicitPrimary ?? candidates[0])
+  const previousSecondary = secondaryTarget
+    ? (explicitSecondary ?? candidates.find((l) => l.id !== previousPrimary?.id))
+    : undefined
+
+  const rebound = (primaryTarget || secondaryTarget)
+    ? mapLayerTree(layers, (layer): Layer => {
+      if (layer.type !== 'phone') return layer
+      if (primaryTarget && layer.id === primaryTarget.id) {
+        return rebindSlotLayer(layer, 'primary-screenshot', previousPrimary)
+      }
+      if (secondaryTarget && layer.id === secondaryTarget.id) {
+        return rebindSlotLayer(layer, 'secondary-screenshot', previousSecondary)
+      }
+      return layer
+    })
+    : layers
+
+  return { layers: rebound, settings, selectedLayerId: primaryTarget?.id ?? secondaryTarget?.id ?? null }
 }

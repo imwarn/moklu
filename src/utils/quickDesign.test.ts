@@ -1,13 +1,13 @@
 /**
- * [INPUT]: depends on vitest, react-dom/server renderToStaticMarkup, quickDesign exports, PHONE_MODELS and getPhoneSpec from @/assets/mockups/specs, QuickDesignPreview from @/components/panels/QuickDesignPreview, and PhoneLayer from @/types
- * [OUTPUT]: verifies all 13 device & browser quick mockups, category grouping, placement centering across all QuickSizes, screenshot preservation, and QuickDesignPreview modal vs workspace variants
+ * [INPUT]: depends on vitest, react-dom/server renderToStaticMarkup, quickDesign exports, PRIMARY_PHONE_MODELS and getPhoneSpec from @/assets/mockups/specs, QuickDesignPreview from @/components/panels/QuickDesignPreview, and PhoneLayer from @/types
+ * [OUTPUT]: verifies all 23 primary device, desktop, and browser quick mockups across 6 categories, placement centering across all QuickSizes (including landscape orientation), screenshot/parametric preservation, and QuickDesignPreview modal vs workspace variants
  * [POS]: Unit test suite for src/utils/quickDesign.ts and QuickDesignPreview variant behavior
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, it, expect } from 'vitest'
-import { PHONE_MODELS, getPhoneSpec } from '@/assets/mockups/specs'
+import { PRIMARY_PHONE_MODELS, getPhoneSpec } from '@/assets/mockups/specs'
 import { QuickDesignPreview } from '@/components/panels/QuickDesignPreview'
 import {
   getQuickMockupPlacement,
@@ -30,19 +30,19 @@ describe('Moklu quick design', () => {
     expect(QUICK_SIZES.story.height).toBe(1920)
   })
 
-  it('exposes all 13 device and browser mockups grouped into 5 categories', () => {
-    expect(QUICK_MOCKUPS).toHaveLength(13)
-    expect(QUICK_MOCKUP_CATEGORIES).toEqual(['browser', 'phone', 'tablet', 'watch', 'screen'])
+  it('exposes all 23 primary device, desktop, and browser mockups grouped into 6 categories', () => {
+    expect(QUICK_MOCKUPS).toHaveLength(23)
+    expect(QUICK_MOCKUP_CATEGORIES).toEqual(['browser', 'phone', 'tablet', 'desktop', 'watch', 'screen'])
 
     const allQuickIds = new Set(QUICK_MOCKUPS.map((item) => item.id))
-    const allPhoneModelIds = new Set(PHONE_MODELS.map((spec) => spec.id))
-    expect(allQuickIds).toEqual(allPhoneModelIds)
+    const allPrimaryModelIds = new Set(PRIMARY_PHONE_MODELS.map((spec) => spec.id))
+    expect(allQuickIds).toEqual(allPrimaryModelIds)
 
     const byCategoryTotal = QUICK_MOCKUP_CATEGORIES.reduce(
       (sum, category) => sum + getQuickMockupsByCategory(category).length,
       0,
     )
-    expect(byCategoryTotal).toBe(13)
+    expect(byCategoryTotal).toBe(23)
     expect(getQuickMockupsByCategory('browser').map((m) => m.id)).toEqual([
       'browser-chrome',
       'browser-safari',
@@ -50,25 +50,37 @@ describe('Moklu quick design', () => {
     ])
     expect(getQuickMockupsByCategory('phone').map((m) => m.id)).toEqual([
       'iphone-16-pro',
-      'iphone-16-pro-plain',
       'pixel-9',
-      'pixel-9-plain',
+      'galaxy-s-ultra',
+      'cn-android-flagship',
+      'huawei-mate',
     ])
     expect(getQuickMockupsByCategory('tablet').map((m) => m.id)).toEqual([
       'ipad-13',
+      'ipad-mini',
       'android-tablet',
+      'foldable-inner',
+    ])
+    expect(getQuickMockupsByCategory('desktop').map((m) => m.id)).toEqual([
+      'macbook-pro',
+      'macbook-air',
+      'pc-laptop',
+      'studio-display',
+      'imac-24',
     ])
     expect(getQuickMockupsByCategory('watch').map((m) => m.id)).toEqual([
       'apple-watch',
+      'apple-watch-ultra',
       'wear-os',
     ])
     expect(getQuickMockupsByCategory('screen').map((m) => m.id)).toEqual([
       'screen-16-9',
       'screen-16-10',
+      'screen-1-1',
     ])
   })
 
-  it('centers and scales all 13 mockups cleanly across every QuickSize without clipping', () => {
+  it('centers and scales all 23 mockups cleanly across every QuickSize without clipping', () => {
     const sizes = Object.entries(QUICK_SIZES) as Array<[QuickSize, { width: number; height: number }]>
     for (const mockup of QUICK_MOCKUPS) {
       const spec = getPhoneSpec(mockup.id)
@@ -86,6 +98,27 @@ describe('Moklu quick design', () => {
         expect(Math.abs(placement.y - (dims.height - (placement.y + renderedH)))).toBeLessThanOrEqual(2)
       }
     }
+  })
+
+  it('transposes placement and forwards parametric frameOptions in makeQuickLayers', () => {
+    const portrait = getQuickMockupPlacement('iphone-16-pro', 1600, 900, { orientation: 'portrait' })
+    const landscape = getQuickMockupPlacement('iphone-16-pro', 1600, 900, { orientation: 'landscape' })
+    const landSpec = getPhoneSpec('iphone-16-pro', { orientation: 'landscape' })
+    expect(landSpec.frameWidth).toBeGreaterThan(landSpec.frameHeight)
+    expect(landscape.scale).toBeGreaterThan(portrait.scale)
+    expect(landscape.x).toBeGreaterThan(0)
+    expect(landscape.y).toBeGreaterThan(0)
+
+    const layers = makeQuickLayers([], 'wide', 'midnight', 'iphone-16-pro', 'contain', {
+      orientation: 'landscape',
+      showCameraCutout: false,
+      frameFinish: 'silver',
+    })
+    const phone = layers[1] as PhoneLayer
+    expect(phone.deviceOrientation).toBe('landscape')
+    expect(phone.showCameraCutout).toBe(false)
+    expect(phone.frameFinish).toBe('silver')
+    expect(phone.scale).toBe(landscape.scale)
   })
 
   it('keeps arbitrary canvas mockups centered without exceeding safe dimensions', () => {

@@ -1,13 +1,20 @@
 /**
- * [INPUT]: depends on Layer, PhoneLayer, ProjectSettings, SlideGroup, Template, and TextLayer from @/types; depends on forEachLayerTree and mapLayerTree from @/utils/layerTree, applyTemplate from @/utils/templates, and findScreenshotTarget from @/utils/templateSlots
+ * [INPUT]: depends on Layer, PhoneLayer, ProjectSettings, SlideGroup, Template, and TextLayer from @/types; depends on getPhoneSpec, supportsCameraCutout, supportsDeviceOrientation, and supportsFrameFinish from @/assets/mockups/specs; depends on isBrowserModel from @/assets/mockups/browser; depends on forEachLayerTree and mapLayerTree from @/utils/layerTree, applyTemplate from @/utils/templates, and findScreenshotTarget / findSecondaryScreenshotTarget from @/utils/templateSlots
  * [OUTPUT]: exports TemplateApplyMode, TemplateAppearanceParts, DEFAULT_APPEARANCE_PARTS, and applyTemplateAppearance
- * [POS]: selective style-only template applier in src/utils; transfers background, typography, and phone appearance parts while preserving existing slide content and layout
+ * [POS]: selective style-only template applier in src/utils; transfers background, typography, and capability-aware parametric phone frame appearance parts while preserving existing slide content and layout
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
 import type { Layer, PhoneLayer, ProjectSettings, SlideGroup, Template, TextLayer } from '@/types'
+import {
+  getPhoneSpec,
+  supportsCameraCutout,
+  supportsDeviceOrientation,
+  supportsFrameFinish,
+} from '@/assets/mockups/specs'
+import { isBrowserModel } from '@/assets/mockups/browser'
 import { forEachLayerTree, mapLayerTree } from '@/utils/layerTree'
 import { applyTemplate } from '@/utils/templates'
-import { findScreenshotTarget } from '@/utils/templateSlots'
+import { findScreenshotTarget, findSecondaryScreenshotTarget } from '@/utils/templateSlots'
 
 export type TemplateApplyMode = 'layout' | 'appearance'
 
@@ -24,13 +31,82 @@ export const DEFAULT_APPEARANCE_PARTS: Readonly<TemplateAppearanceParts> = {
   typography: true,
 }
 
+/**
+ * Transfer frame appearance properties from a template donor onto a target PhoneLayer
+ * while preserving the target's device model, geometry, screenshot, and valid orientation.
+ */
+function applyPhoneFrameAppearance(target: PhoneLayer, donor: PhoneLayer): PhoneLayer {
+  const next: PhoneLayer = {
+    ...target,
+    shadow: donor.shadow ? structuredClone(donor.shadow) : target.shadow,
+    border: donor.border ? structuredClone(donor.border) : target.border,
+  }
+
+  if (supportsFrameFinish(target.model)) {
+    if (donor.frameFinish !== undefined) {
+      next.frameFinish = donor.frameFinish
+    }
+  } else {
+    delete next.frameFinish
+  }
+
+  if (supportsCameraCutout(target.model)) {
+    if (donor.showCameraCutout !== undefined) {
+      next.showCameraCutout = donor.showCameraCutout
+    }
+  } else {
+    delete next.showCameraCutout
+  }
+
+  // Style-only mode preserves the user's geometry/orientation on phones & tablets,
+  // while cleaning up stale orientation fields on models that do not support rotation.
+  if (!supportsDeviceOrientation(target.model)) {
+    delete next.deviceOrientation
+  }
+
+  // Browser targets adopt visual chrome styling (theme/address bar visibility)
+  // while keeping user-authored tab title and URL address intact.
+  if (isBrowserModel(target.model) && donor.browserChrome) {
+    next.browserChrome = {
+      ...target.browserChrome,
+      ...(donor.browserChrome.theme !== undefined ? { theme: donor.browserChrome.theme } : {}),
+      ...(donor.browserChrome.showAddressBar !== undefined
+        ? { showAddressBar: donor.browserChrome.showAddressBar }
+        : {}),
+    }
+  }
+
+  const targetSpec = getPhoneSpec(target.model, {
+    orientation: next.deviceOrientation,
+    showCameraCutout: next.showCameraCutout,
+  })
+  if (targetSpec.statusBar.height === 0) {
+    delete next.showStatusBar
+    delete next.statusBarTheme
+    delete next.statusBarBg
+    delete next.statusBarColor
+  } else {
+    const donorSpec = getPhoneSpec(donor.model, {
+      orientation: donor.deviceOrientation,
+      showCameraCutout: donor.showCameraCutout,
+    })
+    if (donorSpec.statusBar.height > 0) {
+      if (donor.showStatusBar !== undefined) next.showStatusBar = donor.showStatusBar
+      if (donor.statusBarTheme !== undefined) next.statusBarTheme = donor.statusBarTheme
+      if (donor.statusBarBg !== undefined) next.statusBarBg = donor.statusBarBg
+      if (donor.statusBarColor !== undefined) next.statusBarColor = donor.statusBarColor
+    }
+  }
+
+  return next
+}
 
 /**
  * Apply only a template's appearance, not its layout.
  *
  * We keep the destination artboard, all layer IDs, transforms, screenshots,
  * localized content, overlay text and inserted images exactly as authored.
- * Template styling affects backdrop, frame shadow/border and text typography.
+ * Template styling affects backdrop, parametric frame appearance and text typography.
  */
 export function applyTemplateAppearance(
   template: Template,
@@ -61,6 +137,7 @@ export function applyTemplateAppearance(
   })
   const templateBackground = templateBackgrounds[0]
   const templatePrimaryPhone = findScreenshotTarget(source.layers) ?? templatePhones[0]
+  const templateSecondaryPhone = findSecondaryScreenshotTarget(source.layers, templatePrimaryPhone?.id)
   let textIndex = 0
   const sx = destination.slideWidth / source.slideWidth
   const sy = destination.slideHeight / source.slideHeight
@@ -78,12 +155,11 @@ export function applyTemplateAppearance(
         // Such an image may obscure the new fill until removed by the user.
       }
     }
-    if (parts.frame && layer.type === 'phone' && templatePrimaryPhone) {
-      return {
-        ...layer,
-        shadow: templatePrimaryPhone.shadow ? structuredClone(templatePrimaryPhone.shadow) : layer.shadow,
-        border: templatePrimaryPhone.border ? structuredClone(templatePrimaryPhone.border) : layer.border,
-      }
+    if (parts.frame && layer.type === 'phone') {
+      const donor = (layer.templateSlot === 'secondary-screenshot'
+        ? templateSecondaryPhone
+        : undefined) ?? templatePrimaryPhone
+      if (donor) return applyPhoneFrameAppearance(layer, donor)
     }
     if (parts.typography && layer.type === 'text' && templateTexts.length) {
       // Adopt typography without replacing content, rich-text ranges or geometry.

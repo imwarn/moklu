@@ -1,10 +1,11 @@
 /**
- * [INPUT]: depends on jszip (dynamic import), dataUrlToBlob from @/tools/canvasHelpers, and ProjectImageExportResult from ./multiFormatExport
- * [OUTPUT]: exports decodeDataUrlToBytes, buildExportZipBlob, writeExportDirectoryFile, and zipFileNameFor for offline CSP-safe Studio exports
+ * [INPUT]: depends on jszip (dynamic import), dataUrlToBlob from @/tools/canvasHelpers, getExportFileExtension from ./export, and ProjectImageExportResult from ./multiFormatExport
+ * [OUTPUT]: exports decodeDataUrlToBytes, buildExportZipBlob, writeExportDirectoryFile, and zipFileNameFor for offline CSP-safe Studio exports with dynamic .png/.jpg extensions
  * [POS]: ZIP and File System Access directory export helpers within src/utils, consumed by ExportModal
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
 import { dataUrlToBlob } from '@/tools/canvasHelpers'
+import { getExportFileExtension } from './export'
 import type { ProjectImageExportResult } from './multiFormatExport'
 
 export interface ExportWritableFileStream {
@@ -56,13 +57,14 @@ export async function buildExportZipBlob(results: ProjectImageExportResult[]): P
   const { default: JSZip } = await import('jszip')
   const zip = new JSZip()
   for (const item of results) {
-    zip.file(`${item.relativePath}.png`, decodeDataUrlToBytes(item.dataUrl))
+    const ext = getExportFileExtension(item.dataUrl)
+    zip.file(`${item.relativePath}.${ext}`, decodeDataUrlToBytes(item.dataUrl))
   }
   return zip.generateAsync({ type: 'blob' })
 }
 
 /**
- * Write a single exported PNG into a File System Access directory tree offline,
+ * Write a single exported image into a File System Access directory tree offline,
  * guaranteeing `writable.close()` runs in a `finally` block even if writing fails.
  */
 export async function writeExportDirectoryFile(
@@ -70,8 +72,9 @@ export async function writeExportDirectoryFile(
   item: ProjectImageExportResult,
 ): Promise<void> {
   const blob = dataUrlToBlob(item.dataUrl)
+  const ext = getExportFileExtension(item.dataUrl)
   const parts = item.relativePath.split('/')
-  const filename = `${parts.pop() ?? item.name}.png`
+  const filename = `${parts.pop() ?? item.name}.${ext}`
   let current = dirHandle
   for (const part of parts) {
     if (!current.getDirectoryHandle) break

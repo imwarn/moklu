@@ -1,3 +1,11 @@
+/**
+ * [INPUT]: depends on node:fs and node:path; describe, it, expect from vitest; template helpers from ./templates; parseBoundedImportJson and validateTemplateImport from ./importValidation; applyTemplateToCanvas from ./templateSlots; applyTemplateAppearance from ./templateAppearance; forEachLayerTree from ./layerTree; getMockupSvg and PHONE_MODELS from @/assets/mockups/registry; parseBrandToken from ./brandColors; resolveTemplateManifestMeta and TemplateManifestEntry from @/store/templates; domain types from @/types
+ * [OUTPUT]: Vitest unit test suite verifying template export/import, ID regeneration, image stripping, 4-locale manifest resolution, WebP thumbnail integrity, and on-disk public/templates catalog quality
+ * [POS]: unit test companion for src/utils/templates.ts, src/store/templates.ts, and built-in public/templates assets
+ * [PROTOCOL]: Update this header on change, then check GEMINI.md
+ */
+import { existsSync, readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { describe, it, expect } from 'vitest'
 import {
   looksLikeTemplate,
@@ -6,6 +14,13 @@ import {
   applyTemplate,
   extractInlineScreenshots,
 } from './templates'
+import { parseBoundedImportJson, validateTemplateImport } from './importValidation'
+import { applyTemplateToCanvas } from './templateSlots'
+import { applyTemplateAppearance } from './templateAppearance'
+import { forEachLayerTree } from './layerTree'
+import { parseBrandToken } from './brandColors'
+import { getMockupSvg, PHONE_MODELS } from '@/assets/mockups/registry'
+import { resolveTemplateManifestMeta, type TemplateManifestEntry } from '@/store/templates'
 import type {
   Project,
   PhoneLayer,
@@ -400,5 +415,198 @@ describe('extractInlineScreenshots', () => {
 
     expect((input[0].layers[0] as PhoneLayer).screenshotDataUrl).toBe(dataUrl)
     expect((input[0].layers[0] as PhoneLayer).screenshotPath).toBeUndefined()
+  })
+})
+
+// ─── Built-in public/templates catalog ────────────────────────────────────────
+
+describe('built-in public/templates catalog', () => {
+  const publicDir = resolve(process.cwd(), 'public')
+  const manifestPath = resolve(publicDir, 'templates/index.json')
+  const manifest = JSON.parse(readFileSync(manifestPath, 'utf8')) as {
+    schemaVersion: number
+    templates: TemplateManifestEntry[]
+  }
+  const validModels = new Set(PHONE_MODELS.map((m) => m.id))
+
+  it('registers all three multi-device templates in public/templates/index.json', () => {
+    expect(manifest.schemaVersion).toBe(1)
+    const slugs = manifest.templates.map((entry) => entry.slug)
+    expect(slugs).toContain('saas-desktop-mobile')
+    expect(slugs).toContain('harmony-multi-device')
+    expect(slugs).toContain('google-play-launch')
+  })
+
+  it('provides 4-locale metadata and valid lightweight WebP thumbnails on disk for every template', () => {
+    expect(manifest.templates.length).toBeGreaterThanOrEqual(7)
+
+    for (const entry of manifest.templates) {
+      expect(entry.i18n?.zh?.name.trim()).toBeTruthy()
+      expect(entry.i18n?.zh?.description.trim()).toBeTruthy()
+      expect(entry.i18n?.zh?.category?.trim()).toBeTruthy()
+      expect(entry.i18n?.ja?.name.trim()).toBeTruthy()
+      expect(entry.i18n?.ja?.description.trim()).toBeTruthy()
+      expect(entry.i18n?.ja?.category?.trim()).toBeTruthy()
+      expect(entry.i18n?.ko?.name.trim()).toBeTruthy()
+      expect(entry.i18n?.ko?.description.trim()).toBeTruthy()
+      expect(entry.i18n?.ko?.category?.trim()).toBeTruthy()
+
+      expect(entry.thumbnail).toBe(`/templates/thumbs/${entry.slug}.webp`)
+      const thumbPath = resolve(publicDir, entry.thumbnail!.replace(/^\/+/, ''))
+      expect(existsSync(thumbPath)).toBe(true)
+
+      const bytes = readFileSync(thumbPath)
+      expect(bytes.length).toBeGreaterThan(1_000)
+      expect(bytes.length).toBeLessThan(80_000)
+      expect(bytes.subarray(0, 4).toString('ascii')).toBe('RIFF')
+      expect(bytes.subarray(8, 12).toString('ascii')).toBe('WEBP')
+    }
+  })
+
+  it('contains zero "Moklu Cloud" references across all built-in template JSON files', () => {
+    for (const entry of manifest.templates) {
+      const fullPath = resolve(publicDir, entry.file.replace(/^\/+/, ''))
+      const rawJson = readFileSync(fullPath, 'utf8')
+      expect(rawJson).not.toContain('Moklu Cloud')
+    }
+  })
+
+  it('populates symmetric 4-locale slide localeContent with valid UTF-16 mark bounds on the 3 multi-device templates', () => {
+    const multiDeviceSlugs = ['saas-desktop-mobile', 'harmony-multi-device', 'google-play-launch']
+    const locales = ['en', 'zh', 'ja', 'ko'] as const
+
+    for (const slug of multiDeviceSlugs) {
+      const entry = manifest.templates.find((item) => item.slug === slug)
+      expect(entry).toBeDefined()
+      const fullPath = resolve(publicDir, entry!.file.replace(/^\/+/, ''))
+      const validated = validateTemplateImport(parseBoundedImportJson(readFileSync(fullPath, 'utf8')))
+      expect(validated.settings?.locales).toEqual(['en', 'zh', 'ja', 'ko'])
+
+      for (const group of validated.slideGroups) {
+        forEachLayerTree(group.layers, (layer) => {
+          if (layer.type !== 'text') return
+          for (const locale of locales) {
+            const localized = layer.localeContent?.[locale]
+            expect(localized?.text?.trim()).toBeTruthy()
+            if (localized?.marks) {
+              for (const mark of localized.marks) {
+                expect(mark.start).toBeGreaterThanOrEqual(0)
+                expect(mark.end).toBeGreaterThan(mark.start)
+                expect(mark.end).toBeLessThanOrEqual(localized.text!.length)
+              }
+            }
+          }
+        })
+      }
+    }
+  })
+
+  it('resolves localized and fallback template manifest metadata via resolveTemplateManifestMeta', () => {
+    const sample: TemplateManifestEntry = {
+      slug: 'sample',
+      name: 'Sample Kit',
+      description: 'English description',
+      category: 'Multi-Device',
+      file: '/templates/sample.template.json',
+      i18n: {
+        zh: { name: '示例套件', description: '中文描述', category: '多设备全场景' },
+        ja: { name: 'サンプルキット', description: '' },
+      },
+    }
+
+    expect(resolveTemplateManifestMeta(sample, 'en')).toEqual({
+      name: 'Sample Kit',
+      description: 'English description',
+      category: 'Multi-Device',
+    })
+    expect(resolveTemplateManifestMeta(sample, 'zh')).toEqual({
+      name: '示例套件',
+      description: '中文描述',
+      category: '多设备全场景',
+    })
+    expect(resolveTemplateManifestMeta(sample, 'ja')).toEqual({
+      name: 'サンプルキット',
+      description: 'English description',
+      category: 'Multi-Device',
+    })
+    expect(resolveTemplateManifestMeta(sample, 'ko')).toEqual({
+      name: 'Sample Kit',
+      description: 'English description',
+      category: 'Multi-Device',
+    })
+  })
+
+  it('validates every listed .template.json file on disk through validateTemplateImport and applyTemplate', () => {
+    expect(manifest.templates.length).toBeGreaterThanOrEqual(7)
+
+    for (const entry of manifest.templates) {
+      const relativeFile = entry.file.replace(/^\/+/, '')
+      const fullPath = resolve(publicDir, relativeFile)
+      const rawJson = readFileSync(fullPath, 'utf8')
+      expect(rawJson).not.toContain('data:image')
+
+      const parsed = parseBoundedImportJson(rawJson)
+      const validated = validateTemplateImport(parsed)
+      expect(isTemplate(validated)).toBe(true)
+      expect(validated.name).toBe(entry.name)
+
+      const totalSlides = validated.slideGroups.reduce((sum, g) => sum + g.numSlides, 0)
+      if (entry.slides !== undefined) {
+        expect(totalSlides).toBe(entry.slides)
+      }
+      if (entry.previewSize !== undefined) {
+        const first = validated.slideGroups[0]
+        expect(`${first.slideWidth}×${first.slideHeight}`).toBe(entry.previewSize)
+      }
+
+      const brandColorIds = new Set((validated.settings?.brandColors ?? []).map((c) => c.id))
+      const applied = applyTemplate(validated)
+      expect(applied.slideGroups).toHaveLength(validated.slideGroups.length)
+
+      for (const group of applied.slideGroups) {
+        expect(group.id).toBeTruthy()
+        forEachLayerTree(group.layers, (layer) => {
+          expect(layer.id).toBeTruthy()
+          if (layer.type === 'phone') {
+            expect(validModels.has(layer.model)).toBe(true)
+            const svg = getMockupSvg(layer.model, {
+              orientation: layer.deviceOrientation,
+              showCameraCutout: layer.showCameraCutout,
+              frameFinish: layer.frameFinish,
+              browserChrome: layer.browserChrome,
+            })
+            expect(svg).toContain('<svg')
+          }
+          if (layer.type === 'text' && layer.marks) {
+            for (const mark of layer.marks) {
+              expect(mark.start).toBeGreaterThanOrEqual(0)
+              expect(mark.end).toBeGreaterThan(mark.start)
+              expect(mark.end).toBeLessThanOrEqual(layer.text.length)
+              if (typeof mark.fill === 'string') {
+                const token = parseBrandToken(mark.fill)
+                if (token) expect(brandColorIds.has(token)).toBe(true)
+              }
+            }
+          }
+          if ('fill' in layer && typeof layer.fill === 'string') {
+            const token = parseBrandToken(layer.fill)
+            if (token) expect(brandColorIds.has(token)).toBe(true)
+          }
+          if (layer.type === 'brand') {
+            const token = parseBrandToken(layer.nameColor)
+            if (token) expect(brandColorIds.has(token)).toBe(true)
+          }
+        })
+      }
+
+      // Single-slide first groups must also apply cleanly via both layout & appearance modes.
+      if (validated.slideGroups[0].numSlides === 1) {
+        const destination = makeProject().slideGroups[0]
+        const layoutApplied = applyTemplateToCanvas(validated, destination)
+        expect(layoutApplied.layers.length).toBeGreaterThan(0)
+        const styleApplied = applyTemplateAppearance(validated, destination)
+        expect(styleApplied.layers).toHaveLength(destination.layers.length)
+      }
+    }
   })
 })

@@ -1,22 +1,31 @@
 /**
- * [INPUT]: depends on react, getMockupCategory from @/assets/mockups/registry, DEFAULT_BROWSER_CHROME and isBrowserModel from @/assets/mockups/browser, QuickDesignPreview from @/components/panels/QuickDesignPreview, isHeicFile from @/tools, QUICK_MOCKUP_CATEGORIES/QUICK_MOCKUPS/QUICK_SIZES/QUICK_THEMES/getQuickMockupsByCategory from @/utils/quickDesign, trackFunnelEvent from @/utils/telemetry, AnnotateModal from ../AnnotateModal, canvasUtils from ../canvasUtils, draftStorage from ../draftStorage, ExifPrivacyBanner from ../ExifPrivacyBanner, i18n from ../i18n, renderRedactedImageDataUrl from ../redact, RedactOverlay/RedactToolbar from ../RedactOverlay, themeTokens from ../themeTokens, UI primitives from ../uiPrimitives, useToolDraft from ../useToolDraft, and workspace types from ../types
- * [OUTPUT]: exports MockupQuickTool component with 13-device 2-level selector, independent Browser Light/Dark chrome toggle, 3-second Blur/Pixelate/Spotlight redaction micro-toolbar, inline AnnotateModal trigger, EXIF privacy banner, HEIC decoding progress, clipboard Copy loop, and non-destructive Studio handoff
- * [POS]: primary mockup tool panel inside src/workspace/tools; reuses QuickDesignPreview and quickDesign constants
+ * [INPUT]: depends on react, DEFAULT_BROWSER_CHROME and isBrowserModel from @/assets/mockups/browser, getMockupCategory/normalizeLegacyPlainModel/supportsCameraCutout/supportsDeviceOrientation/supportsFrameFinish from @/assets/mockups/registry, QuickDesignPreview from @/components/panels/QuickDesignPreview, isHeicFile from @/tools, BrowserChromeOptions/DeviceFrameFinish/DeviceFrameOptions/DeviceOrientation/PhoneModel from @/types, QUICK_MOCKUPS/QUICK_SIZES/QUICK_THEMES from @/utils/quickDesign, trackFunnelEvent from @/utils/telemetry, AnnotateModal from ../AnnotateModal, canvasUtils from ../canvasUtils, draftStorage from ../draftStorage, ExifPrivacyBanner from ../ExifPrivacyBanner, i18n from ../i18n, renderRedactedImageDataUrl from ../redact, RedactOverlay/RedactToolbar from ../RedactOverlay, themeTokens from ../themeTokens, UI primitives from ../uiPrimitives, useToolDraft from ../useToolDraft, workspace types from ../types, and MockupFrameControls from ./MockupFrameControls
+ * [OUTPUT]: exports MockupQuickTool component with 6-category 23-device 2-level selector, parametric Orientation/Camera Cutout/Frame Finish controls, independent Browser Light/Dark chrome toggle, 3-second Blur/Pixelate/Spotlight redaction micro-toolbar, inline AnnotateModal trigger, EXIF privacy banner, HEIC decoding progress, clipboard Copy loop, and non-destructive Studio handoff
+ * [POS]: primary mockup tool panel inside src/workspace/tools; delegates frame/parametric UI to MockupFrameControls and reuses QuickDesignPreview and quickDesign constants
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
-import { useCallback, useEffect, useId, useMemo, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useId, useMemo, useState } from 'react'
 import { DEFAULT_BROWSER_CHROME, isBrowserModel } from '@/assets/mockups/browser'
-import { getMockupCategory } from '@/assets/mockups/registry'
+import {
+  getMockupCategory,
+  normalizeLegacyPlainModel,
+  supportsCameraCutout,
+  supportsDeviceOrientation,
+  supportsFrameFinish,
+} from '@/assets/mockups/registry'
 import { QuickDesignPreview } from '@/components/panels/QuickDesignPreview'
 import { isHeicFile } from '@/tools'
-import type { BrowserChromeOptions } from '@/types'
+import type {
+  BrowserChromeOptions,
+  DeviceFrameFinish,
+  DeviceFrameOptions,
+  DeviceOrientation,
+  PhoneModel,
+} from '@/types'
 import {
-  QUICK_MOCKUP_CATEGORIES,
   QUICK_MOCKUPS,
   QUICK_SIZES,
   QUICK_THEMES,
-  getQuickMockupsByCategory,
-  type MockupCategory,
   type QuickMockup,
   type QuickScreenshotFit,
   type QuickSize,
@@ -51,9 +60,13 @@ import {
   StudioHandoffButton,
 } from '../uiPrimitives'
 import { useToolDraft } from '../useToolDraft'
+import { MockupFrameControls } from './MockupFrameControls'
 
 interface MockupDraftSettings {
   mockup: QuickMockup
+  deviceOrientation?: DeviceOrientation
+  showCameraCutout?: boolean
+  frameFinish?: DeviceFrameFinish
   sizeKey: QuickSize
   customWidth: number
   customHeight: number
@@ -68,9 +81,13 @@ interface MockupDraftSettings {
 const MIN_CANVAS_PX = 240
 const MAX_CANVAS_PX = 4096
 
-function resolveInitialMockup(model?: string): QuickMockup {
-  const found = QUICK_MOCKUPS.find((item) => item.id === model)
-  return found ? found.id : 'browser-chrome'
+function resolveInitialMockup(model?: string): { model: QuickMockup; impliedHideCutout: boolean } {
+  if (model) {
+    const normalized = normalizeLegacyPlainModel(model as PhoneModel)
+    const found = QUICK_MOCKUPS.find((item) => item.id === normalized.model)
+    if (found) return { model: found.id, impliedHideCutout: normalized.impliedHideCutout }
+  }
+  return { model: 'browser-chrome', impliedHideCutout: false }
 }
 
 function resolveInitialSize(sizeKey?: string): QuickSize {
@@ -80,48 +97,14 @@ function resolveInitialSize(sizeKey?: string): QuickSize {
   return 'wide'
 }
 
+function demoVariantForMockup(model: QuickMockup): 'saas' | 'mobile' {
+  const category = getMockupCategory(model)
+  return category === 'browser' || category === 'desktop' ? 'saas' : 'mobile'
+}
+
 function clampCanvasPx(value: number, fallback: number): number {
   if (!Number.isFinite(value)) return fallback
   return Math.max(MIN_CANVAS_PX, Math.min(MAX_CANVAS_PX, Math.round(value)))
-}
-
-function CategoryIcon({ category }: { category: MockupCategory }): ReactNode {
-  switch (category) {
-    case 'browser':
-      return (
-        <svg viewBox="0 0 18 18" className="h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
-          <rect x="2" y="3" width="14" height="12" rx="2" />
-          <path d="M2 6.5h14" />
-        </svg>
-      )
-    case 'phone':
-      return (
-        <svg viewBox="0 0 18 18" className="h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
-          <rect x="5" y="2" width="8" height="14" rx="2" />
-          <path d="M8 13.5h2" strokeLinecap="round" />
-        </svg>
-      )
-    case 'tablet':
-      return (
-        <svg viewBox="0 0 18 18" className="h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
-          <rect x="3" y="2.5" width="12" height="13" rx="2" />
-          <circle cx="9" cy="13.2" r="0.6" fill="currentColor" stroke="none" />
-        </svg>
-      )
-    case 'watch':
-      return (
-        <svg viewBox="0 0 18 18" className="h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
-          <rect x="5" y="4.5" width="8" height="9" rx="2.5" />
-          <path d="M7 4.5V2.5h4v2M7 13.5v2h4v-2" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      )
-    case 'screen':
-      return (
-        <svg viewBox="0 0 18 18" className="h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
-          <rect x="2.5" y="4" width="13" height="10" rx="1.5" strokeDasharray="2.5 1.8" />
-        </svg>
-      )
-  }
 }
 
 export function MockupQuickTool({
@@ -136,13 +119,15 @@ export function MockupQuickTool({
 
   const widthInputId = useId()
   const heightInputId = useId()
-  const browserTitleId = useId()
-  const browserUrlId = useId()
 
-  const initialMockup = resolveInitialMockup(preset.mockupModel)
+  const initialResolved = resolveInitialMockup(preset.mockupModel)
+  const initialMockup = initialResolved.model
   const initialSize = resolveInitialSize(preset.canvasSize)
 
   const [mockup, setMockup] = useState<QuickMockup>(initialMockup)
+  const [deviceOrientation, setDeviceOrientation] = useState<DeviceOrientation>('portrait')
+  const [showCameraCutout, setShowCameraCutout] = useState<boolean>(!initialResolved.impliedHideCutout)
+  const [frameFinish, setFrameFinish] = useState<DeviceFrameFinish>('dark')
   const [sizeKey, setSizeKey] = useState<QuickSize>(initialSize)
   const [customWidth, setCustomWidth] = useState<number>(QUICK_SIZES[initialSize].width)
   const [customHeight, setCustomHeight] = useState<number>(QUICK_SIZES[initialSize].height)
@@ -155,7 +140,7 @@ export function MockupQuickTool({
   const [browserAddress, setBrowserAddress] = useState<string>('https://moklu.app')
   const [browserChromeMode, setBrowserChromeMode] = useState<'light' | 'dark'>('light')
   const [screenshot, setScreenshot] = useState<WorkspaceImageInput | null>(() =>
-    createDemoImageInput(initialMockup.startsWith('browser-') ? 'saas' : 'mobile', 'moklu-demo-screenshot.svg'),
+    createDemoImageInput(demoVariantForMockup(initialMockup), 'moklu-demo-screenshot.svg'),
   )
   const [heicDecoding, setHeicDecoding] = useState(false)
   const [isExporting, setIsExporting] = useState(false)
@@ -170,9 +155,6 @@ export function MockupQuickTool({
   const [redactions, setRedactions] = useState<WorkspaceRedactionRegion[]>([])
   const [selectedRedactId, setSelectedRedactId] = useState<string | null>(null)
   const [redactedPreview, setRedactedPreview] = useState<{ sourceUrl: string; url: string } | null>(null)
-
-  const activeCategory: MockupCategory = getMockupCategory(mockup)
-  const categoryModels = useMemo(() => getQuickMockupsByCategory(activeCategory), [activeCategory])
 
   // Render live redacted preview Data URL whenever regions or screenshot change.
   useEffect(() => {
@@ -200,6 +182,9 @@ export function MockupQuickTool({
   const draftSettings = useMemo<MockupDraftSettings>(
     () => ({
       mockup,
+      deviceOrientation,
+      showCameraCutout,
+      frameFinish,
       sizeKey,
       customWidth,
       customHeight,
@@ -210,14 +195,45 @@ export function MockupQuickTool({
       browserAddress,
       browserChromeMode,
     }),
-    [mockup, sizeKey, customWidth, customHeight, quickTheme, fit, scalePercent, browserTitle, browserAddress, browserChromeMode],
+    [
+      mockup,
+      deviceOrientation,
+      showCameraCutout,
+      frameFinish,
+      sizeKey,
+      customWidth,
+      customHeight,
+      quickTheme,
+      fit,
+      scalePercent,
+      browserTitle,
+      browserAddress,
+      browserChromeMode,
+    ],
   )
 
   const handleRestoreDraft = useCallback((draft: WorkspaceToolDraft<MockupDraftSettings>) => {
     const restored = deserializeDraftImages(draft.images)
     if (restored[0]) setScreenshot(restored[0])
     const cfg = draft.settings
-    if (QUICK_MOCKUPS.some((m) => m.id === cfg.mockup)) setMockup(cfg.mockup)
+    if (cfg.mockup) {
+      const normalized = normalizeLegacyPlainModel(cfg.mockup)
+      if (QUICK_MOCKUPS.some((m) => m.id === normalized.model)) {
+        setMockup(normalized.model)
+        if (normalized.impliedHideCutout && cfg.showCameraCutout === undefined) {
+          setShowCameraCutout(false)
+        }
+      }
+    }
+    if (cfg.deviceOrientation === 'portrait' || cfg.deviceOrientation === 'landscape') {
+      setDeviceOrientation(cfg.deviceOrientation)
+    }
+    if (typeof cfg.showCameraCutout === 'boolean') {
+      setShowCameraCutout(cfg.showCameraCutout)
+    }
+    if (cfg.frameFinish === 'dark' || cfg.frameFinish === 'silver' || cfg.frameFinish === 'gold') {
+      setFrameFinish(cfg.frameFinish)
+    }
     if (cfg.sizeKey && cfg.sizeKey in QUICK_SIZES) setSizeKey(cfg.sizeKey)
     if (typeof cfg.customWidth === 'number' && Number.isFinite(cfg.customWidth)) {
       const w = clampCanvasPx(cfg.customWidth, QUICK_SIZES[initialSize].width)
@@ -250,8 +266,7 @@ export function MockupQuickTool({
 
   const handleClearDraft = () => {
     void clearDraft()
-    const variant = initialMockup.startsWith('browser-') ? 'saas' : 'mobile'
-    setScreenshot(createDemoImageInput(variant, 'moklu-demo-screenshot.svg'))
+    setScreenshot(createDemoImageInput(demoVariantForMockup(initialMockup), 'moklu-demo-screenshot.svg'))
     setRedactions([])
     setSelectedRedactId(null)
   }
@@ -266,12 +281,14 @@ export function MockupQuickTool({
     }
   }, [mockup, browserTitle, browserAddress, browserChromeMode])
 
-  const handleCategorySelect = (category: MockupCategory) => {
-    const models = getQuickMockupsByCategory(category)
-    if (models.length > 0 && getMockupCategory(mockup) !== category) {
-      setMockup(models[0].id)
-    }
-  }
+  const frameOptions = useMemo<DeviceFrameOptions | undefined>(() => {
+    const next: DeviceFrameOptions = {}
+    if (supportsDeviceOrientation(mockup)) next.orientation = deviceOrientation
+    if (supportsCameraCutout(mockup)) next.showCameraCutout = showCameraCutout
+    if (supportsFrameFinish(mockup)) next.frameFinish = frameFinish
+    if (browserChrome) next.browserChrome = browserChrome
+    return Object.keys(next).length > 0 ? next : undefined
+  }, [mockup, deviceOrientation, showCameraCutout, frameFinish, browserChrome])
 
   const handleSizeSelect = (next: QuickSize) => {
     const nextW = QUICK_SIZES[next].width
@@ -339,7 +356,7 @@ export function MockupQuickTool({
 
   const handleLoadDemo = () => {
     setExportError(null)
-    const variant = mockup.startsWith('browser-') ? 'saas' : 'mobile'
+    const variant = demoVariantForMockup(mockup)
     setScreenshot(createDemoImageInput(variant, `moklu-demo-${variant}.svg`))
     setRedactions([])
     setSelectedRedactId(null)
@@ -356,9 +373,10 @@ export function MockupQuickTool({
         screenshotFit: fit,
         scaleFactor: scalePercent / 100,
         browserChrome,
+        frameOptions,
         redactions,
       }),
-    [customWidth, customHeight, quickTheme, mockup, screenshot?.dataUrl, fit, scalePercent, browserChrome, redactions],
+    [customWidth, customHeight, quickTheme, mockup, screenshot?.dataUrl, fit, scalePercent, browserChrome, frameOptions, redactions],
   )
 
   const handleDownloadPng = async () => {
@@ -393,6 +411,9 @@ export function MockupQuickTool({
       ],
       mode: 'mockup',
       mockupModel: mockup,
+      ...(supportsDeviceOrientation(mockup) ? { deviceOrientation } : {}),
+      ...(supportsCameraCutout(mockup) ? { showCameraCutout } : {}),
+      ...(supportsFrameFinish(mockup) ? { frameFinish } : {}),
       slideWidth: customWidth,
       slideHeight: customHeight,
       theme: quickTheme,
@@ -500,6 +521,7 @@ export function MockupQuickTool({
               screenshotFit={fit}
               scaleFactor={scalePercent / 100}
               browserChrome={browserChrome}
+              frameOptions={frameOptions}
             />
             {screenshot && (
               <RedactOverlay
@@ -551,57 +573,24 @@ export function MockupQuickTool({
       {/* Right: Controls & Instant Actions */}
       <div className={`@container flex flex-col justify-between gap-5 rounded-2xl border p-4 sm:p-5 lg:col-span-5 ${tokens.card}`}>
         <div className="space-y-4">
-          {/* 2-Level 13-Device Selector: Level 1 Categories + Level 2 Model Pills */}
-          <div className="space-y-2" data-testid="mockup-device-selector">
-            <span className={`block text-xs font-semibold ${tokens.textMuted}`}>{s.mockup.deviceLabel}</span>
-            <div role="tablist" aria-label={s.mockup.deviceLabel} className="flex flex-wrap gap-1.5">
-              {QUICK_MOCKUP_CATEGORIES.map((category) => {
-                const selected = category === activeCategory
-                return (
-                  <button
-                    key={category}
-                    type="button"
-                    role="tab"
-                    aria-selected={selected}
-                    data-testid={`mockup-category-${category}`}
-                    onClick={() => handleCategorySelect(category)}
-                    className={`inline-flex min-h-8 items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-semibold transition-colors ${tokens.focusRing} ${
-                      selected ? tokens.pillActive : tokens.pillIdle
-                    }`}
-                  >
-                    <CategoryIcon category={category} />
-                    <span>{s.mockup.categories[category]}</span>
-                  </button>
-                )
-              })}
-            </div>
-            <div
-              role="radiogroup"
-              aria-label={s.mockup.categories[activeCategory]}
-              data-testid="mockup-model-pills"
-              className="flex flex-wrap gap-1.5"
-            >
-              {categoryModels.map((item) => {
-                const active = item.id === mockup
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    role="radio"
-                    aria-checked={active}
-                    tabIndex={active ? 0 : -1}
-                    data-testid={`mockup-model-${item.id}`}
-                    onClick={() => setMockup(item.id)}
-                    className={`min-h-8 rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors ${tokens.focusRing} ${
-                      active ? tokens.pillActive : tokens.pillIdle
-                    }`}
-                  >
-                    {item.label}
-                  </button>
-                )
-              })}
-            </div>
-          </div>
+          <MockupFrameControls
+            theme={theme}
+            locale={locale}
+            mockup={mockup}
+            deviceOrientation={deviceOrientation}
+            showCameraCutout={showCameraCutout}
+            frameFinish={frameFinish}
+            browserTitle={browserTitle}
+            browserAddress={browserAddress}
+            browserChromeMode={browserChromeMode}
+            onSelectMockup={setMockup}
+            onChangeOrientation={setDeviceOrientation}
+            onChangeCameraCutout={setShowCameraCutout}
+            onChangeFinish={setFrameFinish}
+            onChangeBrowserTitle={setBrowserTitle}
+            onChangeBrowserAddress={setBrowserAddress}
+            onChangeBrowserChromeMode={setBrowserChromeMode}
+          />
 
           <SegmentedControl
             theme={theme}
@@ -695,47 +684,6 @@ export function MockupQuickTool({
             unit="%"
             onChange={setScalePercent}
           />
-
-          {isBrowserModel(mockup) && (
-            <div className="space-y-3" data-testid="browser-chrome-controls">
-              <SegmentedControl
-                theme={theme}
-                label={s.mockup.browserThemeLabel}
-                value={browserChromeMode}
-                options={[
-                  { value: 'light', label: s.mockup.browserThemeLight },
-                  { value: 'dark', label: s.mockup.browserThemeDark },
-                ]}
-                onChange={setBrowserChromeMode}
-              />
-              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                <div>
-                  <label htmlFor={browserTitleId} className={`mb-1 block text-[11px] font-semibold ${tokens.textMuted}`}>
-                    {s.mockup.browserTitle}
-                  </label>
-                  <input
-                    id={browserTitleId}
-                    type="text"
-                    value={browserTitle}
-                    onChange={(e) => setBrowserTitle(e.target.value)}
-                    className={`min-h-8 w-full rounded-lg border px-2.5 py-1.5 text-xs outline-none ${tokens.input}`}
-                  />
-                </div>
-                <div>
-                  <label htmlFor={browserUrlId} className={`mb-1 block text-[11px] font-semibold ${tokens.textMuted}`}>
-                    {s.mockup.browserUrl}
-                  </label>
-                  <input
-                    id={browserUrlId}
-                    type="text"
-                    value={browserAddress}
-                    onChange={(e) => setBrowserAddress(e.target.value)}
-                    className={`min-h-8 w-full rounded-lg border px-2.5 py-1.5 text-xs outline-none ${tokens.input}`}
-                  />
-                </div>
-              </div>
-            </div>
-          )}
         </div>
 
         {/* Export Loop: Download + Copy Image + Trust Subtext + Studio + Ghost Pro */}

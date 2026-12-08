@@ -1,6 +1,6 @@
 /**
- * [INPUT]: depends on useEditorStore from @/store; multiFormatExport, exportZip, canvasFormats, and panoGeometry utils; ModalShell/NumberInput/ToggleSwitch; useStudioLocale from @/i18n
- * [OUTPUT]: exports ExportModal component for batch multi-format/multi-locale PNG, ZIP, and directory exports
+ * [INPUT]: depends on useEditorStore from @/store; multiFormatExport, export, exportZip, canvasFormats, and panoGeometry utils; ModalShell/NumberInput/SegmentedControl/ToggleSwitch; useStudioLocale from @/i18n
+ * [OUTPUT]: exports ExportModal component for store-compliant batch multi-format/multi-locale 24-bit PNG/JPEG, byte-capped, ZIP, and directory exports
  * [POS]: export dialog within src/components/panels, mounted by StudioPage and opened from Toolbar via onOpenExport
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
@@ -11,12 +11,13 @@ import { useEditorStore } from '@/store'
 import { countFormatAdjustments, getCanvasFormat, getExportTargets, getFormatCanvasDims, getFormatLabel, getProjectBaseFormat, groupTargetsFormat } from '@/utils/canvasFormats'
 import { ExportCancelledError, exportProjectImages, type ProjectExportScope, type ProjectImageExportResult } from '@/utils/multiFormatExport'
 import { DEFAULT_PANO_COMPENSATION_PX, MAX_PANO_COMPENSATION_PX, normalizePanoCompensationPx } from '@/utils/panoGeometry'
-import { downloadDataUrl } from '@/utils/export'
+import { downloadDataUrl, type ExportImageFormat, type ExportMaxBytesPreset } from '@/utils/export'
 import { buildExportZipBlob, writeExportDirectoryFile, zipFileNameFor } from '@/utils/exportZip'
 import { waitForStage } from '@/utils/stageCapture'
 import type { CanvasFormatId } from '@/types'
 import { ModalShell } from '@/components/ui/ModalShell'
 import { NumberInput } from '@/components/ui/NumberInput'
+import { SegmentedControl } from '@/components/ui/SegmentedControl'
 import { ToggleSwitch } from '@/components/ui/ToggleSwitch'
 import { useStudioLocale } from '@/i18n'
 
@@ -31,6 +32,7 @@ type ExportOutput = 'zip' | 'folder' | 'downloads'
 export function ExportModal({ open, onClose, stageRef }: ExportModalProps) {
   const { t } = useStudioLocale()
   const em = t.modals.export
+  const emExt = em as Record<string, string>
   const {
     project,
     activeSlideGroupId,
@@ -49,6 +51,8 @@ export function ExportModal({ open, onClose, stageRef }: ExportModalProps) {
   const panoMode = 'split' as const
   const [compensatePanoExport, setCompensatePanoExport] = useState(true)
   const [panoCompensationInput, setPanoCompensationInput] = useState(String(DEFAULT_PANO_COMPENSATION_PX))
+  const [imageFormat, setImageFormat] = useState<ExportImageFormat>('png')
+  const [maxBytesPreset, setMaxBytesPreset] = useState<ExportMaxBytesPreset>('unlimited')
   const [exportOutput, setExportOutput] = useState<ExportOutput>('zip')
   const [isExporting, setIsExporting] = useState(false)
   const [isCancelling, setIsCancelling] = useState(false)
@@ -182,6 +186,9 @@ export function ExportModal({ open, onClose, stageRef }: ExportModalProps) {
         panoCompensationPx: panoMode === 'split' && compensatePanoExport
           ? normalizePanoCompensationPx(parseInt(panoCompensationInput, 10) || 0)
           : 0,
+        imageFormat,
+        maxBytesPreset,
+        opaqueBackground: true,
         signal: controller.signal,
         onProgress: (progress) => setExportProgress({ ...progress, phase: progress.phase }),
       })
@@ -289,7 +296,7 @@ export function ExportModal({ open, onClose, stageRef }: ExportModalProps) {
           >
             {isCancelling ? em.cancelling : t.common.cancel}
           </button>
-        </div> : <button disabled={!canRunExport} onClick={handleRunExport} className="w-full rounded-lg bg-accent-strong px-3 py-2.5 text-sm font-medium text-accent-fg hover:bg-accent-strong/90 disabled:opacity-40 disabled:cursor-not-allowed transition-colors">{em.exportPngs}</button>}
+        </div> : <button disabled={!canRunExport} onClick={handleRunExport} className="w-full rounded-lg bg-accent-strong px-3 py-2.5 text-sm font-medium text-accent-fg hover:bg-accent-strong/90 disabled:opacity-40 disabled:cursor-not-allowed transition-colors">{imageFormat === 'jpeg' || maxBytesPreset !== 'unlimited' ? (emExt.exportImages ?? em.exportPngs) : em.exportPngs}</button>}
         {exportError ? (
           <p role="alert" className="mt-2 rounded border border-danger/35 bg-danger/10 px-2 py-1.5 text-[10px] leading-snug text-danger">{exportError}</p>
         ) : !isExporting && selectedExportFormats.length === 0 ? (
@@ -437,6 +444,45 @@ export function ExportModal({ open, onClose, stageRef }: ExportModalProps) {
               </div>
             </div>
           )}
+
+          {/* Image format */}
+          <div>
+            <p className="text-[10px] font-semibold uppercase tracking-[0.15em] text-muted mb-3">
+              {emExt.imageFormat ?? 'Image Format'}
+            </p>
+            <SegmentedControl<ExportImageFormat>
+              value={imageFormat}
+              onChange={setImageFormat}
+              className="grid grid-cols-2 gap-2"
+              optionClassName="min-w-0 rounded border px-2.5 py-2 text-[11px] font-medium text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/70"
+              activeClassName="border-accent bg-accent-soft text-ink"
+              inactiveClassName="border-border-subtle text-ink-secondary hover:text-ink hover:border-border-strong"
+              options={[
+                { value: 'png', label: emExt.formatPngOpaque ?? 'PNG (24-bit Opaque)' },
+                { value: 'jpeg', label: emExt.formatJpeg ?? 'JPEG' },
+              ]}
+            />
+          </div>
+
+          {/* Store file size limit */}
+          <div>
+            <p className="text-[10px] font-semibold uppercase tracking-[0.15em] text-muted mb-3">
+              {emExt.maxFileSize ?? 'Store File Size Limit'}
+            </p>
+            <SegmentedControl<ExportMaxBytesPreset>
+              value={maxBytesPreset}
+              onChange={setMaxBytesPreset}
+              className="grid grid-cols-1 sm:grid-cols-3 gap-2"
+              optionClassName="min-w-0 rounded border px-2.5 py-2 text-[11px] font-medium text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/70"
+              activeClassName="border-accent bg-accent-soft text-ink"
+              inactiveClassName="border-border-subtle text-ink-secondary hover:text-ink hover:border-border-strong"
+              options={[
+                { value: 'unlimited', label: emExt.sizeUnlimited ?? 'No limit' },
+                { value: '1mb', label: emExt.sizeUnder1Mb ?? '< 1 MB (OPPO)' },
+                { value: '2mb', label: emExt.sizeUnder2Mb ?? '< 2 MB (Huawei / vivo)' },
+              ]}
+            />
+          </div>
 
           {/* Output */}
           <div>

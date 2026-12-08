@@ -6,36 +6,189 @@
       "name": "Nutrition Coach",
       "description": "Warm nutrition-tracker set: dark hero with a feature list, AI pano spread, planner and progress slides. Swap in your own screenshots.",
       "category": "Health & Fitness",
+      "thumbnail": "/templates/thumbs/nutrition-coach.webp",
       "file": "/templates/nutrition-coach.template.json",
       "slides": 7,
-      "previewSize": "1290×2796"
+      "previewSize": "1290×2796",
+      "i18n": {
+        "zh": {
+          "name": "营养教练",
+          "description": "温暖质感的饮食记录套件：深色主图配功能清单、AI 全景跨页、餐单规划与进度追踪，替换截图即可使用。",
+          "category": "健康与运动"
+        },
+        "ja": {
+          "name": "栄養コーチ",
+          "description": "温かみのある食事管理セット：ダークヒーローと機能リスト、AI パノラマ展開、食事プランナーと進捗スライド。スクリーンショットを差し替えるだけ。",
+          "category": "ヘルスケア・フィットネス"
+        },
+        "ko": {
+          "name": "영양 코치",
+          "description": "따뜻한 톤의 식단 관리 세트: 다크 히어로와 기능 리스트, AI 파노라마, 식단 플래너 및 진행률 슬라이드. 스크린샷만 교체해 바로 사용하세요.",
+          "category": "건강 및 피트니스"
+        }
+      }
     },
     {
       "slug": "ledger-dark",
       "name": "Ledger Dark",
       "description": "Sleek midnight finance set: gradient hero, 2-slide account pano, security and auto-invest slides, social-proof CTA. Brand Kit wired.",
       "category": "Finance",
+      "thumbnail": "/templates/thumbs/ledger-dark.webp",
       "file": "/templates/ledger-dark.template.json",
       "slides": 7,
-      "previewSize": "1290×2796"
+      "previewSize": "1290×2796",
+      "i18n": {
+        "zh": {
+          "name": "暗夜账本",
+          "description": "沉稳午夜风金融理财套件：渐变主图、双页账户全景、安全防护与自动定投页及口碑转化卡，已绑定品牌色板。",
+          "category": "金融理财"
+        },
+        "ja": {
+          "name": "レジャー・ダーク",
+          "description": "洗練されたミッドナイト金融セット：グラデーションヒーロー、2連アカウントパノラマ、セキュリティと自動積立、実績CTA。ブランドキット対応。",
+          "category": "ファイナンス"
+        },
+        "ko": {
+          "name": "레저 다크",
+          "description": "세련된 미드나이트 금융 세트: 그라데이션 히어로, 2단 계좌 파노라마, 보안 및 자동 투자 슬라이드, 소셜 프루프 CTA. 브랜드 키트 연동.",
+          "category": "금융"
+        }
+      }
     },
     {
       "slug": "wanderlight",
       "name": "Wanderlight",
       "description": "Sun-washed travel set: sky-blue hero, sunset itinerary pano, curated explore chips, group planning and a deep-blue ratings CTA.",
       "category": "Travel",
+      "thumbnail": "/templates/thumbs/wanderlight.webp",
       "file": "/templates/wanderlight.template.json",
       "slides": 6,
-      "previewSize": "1290×2796"
+      "previewSize": "1290×2796",
+      "i18n": {
+        "zh": {
+          "name": "漫旅微光",
+          "description": "阳光质感旅行出行套件：晴空蓝主图、日落行程全景、精选探索标签、结伴规划与深海蓝好评收尾页。",
+          "category": "旅行出行"
+        },
+        "ja": {
+          "name": "ワンダーライト",
+          "description": "陽光あふれるトラベルセット：スカイブルーヒーロー、夕焼けの旅程パノラマ、厳選タグ、グループ計画、ディープブルーの評価CTA。",
+          "category": "旅行"
+        },
+        "ko": {
+          "name": "원더라이트",
+          "description": "햇살 감성의 여행 세트: 스카이블루 히어로, 노을 일정 파노라마, 큐레이션 탐색 칩, 그룹 플래닝 및 딥블루 평점 CTA.",
+          "category": "여행"
+        }
+      }
     },
     {
       "slug": "deep-focus",
       "name": "Deep Focus",
       "description": "Clean light productivity set: minimal hero, self-organizing pano, capture checklist, streaks duo and an indigo CTA. Brand Kit wired.",
       "category": "Productivity",
+      "thumbnail": "/templates/thumbs/deep-focus.webp",
       "file": "/templates/deep-focus.template.json",
       "slides": 6,
-      "previewSize": "1290×2796"
+      "previewSize": "1290×2796",
+      "i18n": {
+        "zh": {
+          "name": "深度专注",
+          "description": "清爽浅色效率工具套件：极简主图、自动整理全景、灵感清单、连续打卡双机页与靛蓝收尾转化页，已绑定品牌色板。",
+          "category": "效率工具"
+        },
+        "ja": {
+          "name": "ディープフォーカス",
+          "description": "清潔感のあるライト系生産性セット：ミニマルヒーロー、自動整理パノラマ、キャプチャチェックリスト、連続記録デュオとインディゴCTA。ブランドキット対応。",
+          "category": "仕事効率化"
+        },
+        "ko": {
+          "name": "딥 포커스",
+          "description": "깔끔한 라이트 생산성 세트: 미니멀 히어로, 자동 정리 파노라마, 캡처 체크리스트, 스트릭 듀오 및 인디고 CTA. 브랜드 키트 연동.",
+          "category": "생산성"
+        }
+      }
+    },
+    {
+      "slug": "saas-desktop-mobile",
+      "name": "SaaS Desktop & Mobile Suite",
+      "description": "Multi-device SaaS & macOS launch kit: MacBook Pro + iPhone hero, Studio Display showcase, and iPhone + Apple Watch Ultra duo. Brand Kit wired.",
+      "category": "SaaS & Desktop",
+      "thumbnail": "/templates/thumbs/saas-desktop-mobile.webp",
+      "file": "/templates/saas-desktop-mobile.template.json",
+      "slides": 3,
+      "previewSize": "2880×1800",
+      "i18n": {
+        "zh": {
+          "name": "SaaS 桌面与移动全套",
+          "description": "多设备 SaaS 与 macOS 发布套件：MacBook Pro + iPhone 主图、Studio Display 5K 展示，以及 iPhone + Apple Watch Ultra 双机组合，已绑定品牌色板。",
+          "category": "SaaS 与桌面"
+        },
+        "ja": {
+          "name": "SaaS デスクトップ＆モバイル",
+          "description": "マルチデバイス SaaS・macOS リリース向け：MacBook Pro + iPhone ヒーロー、Studio Display ショーケース、iPhone + Apple Watch Ultra デュオ。ブランドキット対応。",
+          "category": "SaaS・デスクトップ"
+        },
+        "ko": {
+          "name": "SaaS 데스크톱 & 모바일 세트",
+          "description": "멀티 디바이스 SaaS 및 macOS 런칭 키트: MacBook Pro + iPhone 히어로, Studio Display 쇼케이스, iPhone + Apple Watch Ultra 듀오. 브랜드 키트 연동.",
+          "category": "SaaS 및 데스크톱"
+        }
+      }
+    },
+    {
+      "slug": "harmony-multi-device",
+      "name": "HarmonyOS & CN Store Multi-Device",
+      "description": "Store-compliant Chinese Android & HarmonyOS NEXT kit: brand-neutral 9:16 CN Flagship hero, 2000×2200 Foldable + Mate spread, and 16:10 landscape tablet.",
+      "category": "Multi-Device",
+      "thumbnail": "/templates/thumbs/harmony-multi-device.webp",
+      "file": "/templates/harmony-multi-device.template.json",
+      "slides": 3,
+      "previewSize": "1080×1920",
+      "i18n": {
+        "zh": {
+          "name": "鸿蒙与国内应用商店多设备",
+          "description": "符合华为/小米/OPPO/vivo 与 HarmonyOS NEXT 审核规范：无品牌 9:16 国产旗舰主图、2000×2200 折叠屏 + Mate 跨端组合及 16:10 横屏平板。",
+          "category": "多设备全场景"
+        },
+        "ja": {
+          "name": "HarmonyOS・中国ストア マルチデバイス",
+          "description": "中国 Android ストア・HarmonyOS NEXT 審査対応：ブランド中立 9:16 フラッグシップ、2000×2200 折りたたみ＋Mate 展開、16:10 横向きタブレット。",
+          "category": "マルチデバイス"
+        },
+        "ko": {
+          "name": "HarmonyOS & 중국 스토어 멀티 디바이스",
+          "description": "중국 Android 스토어 및 HarmonyOS NEXT 심사 규격: 브랜드 중립 9:16 플래그십, 2000×2200 폴더블 + Mate 조합 및 16:10 가로 태블릿.",
+          "category": "멀티 디바이스"
+        }
+      }
+    },
+    {
+      "slug": "google-play-launch",
+      "name": "Google Play Launch Kit",
+      "description": "Complete Google Play Console kit: 9:16 Galaxy S Ultra hero, 16:9 Play Games landscape feature slide, and mandatory 1024×500 Play Feature Graphic banner.",
+      "category": "Multi-Device",
+      "thumbnail": "/templates/thumbs/google-play-launch.webp",
+      "file": "/templates/google-play-launch.template.json",
+      "slides": 3,
+      "previewSize": "1080×1920",
+      "i18n": {
+        "zh": {
+          "name": "Google Play 上架全套",
+          "description": "完整 Google Play Console 上架素材：9:16 Galaxy S Ultra 主图、16:9 Play 游戏横屏展示页，以及必填 1024×500 置顶大图（Feature Graphic）。",
+          "category": "多设备全场景"
+        },
+        "ja": {
+          "name": "Google Play リリース一式",
+          "description": "Google Play Console 必須アセット一式：9:16 Galaxy S Ultra ヒーロー、16:9 Play ゲーム横向きフィーチャー、必須の 1024×500 フィーチャーグラフィック。",
+          "category": "マルチデバイス"
+        },
+        "ko": {
+          "name": "Google Play 출시 키트",
+          "description": "Google Play Console 필수 에셋 세트: 9:16 Galaxy S Ultra 히어로, 16:9 Play 게임 가로 피처 슬라이드 및 필수 1024×500 그래픽 배너.",
+          "category": "멀티 디바이스"
+        }
+      }
     }
   ]
 }

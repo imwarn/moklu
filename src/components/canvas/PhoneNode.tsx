@@ -1,6 +1,6 @@
 /**
  * [INPUT]: depends on react (useMemo, useRef), react-konva (Group, Rect, Image), konva type, PhoneLayer type from @/types, getPhoneSpec from @/assets/mockups/specs, getMockupSvg from @/assets/mockups/registry, useAssetStore from @/store/assets, resolveBrandColor from @/utils/brandColors, hooks (useCachedImage, useBrandColors, useLayerEffects, useLayerInteraction, useLayerTransform) from @/hooks, PhoneStatusBar from ./PhoneStatusBar, and calcScreenshotLayout from ./PhoneNode.geometry
- * [OUTPUT]: exports PhoneNode component compositing clipped screenshot imagery, optional screen border, PhoneStatusBar, and SVG device/browser frame
+ * [OUTPUT]: exports PhoneNode component compositing clipped upright screenshot imagery, optional screen border, PhoneStatusBar, and parametric SVG device/browser frame (orientation, cutout, finish)
  * [POS]: mockup-frame Konva renderer in src/components/canvas; dispatched by LayerNode for type 'phone' and persists uniform scale transforms around the frame center
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
@@ -63,7 +63,10 @@ function drawRoundedRectClip(
 export function PhoneNode({ layer, onSelect, onDragEnd, onTransformEnd, forceNotDraggable }: PhoneNodeProps) {
   const groupRef = useRef<Konva.Group>(null)
   const brandColors = useBrandColors()
-  const spec = getPhoneSpec(layer.model)
+  const spec = getPhoneSpec(layer.model, {
+    orientation: layer.deviceOrientation,
+    showCameraCutout: layer.showCameraCutout,
+  })
   const scale = layer.scale
 
   // Scaled dimensions
@@ -76,7 +79,12 @@ export function PhoneNode({ layer, onSelect, onDragEnd, onTransformEnd, forceNot
   const sr = spec.screen.cornerRadius * scale
 
   // Load SVG frame
-  const svgString = getMockupSvg(layer.model, layer.browserChrome)
+  const svgString = getMockupSvg(layer.model, {
+    browserChrome: layer.browserChrome,
+    orientation: layer.deviceOrientation,
+    showCameraCutout: layer.showCameraCutout,
+    frameFinish: layer.frameFinish,
+  })
   const svgDataUrl = useMemo(
     () => `data:image/svg+xml;base64,${btoa(unescape(encodeURIComponent(svgString)))}`,
     [svgString],
@@ -116,7 +124,11 @@ export function PhoneNode({ layer, onSelect, onDragEnd, onTransformEnd, forceNot
     )
   }, [screenshotImage, sw, shotClipH, layer.screenshotFit, layer.screenshotOffsetX, layer.screenshotOffsetY])
 
-  const shadowProps = useLayerEffects(groupRef, layer, `${layer.model}:${scale}:${screenshotSrc}:${layer.screenshotFit}:${layer.screenshotOffsetX}:${layer.screenshotOffsetY}:${layer.border?.width ?? 0}:${layer.showStatusBar}`)
+  const shadowProps = useLayerEffects(
+    groupRef,
+    layer,
+    `${layer.model}:${scale}:${screenshotSrc}:${layer.screenshotFit}:${layer.screenshotOffsetX}:${layer.screenshotOffsetY}:${layer.border?.width ?? 0}:${layer.showStatusBar}:${layer.deviceOrientation ?? 'portrait'}:${layer.showCameraCutout ?? true}:${layer.frameFinish ?? 'dark'}`,
+  )
   const interactionProps = useLayerInteraction({
     nodeRef: groupRef,
     locked: layer.locked,

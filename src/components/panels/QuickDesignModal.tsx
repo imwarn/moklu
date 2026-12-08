@@ -1,11 +1,12 @@
 /**
- * [INPUT]: depends on react, createPortal from react-dom, SlideGroup type, useEditorStore, useAssetStore, QuickDesignPreview, screenshotAssets, quickDesign presets, and useStudioLocale from @/i18n
- * [OUTPUT]: exports body-portaled QuickDesignModal guided single-canvas mockup dialog localized across EN/ZH/JA/KO
+ * [INPUT]: depends on react, createPortal from react-dom, normalizeLegacyPlainModel from @/assets/mockups/registry, SlideGroup type, useEditorStore, useAssetStore, QuickDesignPreview, screenshotAssets, quickDesign presets, and useStudioLocale from @/i18n
+ * [OUTPUT]: exports body-portaled QuickDesignModal guided single-canvas mockup dialog with 6-category 23-device picker localized across EN/ZH/JA/KO
  * [POS]: guided mockup launcher modal invoked from Studio Toolbar inside src/components/panels
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { normalizeLegacyPlainModel } from '@/assets/mockups/registry'
 import type { SlideGroup } from '@/types'
 import { useEditorStore } from '@/store'
 import { useAssetStore } from '@/store/assets'
@@ -19,21 +20,12 @@ import {
   QUICK_MOCKUPS,
   QUICK_SIZES,
   QUICK_THEMES,
-  type MockupCategory,
   type QuickMockup,
   type QuickSize,
   type QuickTheme,
   type QuickScreenshotFit,
 } from '@/utils/quickDesign'
 import { useStudioLocale } from '@/i18n'
-
-const MOCKUP_CATEGORY_LABELS: Record<MockupCategory, string> = {
-  browser: 'Browser',
-  phone: 'Phone',
-  tablet: 'Tablet',
-  watch: 'Watch',
-  screen: 'Frameless',
-}
 
 interface QuickDesignModalProps {
   open: boolean
@@ -67,7 +59,10 @@ function QuickDesignDialog({ activeGroup, onClose }: { activeGroup: SlideGroup |
   const [customWidth, setCustomWidth] = useState(String(hasQuickCanvas ? activeGroup?.slideWidth : 1600))
   const [customHeight, setCustomHeight] = useState(String(hasQuickCanvas ? activeGroup?.slideHeight : 900))
   const currentMockup = activeGroup?.layers.find((layer) => layer.type === 'phone')
-  const initialMockup = QUICK_MOCKUPS.find((item) => item.id === (currentMockup?.type === 'phone' ? currentMockup.model : undefined))
+  const normalizedCurrentModel = currentMockup?.type === 'phone'
+    ? normalizeLegacyPlainModel(currentMockup.model).model
+    : undefined
+  const initialMockup = QUICK_MOCKUPS.find((item) => item.id === normalizedCurrentModel)
   const [mockup, setMockup] = useState<QuickMockup>(initialMockup?.id ?? 'browser-chrome')
   const [screenshotFit, setScreenshotFit] = useState<QuickScreenshotFit>(
     currentMockup?.type === 'phone' ? (currentMockup.screenshotFit ?? 'cover') : 'cover',
@@ -271,7 +266,7 @@ function QuickDesignDialog({ activeGroup, onClose }: { activeGroup: SlideGroup |
           <label className="block text-xs text-muted">{q.mockup}
             <select className={controlClass + ' mt-2'} value={mockup} onChange={(e) => setMockup(e.target.value as QuickMockup)}>
               {QUICK_MOCKUP_CATEGORIES.map((category) => (
-                <optgroup key={category} label={MOCKUP_CATEGORY_LABELS[category]}>
+                <optgroup key={category} label={t.properties.mockupCategories[category]}>
                   {getQuickMockupsByCategory(category).map((m) => (
                     <option key={m.id} value={m.id}>{m.label}</option>
                   ))}

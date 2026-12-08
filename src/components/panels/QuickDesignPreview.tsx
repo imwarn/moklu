@@ -1,13 +1,13 @@
 /**
- * [INPUT]: depends on react, getMockupSvg from @/assets/mockups/registry, getPhoneSpec from @/assets/mockups/specs, BrowserChromeOptions from @/types, QUICK_THEMES and quick types from @/utils/quickDesign, and preview geometry helpers from @/utils/quickPreview
- * [OUTPUT]: exports QuickDesignPreview and QuickDesignPreviewProps rendering a live SVG mockup preview with modal (step header + disclaimer) and workspace (clean responsive stage) variants
+ * [INPUT]: depends on react, getMockupSvg from @/assets/mockups/registry, getPhoneSpec from @/assets/mockups/specs, BrowserChromeOptions and DeviceFrameOptions from @/types, QUICK_THEMES and quick types from @/utils/quickDesign, and preview geometry helpers from @/utils/quickPreview
+ * [OUTPUT]: exports QuickDesignPreview and QuickDesignPreviewProps rendering a live SVG mockup preview with parametric frame options in modal (step header + disclaimer) and workspace (clean responsive stage) variants
  * [POS]: shared lightweight mockup preview component in src/components/panels; used by Studio QuickDesignModal and Quick Workspace MockupQuickTool
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
 import { useId, useMemo } from 'react'
 import { getMockupSvg } from '@/assets/mockups/registry'
 import { getPhoneSpec } from '@/assets/mockups/specs'
-import type { BrowserChromeOptions } from '@/types'
+import type { BrowserChromeOptions, DeviceFrameOptions } from '@/types'
 import { QUICK_THEMES, type QuickMockup, type QuickTheme, type QuickScreenshotFit } from '@/utils/quickDesign'
 import { getQuickPreviewGeometry, makeSvgImageDataUrl, screenshotPreserveAspectRatio } from '@/utils/quickPreview'
 
@@ -20,6 +20,7 @@ export interface QuickDesignPreviewProps {
   screenshotFit?: QuickScreenshotFit
   scaleFactor?: number
   browserChrome?: BrowserChromeOptions
+  frameOptions?: DeviceFrameOptions
   variant?: 'modal' | 'workspace'
 }
 
@@ -32,6 +33,7 @@ export function QuickDesignPreview({
   screenshotFit = 'cover',
   scaleFactor = 1,
   browserChrome,
+  frameOptions,
   variant = 'modal',
 }: QuickDesignPreviewProps) {
   const uid = useId().replace(/:/g, '')
@@ -45,8 +47,15 @@ export function QuickDesignPreview({
     width * height <= 16_777_216
   const safeWidth = dimsValid ? width : 1600
   const safeHeight = dimsValid ? height : 900
-  const geometry = getQuickPreviewGeometry(mockup, safeWidth, safeHeight)
-  const spec = getPhoneSpec(mockup)
+  const resolvedFrameOptions = useMemo<DeviceFrameOptions | undefined>(() => {
+    if (!frameOptions && !browserChrome) return undefined
+    return {
+      ...frameOptions,
+      ...(browserChrome ? { browserChrome } : {}),
+    }
+  }, [frameOptions, browserChrome])
+  const geometry = getQuickPreviewGeometry(mockup, safeWidth, safeHeight, resolvedFrameOptions)
+  const spec = getPhoneSpec(mockup, resolvedFrameOptions)
   const clampedFactor = Number.isFinite(scaleFactor)
     ? Math.max(0.65, Math.min(1.15, scaleFactor))
     : 1
@@ -59,8 +68,8 @@ export function QuickDesignPreview({
     : Math.round((safeHeight - spec.frameHeight * effectiveScale) / 2)
 
   const svgImageSrc = useMemo(
-    () => makeSvgImageDataUrl(getMockupSvg(mockup, browserChrome)),
-    [mockup, browserChrome],
+    () => makeSvgImageDataUrl(getMockupSvg(mockup, resolvedFrameOptions)),
+    [mockup, resolvedFrameOptions],
   )
   const screen = {
     x: spec.screen.x,

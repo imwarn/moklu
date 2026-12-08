@@ -1,3 +1,9 @@
+/**
+ * [INPUT]: depends on vitest; depends on getPhoneSpec from @/assets/mockups/specs; depends on getQuickMockupPlacement from ./quickDesign; depends on getQuickPreviewGeometry, makeSvgImageDataUrl, and screenshotPreserveAspectRatio from ./quickPreview
+ * [OUTPUT]: verifies Quick Design live preview geometry (portrait, desktop, watch, foldable, and landscape orientation), SVG aspect-ratio fit modes, and data-URL escaping
+ * [POS]: Unit test suite for src/utils/quickPreview.ts
+ * [PROTOCOL]: Update this header on change, then check GEMINI.md
+ */
 import { describe, expect, it } from 'vitest'
 import { getPhoneSpec } from '@/assets/mockups/specs'
 import { getQuickMockupPlacement } from './quickDesign'
@@ -10,6 +16,11 @@ describe('Quick Design live preview geometry', () => {
     ['browser-minimal', 1080, 1350],
     ['iphone-16-pro', 1080, 1350],
     ['pixel-9', 1600, 1000],
+    ['macbook-pro', 1600, 900],
+    ['studio-display', 1600, 1000],
+    ['foldable-inner', 1200, 1200],
+    ['apple-watch-ultra', 1200, 1200],
+    ['screen-1-1', 1200, 1200],
   ] as const)('uses exact Quick Design placement for %s at %dx%d', (model, width, height) => {
     const p = getQuickMockupPlacement(model, width, height)
     const spec = getPhoneSpec(model)
@@ -25,6 +36,19 @@ describe('Quick Design live preview geometry', () => {
     expect(preview.screenHeight).toBeCloseTo(spec.screen.height * p.scale)
     expect(preview.frameX).toBeGreaterThanOrEqual(0)
     expect(preview.frameY).toBeGreaterThanOrEqual(0)
+  })
+
+  it('transposes preview frame and screen dimensions when orientation is landscape', () => {
+    const frameOptions = { orientation: 'landscape' as const, showCameraCutout: false }
+    const p = getQuickMockupPlacement('iphone-16-pro', 1600, 900, frameOptions)
+    const spec = getPhoneSpec('iphone-16-pro', frameOptions)
+    const preview = getQuickPreviewGeometry('iphone-16-pro', 1600, 900, frameOptions)
+    expect(preview.frameWidth).toBeGreaterThan(preview.frameHeight)
+    expect(preview.screenWidth).toBeGreaterThan(preview.screenHeight)
+    expect(preview.frameX).toBe(p.x)
+    expect(preview.frameY).toBe(p.y)
+    expect(preview.screenWidth).toBeCloseTo(spec.screen.width * p.scale)
+    expect(preview.screenHeight).toBeCloseTo(spec.screen.height * p.scale)
   })
 
   it('keeps cover/contain/stretch consistent with the Konva editor', () => {

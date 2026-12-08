@@ -1,6 +1,6 @@
 /**
  * [INPUT]: pure domain schema definitions with no module dependencies
- * [OUTPUT]: exports core Moklu domain types — GradientStop, LinearGradient, RadialGradient, FillValue, ShadowConfig, BrandColor, CustomFontRef, PhoneModel, BuiltInFormatId, CustomFormatId, CanvasFormatId, CustomCanvasFormat, PhoneScreenRect, PhoneStatusBarInfo, PhoneModelSpec, LocaleLayerPatch, LayoutDelta, LocaleContent, LocalizationMode, LocaleContentBatchEntry, FormatLayerPatch, BaseLayer, LegacyLocaleLayoutFields, LayerType, BackgroundAccent, BackgroundLayer, PhoneBorder, BrowserChromeOptions, PhoneLayer, TextSpan, TextMark, TextLayer, ImageLayer, ShapeType, ShapeLayer, EmojiLayer, BrandLayer, GroupLayer, Layer, CanvasBackground, SlideGroup, PanoSettings, ProjectSettings, Project, Selection, and Template
+ * [OUTPUT]: exports core Moklu domain types — GradientStop, LinearGradient, RadialGradient, FillValue, ShadowConfig, BrandColor, CustomFontRef, PhoneModel, DeviceOrientation, DeviceFrameFinish, DeviceFrameOptions, BuiltInFormatId, CustomFormatId, CanvasFormatId, CustomCanvasFormat, PhoneScreenRect, PhoneStatusBarInfo, PhoneModelSpec, StudioExportImageFormat, StudioExportMaxBytesPreset, LocaleLayerPatch, LayoutDelta, LocaleContent, LocalizationMode, LocaleContentBatchEntry, FormatLayerPatch, BaseLayer, LegacyLocaleLayoutFields, LayerType, BackgroundAccent, BackgroundLayer, PhoneBorder, BrowserChromeOptions, PhoneLayer, TextSpan, TextMark, TextLayer, ImageLayer, ShapeType, ShapeLayer, EmojiLayer, BrandLayer, GroupLayer, Layer, CanvasBackground, SlideGroup, PanoSettings, ProjectSettings, Project, Selection, and Template
  * [POS]: canonical TypeScript domain model of src/types/; imported across store, canvas components, utils, AI, hooks, bridge, and CLI
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
@@ -60,13 +60,71 @@ export interface CustomFontRef {
 
 // ─── Phone Models ────────────────────────────────────────────────────────────
 
-export type PhoneModel = 'iphone-16-pro' | 'iphone-16-pro-plain' | 'pixel-9' | 'pixel-9-plain' | 'apple-watch' | 'wear-os' | 'ipad-13' | 'android-tablet' | 'screen-16-9' | 'screen-16-10' | 'browser-chrome' | 'browser-safari' | 'browser-minimal';
+export type PhoneModel =
+  | 'iphone-16-pro'
+  | 'iphone-16-pro-plain'
+  | 'pixel-9'
+  | 'pixel-9-plain'
+  | 'galaxy-s-ultra'
+  | 'cn-android-flagship'
+  | 'huawei-mate'
+  | 'ipad-13'
+  | 'ipad-mini'
+  | 'android-tablet'
+  | 'foldable-inner'
+  | 'macbook-pro'
+  | 'macbook-air'
+  | 'pc-laptop'
+  | 'studio-display'
+  | 'imac-24'
+  | 'apple-watch'
+  | 'apple-watch-ultra'
+  | 'wear-os'
+  | 'screen-16-9'
+  | 'screen-16-10'
+  | 'screen-1-1'
+  | 'browser-chrome'
+  | 'browser-safari'
+  | 'browser-minimal';
+
+export type DeviceOrientation = 'portrait' | 'landscape';
+export type DeviceFrameFinish = 'dark' | 'silver' | 'gold';
+
+export interface DeviceFrameOptions {
+  browserChrome?: BrowserChromeOptions;
+  orientation?: DeviceOrientation;
+  showCameraCutout?: boolean;
+  frameFinish?: DeviceFrameFinish;
+}
 
 // ─── Canvas Formats ──────────────────────────────────────────────────────────
 
-export type BuiltInFormatId = 'base' | 'iphone-69' | 'android-phone' | 'ipad-13' | 'android-tablet' | 'ipad-11' | 'apple-watch' | 'wear-os' | 'mac' | 'appletv' | 'visionpro' | 'steam' | 'meta-quest'
+export type BuiltInFormatId =
+  | 'base'
+  | 'iphone-69'
+  | 'android-phone'
+  | 'android-phone-landscape'
+  | 'ipad-13'
+  | 'android-tablet'
+  | 'android-tablet-7'
+  | 'android-tablet-landscape'
+  | 'foldable'
+  | 'ipad-11'
+  | 'apple-watch'
+  | 'wear-os'
+  | 'mac'
+  | 'play-feature-graphic'
+  | 'appletv'
+  | 'visionpro'
+  | 'steam'
+  | 'meta-quest';
 export type CustomFormatId = `custom:${string}`
 export type CanvasFormatId = BuiltInFormatId | CustomFormatId
+
+// ─── Studio Export Compliance ────────────────────────────────────────────────
+
+export type StudioExportImageFormat = 'png' | 'jpeg';
+export type StudioExportMaxBytesPreset = 'unlimited' | '1mb' | '2mb';
 
 export interface CustomCanvasFormat {
   id: CustomFormatId
@@ -341,6 +399,12 @@ export interface PhoneLayer extends BaseLayer {
   statusBarColor?: string;
   /** Optional border drawn inside the screen area (above the screenshot, below the frame). */
   border?: PhoneBorder;
+  /** Device bezel orientation for phones and tablets. Undefined = 'portrait'. */
+  deviceOrientation?: DeviceOrientation;
+  /** Whether to render Dynamic Island / punch-hole / laptop notch cutout. Undefined = true. */
+  showCameraCutout?: boolean;
+  /** Metallic finish palette for device bezels. Undefined = 'dark'. */
+  frameFinish?: DeviceFrameFinish;
 }
 
 /**

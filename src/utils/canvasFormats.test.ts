@@ -1,3 +1,9 @@
+/**
+ * [INPUT]: depends on vitest; depends on canvasFormats barrel exports from ./canvasFormats; depends on CustomCanvasFormat, Layer, PhoneLayer, Project, ShapeLayer, SlideGroup, and TextLayer from @/types; depends on getPhoneSpec from @/assets/mockups/specs
+ * [OUTPUT]: verifies built-in and custom canvas formats (including Android landscape, 7" tablet, foldable, Wear OS frameless, MacBook Pro desktop, and Play Feature Graphic), family anchors, auto-swap and landscape orientation projection, locale resolution, and format override lifecycle
+ * [POS]: Unit test suite for src/utils/canvasFormats* modules
+ * [PROTOCOL]: Update this header on change, then check GEMINI.md
+ */
 import { describe, it, expect } from 'vitest'
 import {
   applyCanvasFormatToGroup,
@@ -78,14 +84,19 @@ const customFormat: CustomCanvasFormat = {
 }
 
 const newBuiltInFormats = [
-  { id: 'ipad-11', label: 'iPad 11"', width: 1668, height: 2420, platform: 'ios', family: 'tablet' },
-  { id: 'apple-watch', label: 'Apple Watch', width: 422, height: 514, platform: 'ios', family: 'watch' },
-  { id: 'wear-os', label: 'Wear OS', width: 480, height: 480, platform: 'android', family: 'watch' },
-  { id: 'mac', label: 'Mac', width: 2880, height: 1800, platform: 'ios', family: 'desktop' },
-  { id: 'appletv', label: 'Apple TV', width: 3840, height: 2160, platform: 'ios', family: 'tv' },
-  { id: 'visionpro', label: 'Vision Pro', width: 3840, height: 2160, platform: 'ios', family: 'vr' },
-  { id: 'steam', label: 'Steam', width: 1920, height: 1080, platform: null, family: 'game' },
-  { id: 'meta-quest', label: 'Meta Quest', width: 2560, height: 1440, platform: null, family: 'vr' },
+  { id: 'android-phone-landscape', label: 'Android / Game 16:9', shortLabel: 'Android 16:9', width: 1920, height: 1080, platform: 'android', family: 'phone' },
+  { id: 'android-tablet-7', label: 'Android Tablet 7"', shortLabel: 'Android Tab 7"', width: 1200, height: 1920, platform: 'android', family: 'tablet' },
+  { id: 'android-tablet-landscape', label: 'Tablet 16:10 Landscape', shortLabel: 'Tablet 16:10', width: 2560, height: 1600, platform: 'android', family: 'tablet' },
+  { id: 'foldable', label: 'Foldable Inner', shortLabel: 'Foldable', width: 2000, height: 2200, platform: 'android', family: 'tablet' },
+  { id: 'ipad-11', label: 'iPad 11"', shortLabel: 'iPad 11"', width: 1668, height: 2420, platform: 'ios', family: 'tablet' },
+  { id: 'apple-watch', label: 'Apple Watch', shortLabel: 'Apple Watch', width: 422, height: 514, platform: 'ios', family: 'watch' },
+  { id: 'wear-os', label: 'Wear OS', shortLabel: 'Wear OS', width: 480, height: 480, platform: 'android', family: 'watch' },
+  { id: 'mac', label: 'Mac', shortLabel: 'Mac', width: 2880, height: 1800, platform: 'ios', family: 'desktop' },
+  { id: 'play-feature-graphic', label: 'Play Feature Graphic', shortLabel: 'Feature Graphic', width: 1024, height: 500, platform: null, family: 'desktop' },
+  { id: 'appletv', label: 'Apple TV', shortLabel: 'Apple TV', width: 3840, height: 2160, platform: 'ios', family: 'tv' },
+  { id: 'visionpro', label: 'Vision Pro', shortLabel: 'Vision Pro', width: 3840, height: 2160, platform: 'ios', family: 'vr' },
+  { id: 'steam', label: 'Steam', shortLabel: 'Steam', width: 1920, height: 1080, platform: null, family: 'game' },
+  { id: 'meta-quest', label: 'Meta Quest', shortLabel: 'Meta Quest', width: 2560, height: 1440, platform: null, family: 'vr' },
 ] as const
 
 describe('additional built-in canvas formats', () => {
@@ -99,8 +110,8 @@ describe('additional built-in canvas formats', () => {
     expect(getFormatPlatform(id)).toBe(platform)
   })
 
-  it.each(newBuiltInFormats)('returns the $label format label', ({ id, label }) => {
-    expect(getFormatLabel(id)).toBe(label)
+  it.each(newBuiltInFormats)('returns the $label format label', ({ id, shortLabel }) => {
+    expect(getFormatLabel(id)).toBe(shortLabel)
   })
 
   it('keeps only iPhone and Android Phone as the default active formats', () => {
@@ -285,51 +296,19 @@ describe('selectForkSourceGroups', () => {
 
 describe('fork source candidate resolution', () => {
   it.each([
-    {
-      name: 'a fresh unscoped project',
-      project: makeProject(),
-      targetFormatId: 'ipad-13',
-      activeCanvasFormat: BASE_CANVAS_FORMAT,
-      activeSlideGroupId: 'g1',
-    },
-    {
-      name: 'a post-first-fork pinned project',
-      project: makeProject({ activeFormats: ['iphone-69', 'android-phone', 'ipad-13'] }),
-      targetFormatId: 'apple-watch',
-      activeCanvasFormat: BASE_CANVAS_FORMAT,
-      activeSlideGroupId: 'phone',
-    },
-    {
-      name: 'a stale active format whose family was deleted',
-      project: makeProject({ activeFormats: ['iphone-69', 'android-phone', 'ipad-13'] }),
-      targetFormatId: 'ipad-13',
-      activeCanvasFormat: 'ipad-13',
-      activeSlideGroupId: 'phone',
-    },
-    {
-      name: 'an active group unrelated to every viable source',
-      project: makeProject({ activeFormats: ['iphone-69', 'ipad-13'] }),
-      targetFormatId: 'ipad-13',
-      activeCanvasFormat: BASE_CANVAS_FORMAT,
-      activeSlideGroupId: 'target-only',
-    },
+    { name: 'a fresh unscoped project', project: makeProject(), targetFormatId: 'ipad-13', activeCanvasFormat: BASE_CANVAS_FORMAT, activeSlideGroupId: 'g1' },
+    { name: 'a post-first-fork pinned project', project: makeProject({ activeFormats: ['iphone-69', 'android-phone', 'ipad-13'] }), targetFormatId: 'apple-watch', activeCanvasFormat: BASE_CANVAS_FORMAT, activeSlideGroupId: 'phone' },
+    { name: 'a stale active format whose family was deleted', project: makeProject({ activeFormats: ['iphone-69', 'android-phone', 'ipad-13'] }), targetFormatId: 'ipad-13', activeCanvasFormat: 'ipad-13', activeSlideGroupId: 'phone' },
+    { name: 'an active group unrelated to every viable source', project: makeProject({ activeFormats: ['iphone-69', 'ipad-13'] }), targetFormatId: 'ipad-13', activeCanvasFormat: BASE_CANVAS_FORMAT, activeSlideGroupId: 'target-only' },
   ] as const)('always returns a candidate for $name', ({ project, targetFormatId, activeCanvasFormat, activeSlideGroupId }) => {
     if (activeSlideGroupId === 'phone') {
-      project.slideGroups = [
-        makeGroup([], { id: 'phone', formats: ['iphone-69', 'android-phone'] }),
-        makeGroup([], { id: 'ipad', formats: ['ipad-13'] }),
-      ]
+      project.slideGroups = [makeGroup([], { id: 'phone', formats: ['iphone-69', 'android-phone'] }), makeGroup([], { id: 'ipad', formats: ['ipad-13'] })]
     }
     if (activeSlideGroupId === 'target-only') {
-      project.slideGroups = [
-        makeGroup([], { id: 'phone', formats: ['iphone-69'] }),
-        makeGroup([], { id: 'target-only', formats: ['ipad-13'] }),
-      ]
+      project.slideGroups = [makeGroup([], { id: 'phone', formats: ['iphone-69'] }), makeGroup([], { id: 'target-only', formats: ['ipad-13'] })]
     }
-
     const candidates = selectForkSourceCandidates(project, targetFormatId)
     const resolved = resolveForkSourceFormat(project, activeCanvasFormat, activeSlideGroupId, targetFormatId)
-
     expect(candidates.length === 0 || candidates.includes(resolved)).toBe(true)
     if (activeCanvasFormat === 'ipad-13' && targetFormatId === 'ipad-13') {
       expect(resolved).not.toBe('ipad-13')
@@ -606,6 +585,37 @@ describe('resolveLayerFormat — phone model auto-swap', () => {
       .toBeCloseTo((phone.x + oldSpec.frameWidth * phone.scale / 2) * factor)
     expect(child.y + nextSpec.frameHeight * child.scale / 2)
       .toBeCloseTo((phone.y + oldSpec.frameHeight * phone.scale / 2) * factor)
+  })
+
+  it('projects macbook-pro for desktop, screen-1-1 for wear-os, and foldable-inner for foldable', () => {
+    const phone = makePhone({ model: 'iphone-16-pro' })
+    expect((resolveLayerFormat(phone, 'mac', false, 1320, 2868, 2880, 1800) as PhoneLayer).model).toBe('macbook-pro')
+    expect((resolveLayerFormat(phone, 'play-feature-graphic', false, 1320, 2868, 1024, 500) as PhoneLayer).model).toBe('macbook-pro')
+    expect((resolveLayerFormat(phone, 'wear-os', false, 1320, 2868, 480, 480) as PhoneLayer).model).toBe('screen-1-1')
+    expect((resolveLayerFormat(phone, 'foldable', false, 1320, 2868, 2000, 2200) as PhoneLayer).model).toBe('foldable-inner')
+  })
+
+  it('auto-projects landscape orientation for landscape phone/tablet formats unless overridden', () => {
+    const phone = makePhone({ model: 'iphone-16-pro', scale: 1 })
+    const game = resolveLayerFormat(phone, 'android-phone-landscape', false, 1320, 2868, 1920, 1080) as PhoneLayer
+    expect(game.model).toBe('pixel-9')
+    expect(game.deviceOrientation).toBe('landscape')
+
+    const tab = resolveLayerFormat(phone, 'android-tablet-landscape', false, 1320, 2868, 2560, 1600) as PhoneLayer
+    expect(tab.model).toBe('android-tablet')
+    expect(tab.deviceOrientation).toBe('landscape')
+
+    const overridden = resolveLayerFormat(
+      makePhone({ model: 'iphone-16-pro', formatOverrides: { 'android-phone-landscape': { deviceOrientation: 'portrait' } as never } }),
+      'android-phone-landscape', false, 1320, 2868, 1920, 1080,
+    ) as PhoneLayer
+    expect(overridden.deviceOrientation).toBe('portrait')
+  })
+
+  it('preserves Android-native phone models on Android formats and swaps to iPhone on iOS', () => {
+    const mate = makePhone({ model: 'huawei-mate' })
+    expect((resolveLayerFormat(mate, 'android-phone', false, 1320, 2868, 1080, 1920) as PhoneLayer).model).toBe('huawei-mate')
+    expect((resolveLayerFormat(mate, 'iphone-69', false, 1320, 2868, 1320, 2868) as PhoneLayer).model).toBe('iphone-16-pro')
   })
 })
 

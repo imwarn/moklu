@@ -1,12 +1,18 @@
 /**
- * [INPUT]: depends on Konva from konva, CanvasFormatId from @/types, exportGroupImages and PanoExportMode from ./export, acquireCaptureLock and waitForStageCaptureReady from ./stageCapture, useEditorStore from @/store, normalizePanoCompensationPx from ./panoGeometry, and buildExportFileTarget and buildExportPlan from ./exportPlan
+ * [INPUT]: depends on Konva from konva, CanvasFormatId from @/types, exportGroupImages, ExportEncodeOptions, ExportImageFormat, ExportMaxBytesPreset, and PanoExportMode from ./export, acquireCaptureLock and waitForStageCaptureReady from ./stageCapture, useEditorStore from @/store, normalizePanoCompensationPx from ./panoGeometry, and buildExportFileTarget and buildExportPlan from ./exportPlan
  * [OUTPUT]: exports FormatExportResult, ProjectExportScope, ExportCancelledError, ProjectImageExportOptions, ProjectImageExportResult, and exportProjectImages
- * [POS]: multi-locale/multi-format batch capture orchestrator in src/utils; drives store view switching under capture lock and feeds results to exportZip and ExportModal
+ * [POS]: multi-locale/multi-format batch capture orchestrator in src/utils; drives store view switching under capture lock, forwards store-compliance encoding options, and feeds results to exportZip and ExportModal
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
 import type Konva from 'konva'
 import type { CanvasFormatId } from '@/types'
-import { exportGroupImages, type PanoExportMode } from './export'
+import {
+  exportGroupImages,
+  type ExportEncodeOptions,
+  type ExportImageFormat,
+  type ExportMaxBytesPreset,
+  type PanoExportMode,
+} from './export'
 import { acquireCaptureLock, waitForStageCaptureReady } from './stageCapture'
 import { useEditorStore } from '@/store'
 import { normalizePanoCompensationPx } from './panoGeometry'
@@ -35,6 +41,9 @@ export interface ProjectImageExportOptions {
   panoMode?: PanoExportMode
   panoCompensate?: boolean
   panoCompensationPx?: number
+  imageFormat?: ExportImageFormat
+  maxBytesPreset?: ExportMaxBytesPreset
+  opaqueBackground?: boolean
   signal?: AbortSignal
   onProgress?: (progress: {
     completed: number
@@ -94,6 +103,16 @@ export async function exportProjectImages(
       groupIds,
       panoMode,
     })
+    const encodeOptions: ExportEncodeOptions | undefined =
+      options.imageFormat !== undefined ||
+      options.maxBytesPreset !== undefined ||
+      options.opaqueBackground !== undefined
+        ? {
+            imageFormat: options.imageFormat,
+            maxBytesPreset: options.maxBytesPreset,
+            opaqueBackground: options.opaqueBackground,
+          }
+        : undefined
     const results: ProjectImageExportResult[] = []
     const usedRelativePaths = new Set<string>()
     total = plan.entries.length
@@ -121,7 +140,7 @@ export async function exportProjectImages(
           groupName: batch.group.name,
           phase: 'rendering',
         })
-      }, options.signal)
+      }, options.signal, encodeOptions)
       for (const image of images) {
         const target = buildExportFileTarget({
           formatId: batch.formatId,

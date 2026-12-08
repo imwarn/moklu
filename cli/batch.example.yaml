@@ -1,5 +1,9 @@
-# PixelDeck batch export config
+# PixelDeck / Moklu batch export config
 # Run: node cli/index.mjs export --config=batch.yaml
+# Optional per-job store-compliance fields:
+#   format: png | jpeg (alias: jpg)
+#   max-bytes: unlimited | 1mb | 2mb | 500kb | <integer-bytes> (alias: maxBytes)
+#   opaque: true | false (auto-enabled for jpeg or max-bytes)
 
 jobs:
   - project: ./projects/my-app-es.json
@@ -9,7 +13,10 @@ jobs:
   - project: ./projects/my-app-en.json
     screenshots: ./screenshots/raw/en/light
     output: ./output/store/en/light
+    opaque: true
 
   - project: ./projects/my-app-es.json
     screenshots: ./screenshots/raw/es/dark
     output: ./output/store/es/dark
+    format: jpeg
+    max-bytes: 1mb

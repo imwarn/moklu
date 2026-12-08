@@ -1,0 +1,1254 @@
+{
+  "id": "tpl-saas-desktop-mobile",
+  "kind": "template",
+  "schemaVersion": 1,
+  "name": "SaaS Desktop & Mobile Suite",
+  "description": "Multi-device SaaS & macOS launch kit: MacBook Pro + iPhone hero, Studio Display showcase, and iPhone + Apple Watch Ultra duo. Brand Kit wired.",
+  "category": "SaaS & Desktop",
+  "author": "Moklu",
+  "createdAt": "2026-12-08T00:00:00.000Z",
+  "settings": {
+    "defaultSlideWidth": 2880,
+    "defaultSlideHeight": 1800,
+    "defaultLocale": "en",
+    "brandName": "Moklu Studio",
+    "brandColors": [
+      {
+        "id": "saasorange",
+        "name": "Primary",
+        "value": "#E5541F"
+      },
+      {
+        "id": "saaszinc",
+        "name": "Surface",
+        "value": "#09090B"
+      },
+      {
+        "id": "saasmint",
+        "name": "Accent",
+        "value": "#34D399"
+      }
+    ],
+    "locales": [
+      "en",
+      "zh",
+      "ja",
+      "ko"
+    ]
+  },
+  "slideGroups": [
+    {
+      "name": "Mac + iPhone Hero",
+      "numSlides": 1,
+      "slideWidth": 2880,
+      "slideHeight": 1800,
+      "slideNames": [
+        "mac-iphone-hero"
+      ],
+      "layers": [
+        {
+          "id": "l0",
+          "name": "Background",
+          "type": "background",
+          "x": 0,
+          "y": 0,
+          "rotation": 0,
+          "opacity": 1,
+          "visible": true,
+          "locked": true,
+          "fill": {
+            "type": "linear",
+            "angle": 135,
+            "stops": [
+              {
+                "offset": 0,
+                "color": "#09090B"
+              },
+              {
+                "offset": 0.55,
+                "color": "#141417"
+              },
+              {
+                "offset": 1,
+                "color": "#1E1512"
+              }
+            ]
+          },
+          "accents": [
+            {
+              "color": "rgba(229,84,31,0.34)",
+              "cx": 76,
+              "cy": 22,
+              "rx": 1280,
+              "ry": 960,
+              "blur": 90
+            },
+            {
+              "color": "rgba(161,161,170,0.14)",
+              "cx": 14,
+              "cy": 86,
+              "rx": 1050,
+              "ry": 820,
+              "blur": 80
+            }
+          ],
+          "noise": 0.035
+        },
+        {
+          "id": "l1",
+          "name": "Eyebrow Pill",
+          "type": "shape",
+          "x": 160,
+          "y": 120,
+          "rotation": 0,
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "shapeType": "rect",
+          "width": 430,
+          "height": 64,
+          "fill": "rgba(231,101,54,0.16)",
+          "cornerRadius": 32,
+          "stroke": "rgba(231,101,54,0.48)",
+          "strokeWidth": 2
+        },
+        {
+          "id": "l2",
+          "name": "Eyebrow Label",
+          "type": "text",
+          "x": 160,
+          "y": 139,
+          "rotation": 0,
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "text": "MACOS & IOS WORKSPACE",
+          "fontFamily": "Geist",
+          "fontSize": 24,
+          "fontWeight": 700,
+          "fill": "#EB7F59",
+          "letterSpacing": 2,
+          "lineHeight": 1,
+          "align": "center",
+          "width": 430,
+          "localeContent": {
+            "en": {
+              "text": "MACOS & IOS WORKSPACE"
+            },
+            "zh": {
+              "text": "MACOS 与 IOS 工作台"
+            },
+            "ja": {
+              "text": "MACOS & IOS ワークスペース"
+            },
+            "ko": {
+              "text": "MACOS & IOS 워크스페이스"
+            }
+          }
+        },
+        {
+          "id": "l3",
+          "name": "Headline",
+          "type": "text",
+          "x": 160,
+          "y": 236,
+          "rotation": 0,
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "text": "Ship faster\nacross every\nscreen",
+          "fontFamily": "Geist",
+          "fontSize": 132,
+          "fontWeight": 800,
+          "fill": "#F4F4F5",
+          "letterSpacing": -4,
+          "lineHeight": 1.04,
+          "align": "left",
+          "width": 1020,
+          "marks": [
+            {
+              "start": 19,
+              "end": 31,
+              "fill": {
+                "type": "linear",
+                "angle": 135,
+                "stops": [
+                  {
+                    "offset": 0,
+                    "color": "#FF7A45"
+                  },
+                  {
+                    "offset": 1,
+                    "color": "#E5541F"
+                  }
+                ]
+              },
+              "fontWeight": 800
+            }
+          ],
+          "localeContent": {
+            "en": {
+              "text": "Ship faster\nacross every\nscreen",
+              "marks": [
+                {
+                  "start": 19,
+                  "end": 31,
+                  "fill": {
+                    "type": "linear",
+                    "angle": 135,
+                    "stops": [
+                      {
+                        "offset": 0,
+                        "color": "#FF7A45"
+                      },
+                      {
+                        "offset": 1,
+                        "color": "#E5541F"
+                      }
+                    ]
+                  },
+                  "fontWeight": 800
+                }
+              ]
+            },
+            "zh": {
+              "text": "全屏呈现，\n让每次发布\n快人一步",
+              "marks": [
+                {
+                  "start": 12,
+                  "end": 16,
+                  "fill": {
+                    "type": "linear",
+                    "angle": 135,
+                    "stops": [
+                      {
+                        "offset": 0,
+                        "color": "#FF7A45"
+                      },
+                      {
+                        "offset": 1,
+                        "color": "#E5541F"
+                      }
+                    ]
+                  },
+                  "fontWeight": 800
+                }
+              ]
+            },
+            "ja": {
+              "text": "すべての画面で、\nもっと速く\n届ける",
+              "marks": [
+                {
+                  "start": 15,
+                  "end": 18,
+                  "fill": {
+                    "type": "linear",
+                    "angle": 135,
+                    "stops": [
+                      {
+                        "offset": 0,
+                        "color": "#FF7A45"
+                      },
+                      {
+                        "offset": 1,
+                        "color": "#E5541F"
+                      }
+                    ]
+                  },
+                  "fontWeight": 800
+                }
+              ]
+            },
+            "ko": {
+              "text": "모든 화면에서\n더 빠르게\n출시하세요",
+              "marks": [
+                {
+                  "start": 14,
+                  "end": 19,
+                  "fill": {
+                    "type": "linear",
+                    "angle": 135,
+                    "stops": [
+                      {
+                        "offset": 0,
+                        "color": "#FF7A45"
+                      },
+                      {
+                        "offset": 1,
+                        "color": "#E5541F"
+                      }
+                    ]
+                  },
+                  "fontWeight": 800
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "l4",
+          "name": "Subhead",
+          "type": "text",
+          "x": 160,
+          "y": 692,
+          "rotation": 0,
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "text": "Craft pixel-perfect mockups locally across MacBook Pro and iPhone — zero uploads.",
+          "fontFamily": "Inter",
+          "fontSize": 44,
+          "fontWeight": 500,
+          "fill": "#A1A1AA",
+          "letterSpacing": 0,
+          "lineHeight": 1.4,
+          "align": "left",
+          "width": 900,
+          "localeContent": {
+            "en": {
+              "text": "Craft pixel-perfect mockups locally across MacBook Pro and iPhone — zero uploads."
+            },
+            "zh": {
+              "text": "在 MacBook Pro 与 iPhone 之间本地完成像素级样机排布，全程零上传。"
+            },
+            "ja": {
+              "text": "MacBook Pro と iPhone のモックアップをローカル完結で美しく作成。アップロード不要。"
+            },
+            "ko": {
+              "text": "MacBook Pro와 iPhone 목업을 로컬에서 픽셀 단위로 완성하세요. 업로드가 필요 없습니다."
+            }
+          }
+        },
+        {
+          "id": "l5",
+          "name": "Metric Card 1",
+          "type": "shape",
+          "x": 160,
+          "y": 930,
+          "rotation": 0,
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "shapeType": "rect",
+          "width": 400,
+          "height": 152,
+          "fill": "rgba(255,255,255,0.05)",
+          "cornerRadius": 24,
+          "stroke": "rgba(255,255,255,0.12)",
+          "strokeWidth": 2
+        },
+        {
+          "id": "l6",
+          "name": "Metric Value 1",
+          "type": "text",
+          "x": 196,
+          "y": 958,
+          "rotation": 0,
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "text": "100%",
+          "fontFamily": "Geist",
+          "fontSize": 52,
+          "fontWeight": 700,
+          "fill": "#FFFFFF",
+          "letterSpacing": -1,
+          "lineHeight": 1.05,
+          "align": "left",
+          "width": 328,
+          "localeContent": {
+            "en": {
+              "text": "100%"
+            },
+            "zh": {
+              "text": "100%"
+            },
+            "ja": {
+              "text": "100%"
+            },
+            "ko": {
+              "text": "100%"
+            }
+          }
+        },
+        {
+          "id": "l7",
+          "name": "Metric Label 1",
+          "type": "text",
+          "x": 196,
+          "y": 1024,
+          "rotation": 0,
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "text": "Local-first & private",
+          "fontFamily": "Inter",
+          "fontSize": 26,
+          "fontWeight": 500,
+          "fill": "#A1A1AA",
+          "letterSpacing": 0,
+          "lineHeight": 1.2,
+          "align": "left",
+          "width": 328,
+          "localeContent": {
+            "en": {
+              "text": "Local-first & private"
+            },
+            "zh": {
+              "text": "100% 本地私密处理"
+            },
+            "ja": {
+              "text": "完全ローカル・安心設計"
+            },
+            "ko": {
+              "text": "100% 로컬 프라이빗"
+            }
+          }
+        },
+        {
+          "id": "l8",
+          "name": "Metric Card 2",
+          "type": "shape",
+          "x": 588,
+          "y": 930,
+          "rotation": 0,
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "shapeType": "rect",
+          "width": 400,
+          "height": 152,
+          "fill": "rgba(255,255,255,0.05)",
+          "cornerRadius": 24,
+          "stroke": "rgba(255,255,255,0.12)",
+          "strokeWidth": 2
+        },
+        {
+          "id": "l9",
+          "name": "Metric Value 2",
+          "type": "text",
+          "x": 624,
+          "y": 958,
+          "rotation": 0,
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "text": "< 40ms",
+          "fontFamily": "Geist",
+          "fontSize": 52,
+          "fontWeight": 700,
+          "fill": "#EB7F59",
+          "letterSpacing": -1,
+          "lineHeight": 1.05,
+          "align": "left",
+          "width": 328,
+          "localeContent": {
+            "en": {
+              "text": "< 40ms"
+            },
+            "zh": {
+              "text": "< 40ms"
+            },
+            "ja": {
+              "text": "< 40ms"
+            },
+            "ko": {
+              "text": "< 40ms"
+            }
+          }
+        },
+        {
+          "id": "l10",
+          "name": "Metric Label 2",
+          "type": "text",
+          "x": 624,
+          "y": 1024,
+          "rotation": 0,
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "text": "Instant device framing",
+          "fontFamily": "Inter",
+          "fontSize": 26,
+          "fontWeight": 500,
+          "fill": "#A1A1AA",
+          "letterSpacing": 0,
+          "lineHeight": 1.2,
+          "align": "left",
+          "width": 328,
+          "localeContent": {
+            "en": {
+              "text": "Instant device framing"
+            },
+            "zh": {
+              "text": "多设备实时套壳渲染"
+            },
+            "ja": {
+              "text": "マルチデバイス即時合成"
+            },
+            "ko": {
+              "text": "즉시 멀티 디바이스 합성"
+            }
+          }
+        },
+        {
+          "id": "l11",
+          "name": "Brand",
+          "type": "brand",
+          "x": 160,
+          "y": 1590,
+          "rotation": 0,
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "appName": "Moklu Studio",
+          "logoSize": 58,
+          "nameColor": "#F4F4F5",
+          "nameFontSize": 38,
+          "nameFontFamily": "Geist",
+          "nameFontWeight": 700,
+          "direction": "row",
+          "gap": 18
+        },
+        {
+          "id": "l12",
+          "name": "MacBook Pro Primary",
+          "type": "phone",
+          "x": 1185,
+          "y": 310,
+          "rotation": 0,
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "model": "macbook-pro",
+          "scale": 1.24,
+          "frameFinish": "silver",
+          "showCameraCutout": true,
+          "templateSlot": "primary-screenshot",
+          "screenshotFit": "cover",
+          "screenshotOffsetX": 0,
+          "screenshotOffsetY": 0,
+          "shadow": {
+            "color": "#000000",
+            "blur": 110,
+            "offsetX": 0,
+            "offsetY": 54,
+            "opacity": 0.6
+          }
+        },
+        {
+          "id": "l13",
+          "name": "iPhone 16 Pro Companion",
+          "type": "phone",
+          "x": 1060,
+          "y": 740,
+          "rotation": 0,
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "model": "iphone-16-pro",
+          "scale": 1.12,
+          "frameFinish": "silver",
+          "showCameraCutout": true,
+          "showStatusBar": true,
+          "statusBarTheme": "dark",
+          "statusBarBg": "transparent",
+          "templateSlot": "secondary-screenshot",
+          "screenshotFit": "cover",
+          "screenshotOffsetX": 0,
+          "screenshotOffsetY": 0,
+          "shadow": {
+            "color": "#000000",
+            "blur": 84,
+            "offsetX": -12,
+            "offsetY": 42,
+            "opacity": 0.58
+          }
+        }
+      ]
+    },
+    {
+      "name": "Studio Display Showcase",
+      "numSlides": 1,
+      "slideWidth": 2880,
+      "slideHeight": 1800,
+      "slideNames": [
+        "studio-display-showcase"
+      ],
+      "layers": [
+        {
+          "id": "l0",
+          "name": "Background",
+          "type": "background",
+          "x": 0,
+          "y": 0,
+          "rotation": 0,
+          "opacity": 1,
+          "visible": true,
+          "locked": true,
+          "fill": {
+            "type": "linear",
+            "angle": 165,
+            "stops": [
+              {
+                "offset": 0,
+                "color": "#FAFAFA"
+              },
+              {
+                "offset": 0.55,
+                "color": "#F4F4F5"
+              },
+              {
+                "offset": 1,
+                "color": "#ECECEE"
+              }
+            ]
+          },
+          "accents": [
+            {
+              "color": "rgba(229,84,31,0.10)",
+              "cx": 50,
+              "cy": 12,
+              "rx": 1300,
+              "ry": 760,
+              "blur": 90
+            },
+            {
+              "color": "rgba(212,212,216,0.28)",
+              "cx": 86,
+              "cy": 88,
+              "rx": 1100,
+              "ry": 700,
+              "blur": 80
+            }
+          ],
+          "noise": 0.02
+        },
+        {
+          "id": "l1",
+          "name": "Headline",
+          "type": "text",
+          "x": 340,
+          "y": 84,
+          "rotation": 0,
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "text": "Command center built for 5K clarity",
+          "fontFamily": "Geist",
+          "fontSize": 96,
+          "fontWeight": 800,
+          "fill": "#18181B",
+          "letterSpacing": -3,
+          "lineHeight": 1.08,
+          "align": "center",
+          "width": 2200,
+          "marks": [
+            {
+              "start": 25,
+              "end": 35,
+              "fill": "{brand:saasorange}",
+              "fontWeight": 800
+            }
+          ],
+          "localeContent": {
+            "en": {
+              "text": "Command center built for 5K clarity",
+              "marks": [
+                {
+                  "start": 25,
+                  "end": 35,
+                  "fill": "{brand:saasorange}",
+                  "fontWeight": 800
+                }
+              ]
+            },
+            "zh": {
+              "text": "为 5K 清晰度打造的桌面指挥台",
+              "marks": [
+                {
+                  "start": 2,
+                  "end": 8,
+                  "fill": "{brand:saasorange}",
+                  "fontWeight": 800
+                }
+              ]
+            },
+            "ja": {
+              "text": "5K の精細さで魅せるデスクトップ展示",
+              "marks": [
+                {
+                  "start": 0,
+                  "end": 7,
+                  "fill": "{brand:saasorange}",
+                  "fontWeight": 800
+                }
+              ]
+            },
+            "ko": {
+              "text": "5K 선명도를 위한 데스크톱 쇼케이스",
+              "marks": [
+                {
+                  "start": 0,
+                  "end": 6,
+                  "fill": "{brand:saasorange}",
+                  "fontWeight": 800
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "l2",
+          "name": "Subhead",
+          "type": "text",
+          "x": 540,
+          "y": 204,
+          "rotation": 0,
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "text": "Keyboard-first canvas controls, live preview frames, and instant local export on desktop.",
+          "fontFamily": "Inter",
+          "fontSize": 38,
+          "fontWeight": 500,
+          "fill": "#52525B",
+          "letterSpacing": 0,
+          "lineHeight": 1.35,
+          "align": "center",
+          "width": 1800,
+          "localeContent": {
+            "en": {
+              "text": "Keyboard-first canvas controls, live preview frames, and instant local export on desktop."
+            },
+            "zh": {
+              "text": "键盘优先画布操控、实时预览设备框与桌面端本地瞬时导出。"
+            },
+            "ja": {
+              "text": "キーボード操作中心のキャンバス制御、ライブプレビュー枠、ローカル即時書き出し。"
+            },
+            "ko": {
+              "text": "키보드 중심 캔버스 제어, 실시간 프리뷰 프레임 및 데스크톱 즉시 로컬 내보내기."
+            }
+          }
+        },
+        {
+          "id": "l3",
+          "name": "Studio Display Primary",
+          "type": "phone",
+          "x": 531,
+          "y": 330,
+          "rotation": 0,
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "model": "studio-display",
+          "scale": 1.42,
+          "frameFinish": "silver",
+          "templateSlot": "primary-screenshot",
+          "screenshotFit": "cover",
+          "screenshotOffsetX": 0,
+          "screenshotOffsetY": 0,
+          "shadow": {
+            "color": "#18181B",
+            "blur": 90,
+            "offsetX": 0,
+            "offsetY": 48,
+            "opacity": 0.22
+          }
+        },
+        {
+          "id": "l4",
+          "name": "Left Callout Card",
+          "type": "shape",
+          "x": 110,
+          "y": 620,
+          "rotation": 0,
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "shapeType": "rect",
+          "width": 470,
+          "height": 212,
+          "fill": "#FFFFFF",
+          "cornerRadius": 28,
+          "stroke": "#E4E4E7",
+          "strokeWidth": 2,
+          "shadow": {
+            "color": "#18181B",
+            "blur": 48,
+            "offsetX": 0,
+            "offsetY": 20,
+            "opacity": 0.09
+          }
+        },
+        {
+          "id": "l5",
+          "name": "Left Callout Accent",
+          "type": "shape",
+          "x": 146,
+          "y": 656,
+          "rotation": 0,
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "shapeType": "rect",
+          "width": 56,
+          "height": 10,
+          "fill": "{brand:saasorange}",
+          "cornerRadius": 5
+        },
+        {
+          "id": "l6",
+          "name": "Left Callout Title",
+          "type": "text",
+          "x": 146,
+          "y": 688,
+          "rotation": 0,
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "text": "Instant Shortcuts",
+          "fontFamily": "Geist",
+          "fontSize": 34,
+          "fontWeight": 700,
+          "fill": "#18181B",
+          "letterSpacing": -0.5,
+          "lineHeight": 1.15,
+          "align": "left",
+          "width": 398,
+          "localeContent": {
+            "en": {
+              "text": "Instant Shortcuts"
+            },
+            "zh": {
+              "text": "高效快捷键"
+            },
+            "ja": {
+              "text": "高速ショートカット"
+            },
+            "ko": {
+              "text": "빠른 단축키"
+            }
+          }
+        },
+        {
+          "id": "l7",
+          "name": "Left Callout Body",
+          "type": "text",
+          "x": 146,
+          "y": 740,
+          "rotation": 0,
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "text": "Navigate every board without leaving home row.",
+          "fontFamily": "Inter",
+          "fontSize": 25,
+          "fontWeight": 500,
+          "fill": "#52525B",
+          "letterSpacing": 0,
+          "lineHeight": 1.35,
+          "align": "left",
+          "width": 398,
+          "localeContent": {
+            "en": {
+              "text": "Navigate every board without leaving home row."
+            },
+            "zh": {
+              "text": "双手不离主键盘区，顺畅切换每张画板。"
+            },
+            "ja": {
+              "text": "ホームポジションのまま全ボードを軽快に操作。"
+            },
+            "ko": {
+              "text": "홈 로우를 벗어나지 않고 모든 보드를 빠르게 탐색하세요."
+            }
+          }
+        },
+        {
+          "id": "l8",
+          "name": "Right Callout Card",
+          "type": "shape",
+          "x": 2300,
+          "y": 920,
+          "rotation": 0,
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "shapeType": "rect",
+          "width": 470,
+          "height": 212,
+          "fill": "#18181B",
+          "cornerRadius": 28,
+          "stroke": "#27272A",
+          "strokeWidth": 2,
+          "shadow": {
+            "color": "#09090B",
+            "blur": 52,
+            "offsetX": 0,
+            "offsetY": 22,
+            "opacity": 0.22
+          }
+        },
+        {
+          "id": "l9",
+          "name": "Right Callout Accent",
+          "type": "shape",
+          "x": 2336,
+          "y": 956,
+          "rotation": 0,
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "shapeType": "rect",
+          "width": 56,
+          "height": 10,
+          "fill": "{brand:saasmint}",
+          "cornerRadius": 5
+        },
+        {
+          "id": "l10",
+          "name": "Right Callout Title",
+          "type": "text",
+          "x": 2336,
+          "y": 988,
+          "rotation": 0,
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "text": "Zero-Upload Speed",
+          "fontFamily": "Geist",
+          "fontSize": 34,
+          "fontWeight": 700,
+          "fill": "#FAFAFA",
+          "letterSpacing": -0.5,
+          "lineHeight": 1.15,
+          "align": "left",
+          "width": 398,
+          "localeContent": {
+            "en": {
+              "text": "Zero-Upload Speed"
+            },
+            "zh": {
+              "text": "零上传极速导出"
+            },
+            "ja": {
+              "text": "アップロード不要の高速出力"
+            },
+            "ko": {
+              "text": "무업로드 초고속 출력"
+            }
+          }
+        },
+        {
+          "id": "l11",
+          "name": "Right Callout Body",
+          "type": "text",
+          "x": 2336,
+          "y": 1040,
+          "rotation": 0,
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "text": "100% local rendering — export crisp 5K visuals right in your browser.",
+          "fontFamily": "Inter",
+          "fontSize": 25,
+          "fontWeight": 500,
+          "fill": "#A1A1AA",
+          "letterSpacing": 0,
+          "lineHeight": 1.35,
+          "align": "left",
+          "width": 398,
+          "localeContent": {
+            "en": {
+              "text": "100% local rendering — export crisp 5K visuals right in your browser."
+            },
+            "zh": {
+              "text": "全程浏览器本地渲染，随时导出锐利 5K 高清展示图。"
+            },
+            "ja": {
+              "text": "ブラウザ内で完結するローカル描画で、鮮明な 5K 画像を即時出力。"
+            },
+            "ko": {
+              "text": "100% 브라우저 로컬 렌더링으로 선명한 5K 이미지를 즉시 내보냅니다."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Mobile + Watch Ultra Duo",
+      "numSlides": 1,
+      "slideWidth": 1320,
+      "slideHeight": 2868,
+      "slideNames": [
+        "mobile-watch-duo"
+      ],
+      "layers": [
+        {
+          "id": "l0",
+          "name": "Background",
+          "type": "background",
+          "x": 0,
+          "y": 0,
+          "rotation": 0,
+          "opacity": 1,
+          "visible": true,
+          "locked": true,
+          "fill": {
+            "type": "linear",
+            "angle": 165,
+            "stops": [
+              {
+                "offset": 0,
+                "color": "#09090B"
+              },
+              {
+                "offset": 0.55,
+                "color": "#141418"
+              },
+              {
+                "offset": 1,
+                "color": "#1F1410"
+              }
+            ]
+          },
+          "accents": [
+            {
+              "color": "rgba(229,84,31,0.30)",
+              "cx": 82,
+              "cy": 16,
+              "rx": 780,
+              "ry": 720,
+              "blur": 85
+            },
+            {
+              "color": "rgba(231,101,54,0.18)",
+              "cx": 18,
+              "cy": 84,
+              "rx": 740,
+              "ry": 680,
+              "blur": 80
+            }
+          ],
+          "noise": 0.04
+        },
+        {
+          "id": "l1",
+          "name": "Eyebrow Pill",
+          "type": "shape",
+          "x": 410,
+          "y": 118,
+          "rotation": 0,
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "shapeType": "rect",
+          "width": 500,
+          "height": 68,
+          "fill": "rgba(231,101,54,0.16)",
+          "cornerRadius": 34,
+          "stroke": "rgba(231,101,54,0.45)",
+          "strokeWidth": 2
+        },
+        {
+          "id": "l2",
+          "name": "Eyebrow Label",
+          "type": "text",
+          "x": 410,
+          "y": 139,
+          "rotation": 0,
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "text": "IPHONE + WATCH ULTRA",
+          "fontFamily": "Geist",
+          "fontSize": 26,
+          "fontWeight": 700,
+          "fill": "#EB7F59",
+          "letterSpacing": 2,
+          "lineHeight": 1,
+          "align": "center",
+          "width": 500,
+          "localeContent": {
+            "en": {
+              "text": "IPHONE + WATCH ULTRA"
+            },
+            "zh": {
+              "text": "IPHONE + WATCH ULTRA"
+            },
+            "ja": {
+              "text": "IPHONE + WATCH ULTRA"
+            },
+            "ko": {
+              "text": "IPHONE + WATCH ULTRA"
+            }
+          }
+        },
+        {
+          "id": "l3",
+          "name": "Headline",
+          "type": "text",
+          "x": 90,
+          "y": 242,
+          "rotation": 0,
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "text": "Alerts on your wrist,\ncontext in your pocket",
+          "fontFamily": "Geist",
+          "fontSize": 102,
+          "fontWeight": 800,
+          "fill": "#F4F4F5",
+          "letterSpacing": -3,
+          "lineHeight": 1.08,
+          "align": "center",
+          "width": 1140,
+          "marks": [
+            {
+              "start": 30,
+              "end": 44,
+              "fill": "#EB7F59",
+              "fontWeight": 800
+            }
+          ],
+          "localeContent": {
+            "en": {
+              "text": "Alerts on your wrist,\ncontext in your pocket",
+              "marks": [
+                {
+                  "start": 30,
+                  "end": 44,
+                  "fill": "#EB7F59",
+                  "fontWeight": 800
+                }
+              ]
+            },
+            "zh": {
+              "text": "抬腕掌控提醒，\n掌中尽览全貌",
+              "marks": [
+                {
+                  "start": 10,
+                  "end": 14,
+                  "fill": "#EB7F59",
+                  "fontWeight": 800
+                }
+              ]
+            },
+            "ja": {
+              "text": "手元で通知を受け、\nポケットで全体を把握",
+              "marks": [
+                {
+                  "start": 15,
+                  "end": 20,
+                  "fill": "#EB7F59",
+                  "fontWeight": 800
+                }
+              ]
+            },
+            "ko": {
+              "text": "손목 위 알림부터\n주머니 속 상세 화면까지",
+              "marks": [
+                {
+                  "start": 16,
+                  "end": 23,
+                  "fill": "#EB7F59",
+                  "fontWeight": 800
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "l4",
+          "name": "Subhead",
+          "type": "text",
+          "x": 130,
+          "y": 518,
+          "rotation": 0,
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "text": "Showcase paired mobile and wearable screens in one cohesive studio layout.",
+          "fontFamily": "Inter",
+          "fontSize": 44,
+          "fontWeight": 500,
+          "fill": "#A1A1AA",
+          "letterSpacing": 0,
+          "lineHeight": 1.38,
+          "align": "center",
+          "width": 1060,
+          "localeContent": {
+            "en": {
+              "text": "Showcase paired mobile and wearable screens in one cohesive studio layout."
+            },
+            "zh": {
+              "text": "在一套统一视觉语言下，同步展示手机与穿戴端核心界面。"
+            },
+            "ja": {
+              "text": "モバイルとウェアラブルの画面を、統一感のあるスタジオ構成で魅力的に展示。"
+            },
+            "ko": {
+              "text": "모바일과 웨어러블 화면을 하나의 일관된 스튜디오 레이아웃으로 선보이세요."
+            }
+          }
+        },
+        {
+          "id": "l5",
+          "name": "iPhone 16 Pro Primary",
+          "type": "phone",
+          "x": 120,
+          "y": 810,
+          "rotation": 0,
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "model": "iphone-16-pro",
+          "scale": 2.15,
+          "frameFinish": "dark",
+          "showCameraCutout": true,
+          "showStatusBar": true,
+          "statusBarTheme": "dark",
+          "statusBarBg": "transparent",
+          "templateSlot": "primary-screenshot",
+          "screenshotFit": "cover",
+          "screenshotOffsetX": 0,
+          "screenshotOffsetY": 0,
+          "shadow": {
+            "color": "#000000",
+            "blur": 96,
+            "offsetX": 0,
+            "offsetY": 48,
+            "opacity": 0.62
+          }
+        },
+        {
+          "id": "l6",
+          "name": "Apple Watch Ultra Companion",
+          "type": "phone",
+          "x": 685,
+          "y": 1790,
+          "rotation": 0,
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "model": "apple-watch-ultra",
+          "scale": 1.28,
+          "frameFinish": "silver",
+          "templateSlot": "secondary-screenshot",
+          "screenshotFit": "cover",
+          "screenshotOffsetX": 0,
+          "screenshotOffsetY": 0,
+          "shadow": {
+            "color": "#000000",
+            "blur": 78,
+            "offsetX": -14,
+            "offsetY": 36,
+            "opacity": 0.64
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -12,7 +12,7 @@ Layer-type property editors, color/gradient/slider form controls, override badge
 - `ImageProperties.tsx`: Inspector panel (`ImageProperties`) for raster image source, dimensions, and corner radius.
 - `OverrideDot.tsx`: Per-property override indicator and reset menu (`OverrideDot`) visualizing composed format overrides and base/format locale layout adjustments.
 - `panelConstants.ts`: Shared Zundo temporal helpers (`pauseTemporal`, `resumeTemporal`), `PanelTab` type, panel Tailwind class constants (`inputCls`, `labelCls`, `rowCls`, `fieldCls`, `panelSectionCls`, `subtleButtonCls`), and re-exported `studioTokens`.
-- `PhoneProperties.tsx`: Content-tab inspector (`PhoneProperties`) for device/browser model selection, browser chrome, screenshot upload/fit/offset, status bar, and screen border.
+- `PhoneProperties.tsx`: Content-tab inspector (`PhoneProperties`) with 2-level 6-category 23-device selector (normalizing legacy `-plain` models), parametric Orientation / Camera Cutout / Frame Finish controls with format `OverrideDot` indicators, browser chrome, screenshot upload/fit/offset, landscape-aware composition presets, status bar, and screen border.
 - `PropertyControls.tsx`: Reusable fill and numeric form controls (`ColorField`, `GradientEditor`, `GradientEditorProps`, `FillControl`, `SliderField`) supporting solid colors, linear/radial gradients, presets, and brand tokens.
 - `ShapeProperties.tsx`: Inspector panel (`ShapeProperties`) for shape variant, corner radius, star geometry, arrow direction, fill, and stroke controls.
 - `shared.tsx`: Shared drop-shadow property section (`ShadowControls`) reused across layer style tabs.

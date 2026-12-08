@@ -1,6 +1,6 @@
 /**
  * [INPUT]: depends on LocaleBundle type from ../types.ts; depends on ZH_TOOL_ROUTES from ./zhTools.ts, ZH_GROWTH_ROUTES from ./zhGrowthRoutes.ts, and INFO_PAGE_ROUTES from ./infoRoutes.ts
- * [OUTPUT]: exports ZH_LOCALE complete Simplified Chinese UI labels and 40 intent/info route copy entries
+ * [OUTPUT]: exports ZH_LOCALE complete Simplified Chinese UI labels and 42 intent/info route copy entries
  * [POS]: Simplified Chinese (`/zh/...`) language pack within src/seo/locales, loaded by src/seo/i18n.ts
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
@@ -308,17 +308,17 @@ export const ZH_LOCALE: LocaleBundle = {
     },
     'device-mockup': {
       navLabel: '多设备样机',
-      title: '多设备样机生成器（13 款手机 / 平板 / 手表 / 浏览器边框）| Moklu',
+      title: '多设备样机生成器（23 款设备与浏览器边框 · 6 大分类）| Moklu',
       metaDescription:
-        '一站式切换 13 款内置样机：Chrome、Safari、极简窗口、iPhone 16 Pro、Pixel 9、iPad、安卓平板、Apple Watch、Wear OS 与无边框展示图，100% 本地渲染。',
-      badge: '13 款内置设备与浏览器样机',
+        '一站式切换 6 大类共 23 款设备与浏览器样机：手机、平板与折叠屏、桌面与 MacBook、Watch Ultra、浏览器窗口与无边框展示图，100% 本地渲染。',
+      badge: '23 款设备与浏览器样机 · 6 大分类',
       h1: '跨平台多设备样机生成器',
       subtitle:
-        '内置 13 款手机、平板、手表与浏览器样机框，光影与背景统一，100% 本地渲染。',
+        '内置 6 大类共 23 款手机、平板折叠屏、桌面 MacBook、手表与浏览器样机框，100% 本地渲染。',
       steps: [
         {
-          title: '上传手机、平板、手表或网页截图',
-          description: '拖入任意端截图，在 13 款设备、窗口与无边框预设间切换时已上传画面自动保留无需重传。',
+          title: '上传手机、平板、桌面电脑、手表或网页截图',
+          description: '拖入任意端截图，在 6 大类共 23 款设备与浏览器样机间切换时已上传画面自动保留无需重传。',
         },
         {
           title: '统一画布尺寸、光影氛围与局部打码',
@@ -331,12 +331,12 @@ export const ZH_LOCALE: LocaleBundle = {
       ],
       highlights: [
         {
-          title: '覆盖 13 款全终端与无边框样机',
-          description: '集成 Chrome、Safari、极简窗口、iPhone 16 Pro、Pixel 9、iPad、安卓平板、Apple Watch、Wear OS 与无边框全系列。',
+          title: '覆盖 6 大类共 23 款设备与浏览器样机',
+          description: '涵盖手机、平板与折叠屏、桌面与 MacBook、Watch Ultra、Chrome/Safari/极简浏览器及无边框全系列，支持深空黑/银色/金色金属外观。',
         },
         {
           title: '全平台视觉语言统一',
-          description: '共享一致的阴影深度、留白比例与渐变配色，让手机、平板、手表与网页宣传图毫无拼凑感。',
+          description: '共享一致的阴影深度、留白比例与渐变配色，让手机、平板、桌面电脑、手表与网页宣传图毫无拼凑感。',
         },
         {
           title: '本地 60fps 实时预览',
@@ -346,7 +346,7 @@ export const ZH_LOCALE: LocaleBundle = {
       faqs: [
         {
           question: '支持哪些设备与窗口模型？',
-          answer: 'Moklu 内置 13 款常用样机，覆盖 Chrome、Safari、极简窗口、iPhone 16 Pro、Google Pixel 9、iPad、安卓平板、Apple Watch、Wear OS 以及纯净无边框样式。',
+          answer: 'Moklu 内置 6 大类共 23 款设备与浏览器样机：手机（iPhone 16 Pro、Pixel 9、国产旗舰全面屏）、平板与折叠屏（iPad、安卓平板、折叠屏）、桌面与 MacBook（MacBook Pro/Air、Studio Display、iMac、Chromebook、Surface）、Watch Ultra 与 Wear OS、浏览器（Chrome、Safari、极简）以及无边框样式。',
         },
         {
           question: '怎么把手机版和网页版截图放在同一张宣传图里？',

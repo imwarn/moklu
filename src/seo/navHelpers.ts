@@ -29,11 +29,13 @@ export const FOOTER_LINK_GROUPS: {
 } = {
   mockups: [
     'browser-mockup',
+    'macbook-mockup',
     'iphone-mockup',
     'ipad-mockup',
     'watch-mockup',
     'device-mockup',
     'app-store-screenshots',
+    'android-store-screenshots',
     'redact-screenshot',
   ],
   mergeSplit: [

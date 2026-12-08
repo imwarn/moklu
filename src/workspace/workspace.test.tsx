@@ -151,66 +151,64 @@ describe('QuickWorkspace', () => {
     expect(withoutPro).not.toContain('Batch Multi-Size / 4K Export (Studio Pro)')
   })
 
-  it('renders 13-device 2-level selector, independent browser Light/Dark toggle, workspace preview variant, copy loop, trust copy, and redact toolbar', () => {
+  it('renders 23-device 6-category 2-level selector, parametric frame controls, independent browser Light/Dark toggle, workspace preview variant, copy loop, trust copy, and redact toolbar', () => {
     const browserZh = renderToStaticMarkup(
-      <QuickWorkspace
-        preset={{ tool: 'mockup', mockupModel: 'browser-chrome', canvasSize: 'wide', enableRedact: true }}
-        locale="zh"
-        theme="light"
-        onOpenInStudio={vi.fn()}
-        onOpenProModal={vi.fn()}
-      />,
+      <QuickWorkspace preset={{ tool: 'mockup', mockupModel: 'browser-chrome', canvasSize: 'wide', enableRedact: true }} locale="zh" theme="light" onOpenInStudio={vi.fn()} onOpenProModal={vi.fn()} />,
     )
-    // Workspace variant hides QuickDesignModal's disclaimer header/footer.
     expect(browserZh).not.toContain('4. Live preview')
-    // 5 Level-1 device category tabs.
-    for (const cat of ['browser', 'phone', 'tablet', 'watch', 'screen']) {
+    for (const cat of ['browser', 'phone', 'tablet', 'desktop', 'watch', 'screen']) {
       expect(browserZh).toContain(`data-testid="mockup-category-${cat}"`)
     }
-    // Browser category shows all 3 browser models + independent Light/Dark Chrome toggle.
+    expect(browserZh).toContain('桌面与笔记本')
     expect(browserZh).toContain('data-testid="mockup-model-browser-chrome"')
     expect(browserZh).toContain('data-testid="mockup-model-browser-safari"')
     expect(browserZh).toContain('data-testid="mockup-model-browser-minimal"')
     expect(browserZh).toContain('data-testid="browser-chrome-controls"')
     expect(browserZh).toContain('亮色顶栏')
     expect(browserZh).toContain('暗色顶栏')
-    // Export trust copy + ghost Pro CTA + Copy Image button.
+    expect(browserZh).not.toContain('data-testid="mockup-frame-options"')
     expect(browserZh).toContain('原图分辨率无损导出 · 免费无水印')
     expect(browserZh).toContain('批量多尺寸 / 4K 导出 (Studio Pro)')
     expect(browserZh).toContain('data-testid="mockup-copy-image"')
-    // Redact micro-toolbar auto-selects blur when preset.enableRedact is true.
     expect(browserZh).toContain('data-testid="redact-micro-toolbar"')
     expect(browserZh).toContain('data-testid="redact-mode-blur" aria-pressed="true"')
     expect(browserZh).toContain('像素马赛克')
     expect(browserZh).toContain('聚焦高亮框')
 
-    // Tablet & Watch presets select their own category pills and hide browser chrome controls.
-    const tabletHtml = renderToStaticMarkup(
-      <QuickWorkspace preset={{ tool: 'mockup', mockupModel: 'ipad-13' }} locale="en" theme="dark" onOpenInStudio={vi.fn()} />,
+    // Desktop preset renders all 5 desktop models + Finish & Camera Cutout (no Orientation/Browser Chrome).
+    const desktopHtml = renderToStaticMarkup(
+      <QuickWorkspace preset={{ tool: 'mockup', mockupModel: 'macbook-pro' }} locale="en" theme="dark" onOpenInStudio={vi.fn()} />,
     )
-    expect(tabletHtml).toContain('data-testid="mockup-model-ipad-13"')
-    expect(tabletHtml).toContain('data-testid="mockup-model-android-tablet"')
-    expect(tabletHtml).not.toContain('data-testid="browser-chrome-controls"')
+    for (const id of ['macbook-pro', 'macbook-air', 'pc-laptop', 'studio-display', 'imac-24']) {
+      expect(desktopHtml).toContain(`data-testid="mockup-model-${id}"`)
+    }
+    expect(desktopHtml).toContain('data-testid="mockup-finish-control"')
+    expect(desktopHtml).toContain('data-testid="mockup-camera-cutout-toggle"')
+    expect(desktopHtml).not.toContain('data-testid="mockup-orientation-control"')
+    expect(desktopHtml).not.toContain('data-testid="browser-chrome-controls"')
 
-    const watchHtml = renderToStaticMarkup(
-      <QuickWorkspace preset={{ tool: 'mockup', mockupModel: 'apple-watch' }} locale="en" theme="dark" onOpenInStudio={vi.fn()} />,
+    // Phone preset renders 5 visible phones + Orientation, Finish, Camera Cutout.
+    const phoneHtml = renderToStaticMarkup(
+      <QuickWorkspace preset={{ tool: 'mockup', mockupModel: 'huawei-mate' }} locale="en" theme="dark" onOpenInStudio={vi.fn()} />,
     )
-    expect(watchHtml).toContain('data-testid="mockup-model-apple-watch"')
-    expect(watchHtml).toContain('data-testid="mockup-model-wear-os"')
+    for (const id of ['iphone-16-pro', 'pixel-9', 'galaxy-s-ultra', 'cn-android-flagship', 'huawei-mate']) {
+      expect(phoneHtml).toContain(`data-testid="mockup-model-${id}"`)
+    }
+    expect(phoneHtml).toContain('data-testid="mockup-orientation-control"')
+    expect(phoneHtml).toContain('data-testid="mockup-finish-control"')
+    expect(phoneHtml).toContain('data-testid="mockup-camera-cutout-toggle"')
 
-    // Copy Image buttons exist on Split, Resize, and ID Card tools.
-    expect(
-      renderToStaticMarkup(<QuickWorkspace preset={{ tool: 'split' }} locale="en" theme="light" onOpenInStudio={vi.fn()} />),
-    ).toContain('data-testid="split-copy-image"')
-    expect(
-      renderToStaticMarkup(<QuickWorkspace preset={{ tool: 'resize' }} locale="en" theme="light" onOpenInStudio={vi.fn()} />),
-    ).toContain('data-testid="resize-copy-image"')
-    expect(
-      renderToStaticMarkup(<QuickWorkspace preset={{ tool: 'id-photo' }} locale="en" theme="light" onOpenInStudio={vi.fn()} />),
-    ).toContain('data-testid="id-photo-copy-image"')
-    expect(
-      renderToStaticMarkup(<QuickWorkspace preset={{ tool: 'id-card' }} locale="en" theme="light" onOpenInStudio={vi.fn()} />),
-    ).toContain('data-testid="id-card-copy-image"')
+    // Tablet, Watch, and Screen presets render expanded models.
+    const tabletHtml = renderToStaticMarkup(<QuickWorkspace preset={{ tool: 'mockup', mockupModel: 'foldable-inner' }} locale="en" theme="dark" onOpenInStudio={vi.fn()} />)
+    for (const id of ['ipad-13', 'ipad-mini', 'android-tablet', 'foldable-inner']) expect(tabletHtml).toContain(`data-testid="mockup-model-${id}"`)
+    const watchHtml = renderToStaticMarkup(<QuickWorkspace preset={{ tool: 'mockup', mockupModel: 'apple-watch-ultra' }} locale="en" theme="dark" onOpenInStudio={vi.fn()} />)
+    for (const id of ['apple-watch', 'apple-watch-ultra', 'wear-os']) expect(watchHtml).toContain(`data-testid="mockup-model-${id}"`)
+    const screenHtml = renderToStaticMarkup(<QuickWorkspace preset={{ tool: 'mockup', mockupModel: 'screen-1-1' }} locale="en" theme="dark" onOpenInStudio={vi.fn()} />)
+    for (const id of ['screen-16-9', 'screen-16-10', 'screen-1-1']) expect(screenHtml).toContain(`data-testid="mockup-model-${id}"`)
+
+    for (const tool of ['split', 'resize', 'id-photo', 'id-card'] as const) {
+      expect(renderToStaticMarkup(<QuickWorkspace preset={{ tool }} locale="en" theme="light" onOpenInStudio={vi.fn()} />)).toContain(`data-testid="${tool}-copy-image"`)
+    }
   })
 
   it('supports .heic/.avif uploads in DropZone, renders inline decoding progress, and shows expandable EXIF privacy banner', () => {
@@ -469,18 +467,19 @@ describe('workspace i18n and utilities', () => {
     expect(await loaded.file('slide-01.txt')?.async('string')).toBe('hello-1')
   })
 
-  it('applies scaleFactor to QuickDesignPreview SVG group transform', () => {
-    const baseHtml = renderToStaticMarkup(
-      <QuickDesignPreview width={1600} height={900} theme="aurora" mockup="browser-chrome" scaleFactor={1} />,
-    )
-    const scaledHtml = renderToStaticMarkup(
-      <QuickDesignPreview width={1600} height={900} theme="aurora" mockup="browser-chrome" scaleFactor={0.8} />,
-    )
+  it('applies scaleFactor and parametric frameOptions to QuickDesignPreview SVG output', () => {
+    const baseHtml = renderToStaticMarkup(<QuickDesignPreview width={1600} height={900} theme="aurora" mockup="browser-chrome" scaleFactor={1} />)
+    const scaledHtml = renderToStaticMarkup(<QuickDesignPreview width={1600} height={900} theme="aurora" mockup="browser-chrome" scaleFactor={0.8} />)
     const baseMatch = /scale\(([0-9.]+)\)/.exec(baseHtml)
     const scaledMatch = /scale\(([0-9.]+)\)/.exec(scaledHtml)
     expect(baseMatch).not.toBeNull()
     expect(scaledMatch).not.toBeNull()
     expect(Number(scaledMatch![1])).toBeCloseTo(Number(baseMatch![1]) * 0.8, 4)
+
+    const portraitHtml = renderToStaticMarkup(<QuickDesignPreview width={1600} height={900} theme="aurora" mockup="iphone-16-pro" frameOptions={{ orientation: 'portrait', frameFinish: 'dark' }} />)
+    const landscapeHtml = renderToStaticMarkup(<QuickDesignPreview width={1600} height={900} theme="aurora" mockup="iphone-16-pro" frameOptions={{ orientation: 'landscape', showCameraCutout: false, frameFinish: 'silver' }} />)
+    expect(portraitHtml).toContain('width="390" height="844"')
+    expect(landscapeHtml).toContain('width="844" height="390"')
   })
 
   it('provides accessible roving tabIndex, label bindings, busy indicator, localized copy, and violet dark-safe tokens', () => {

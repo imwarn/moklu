@@ -15,7 +15,7 @@ Zustand + Zundo state management, project/asset/font persistence, schema migrati
 - `fontStore.ts`: Persisted custom font registry (`useFontStore`, `FontAssetEntry`) backed by IndexedDB under `pixeldeck-fonts`.
 - `idb-storage.ts`: Low-level IndexedDB key-value adapter (`idbStorage`) compatible with Zustand `persist` and resilient to transaction errors/aborts.
 - `apiKeys.ts`: Client-side AI provider credential and model store (`useApiKeysStore`, `ApiKeysState`, `AiProvider`) persisted in localStorage.
-- `templates.ts`: Built-in template catalog store (`useTemplatesStore`, `TemplateManifestEntry`, `toAbsolute`) fetching and validating template manifests and JSON files.
+- `templates.ts`: Built-in template catalog store (`useTemplatesStore`, `TemplateManifestEntry`, `TemplateLocalizedMeta`, `resolveTemplateManifestMeta`, `toAbsolute`) fetching and validating template manifests (including optional 4-locale `i18n` metadata and static WebP thumbnail URLs) and template JSON files.
 - `previewCache.ts`: Ephemeral in-memory slide-group JPEG thumbnail cache (`usePreviewCache`, `PreviewCacheEntry`) keyed by content hash.
 - `slices/`: Nine domain-focused Zustand slice creators composed into `useEditorStore` (see `slices/GEMINI.md`).
 - `storage/`: Dependency-inverted `ProjectStorageAdapter` contract and browser `localStorageAdapter` backend (see `storage/GEMINI.md`).

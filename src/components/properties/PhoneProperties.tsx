@@ -1,22 +1,30 @@
 /**
- * [INPUT]: depends on react, zustand useShallow, useEditorStore, resolveDefaultTextFill from @/store/slices/layerSlice, useAssetStore, PhoneLayer/Layer types, screenshotAssets, PropertyControls, OverrideDot, ToggleSwitch, SegmentedControl, FileUploadButton, mockup specs/browser, panelConstants, and useStudioLocale from @/i18n
- * [OUTPUT]: exports PhoneProperties inspector with localized device/browser, chrome, composition, status bar, screenshot fit, and border controls
- * [POS]: Content-tab inspector for phone and browser mockup layers inside src/components/properties
+ * [INPUT]: depends on react, zustand useShallow, useEditorStore, resolveDefaultTextFill from @/store/slices/layerSlice, useAssetStore, DeviceFrameFinish/DeviceOrientation/PhoneLayer/Layer types, screenshotAssets, PropertyControls, OverrideDot, ToggleSwitch, SegmentedControl, FileUploadButton, mockup specs/registry/browser, panelConstants, and useStudioLocale from @/i18n
+ * [OUTPUT]: exports PhoneProperties inspector with 6-category 2-level 23-device picker, parametric Orientation/Camera Cutout/Frame Finish controls, browser chrome, composition, status bar, screenshot fit, and border controls
+ * [POS]: Content-tab inspector for phone, tablet, desktop, watch, screen, and browser mockup layers inside src/components/properties
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
-import { useRef, useState } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 import { useEditorStore } from '@/store'
 import { resolveDefaultTextFill } from '@/store/slices/layerSlice'
 import { useAssetStore } from '@/store/assets'
-import type { PhoneLayer, Layer } from '@/types'
+import type { DeviceFrameFinish, DeviceOrientation, PhoneLayer, Layer } from '@/types'
 import { prepareScreenshotUpload } from '@/utils/screenshotAssets'
 import { ColorField, SliderField } from '@/components/properties/PropertyControls'
 import { OverrideDot } from '@/components/properties/OverrideDot'
 import { ToggleSwitch } from '@/components/ui/ToggleSwitch'
 import { SegmentedControl } from '@/components/ui/SegmentedControl'
 import { FileUploadButton } from '@/components/ui/FileUploadButton'
-import { computePhoneFitScale, PHONE_MODELS, getPhoneSpec } from '@/assets/mockups/specs'
+import { computePhoneFitScale, PRIMARY_PHONE_MODELS, getPhoneSpec } from '@/assets/mockups/specs'
+import {
+  getMockupCategory,
+  normalizeLegacyPlainModel,
+  supportsCameraCutout,
+  supportsDeviceOrientation,
+  supportsFrameFinish,
+  type MockupCategory,
+} from '@/assets/mockups/registry'
 import { isBrowserModel } from '@/assets/mockups/browser'
 import {
   inputCls,
@@ -26,6 +34,61 @@ import {
   resumeTemporal,
 } from '@/components/properties/panelConstants'
 import { useStudioLocale } from '@/i18n'
+
+const STUDIO_MOCKUP_CATEGORIES: readonly MockupCategory[] = [
+  'browser',
+  'phone',
+  'tablet',
+  'desktop',
+  'watch',
+  'screen',
+]
+
+function StudioCategoryIcon({ category }: { category: MockupCategory }): ReactNode {
+  switch (category) {
+    case 'browser':
+      return (
+        <svg viewBox="0 0 18 18" className="h-3 w-3 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+          <rect x="2" y="3" width="14" height="12" rx="2" />
+          <path d="M2 6.5h14" />
+        </svg>
+      )
+    case 'phone':
+      return (
+        <svg viewBox="0 0 18 18" className="h-3 w-3 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+          <rect x="5" y="2" width="8" height="14" rx="2" />
+          <path d="M8 13.5h2" strokeLinecap="round" />
+        </svg>
+      )
+    case 'tablet':
+      return (
+        <svg viewBox="0 0 18 18" className="h-3 w-3 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+          <rect x="3" y="2.5" width="12" height="13" rx="2" />
+          <circle cx="9" cy="13.2" r="0.6" fill="currentColor" stroke="none" />
+        </svg>
+      )
+    case 'desktop':
+      return (
+        <svg viewBox="0 0 18 18" className="h-3 w-3 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+          <rect x="3" y="3" width="12" height="8.5" rx="1.5" />
+          <path d="M1.5 14h15" strokeLinecap="round" />
+        </svg>
+      )
+    case 'watch':
+      return (
+        <svg viewBox="0 0 18 18" className="h-3 w-3 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+          <rect x="5" y="4.5" width="8" height="9" rx="2.5" />
+          <path d="M7 4.5V2.5h4v2M7 13.5v2h4v-2" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      )
+    case 'screen':
+      return (
+        <svg viewBox="0 0 18 18" className="h-3 w-3 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+          <rect x="2.5" y="4" width="13" height="10" rx="1.5" strokeDasharray="2.5 1.8" />
+        </svg>
+      )
+  }
+}
 
 // ─── Locale Screenshot Row ────────────────────────────────────────────────────
 
@@ -121,43 +184,164 @@ export function PhoneProperties({ layer }: { layer: PhoneLayer }) {
   const previewSrc = layer.screenshotPath ? assets[layer.screenshotPath]?.dataUrl ?? layer.screenshotDataUrl : layer.screenshotDataUrl
   const screenshotLabel = layer.screenshotPath ? layer.screenshotPath : layer.screenshotDataUrl ? 'Inline (legacy)' : null
 
-  // Only phone-shaped devices have a status bar. Watches (round/squircle screens) and
-  // frameless screens have `statusBar.height === 0` in their spec — the properties UI
-  // should not offer controls that render nothing.
-  const hasStatusBar = getPhoneSpec(layer.model).statusBar.height > 0
-  const isBrowser = isBrowserModel(layer.model)
+  const { model: baseModel, impliedHideCutout } = normalizeLegacyPlainModel(layer.model)
+  const activeCategory = getMockupCategory(baseModel)
+  const categoryModels = PRIMARY_PHONE_MODELS.filter((m) => getMockupCategory(m.id) === activeCategory)
+  const canOrient = supportsDeviceOrientation(baseModel)
+  const canCutout = supportsCameraCutout(baseModel)
+  const canFinish = supportsFrameFinish(baseModel)
+  const orientation: DeviceOrientation = canOrient ? (layer.deviceOrientation ?? 'portrait') : 'portrait'
+  const cutoutEnabled = layer.showCameraCutout ?? !impliedHideCutout
+  const finish: DeviceFrameFinish = layer.frameFinish ?? 'dark'
+
+  // Only phone/tablet devices have a status bar. Watches, desktops, browsers, and
+  // frameless screens have `statusBar.height === 0` in their spec.
+  const activeSpec = getPhoneSpec(baseModel, { orientation, showCameraCutout: cutoutEnabled })
+  const hasStatusBar = activeSpec.statusBar.height > 0
+  const isBrowser = isBrowserModel(baseModel)
   const chrome = layer.browserChrome ?? {}
   const updChrome = (patch: Partial<NonNullable<PhoneLayer['browserChrome']>>) =>
     upd({ browserChrome: { ...chrome, ...patch } })
 
+  const applyModelChange = (nextModel: PhoneLayer['model']) => {
+    const nextOrientation: DeviceOrientation | undefined = supportsDeviceOrientation(nextModel)
+      ? (layer.deviceOrientation ?? 'portrait')
+      : undefined
+    const nextCutout = supportsCameraCutout(nextModel)
+      ? (layer.showCameraCutout ?? !impliedHideCutout)
+      : undefined
+    const nextFinish = supportsFrameFinish(nextModel)
+      ? (layer.frameFinish ?? 'dark')
+      : undefined
+    const activeGroup = project.slideGroups.find((g) => g.id === activeSlideGroupId)
+    const nextSpec = getPhoneSpec(nextModel, { orientation: nextOrientation, showCameraCutout: nextCutout })
+    const nextScale = activeGroup ? computePhoneFitScale(activeGroup.slideHeight, nextSpec) : layer.scale
+    upd({
+      model: nextModel,
+      scale: nextScale,
+      deviceOrientation: nextOrientation,
+      showCameraCutout: nextCutout,
+      frameFinish: nextFinish,
+      ...(nextSpec.statusBar.height === 0
+        ? { showStatusBar: undefined, statusBarBg: undefined, statusBarTheme: undefined, statusBarColor: undefined }
+        : {}),
+    })
+  }
+
+  const handleCategorySelect = (category: MockupCategory) => {
+    if (category === activeCategory) return
+    const firstModel = PRIMARY_PHONE_MODELS.find((m) => getMockupCategory(m.id) === category)
+    if (firstModel) applyModelChange(firstModel.id)
+  }
+
   return (
     <div className="space-y-4">
       <div className={panelSectionCls}>
-        <div className="flex items-center mb-1">
+        <div className="flex items-center mb-2">
           <label className={labelCls + ' !mb-0'}>{t.properties.deviceBrowserModel}</label>
           <OverrideDot layerId={layer.id} propKey="model" />
         </div>
+        <div
+          role="tablist"
+          aria-label={t.properties.deviceBrowserModel}
+          className="mb-2 grid grid-cols-3 gap-1"
+        >
+          {STUDIO_MOCKUP_CATEGORIES.map((category) => {
+            const selected = category === activeCategory
+            return (
+              <button
+                key={category}
+                type="button"
+                role="tab"
+                aria-selected={selected}
+                data-testid={`studio-mockup-category-${category}`}
+                onClick={() => handleCategorySelect(category)}
+                className={`flex h-7 min-w-0 items-center justify-center gap-1 rounded-lg border px-1.5 text-[10px] font-medium transition-colors ${
+                  selected
+                    ? 'border-accent bg-accent-soft text-ink'
+                    : 'border-border text-muted hover:border-accent/40 hover:bg-panel-hover hover:text-ink'
+                }`}
+              >
+                <StudioCategoryIcon category={category} />
+                <span className="truncate">{t.properties.mockupCategories[category]}</span>
+              </button>
+            )
+          })}
+        </div>
         <select
-          value={layer.model}
-          onChange={(e) => {
-            const nextModel = e.target.value as PhoneLayer['model']
-            const activeGroup = project.slideGroups.find((g) => g.id === activeSlideGroupId)
-            const nextSpec = getPhoneSpec(nextModel)
-            const nextScale = activeGroup ? computePhoneFitScale(activeGroup.slideHeight, nextSpec) : layer.scale
-            upd({
-              model: nextModel,
-              scale: nextScale,
-              ...(nextSpec.statusBar.height === 0
-                ? { showStatusBar: undefined, statusBarBg: undefined, statusBarTheme: undefined, statusBarColor: undefined }
-                : {}),
-            })
-          }}
+          value={baseModel}
+          aria-label={t.properties.deviceBrowserModel}
+          data-testid="studio-mockup-model-select"
+          onChange={(e) => applyModelChange(e.target.value as PhoneLayer['model'])}
           className={inputCls}
         >
-          {PHONE_MODELS.map((m) => (
+          {categoryModels.map((m) => (
             <option key={m.id} value={m.id}>{m.label}</option>
           ))}
         </select>
+
+        {(canOrient || canCutout || canFinish) && (
+          <div className="mt-3 space-y-3 border-t border-border-subtle pt-3">
+            {canOrient && (
+              <div data-testid="studio-orientation-control">
+                <div className="mb-1 flex items-center">
+                  <label className={labelCls + ' !mb-0'}>{t.properties.deviceOrientation}</label>
+                  <OverrideDot layerId={layer.id} propKey="deviceOrientation" />
+                </div>
+                <SegmentedControl
+                  value={orientation}
+                  options={[
+                    { value: 'portrait', label: t.properties.portrait },
+                    { value: 'landscape', label: t.properties.landscape },
+                  ]}
+                  onChange={(nextOrientation) => {
+                    const activeGroup = project.slideGroups.find((g) => g.id === activeSlideGroupId)
+                    const nextSpec = getPhoneSpec(baseModel, {
+                      orientation: nextOrientation,
+                      showCameraCutout: cutoutEnabled,
+                    })
+                    const nextScale = activeGroup ? computePhoneFitScale(activeGroup.slideHeight, nextSpec) : layer.scale
+                    upd({
+                      ...(impliedHideCutout ? { model: baseModel, showCameraCutout: cutoutEnabled } : {}),
+                      deviceOrientation: nextOrientation,
+                      scale: nextScale,
+                    })
+                  }}
+                  className="grid grid-cols-2 gap-1.5"
+                  optionClassName="rounded-lg border px-1.5 py-1.5 text-[11px] whitespace-nowrap transition-colors"
+                />
+              </div>
+            )}
+
+            {canCutout && (
+              <div className="flex items-center justify-between" data-testid="studio-cutout-control">
+                <label className={labelCls + ' !mb-0'}>{t.properties.cameraCutout}</label>
+                <ToggleSwitch
+                  checked={cutoutEnabled}
+                  onChange={(checked) => upd({ model: baseModel, showCameraCutout: checked })}
+                  ariaLabel={t.properties.cameraCutout}
+                />
+              </div>
+            )}
+
+            {canFinish && (
+              <div data-testid="studio-finish-control">
+                <label className={labelCls}>{t.properties.frameFinish}</label>
+                <SegmentedControl
+                  value={finish}
+                  options={[
+                    { value: 'dark', label: t.properties.finishDark },
+                    { value: 'silver', label: t.properties.finishSilver },
+                    { value: 'gold', label: t.properties.finishGold },
+                  ]}
+                  onChange={(frameFinish) => upd({ frameFinish })}
+                  className="grid grid-cols-3 gap-1.5"
+                  optionClassName="rounded-lg border px-1 py-1.5 text-[11px] whitespace-nowrap transition-colors"
+                />
+              </div>
+            )}
+          </div>
+        )}
       </div>
 
       {isBrowser && (
@@ -203,9 +387,8 @@ export function PhoneProperties({ layer }: { layer: PhoneLayer }) {
         const activeGroup = project.slideGroups.find((g) => g.id === activeSlideGroupId)
         const slideWidth = activeGroup?.slideWidth ?? 1290
         const slideHeight = activeGroup?.slideHeight ?? 2796
-        const spec = getPhoneSpec(layer.model)
-        const fw = spec.frameWidth * layer.scale
-        const fh = spec.frameHeight * layer.scale
+        const fw = activeSpec.frameWidth * layer.scale
+        const fh = activeSpec.frameHeight * layer.scale
         const cx = (slideWidth - fw) / 2
 
         const primaryPresets = [

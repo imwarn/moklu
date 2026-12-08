@@ -1,7 +1,7 @@
 /**
  * [INPUT]: depends on RouteDefinition, RouteSlug, LocaleCode, HtmlLangCode, HreflangCode, ResolvedRoute, HreflangLink, and ToolId types from ./types.ts
  * [OUTPUT]: exports LOCALE_CODES, DEFAULT_LOCALE, DEFAULT_SITE_URL, ROUTE_SLUGS, ROUTE_DEFINITIONS, ALL_ROUTES, TOOL_ROUTE_DEFINITIONS, INFO_ROUTE_DEFINITIONS, PRIMARY_TOOL_SLUGS, getHtmlLang, getHreflangCode, getSiteUrl, isLocaleCode, isRouteSlug, getRouteDefinition, buildLocalizedPath, buildCanonicalUrl, getHreflangLinks, resolvePathname, getRelatedRoutes, and getHubQuickLinks
- * [POS]: single source of truth for all 40 intent/info slugs (160 trailing-slash localized URLs), BCP-47 lang/hreflang tags (`zh-CN`/`zh-Hans`), URL normalization, preset mapping, Hub & Spoke quick-links, and internal link graphs across client routing and build-time SSG
+ * [POS]: single source of truth for all 42 intent/info slugs (168 trailing-slash localized URLs), BCP-47 lang/hreflang tags (`zh-CN`/`zh-Hans`), URL normalization, preset mapping, Hub & Spoke quick-links, and internal link graphs across client routing and build-time SSG
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
 
@@ -95,7 +95,15 @@ export const ROUTE_DEFINITIONS: readonly RouteDefinition[] = [
     isStudio: false,
     priority: 0.95,
     preset: { tool: 'mockup', mockupModel: 'browser-chrome', canvasSize: 'wide' },
-    relatedSlugs: ['annotate-image', 'redact-screenshot', 'iphone-mockup', 'device-mockup', 'app-store-screenshots', 'studio'],
+    relatedSlugs: ['macbook-mockup', 'annotate-image', 'redact-screenshot', 'iphone-mockup', 'device-mockup', 'app-store-screenshots'],
+  },
+  {
+    slug: 'macbook-mockup',
+    category: 'mockup',
+    isStudio: false,
+    priority: 0.94,
+    preset: { tool: 'mockup', mockupModel: 'macbook-pro', canvasSize: 'wide' },
+    relatedSlugs: ['browser-mockup', 'device-mockup', 'ipad-mockup', 'iphone-mockup', 'app-store-screenshots', 'studio'],
   },
   {
     slug: 'iphone-mockup',
@@ -103,7 +111,7 @@ export const ROUTE_DEFINITIONS: readonly RouteDefinition[] = [
     isStudio: false,
     priority: 0.95,
     preset: { tool: 'mockup', mockupModel: 'iphone-16-pro', canvasSize: 'portrait' },
-    relatedSlugs: ['app-store-screenshots', 'ipad-mockup', 'watch-mockup', 'device-mockup', 'browser-mockup', 'studio'],
+    relatedSlugs: ['app-store-screenshots', 'android-store-screenshots', 'ipad-mockup', 'macbook-mockup', 'watch-mockup', 'device-mockup'],
   },
   {
     slug: 'ipad-mockup',
@@ -111,7 +119,7 @@ export const ROUTE_DEFINITIONS: readonly RouteDefinition[] = [
     isStudio: false,
     priority: 0.9,
     preset: { tool: 'mockup', mockupModel: 'ipad-13', canvasSize: 'landscape' },
-    relatedSlugs: ['iphone-mockup', 'device-mockup', 'browser-mockup', 'watch-mockup', 'app-store-screenshots', 'studio'],
+    relatedSlugs: ['macbook-mockup', 'iphone-mockup', 'device-mockup', 'browser-mockup', 'watch-mockup', 'app-store-screenshots'],
   },
   {
     slug: 'watch-mockup',
@@ -119,7 +127,7 @@ export const ROUTE_DEFINITIONS: readonly RouteDefinition[] = [
     isStudio: false,
     priority: 0.88,
     preset: { tool: 'mockup', mockupModel: 'apple-watch', canvasSize: 'square' },
-    relatedSlugs: ['iphone-mockup', 'ipad-mockup', 'device-mockup', 'app-store-screenshots', 'resize-image', 'studio'],
+    relatedSlugs: ['iphone-mockup', 'ipad-mockup', 'device-mockup', 'android-store-screenshots', 'app-store-screenshots', 'studio'],
   },
   {
     slug: 'device-mockup',
@@ -127,7 +135,7 @@ export const ROUTE_DEFINITIONS: readonly RouteDefinition[] = [
     isStudio: false,
     priority: 0.9,
     preset: { tool: 'mockup', mockupModel: 'pixel-9', canvasSize: 'landscape' },
-    relatedSlugs: ['browser-mockup', 'iphone-mockup', 'ipad-mockup', 'watch-mockup', 'app-store-screenshots', 'studio'],
+    relatedSlugs: ['macbook-mockup', 'android-store-screenshots', 'browser-mockup', 'iphone-mockup', 'ipad-mockup', 'watch-mockup'],
   },
   {
     slug: 'app-store-screenshots',
@@ -135,7 +143,15 @@ export const ROUTE_DEFINITIONS: readonly RouteDefinition[] = [
     isStudio: false,
     priority: 0.95,
     preset: { tool: 'mockup', mockupModel: 'iphone-16-pro', canvasSize: 'story' },
-    relatedSlugs: ['iphone-mockup', 'ipad-mockup', 'device-mockup', 'carousel-splitter', 'resize-image', 'studio'],
+    relatedSlugs: ['android-store-screenshots', 'iphone-mockup', 'macbook-mockup', 'ipad-mockup', 'device-mockup', 'studio'],
+  },
+  {
+    slug: 'android-store-screenshots',
+    category: 'mockup',
+    isStudio: false,
+    priority: 0.94,
+    preset: { tool: 'mockup', mockupModel: 'cn-android-flagship', canvasSize: 'story' },
+    relatedSlugs: ['app-store-screenshots', 'device-mockup', 'iphone-mockup', 'ipad-mockup', 'macbook-mockup', 'studio'],
   },
   {
     slug: 'redact-screenshot',
@@ -582,6 +598,14 @@ const RESIZE_HUB_QUICK_LINKS: readonly RouteSlug[] = [
   'compress-image-to-100kb',
 ]
 
+const MOCKUP_HUB_QUICK_LINKS: readonly RouteSlug[] = [
+  'device-mockup',
+  'macbook-mockup',
+  'app-store-screenshots',
+  'android-store-screenshots',
+  'iphone-mockup',
+]
+
 const ANNOTATE_HUB_QUICK_LINKS: readonly RouteSlug[] = [
   'annotate-image',
   'draw-on-image',
@@ -591,6 +615,10 @@ const ANNOTATE_HUB_QUICK_LINKS: readonly RouteSlug[] = [
 ]
 
 const HUB_QUICK_LINK_MAP: Partial<Record<RouteSlug, readonly RouteSlug[]>> = {
+  'device-mockup': MOCKUP_HUB_QUICK_LINKS,
+  'macbook-mockup': MOCKUP_HUB_QUICK_LINKS,
+  'app-store-screenshots': MOCKUP_HUB_QUICK_LINKS,
+  'android-store-screenshots': MOCKUP_HUB_QUICK_LINKS,
   'compress-image': COMPRESS_HUB_QUICK_LINKS,
   'compress-image-to-50kb': COMPRESS_HUB_QUICK_LINKS,
   'compress-image-to-100kb': COMPRESS_HUB_QUICK_LINKS,

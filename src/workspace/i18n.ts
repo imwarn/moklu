@@ -82,7 +82,15 @@ export interface WorkspaceStrings {
   }
   mockup: {
     deviceLabel: string
-    categories: Record<'browser' | 'phone' | 'tablet' | 'watch' | 'screen', string>
+    categories: Record<'browser' | 'phone' | 'tablet' | 'desktop' | 'watch' | 'screen', string>
+    orientationLabel: string
+    orientationPortrait: string
+    orientationLandscape: string
+    cameraCutoutLabel: string
+    finishLabel: string
+    finishDark: string
+    finishSilver: string
+    finishGold: string
     canvasLabel: string
     canvasWidthLabel: string
     canvasHeightLabel: string

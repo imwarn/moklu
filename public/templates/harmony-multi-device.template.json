@@ -1,0 +1,907 @@
+{
+  "id": "tpl-harmony-multi-device",
+  "kind": "template",
+  "schemaVersion": 1,
+  "name": "HarmonyOS & CN Store Multi-Device",
+  "description": "Store-compliant Chinese Android & HarmonyOS NEXT kit: brand-neutral 9:16 CN Flagship hero, 2000×2200 Foldable + Mate spread, and 16:10 landscape tablet.",
+  "category": "Multi-Device",
+  "author": "Moklu",
+  "createdAt": "2026-12-08T00:00:00.000Z",
+  "settings": {
+    "defaultSlideWidth": 1080,
+    "defaultSlideHeight": 1920,
+    "defaultLocale": "en",
+    "brandName": "NovaOS",
+    "brandColors": [
+      {
+        "id": "hmosblue",
+        "name": "Primary",
+        "value": "#0A59F7"
+      },
+      {
+        "id": "hmosgold",
+        "name": "Accent",
+        "value": "#D4A359"
+      }
+    ],
+    "locales": [
+      "en",
+      "zh",
+      "ja",
+      "ko"
+    ]
+  },
+  "slideGroups": [
+    {
+      "name": "CN Flagship Store Ready",
+      "numSlides": 1,
+      "slideWidth": 1080,
+      "slideHeight": 1920,
+      "slideNames": [
+        "cn-flagship-hero"
+      ],
+      "layers": [
+        {
+          "id": "l0",
+          "name": "Background",
+          "type": "background",
+          "x": 0,
+          "y": 0,
+          "rotation": 0,
+          "opacity": 1,
+          "visible": true,
+          "locked": true,
+          "fill": {
+            "type": "linear",
+            "angle": 165,
+            "stops": [
+              {
+                "offset": 0,
+                "color": "#0B1221"
+              },
+              {
+                "offset": 0.55,
+                "color": "#0F1D3A"
+              },
+              {
+                "offset": 1,
+                "color": "#142850"
+              }
+            ]
+          },
+          "accents": [
+            {
+              "color": "rgba(10,89,247,0.34)",
+              "cx": 50,
+              "cy": 18,
+              "rx": 680,
+              "ry": 560,
+              "blur": 80
+            },
+            {
+              "color": "rgba(56,189,248,0.16)",
+              "cx": 84,
+              "cy": 82,
+              "rx": 620,
+              "ry": 560,
+              "blur": 75
+            }
+          ],
+          "noise": 0.025
+        },
+        {
+          "id": "l1",
+          "name": "Compliance Pill",
+          "type": "shape",
+          "x": 290,
+          "y": 84,
+          "rotation": 0,
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "shapeType": "rect",
+          "width": 500,
+          "height": 54,
+          "fill": "rgba(10,89,247,0.22)",
+          "cornerRadius": 27,
+          "stroke": "rgba(96,165,250,0.45)",
+          "strokeWidth": 2
+        },
+        {
+          "id": "l2",
+          "name": "Compliance Label",
+          "type": "text",
+          "x": 290,
+          "y": 100,
+          "rotation": 0,
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "text": "STORE-COMPLIANT 9:16",
+          "fontFamily": "Geist",
+          "fontSize": 21,
+          "fontWeight": 700,
+          "fill": "#93C5FD",
+          "letterSpacing": 2,
+          "lineHeight": 1,
+          "align": "center",
+          "width": 500,
+          "localeContent": {
+            "en": {
+              "text": "STORE-COMPLIANT 9:16"
+            },
+            "zh": {
+              "text": "商店合规 9:16 竖版"
+            },
+            "ja": {
+              "text": "ストア審査対応 9:16"
+            },
+            "ko": {
+              "text": "스토어 규격 9:16"
+            }
+          }
+        },
+        {
+          "id": "l3",
+          "name": "Headline",
+          "type": "text",
+          "x": 80,
+          "y": 176,
+          "rotation": 0,
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "text": "Smooth, native speed\non every flagship",
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 78,
+          "fontWeight": 800,
+          "fill": "#FFFFFF",
+          "letterSpacing": -2,
+          "lineHeight": 1.1,
+          "align": "center",
+          "width": 920,
+          "marks": [
+            {
+              "start": 8,
+              "end": 20,
+              "fill": "#60A5FA",
+              "fontWeight": 800
+            }
+          ],
+          "localeContent": {
+            "en": {
+              "text": "Smooth, native speed\non every flagship",
+              "marks": [
+                {
+                  "start": 8,
+                  "end": 20,
+                  "fill": "#60A5FA",
+                  "fontWeight": 800
+                }
+              ]
+            },
+            "zh": {
+              "text": "原生丝滑体验，\n适配每一款旗舰机型",
+              "marks": [
+                {
+                  "start": 0,
+                  "end": 4,
+                  "fill": "#60A5FA",
+                  "fontWeight": 800
+                }
+              ]
+            },
+            "ja": {
+              "text": "すべてのフラッグシップで、\nネイティブの滑らかさを",
+              "marks": [
+                {
+                  "start": 14,
+                  "end": 24,
+                  "fill": "#60A5FA",
+                  "fontWeight": 800
+                }
+              ]
+            },
+            "ko": {
+              "text": "모든 플래그십에서\n매끄러운 네이티브 속도",
+              "marks": [
+                {
+                  "start": 15,
+                  "end": 22,
+                  "fill": "#60A5FA",
+                  "fontWeight": 800
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "l4",
+          "name": "Subhead",
+          "type": "text",
+          "x": 110,
+          "y": 382,
+          "rotation": 0,
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "text": "Clean bezel-less presentation built for AppGallery, Xiaomi, OPPO and vivo.",
+          "fontFamily": "Inter",
+          "fontSize": 32,
+          "fontWeight": 500,
+          "fill": "#CBD5E1",
+          "letterSpacing": 0,
+          "lineHeight": 1.38,
+          "align": "center",
+          "width": 860,
+          "localeContent": {
+            "en": {
+              "text": "Clean bezel-less presentation built for AppGallery, Xiaomi, OPPO and vivo."
+            },
+            "zh": {
+              "text": "无品牌干扰的全面屏呈现，专为华为、小米、OPPO、vivo 应用商店打造。"
+            },
+            "ja": {
+              "text": "AppGallery・Xiaomi・OPPO・vivo 向けに最適化したクリーンなベゼルレス表現。"
+            },
+            "ko": {
+              "text": "AppGallery, Xiaomi, OPPO, vivo 심사에 맞춘 깔끔한 베젤리스 프레젠테이션."
+            }
+          }
+        },
+        {
+          "id": "l5",
+          "name": "CN Flagship Primary",
+          "type": "phone",
+          "x": 250,
+          "y": 530,
+          "rotation": 0,
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "model": "cn-android-flagship",
+          "scale": 1.54,
+          "frameFinish": "dark",
+          "showCameraCutout": true,
+          "showStatusBar": true,
+          "statusBarTheme": "dark",
+          "statusBarBg": "transparent",
+          "templateSlot": "primary-screenshot",
+          "screenshotFit": "cover",
+          "screenshotOffsetX": 0,
+          "screenshotOffsetY": 0,
+          "shadow": {
+            "color": "#020617",
+            "blur": 78,
+            "offsetX": 0,
+            "offsetY": 38,
+            "opacity": 0.56
+          }
+        }
+      ]
+    },
+    {
+      "name": "HarmonyOS Foldable Spread",
+      "numSlides": 1,
+      "slideWidth": 2000,
+      "slideHeight": 2200,
+      "slideNames": [
+        "harmony-foldable-spread"
+      ],
+      "layers": [
+        {
+          "id": "l0",
+          "name": "Background",
+          "type": "background",
+          "x": 0,
+          "y": 0,
+          "rotation": 0,
+          "opacity": 1,
+          "visible": true,
+          "locked": true,
+          "fill": {
+            "type": "linear",
+            "angle": 145,
+            "stops": [
+              {
+                "offset": 0,
+                "color": "#12100E"
+              },
+              {
+                "offset": 0.55,
+                "color": "#1C1814"
+              },
+              {
+                "offset": 1,
+                "color": "#261F18"
+              }
+            ]
+          },
+          "accents": [
+            {
+              "color": "rgba(212,163,89,0.28)",
+              "cx": 54,
+              "cy": 34,
+              "rx": 980,
+              "ry": 860,
+              "blur": 90
+            },
+            {
+              "color": "rgba(180,126,56,0.16)",
+              "cx": 82,
+              "cy": 84,
+              "rx": 820,
+              "ry": 760,
+              "blur": 85
+            }
+          ],
+          "noise": 0.03
+        },
+        {
+          "id": "l1",
+          "name": "Eyebrow Pill",
+          "type": "shape",
+          "x": 680,
+          "y": 96,
+          "rotation": 0,
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "shapeType": "rect",
+          "width": 640,
+          "height": 60,
+          "fill": "rgba(212,163,89,0.14)",
+          "cornerRadius": 30,
+          "stroke": "rgba(212,163,89,0.42)",
+          "strokeWidth": 2
+        },
+        {
+          "id": "l2",
+          "name": "Eyebrow Label",
+          "type": "text",
+          "x": 680,
+          "y": 114,
+          "rotation": 0,
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "text": "HARMONYOS NEXT FOLDABLE",
+          "fontFamily": "Geist",
+          "fontSize": 24,
+          "fontWeight": 700,
+          "fill": "#E7C48B",
+          "letterSpacing": 2,
+          "lineHeight": 1,
+          "align": "center",
+          "width": 640,
+          "localeContent": {
+            "en": {
+              "text": "HARMONYOS NEXT FOLDABLE"
+            },
+            "zh": {
+              "text": "HARMONYOS NEXT 折叠屏专区"
+            },
+            "ja": {
+              "text": "HARMONYOS NEXT 折りたたみ対応"
+            },
+            "ko": {
+              "text": "HARMONYOS NEXT 폴더블"
+            }
+          }
+        },
+        {
+          "id": "l3",
+          "name": "Headline",
+          "type": "text",
+          "x": 160,
+          "y": 194,
+          "rotation": 0,
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "text": "Unfold a fuller canvas,\ncontinue on your phone",
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 102,
+          "fontWeight": 800,
+          "fill": "#FAF7F2",
+          "letterSpacing": -2.5,
+          "lineHeight": 1.08,
+          "align": "center",
+          "width": 1680,
+          "marks": [
+            {
+              "start": 9,
+              "end": 22,
+              "fill": "{brand:hmosgold}",
+              "fontWeight": 800
+            }
+          ],
+          "localeContent": {
+            "en": {
+              "text": "Unfold a fuller canvas,\ncontinue on your phone",
+              "marks": [
+                {
+                  "start": 9,
+                  "end": 22,
+                  "fill": "{brand:hmosgold}",
+                  "fontWeight": 800
+                }
+              ]
+            },
+            "zh": {
+              "text": "展开更广阔视界，\n在手机端无缝接续",
+              "marks": [
+                {
+                  "start": 2,
+                  "end": 7,
+                  "fill": "{brand:hmosgold}",
+                  "fontWeight": 800
+                }
+              ]
+            },
+            "ja": {
+              "text": "広がる大画面キャンバス、\nスマホへシームレスに継続",
+              "marks": [
+                {
+                  "start": 3,
+                  "end": 11,
+                  "fill": "{brand:hmosgold}",
+                  "fontWeight": 800
+                }
+              ]
+            },
+            "ko": {
+              "text": "더 넓은 캔버스를 펼치고\n스마트폰으로 자연스럽게",
+              "marks": [
+                {
+                  "start": 0,
+                  "end": 8,
+                  "fill": "{brand:hmosgold}",
+                  "fontWeight": 800
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "l4",
+          "name": "Subhead",
+          "type": "text",
+          "x": 260,
+          "y": 454,
+          "rotation": 0,
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "text": "Adaptive split-screen layouts tuned for AppGallery Connect 2000×2200 foldable slots.",
+          "fontFamily": "Inter",
+          "fontSize": 38,
+          "fontWeight": 500,
+          "fill": "#D6CFC4",
+          "letterSpacing": 0,
+          "lineHeight": 1.38,
+          "align": "center",
+          "width": 1480,
+          "localeContent": {
+            "en": {
+              "text": "Adaptive split-screen layouts tuned for AppGallery Connect 2000×2200 foldable slots."
+            },
+            "zh": {
+              "text": "专为 AppGallery Connect 2000×2200 折叠屏展位调校的自适应分屏构图。"
+            },
+            "ja": {
+              "text": "AppGallery Connect 2000×2200 折りたたみ枠に最適化した分割画面レイアウト。"
+            },
+            "ko": {
+              "text": "AppGallery Connect 2000×2200 폴더블 슬롯에 맞춘 적응형 분할 화면 레이아웃."
+            }
+          }
+        },
+        {
+          "id": "l5",
+          "name": "Foldable Inner Primary",
+          "type": "phone",
+          "x": 155,
+          "y": 650,
+          "rotation": 0,
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "model": "foldable-inner",
+          "scale": 2.28,
+          "frameFinish": "gold",
+          "showCameraCutout": true,
+          "showStatusBar": true,
+          "statusBarTheme": "dark",
+          "statusBarBg": "transparent",
+          "templateSlot": "primary-screenshot",
+          "screenshotFit": "cover",
+          "screenshotOffsetX": 0,
+          "screenshotOffsetY": 0,
+          "shadow": {
+            "color": "#000000",
+            "blur": 92,
+            "offsetX": 0,
+            "offsetY": 46,
+            "opacity": 0.6
+          }
+        },
+        {
+          "id": "l6",
+          "name": "Huawei Mate Companion",
+          "type": "phone",
+          "x": 1290,
+          "y": 810,
+          "rotation": 0,
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "model": "huawei-mate",
+          "scale": 1.5,
+          "frameFinish": "gold",
+          "showCameraCutout": true,
+          "showStatusBar": true,
+          "statusBarTheme": "dark",
+          "statusBarBg": "transparent",
+          "templateSlot": "secondary-screenshot",
+          "screenshotFit": "cover",
+          "screenshotOffsetX": 0,
+          "screenshotOffsetY": 0,
+          "shadow": {
+            "color": "#000000",
+            "blur": 86,
+            "offsetX": -16,
+            "offsetY": 42,
+            "opacity": 0.62
+          }
+        }
+      ]
+    },
+    {
+      "name": "Landscape Tablet Productivity",
+      "numSlides": 1,
+      "slideWidth": 2560,
+      "slideHeight": 1600,
+      "slideNames": [
+        "tablet-landscape-productivity"
+      ],
+      "layers": [
+        {
+          "id": "l0",
+          "name": "Background",
+          "type": "background",
+          "x": 0,
+          "y": 0,
+          "rotation": 0,
+          "opacity": 1,
+          "visible": true,
+          "locked": true,
+          "fill": {
+            "type": "linear",
+            "angle": 150,
+            "stops": [
+              {
+                "offset": 0,
+                "color": "#F8FAFC"
+              },
+              {
+                "offset": 0.55,
+                "color": "#EFF6FF"
+              },
+              {
+                "offset": 1,
+                "color": "#E2E8F0"
+              }
+            ]
+          },
+          "accents": [
+            {
+              "color": "rgba(10,89,247,0.14)",
+              "cx": 18,
+              "cy": 16,
+              "rx": 1020,
+              "ry": 760,
+              "blur": 85
+            },
+            {
+              "color": "rgba(148,163,184,0.18)",
+              "cx": 84,
+              "cy": 84,
+              "rx": 960,
+              "ry": 720,
+              "blur": 80
+            }
+          ],
+          "noise": 0.02
+        },
+        {
+          "id": "l1",
+          "name": "Headline",
+          "type": "text",
+          "x": 280,
+          "y": 82,
+          "rotation": 0,
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "text": "Desktop-class multitasking in 16:10",
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 88,
+          "fontWeight": 800,
+          "fill": "#0F172A",
+          "letterSpacing": -2.5,
+          "lineHeight": 1.08,
+          "align": "center",
+          "width": 2000,
+          "marks": [
+            {
+              "start": 30,
+              "end": 35,
+              "fill": "{brand:hmosblue}",
+              "fontWeight": 800
+            }
+          ],
+          "localeContent": {
+            "en": {
+              "text": "Desktop-class multitasking in 16:10",
+              "marks": [
+                {
+                  "start": 30,
+                  "end": 35,
+                  "fill": "{brand:hmosblue}",
+                  "fontWeight": 800
+                }
+              ]
+            },
+            "zh": {
+              "text": "16:10 宽屏上的桌面级多任务体验",
+              "marks": [
+                {
+                  "start": 0,
+                  "end": 5,
+                  "fill": "{brand:hmosblue}",
+                  "fontWeight": 800
+                }
+              ]
+            },
+            "ja": {
+              "text": "16:10 で叶えるデスクトップ級マルチタスク",
+              "marks": [
+                {
+                  "start": 0,
+                  "end": 5,
+                  "fill": "{brand:hmosblue}",
+                  "fontWeight": 800
+                }
+              ]
+            },
+            "ko": {
+              "text": "16:10 화면의 데스크톱급 멀티태스킹",
+              "marks": [
+                {
+                  "start": 0,
+                  "end": 5,
+                  "fill": "{brand:hmosblue}",
+                  "fontWeight": 800
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "l2",
+          "name": "Subhead",
+          "type": "text",
+          "x": 480,
+          "y": 196,
+          "rotation": 0,
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "text": "Dual-pane documents, stylus annotations, and keyboard shortcuts on landscape tablets.",
+          "fontFamily": "Inter",
+          "fontSize": 36,
+          "fontWeight": 500,
+          "fill": "#475569",
+          "letterSpacing": 0,
+          "lineHeight": 1.35,
+          "align": "center",
+          "width": 1600,
+          "localeContent": {
+            "en": {
+              "text": "Dual-pane documents, stylus annotations, and keyboard shortcuts on landscape tablets."
+            },
+            "zh": {
+              "text": "横屏平板上的双栏文档、手写笔批注与高效键盘快捷键一览无遗。"
+            },
+            "ja": {
+              "text": "横向きタブレットで2ペイン表示、スタイラス注釈、キーボード操作を自在に。"
+            },
+            "ko": {
+              "text": "가로 태블릿에서 듀얼 페인 문서, 스타일러스 주석, 키보드 단축키를 한눈에."
+            }
+          }
+        },
+        {
+          "id": "l3",
+          "name": "Chip Split View",
+          "type": "shape",
+          "x": 750,
+          "y": 274,
+          "rotation": 0,
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "shapeType": "rect",
+          "width": 320,
+          "height": 64,
+          "fill": "{brand:hmosblue}",
+          "cornerRadius": 32
+        },
+        {
+          "id": "l4",
+          "name": "Chip Split View Label",
+          "type": "text",
+          "x": 750,
+          "y": 291,
+          "rotation": 0,
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "text": "Split View",
+          "fontFamily": "Inter",
+          "fontSize": 28,
+          "fontWeight": 600,
+          "fill": "#FFFFFF",
+          "letterSpacing": 0,
+          "lineHeight": 1,
+          "align": "center",
+          "width": 320,
+          "localeContent": {
+            "en": {
+              "text": "Split View"
+            },
+            "zh": {
+              "text": "分屏协作"
+            },
+            "ja": {
+              "text": "分割表示"
+            },
+            "ko": {
+              "text": "분할 화면"
+            }
+          }
+        },
+        {
+          "id": "l5",
+          "name": "Chip Stylus",
+          "type": "shape",
+          "x": 1100,
+          "y": 274,
+          "rotation": 0,
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "shapeType": "rect",
+          "width": 360,
+          "height": 64,
+          "fill": "rgba(15,23,42,0.07)",
+          "cornerRadius": 32
+        },
+        {
+          "id": "l6",
+          "name": "Chip Stylus Label",
+          "type": "text",
+          "x": 1100,
+          "y": 291,
+          "rotation": 0,
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "text": "Stylus Ready",
+          "fontFamily": "Inter",
+          "fontSize": 28,
+          "fontWeight": 600,
+          "fill": "#1E293B",
+          "letterSpacing": 0,
+          "lineHeight": 1,
+          "align": "center",
+          "width": 360,
+          "localeContent": {
+            "en": {
+              "text": "Stylus Ready"
+            },
+            "zh": {
+              "text": "支持手写笔"
+            },
+            "ja": {
+              "text": "スタイラス対応"
+            },
+            "ko": {
+              "text": "스타일러스 지원"
+            }
+          }
+        },
+        {
+          "id": "l7",
+          "name": "Chip Resolution",
+          "type": "shape",
+          "x": 1490,
+          "y": 274,
+          "rotation": 0,
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "shapeType": "rect",
+          "width": 320,
+          "height": 64,
+          "fill": "rgba(15,23,42,0.07)",
+          "cornerRadius": 32
+        },
+        {
+          "id": "l8",
+          "name": "Chip Resolution Label",
+          "type": "text",
+          "x": 1490,
+          "y": 291,
+          "rotation": 0,
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "text": "2560×1600",
+          "fontFamily": "Geist Mono",
+          "fontSize": 26,
+          "fontWeight": 600,
+          "fill": "#1E293B",
+          "letterSpacing": 0,
+          "lineHeight": 1,
+          "align": "center",
+          "width": 320,
+          "localeContent": {
+            "en": {
+              "text": "2560×1600"
+            },
+            "zh": {
+              "text": "2560×1600"
+            },
+            "ja": {
+              "text": "2560×1600"
+            },
+            "ko": {
+              "text": "2560×1600"
+            }
+          }
+        },
+        {
+          "id": "l9",
+          "name": "Android Tablet Landscape Primary",
+          "type": "phone",
+          "x": 384,
+          "y": 390,
+          "rotation": 0,
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "model": "android-tablet",
+          "deviceOrientation": "landscape",
+          "scale": 2.8,
+          "frameFinish": "silver",
+          "showStatusBar": true,
+          "statusBarTheme": "light",
+          "statusBarBg": "transparent",
+          "templateSlot": "primary-screenshot",
+          "screenshotFit": "cover",
+          "screenshotOffsetX": 0,
+          "screenshotOffsetY": 0,
+          "shadow": {
+            "color": "#0F172A",
+            "blur": 84,
+            "offsetX": 0,
+            "offsetY": 42,
+            "opacity": 0.24
+          }
+        }
+      ]
+    }
+  ]
+}

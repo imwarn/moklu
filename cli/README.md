@@ -1,6 +1,6 @@
-# PixelDeck CLI
+# PixelDeck / Moklu CLI
 
-Batch-export App Store screenshots from the command line using a headless Playwright browser.
+Batch-export App Store and Android store screenshots from the command line using a headless Playwright browser.
 
 ## Prerequisites
 
@@ -29,7 +29,40 @@ node cli/index.mjs export \
 |---|---|
 | `--project` | Path to the `.json` project file saved from the GUI |
 | `--screenshots` | Directory containing raw PNG screenshots (filenames must match `screenshotPath` values in the project) |
-| `--output` | Directory where exported slide PNGs are written |
+| `--output` | Directory where exported slide images (`.png` or `.jpg`) are written |
+
+### Store-compliant export flags
+
+```bash
+# OPPO App Store (<1 MB JPEG, opaque 24-bit backdrop)
+node cli/index.mjs export \
+  --project=./projects/my-app.json \
+  --screenshots=./screenshots/raw \
+  --output=./output/oppo \
+  --format=jpeg \
+  --max-bytes=1mb
+
+# Huawei AppGallery / vivo Store (<2 MB PNG with automatic JPEG fallback)
+node cli/index.mjs export \
+  --project=./projects/my-app.json \
+  --screenshots=./screenshots/raw \
+  --output=./output/huawei \
+  --format=png \
+  --max-bytes=2mb
+
+# 24-bit opaque PNG (no alpha channel)
+node cli/index.mjs export \
+  --project=./projects/my-app.json \
+  --screenshots=./screenshots/raw \
+  --output=./output/opaque-png \
+  --opaque
+```
+
+| Flag | Description |
+|---|---|
+| `--format=<fmt>` | Output format: `png` (default) or `jpeg` (alias: `jpg`) |
+| `--max-bytes=<limit>` | Store byte ceiling: `unlimited`, `1mb` (`1_000_000`), `2mb` (`2_000_000`), `500kb` (`500_000`), or integer bytes (e.g. `800000`). Uses decimal store bytes (`1kb = 1,000`, `1mb = 1,000,000`). |
+| `--opaque[=true\|false]` | Flatten onto an opaque `#ffffff` 24-bit backdrop even for PNG. Automatically enabled when `--format=jpeg` or `--max-bytes` is set. |
 
 ### Batch export via YAML config
 
@@ -37,7 +70,7 @@ node cli/index.mjs export \
 node cli/index.mjs export --config=./cli/batch.example.yaml
 ```
 
-See `cli/batch.example.yaml` for the full YAML schema. A batch config lets you export multiple projects (e.g. different locales or themes) in one command.
+See `cli/batch.example.yaml` for the full YAML schema. Each job supports optional `format`, `max-bytes` (or `maxBytes`), and `opaque` overrides; omitted fields inherit any CLI-level flags.
 
 ### Help
 
@@ -49,9 +82,9 @@ node cli/index.mjs --help
 
 1. The CLI starts a local static server serving `dist/`
 2. For each export job it opens a Playwright Chromium page
-3. It injects `window.__EXPORT_CONFIG__` with the project JSON and screenshot data URLs
+3. It injects `window.__EXPORT_CONFIG__` with the project JSON, screenshot data URLs, and optional store-compliance encoding flags (`imageFormat`, `maxBytes`, `opaqueBackground`)
 4. The app detects `__EXPORT_CONFIG__` and mounts the headless `ExportApp` renderer instead of the interactive editor
-5. Each slide is captured via `stage.toDataURL()` and written to disk as a PNG
+5. Each slide is captured via `stage.toDataURL()`, optionally encoded through Moklu's store-compliance encoder (opaque compositing, JPEG quality binary search, and progressive downscaling if needed), validated at the binary level (PNG IHDR or JPEG SOI/SOF/EOI + byte ceiling), and written to disk as `.png` or `.jpg`
 
 ## Project file format
 
@@ -59,7 +92,7 @@ Save your project from the GUI using the **Save** button (or the Projects panel)
 
 ## Output filenames
 
-Exported PNGs are written as `<output>/<locale>/<group>__<slide>.png` (when the slide name differs from the group name; otherwise just `<slide>.png`). Names are sanitized — characters outside `a-z A-Z 0-9 . _ -` become `-` — and collisions get a numeric suffix (`-2`, `-3`, …).
+Exported images are written as `<output>/<locale>/<group>__<slide>.<ext>` (when the slide name differs from the group name; otherwise just `<slide>.<ext>`), where `<ext>` is `.png` or `.jpg` based on the final encoded format. Names are sanitized — characters outside `a-z A-Z 0-9 . _ -` become `-` — and collisions get a numeric suffix (`-2`, `-3`, …).
 
 > Changed in v0.4.x: filenames were previously the raw slide name (`slide-1.png`). The group prefix was added because two groups with identical slide names silently overwrote each other's files. Update any automation that matches on exact filenames.
 

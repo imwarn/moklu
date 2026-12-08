@@ -103,6 +103,9 @@ export interface StudioHandoffPayload {
   images: StudioHandoffImage[]
   mode?: 'mockup' | 'canvas' | 'carousel' | 'layers'
   mockupModel?: string
+  deviceOrientation?: 'portrait' | 'landscape'
+  showCameraCutout?: boolean
+  frameFinish?: 'dark' | 'silver' | 'gold'
   slideWidth?: number
   slideHeight?: number
   theme?: WorkspaceQuickTheme

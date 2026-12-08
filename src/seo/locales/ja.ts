@@ -1,6 +1,6 @@
 /**
  * [INPUT]: depends on LocaleBundle type from ../types.ts; depends on JA_TOOL_ROUTES from ./jaTools.ts, JA_GROWTH_ROUTES from ./jaGrowthRoutes.ts, and INFO_PAGE_ROUTES from ./infoRoutes.ts
- * [OUTPUT]: exports JA_LOCALE complete Japanese UI labels and 40 intent/info route copy entries
+ * [OUTPUT]: exports JA_LOCALE complete Japanese UI labels and 42 intent/info route copy entries
  * [POS]: Japanese (`/ja/...`) language pack within src/seo/locales, loaded by src/seo/i18n.ts
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
@@ -309,17 +309,17 @@ export const JA_LOCALE: LocaleBundle = {
     },
     'device-mockup': {
       navLabel: 'マルチデバイス枠',
-      title: 'マルチデバイスモックアップ生成（全 13 種のスマホ・タブレット・ウォッチ・Web 枠）| Moklu',
+      title: 'マルチデバイスモックアップ生成（6 カテゴリ全 23 種のデバイス＆ブラウザ枠）| Moklu',
       metaDescription:
-        'Chrome・Safari・ミニマル枠・iPhone 16 Pro・Pixel 9・iPad・Android タブレット・Apple Watch・Wear OS・フレームレスの全 13 枠を統一テイストでローカル生成。',
-      badge: '全 13 種の内蔵デバイス＆ブラウザ枠',
+        'スマホ、タブレット＆折りたたみ、デスクトップ＆MacBook、Watch Ultra、ブラウザ、フレームレスの 6 カテゴリ全 23 種フレームを統一テイストでローカル生成。',
+      badge: '全 23 種のデバイス＆ブラウザ枠 · 6 カテゴリ',
       h1: 'マルチデバイスモックアップ生成ツール',
       subtitle:
-        'スマホ・タブレット・ウォッチ・ブラウザの全 13 枠を統一された光影と背景でローカル生成します。',
+        'スマホ・タブレット折りたたみ・MacBook デスクトップ・ウォッチ・ブラウザの 6 カテゴリ全 23 枠をローカル生成します。',
       steps: [
         {
-          title: 'スマホ・タブレット・ウォッチ・Web の画面をドロップ',
-          description: '画像を 1 度読み込めば、再アップロードなしで全 13 種のデバイス＆ブラウザ枠を見比べられます。',
+          title: 'スマホ・タブレット・PC・ウォッチ・Web の画面をドロップ',
+          description: '画像を 1 度読み込めば、再アップロードなしで 6 カテゴリ全 23 種のデバイス＆ブラウザ枠を見比べられます。',
         },
         {
           title: 'キャンバス比率・背景トーン・ローカルぼかしを調整',
@@ -327,13 +327,13 @@ export const JA_LOCALE: LocaleBundle = {
         },
         {
           title: '書き出し、または Studio で複数端末を合成',
-          description: '単体モックアップを保存するか、Studio で PC ブラウザ・タブレット・ウォッチ・スマホを 1 枚に並べて演出します。',
+          description: '単体モックアップを保存するか、Studio で PC ブラウザ・MacBook・タブレット・ウォッチ・スマホを 1 枚に並べて演出します。',
         },
       ],
       highlights: [
         {
-          title: '全 13 種の端末・ブラウザ・フレームレス枠を標準搭載',
-          description: 'Chrome・Safari・ミニマル枠・iPhone 16 Pro・Pixel 9・iPad・Android タブレット・Apple Watch・Wear OS・フレームレスを即切替。',
+          title: '6 カテゴリ全 23 種のデバイス・ブラウザ枠を標準搭載',
+          description: 'スマホ、タブレット＆折りたたみ、デスクトップ＆MacBook、Watch Ultra、ブラウザ、フレームレスを即切替。Dark/Silver/Gold 仕上げ対応。',
         },
         {
           title: 'ブランドの一貫性を保つ光影設計',
@@ -347,7 +347,7 @@ export const JA_LOCALE: LocaleBundle = {
       faqs: [
         {
           question: '切り替え可能なデバイスモデルは何種類ありますか？',
-          answer: 'Chrome・Safari・ミニマルウィンドウ・iPhone 16 Pro・Google Pixel 9・iPad・Android タブレット・Apple Watch・Wear OS・フレームレスを含む全 13 種類に対応しています。',
+          answer: '6 カテゴリ全 23 種のデバイス＆ブラウザ枠に対応しています：スマホ（iPhone 16 Pro・Pixel 9・中立 CN フラッグシップ）、タブレット＆折りたたみ（iPad・Android タブレット・Foldable）、デスクトップ＆MacBook（MacBook Pro/Air・Studio Display・iMac・Chromebook・Surface）、Watch Ultra・Wear OS、ブラウザ（Chrome・Safari・ミニマル）、フレームレス。',
         },
         {
           question: 'PC 画面とスマホ画面を 1 枚の画像に同時に配置できますか？',

@@ -1,11 +1,12 @@
 /**
- * [INPUT]: depends on StudioDictionary type from ../types
+ * [INPUT]: depends on StudioDictionary type from ../types and KO_TEMPLATES_MODAL from ./templatesLocale
  * [OUTPUT]: exports KO_STUDIO Korean Studio UI dictionary for /ko/studio
  * [POS]: Korean Studio UI dictionary within src/i18n/locales
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
 
 import type { StudioDictionary } from '../types'
+import { KO_TEMPLATES_MODAL } from './templatesLocale'
 
 export const KO_STUDIO: StudioDictionary = {
   common: {
@@ -189,6 +190,7 @@ export const KO_STUDIO: StudioDictionary = {
       vr: 'VR',
       game: '게임',
     },
+    wearOsFramelessHint: 'Google Play Wear OS는 프레임 없는 1:1 화면이 필요합니다',
   },
   properties: {
     title: '속성',
@@ -263,6 +265,15 @@ export const KO_STUDIO: StudioDictionary = {
     namePlaceholder: '이름…',
     clearBrandBinding: '브랜드 색상 연결 해제',
     deviceBrowserModel: '디바이스 / 브라우저 모델',
+    mockupCategories: { browser: '브라우저', phone: '폰', tablet: '태블릿', desktop: '데스크톱', watch: '워치', screen: '무테' },
+    deviceOrientation: '기기 방향',
+    portrait: '세로',
+    landscape: '가로',
+    cameraCutout: '카메라 컷아웃',
+    frameFinish: '프레임 마감',
+    finishDark: '다크',
+    finishSilver: '실버',
+    finishGold: '골드',
     browserWindow: '브라우저 창',
     windowTitle: '창 제목',
     addressBarText: '주소창 텍스트',
@@ -483,39 +494,7 @@ export const KO_STUDIO: StudioDictionary = {
         '프로젝트를 가져왔지만 참조 이미지 {count}개가 파일에 없어 빈 화면으로 표시됩니다.',
       importOpenFailedAlert: '프로젝트 파일을 열 수 없습니다.',
     },
-    templates: {
-      title: '템플릿',
-      exportTitle: '현재 프로젝트를 템플릿으로 내보내기',
-      importTitle: '.template.json 파일 가져오기',
-      nameRequired: '이름 *',
-      category: '카테고리',
-      description: '설명',
-      downloadTemplate: '.template.json 다운로드',
-      loading: '템플릿 불러오는 중…',
-      loadFailed: '템플릿을 불러오지 못했습니다',
-      emptyTitle: '기본 템플릿이 없습니다',
-      applyModeLegend: '현재 캔버스 적용 방식',
-      layoutModeTitle: '템플릿 레이아웃 사용',
-      layoutModeDesc: '새 프레임과 구도를 적용합니다. 메인 스크린샷은 유지하고 기존 텍스트·장식을 교체합니다.',
-      styleOnlyTitle: '스타일만 적용 · 내용 유지',
-      styleOnlyDesc: '색상·글꼴·프레임 효과만 업데이트하며 모든 레이어, 스크린샷, 위치를 유지합니다.',
-      restyleLegend: '변경할 스타일 항목 선택',
-      restyleBg: '배경',
-      restyleBgDesc: '그라디언트, 포인트, 질감',
-      restyleFrame: '프레임 효과',
-      restyleFrameDesc: '그림자와 테두리(기기 모델 유지)',
-      restyleText: '텍스트 스타일',
-      restyleTextDesc: '글꼴, 굵기, 기본색(문구 유지)',
-      selectOneWarning: '계속하려면 스타일 옵션을 하나 이상 선택하세요.',
-      searchLabel: '템플릿 검색',
-      searchPlaceholder: '이름, 설명 또는 카테고리',
-      allCategories: '모든 카테고리',
-      noMatches: '일치하는 템플릿이 없습니다.',
-      applying: '적용 중…',
-      applyStyleKeepLayers: '스타일 적용 · 레이어 유지',
-      useOnCurrentCanvas: '현재 캔버스에 적용',
-      addSlidesToProject: '+ 프로젝트에 슬라이드 추가',
-    },
+    templates: KO_TEMPLATES_MODAL,
     export: {
       title: '이미지 내보내기',
       closeAria: '내보내기 닫기',
@@ -530,12 +509,20 @@ export const KO_STUDIO: StudioDictionary = {
       compensateStoreGap: '스토어 간격 보정',
       compensateStoreGapHint: '내보내기 시 파노라마 슬라이드 사이의 지정 픽셀을 건너뜁니다.',
       output: '출력 방식',
+      imageFormat: '이미지 형식',
+      formatPngOpaque: 'PNG (24-bit 불투명)',
+      formatJpeg: 'JPEG',
+      maxFileSize: '최대 파일 크기',
+      sizeUnlimited: '제한 없음',
+      sizeUnder1Mb: '1 MB 미만 (OPPO)',
+      sizeUnder2Mb: '2 MB 미만 (Huawei/vivo)',
       zipHelp: '압축 파일',
       folder: '폴더',
       folderHelp: '디렉터리 저장',
       files: '개별 파일',
       filesHelp: '파일별 다운로드',
       exportPngs: 'PNG 내보내기',
+      exportImages: '이미지 내보내기',
       cancelling: '취소 중…',
       preparingZip: 'ZIP 생성 중…',
       startingDownloads: '다운로드 시작 중…',

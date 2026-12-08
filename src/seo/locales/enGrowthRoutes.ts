@@ -1,6 +1,6 @@
 /**
- * [INPUT]: depends on GrowthRouteSlug and RouteCopy types from ../types.ts; depends on EN_ID_PHOTO_ROUTES from ./enIdPhotoRoutes.ts and EN_LONG_TAIL_ROUTES from ./enLongTailRoutes.ts
- * [OUTPUT]: exports EN_GROWTH_ROUTES containing English SEO copy for the 17 high-intent growth and long-tail slugs (ipad-mockup, watch-mockup, stitch-screenshots, heic-to-jpg, remove-exif, compress-image-to-200kb, redact-screenshot, annotate-image & draw-on-image with semantic specTables, plus EN_ID_PHOTO_ROUTES and EN_LONG_TAIL_ROUTES)
+ * [INPUT]: depends on GrowthRouteSlug and RouteCopy types from ../types.ts; depends on EN_ID_PHOTO_ROUTES from ./enIdPhotoRoutes.ts, EN_LONG_TAIL_ROUTES from ./enLongTailRoutes.ts, and EN_STORE_MOCKUP_ROUTES from ./enStoreMockupRoutes.ts
+ * [OUTPUT]: exports EN_GROWTH_ROUTES containing English SEO copy for the 19 high-intent growth and long-tail slugs (ipad-mockup, watch-mockup, stitch-screenshots, heic-to-jpg, remove-exif, compress-image-to-200kb, redact-screenshot, annotate-image & draw-on-image with semantic specTables, plus EN_ID_PHOTO_ROUTES, EN_LONG_TAIL_ROUTES, and EN_STORE_MOCKUP_ROUTES)
  * [POS]: growth route-copy chunk for en within src/seo/locales, merged into EN_LOCALE by ./en.ts to keep every file <= 800 lines
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
@@ -8,10 +8,12 @@
 import type { GrowthRouteSlug, RouteCopy } from '../types.ts'
 import { EN_ID_PHOTO_ROUTES } from './enIdPhotoRoutes.ts'
 import { EN_LONG_TAIL_ROUTES } from './enLongTailRoutes.ts'
+import { EN_STORE_MOCKUP_ROUTES } from './enStoreMockupRoutes.ts'
 
 export const EN_GROWTH_ROUTES: Record<GrowthRouteSlug, RouteCopy> = {
   ...EN_ID_PHOTO_ROUTES,
   ...EN_LONG_TAIL_ROUTES,
+  ...EN_STORE_MOCKUP_ROUTES,
   'ipad-mockup': {
     navLabel: 'iPad Mockup',
     title: 'Free iPad Pro 13 Mockup Generator Online (Local) | Moklu',
@@ -52,7 +54,7 @@ export const EN_GROWTH_ROUTES: Record<GrowthRouteSlug, RouteCopy> = {
     faqs: [
       {
         question: 'Which tablet frames are available in the iPad Mockup generator?',
-        answer: 'You can switch between the iPad Pro 13 bezel and an Android Tablet frame, plus 11 other browser, phone, watch, and frameless styles in the same workspace.',
+        answer: 'You can switch between iPad Pro 13, Foldable, and Android Tablet bezels, plus 20 other phone, Desktop & MacBook, Watch Ultra, browser, and frameless frames (23 total across 6 categories) in the same workspace.',
       },
       {
         question: 'Does the iPad mockup support both landscape and portrait screenshots?',

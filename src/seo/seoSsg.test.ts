@@ -1,6 +1,6 @@
 /**
  * [INPUT]: depends on vitest, node:child_process, node:fs/promises, node:os, node:path, and node:util; depends on src/seo/* exports, ./ssg.ts, ./ssrEntry.ts, and scripts/prerender-seo.mjs
- * [OUTPUT]: automated integration test suite verifying build-time SSG HTML prerendering, 4-locale 404.html generation, 160-URL sitemap.xml, git lastmod resolution, robots.txt, llms.txt, and strict CSP zero-inline-script safety
+ * [OUTPUT]: automated integration test suite verifying build-time SSG HTML prerendering, 4-locale 404.html generation, 168-URL sitemap.xml, git lastmod resolution, robots.txt, llms.txt, and strict CSP zero-inline-script safety
  * [POS]: post-build SSG & artifact verification suite within src/seo alongside seo.test.ts
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
@@ -113,7 +113,7 @@ describe('Build-time SSG prerenderer, sitemap.xml, robots.txt, and CSP safety', 
     expect(rerendered.match(/data-testid="tool-landing-page"/g)?.length).toBe(1)
   })
 
-  it('executes scripts/prerender-seo.mjs via Node ESM and writes all 160 static HTML files, sitemap.xml, robots.txt, and llms.txt', async () => {
+  it('executes scripts/prerender-seo.mjs via Node ESM and writes all 168 static HTML files, sitemap.xml, robots.txt, and llms.txt', async () => {
     const tmpDir = await mkdtemp(path.join(os.tmpdir(), 'moklu-ssg-test-'))
     try {
       await writeFile(path.join(tmpDir, 'index.html'), SAMPLE_DIST_TEMPLATE, 'utf8')
@@ -140,12 +140,14 @@ describe('Build-time SSG prerenderer, sitemap.xml, robots.txt, and CSP safety', 
 
       expect(report.ok).toBe(true)
       expect(report.siteUrl).toBe('https://moklu.app')
-      expect(report.routesWritten).toBe(160)
-      expect(report.sitemapUrls).toBe(160)
+      expect(report.routesWritten).toBe(168)
+      expect(report.sitemapUrls).toBe(168)
       expect(report.notFoundPaths).toHaveLength(4)
 
       const spotChecks = [
         { route: resolvePathname('/'), expectedRel: 'index.html', expectedLang: 'en' },
+        { route: resolvePathname('/macbook-mockup'), expectedRel: path.join('macbook-mockup', 'index.html'), expectedLang: 'en' },
+        { route: resolvePathname('/android-store-screenshots'), expectedRel: path.join('android-store-screenshots', 'index.html'), expectedLang: 'en' },
         { route: resolvePathname('/merge-images'), expectedRel: path.join('merge-images', 'index.html'), expectedLang: 'en' },
         { route: resolvePathname('/merge-photos-to-pdf'), expectedRel: path.join('merge-photos-to-pdf', 'index.html'), expectedLang: 'en' },
         { route: resolvePathname('/heic-to-jpg'), expectedRel: path.join('heic-to-jpg', 'index.html'), expectedLang: 'en' },
@@ -162,6 +164,8 @@ describe('Build-time SSG prerenderer, sitemap.xml, robots.txt, and CSP safety', 
         { route: resolvePathname('/id-photo-print-sheet'), expectedRel: path.join('id-photo-print-sheet', 'index.html'), expectedLang: 'en' },
         { route: resolvePathname('/studio'), expectedRel: path.join('studio', 'index.html'), expectedLang: 'en' },
         { route: resolvePathname('/zh'), expectedRel: path.join('zh', 'index.html'), expectedLang: 'zh-CN' },
+        { route: resolvePathname('/zh/macbook-mockup'), expectedRel: path.join('zh', 'macbook-mockup', 'index.html'), expectedLang: 'zh-CN' },
+        { route: resolvePathname('/zh/android-store-screenshots'), expectedRel: path.join('zh', 'android-store-screenshots', 'index.html'), expectedLang: 'zh-CN' },
         { route: resolvePathname('/zh/stitch-screenshots'), expectedRel: path.join('zh', 'stitch-screenshots', 'index.html'), expectedLang: 'zh-CN' },
         { route: resolvePathname('/zh/remove-exif'), expectedRel: path.join('zh', 'remove-exif', 'index.html'), expectedLang: 'zh-CN' },
         { route: resolvePathname('/zh/compress-image-to-50kb'), expectedRel: path.join('zh', 'compress-image-to-50kb', 'index.html'), expectedLang: 'zh-CN' },
@@ -199,8 +203,11 @@ describe('Build-time SSG prerenderer, sitemap.xml, robots.txt, and CSP safety', 
         }
       }
 
-      // Long-tail pages include semantic spec table & Hub/Spoke quick links in SSG HTML
+      // Long-tail & store-mockup pages include semantic spec table & Hub/Spoke quick links in SSG HTML
       for (const relPath of [
+        path.join('macbook-mockup', 'index.html'),
+        path.join('android-store-screenshots', 'index.html'),
+        path.join('zh', 'android-store-screenshots', 'index.html'),
         path.join('ds-160-photo-tool', 'index.html'),
         path.join('dv-lottery-photo-tool', 'index.html'),
         path.join('compress-image-to-50kb', 'index.html'),
@@ -217,7 +224,7 @@ describe('Build-time SSG prerenderer, sitemap.xml, robots.txt, and CSP safety', 
 
       const sitemap = await readFile(path.join(tmpDir, 'sitemap.xml'), 'utf8')
       expect(sitemap).toBe(generateSitemapXml('https://moklu.app', '2026-11-23'))
-      expect(sitemap.match(/<url>/g)?.length).toBe(160)
+      expect(sitemap.match(/<url>/g)?.length).toBe(168)
       expect(sitemap).not.toContain('/404')
       expect(sitemap).not.toContain('<changefreq>')
       expect(sitemap).not.toContain('<priority>')
@@ -252,6 +259,11 @@ describe('Build-time SSG prerenderer, sitemap.xml, robots.txt, and CSP safety', 
       }
       expect(sitemap).toContain('xmlns:xhtml="http://www.w3.org/1999/xhtml"')
       expect(sitemap).toContain('hreflang="zh-Hans"')
+      expect(sitemap).toContain('<loc>https://moklu.app/macbook-mockup/</loc>')
+      expect(sitemap).toContain('<loc>https://moklu.app/android-store-screenshots/</loc>')
+      expect(sitemap).toContain('<loc>https://moklu.app/zh/android-store-screenshots/</loc>')
+      expect(sitemap).toContain('<loc>https://moklu.app/ja/macbook-mockup/</loc>')
+      expect(sitemap).toContain('<loc>https://moklu.app/ko/android-store-screenshots/</loc>')
       expect(sitemap).toContain('<loc>https://moklu.app/zh/id-card-watermark/</loc>')
       expect(sitemap).toContain('<loc>https://moklu.app/zh/privacy/</loc>')
       expect(sitemap).toContain('<loc>https://moklu.app/merge-photos-to-pdf/</loc>')
@@ -299,7 +311,7 @@ describe('Build-time SSG prerenderer, sitemap.xml, robots.txt, and CSP safety', 
         `import { resolveRouteLastmodMap } from ${JSON.stringify(path.resolve('scripts/prerender-seo.mjs'))}; console.log(JSON.stringify(Object.fromEntries(resolveRouteLastmodMap())));`,
       ])
       const gitLastmodRecord = JSON.parse(gitLastmodJson) as Record<string, string>
-      expect(Object.keys(gitLastmodRecord)).toHaveLength(160)
+      expect(Object.keys(gitLastmodRecord)).toHaveLength(168)
       for (const dateValue of Object.values(gitLastmodRecord)) {
         expect(dateValue).toMatch(/^\d{4}-\d{2}-\d{2}$/)
       }

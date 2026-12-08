@@ -1,3 +1,9 @@
+/**
+ * [INPUT]: depends on vitest; depends on useEditorStore from ./index; depends on canvasFormats helpers from @/utils/canvasFormats; depends on BackgroundLayer, CanvasFormatId, ShapeLayer, and TextLayer from @/types
+ * [OUTPUT]: verifies slide-group lifecycle, active-group/family switching, canonical family forking (phone/tablet/watch/desktop), undo/redo, format deletion/relocation, and cross-family layout actions
+ * [POS]: Unit test suite for src/store/slices/slideGroupSlice
+ * [PROTOCOL]: Update this header on change, then check GEMINI.md
+ */
 import { describe, it, expect, beforeEach } from 'vitest'
 import { useEditorStore } from './index'
 import { BASE_CANVAS_FORMAT, FORMAT_FAMILY_ANCHOR, getFormatScaleFactor, getGroupFamilyKey, groupTargetsFormat, resolveForkSourceFormat, selectFamilyFormats, selectFamilyGroups, selectFormatViewGroups, selectForkSourceCandidates, selectForkSourceGroups, selectProjectFamilies } from '@/utils/canvasFormats'
@@ -119,7 +125,7 @@ describe('forkSlideGroupForFormat', () => {
     expect(fork).toMatchObject({
       slideWidth: 2064,
       slideHeight: 2752,
-      formats: ['ipad-13', 'android-tablet', 'ipad-11'],
+      formats: ['ipad-13', 'android-tablet', 'android-tablet-7', 'android-tablet-landscape', 'foldable', 'ipad-11'],
     })
     expect(fork.layers).toHaveLength(1)
     expect(fork.layers[0]).toMatchObject({ type: 'background' })
@@ -197,7 +203,7 @@ describe('forkSlideGroupForFormat', () => {
     expect(copied.height).toBeCloseTo(layer.height * scaleFactor)
     expect(copied.rotation).toBe(layer.rotation)
     expect(copied.localeContent).toEqual(layer.localeContent)
-    expect(fork.formats).toEqual(['iphone-69', 'android-phone'])
+    expect(fork.formats).toEqual(['iphone-69', 'android-phone', 'android-phone-landscape'])
   })
 })
 
@@ -534,7 +540,7 @@ describe('format-family layout actions', () => {
       content: 'copy', sourceFormat: BASE_CANVAS_FORMAT,
     })
     const created = useEditorStore.getState().project.slideGroups.find((group) => group.id === createdGroupIds[0])!
-    expect(created.formats).toEqual(['ipad-13', 'android-tablet', 'ipad-11'])
+    expect(created.formats).toEqual(['ipad-13', 'android-tablet', 'android-tablet-7', 'android-tablet-landscape', 'foldable', 'ipad-11'])
     expect(useEditorStore.getState().project.settings.activeFormats).toContain('ipad-11')
 
     useEditorStore.getState().deleteFormatLayout('ipad-11')
