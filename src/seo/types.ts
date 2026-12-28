@@ -1,7 +1,7 @@
 /**
- * [INPUT]: none (leaf domain contract for the SEO, i18n, and SSG subsystem)
- * [OUTPUT]: exports LocaleCode, HtmlLangCode, HreflangCode, ToolId, RouteCategory, InfoPageSlug, RouteSlug, SecondaryToolSlug, IdPhotoRouteSlug, LongTailRouteSlug, StoreMockupRouteSlug, GrowthRouteSlug, ComplianceProfileId, RoutePreset, RouteDefinition, ResolvedRoute, HreflangLink, RouteSpecTable, RouteCopy, UiLabels, and LocaleBundle types
- * [POS]: foundational type contract within src/seo, imported by routes.ts, locales/*.ts, i18n.ts, schema.ts, useSeoHead.ts, UI chrome, and prerender-seo.mjs
+ * [INPUT]: none (leaf domain contract for the SEO, i18n, extended tool registry, and SSG subsystem)
+ * [OUTPUT]: exports LocaleCode, HtmlLangCode, HreflangCode, ToolId, ExtendedToolId, ExtendedRouteSlug, RouteCategory, InfoPageSlug, RouteSlug, CoreRouteSlug, SecondaryToolSlug, IdPhotoRouteSlug, LongTailRouteSlug, StoreMockupRouteSlug, GrowthRouteSlug, ComplianceProfileId, RoutePreset, RouteDefinition, ResolvedRoute, HreflangLink, RouteSpecTable, RouteCopy, ExtendedNavSummary, UiLabels, ToolsDirectoryUiLabels, ExtendedLocaleBundle, and LocaleBundle types
+ * [POS]: foundational type contract within src/seo, imported by routes.ts, extendedTools.ts, locales/*.ts, locales/extended/*.ts, i18n.ts, schema.ts, useSeoHead.ts, UI chrome, and prerender-seo.mjs
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
 
@@ -13,7 +13,11 @@ export type HreflangCode = 'en' | 'zh-Hans' | 'ja' | 'ko' | 'x-default'
 
 export type ToolId = 'mockup' | 'merge' | 'split' | 'compress' | 'resize' | 'annotate' | 'id-photo' | 'id-card'
 
-export type RouteCategory = 'hub' | 'studio' | 'info' | ToolId
+export type ExtendedToolId = 'bead-pattern'
+
+export type ExtendedRouteSlug = 'tools' | 'perler-bead-pattern-generator'
+
+export type RouteCategory = 'hub' | 'studio' | 'info' | 'tools-hub' | 'extended' | ToolId
 
 export type InfoPageSlug = 'about' | 'privacy' | 'terms'
 
@@ -58,6 +62,9 @@ export type RouteSlug =
   | 'id-photo-print-sheet'
   | 'id-card-watermark'
   | InfoPageSlug
+  | ExtendedRouteSlug
+
+export type CoreRouteSlug = Exclude<RouteSlug, ExtendedRouteSlug>
 
 export type SecondaryToolSlug = Extract<
   RouteSlug,
@@ -147,6 +154,8 @@ export interface RouteDefinition {
   category: RouteCategory
   isStudio: boolean
   isInfoPage?: boolean
+  isToolsDirectory?: boolean
+  extendedToolId?: ExtendedToolId
   priority: number
   preset: RoutePreset
   relatedSlugs: readonly RouteSlug[]
@@ -159,6 +168,8 @@ export interface ResolvedRoute {
   category: RouteCategory
   isStudio: boolean
   isInfoPage: boolean
+  isToolsDirectory: boolean
+  extendedToolId?: ExtendedToolId
   isFallback: boolean
   priority: number
   preset: RoutePreset
@@ -206,6 +217,12 @@ export interface RouteCopy {
   faqs: readonly FaqItemCopy[]
 }
 
+export interface ExtendedNavSummary {
+  navLabel: string
+  badge: string
+  shortDescription: string
+}
+
 export interface UiLabels {
   brandName: string
   brandTagline: string
@@ -224,6 +241,14 @@ export interface UiLabels {
   primaryNavAria: string
   mobileNavAria: string
   quickLinksLabel: string
+  navMore: string
+  navMoreAria: string
+  navAllTools: string
+  navExtendedTools: string
+  navCoreOverflowLabel: string
+  backToAllTools: string
+  extendedToolBadge: string
+  extendedNavSummaries: Record<ExtendedRouteSlug, ExtendedNavSummary>
   navCategories: Record<ToolId, string>
   dropzoneTitle: string
   dropzoneSubtitle: string
@@ -258,11 +283,44 @@ export interface UiLabels {
   footerCopyright: string
 }
 
+export interface ToolsDirectoryUiLabels {
+  searchPlaceholder: string
+  searchAriaLabel: string
+  clearSearch: string
+  clearFilters: string
+  emptyTitle: string
+  emptyDescription: string
+  resultsCountLabel: string
+  categoryAll: string
+  categoryExtended: string
+  categoryMockups: string
+  categoryMergeSplit: string
+  categoryOptimizeResize: string
+  categoryAnnotateId: string
+  extendedSectionHeading: string
+  extendedSectionSubheading: string
+  coreSectionHeading: string
+  coreSectionSubheading: string
+  openToolCta: string
+  localBadge: string
+  extendedBadge: string
+  backToAllTools: string
+  studioCardTitle: string
+  studioCardDescription: string
+  popularPresetsHeading: string
+}
+
+export interface ExtendedLocaleBundle {
+  code: LocaleCode
+  directoryUi: ToolsDirectoryUiLabels
+  routes: Record<ExtendedRouteSlug, RouteCopy>
+}
+
 export interface LocaleBundle {
   code: LocaleCode
   nativeName: string
   shortLabel: string
   ogLocale: string
   ui: UiLabels
-  routes: Record<RouteSlug, RouteCopy>
+  routes: Record<CoreRouteSlug, RouteCopy>
 }

@@ -98,6 +98,25 @@ export function SiteFooter({ route, theme, onNavigate }: SiteFooterProps) {
               </svg>
               <span>{ui.footerLocalFirstNote}</span>
             </p>
+            <div className="pt-1">
+              <a
+                href={buildLocalizedPath(route.locale, 'tools')}
+                aria-current={route.slug === 'tools' ? 'page' : undefined}
+                onClick={(event) =>
+                  handleSpaLinkClick(event, buildLocalizedPath(route.locale, 'tools'), onNavigate)
+                }
+                className={`inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+                  route.slug === 'tools'
+                    ? 'border-accent/40 bg-accent-soft text-accent-text'
+                    : isDark
+                      ? 'bg-panel text-zinc-200 hover:border-accent/40 hover:text-white'
+                      : 'bg-panel text-zinc-800 hover:border-accent/40 hover:text-zinc-950'
+                }`}
+              >
+                <span>{ui.navAllTools}</span>
+                <span aria-hidden="true">→</span>
+              </a>
+            </div>
           </div>
 
           {renderGroup(ui.footerGroups.mockups, FOOTER_LINK_GROUPS.mockups)}

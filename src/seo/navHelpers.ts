@@ -1,7 +1,7 @@
 /**
  * [INPUT]: depends on MouseEvent from react; depends on InfoPageSlug, ResolvedRoute, RouteSlug, and ToolId from ./types.ts
- * [OUTPUT]: exports isModifiedClick, handleSpaLinkClick, isToolNavActive, NAV_TOOL_ORDER, FOOTER_LINK_GROUPS, and INFO_ROUTE_SLUGS
- * [POS]: shared navigation event, active-state, and grouping helper within src/seo, preventing duplicated link-handling logic across SiteHeader, SeoLandingSections, and SiteFooter
+ * [OUTPUT]: exports isModifiedClick, handleSpaLinkClick, isToolNavActive, isMoreNavActive, isLgOverflowNavActive, NAV_TOOL_ORDER, DESKTOP_LG_INLINE_NAV_COUNT, DESKTOP_LG_OVERFLOW_TOOLS, FOOTER_LINK_GROUPS, and INFO_ROUTE_SLUGS
+ * [POS]: shared navigation event, active-state, responsive overflow, and grouping helper within src/seo, preventing duplicated link-handling logic across SiteHeader, SeoLandingSections, and SiteFooter
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
 
@@ -18,6 +18,13 @@ export const NAV_TOOL_ORDER: readonly ToolId[] = [
   'id-photo',
   'id-card',
 ] as const
+
+/** Number of Tier-1 tool pills shown inline in the desktop header at lg (1024px-1279px); remaining tools fold into More. */
+export const DESKTOP_LG_INLINE_NAV_COUNT = 6
+
+export const DESKTOP_LG_OVERFLOW_TOOLS: readonly ToolId[] = NAV_TOOL_ORDER.slice(
+  DESKTOP_LG_INLINE_NAV_COUNT,
+)
 
 export const INFO_ROUTE_SLUGS: readonly InfoPageSlug[] = ['about', 'privacy', 'terms'] as const
 
@@ -71,6 +78,8 @@ export const FOOTER_LINK_GROUPS: {
     'id-photo-background-changer',
     'id-photo-print-sheet',
     'id-card-watermark',
+    'perler-bead-pattern-generator',
+    'tools',
     'studio',
     '',
   ],
@@ -98,13 +107,34 @@ export function handleSpaLinkClick(
 }
 
 export function isToolNavActive(
-  route: Pick<ResolvedRoute, 'isStudio' | 'slug' | 'tool'> & { isInfoPage?: boolean },
+  route: Pick<ResolvedRoute, 'isStudio' | 'slug' | 'tool'> & {
+    isInfoPage?: boolean
+    isToolsDirectory?: boolean
+    extendedToolId?: string
+  },
   toolId: ToolId,
 ): boolean {
   return (
     route.slug !== '' &&
     !route.isStudio &&
     !route.isInfoPage &&
+    !route.isToolsDirectory &&
+    !route.extendedToolId &&
     route.tool === toolId
   )
+}
+
+export function isMoreNavActive(
+  route: Pick<ResolvedRoute, 'isToolsDirectory' | 'extendedToolId'>,
+): boolean {
+  return Boolean(route.isToolsDirectory || route.extendedToolId)
+}
+
+export function isLgOverflowNavActive(
+  route: Pick<
+    ResolvedRoute,
+    'isStudio' | 'slug' | 'tool' | 'isInfoPage' | 'isToolsDirectory' | 'extendedToolId'
+  >,
+): boolean {
+  return DESKTOP_LG_OVERFLOW_TOOLS.some((toolId) => isToolNavActive(route, toolId))
 }

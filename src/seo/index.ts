@@ -1,6 +1,6 @@
 /**
- * [INPUT]: depends on types, routes, i18n, notFoundCopy, navHelpers, schema, useSeoHead, quickFacts, InfoPageContent, NotFoundContent, SiteHeader, SeoLandingSections, and SiteFooter within src/seo
- * [OUTPUT]: re-exports the complete public SEO, i18n, nav-helper, schema, head-management, Quick Facts, trust info page, 404 Not Found view, and UI chrome API for src/App.tsx and src/pages/*
+ * [INPUT]: depends on types, extendedTools, routes, i18n, notFoundCopy, navHelpers, schema, useSeoHead, quickFacts, InfoPageContent, NotFoundContent, SiteHeader, SeoLandingSections, and SiteFooter within src/seo
+ * [OUTPUT]: re-exports the complete public SEO, extended tool registry, i18n, nav-helper, schema, head-management, Quick Facts, trust info page, 404 Not Found view, and UI chrome API for src/App.tsx and src/pages/*
  * [POS]: sole external entry barrel for the src/seo module
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
@@ -10,12 +10,16 @@ export type {
   HtmlLangCode,
   HreflangCode,
   ToolId,
+  ExtendedToolId,
+  ExtendedRouteSlug,
   RouteCategory,
   InfoPageSlug,
   RouteSlug,
+  CoreRouteSlug,
   SecondaryToolSlug,
   IdPhotoRouteSlug,
   LongTailRouteSlug,
+  StoreMockupRouteSlug,
   GrowthRouteSlug,
   ComplianceProfileId,
   RoutePreset,
@@ -27,9 +31,27 @@ export type {
   FaqItemCopy,
   RouteSpecTable,
   RouteCopy,
+  ExtendedNavSummary,
   UiLabels,
+  ToolsDirectoryUiLabels,
+  ExtendedLocaleBundle,
   LocaleBundle,
 } from './types.ts'
+
+export type {
+  ExtendedToolCategory,
+  ExtendedToolBadgeType,
+  ExtendedToolSlug,
+  ExtendedToolRegistryEntry,
+} from './extendedTools.ts'
+
+export {
+  EXTENDED_TOOLS,
+  EXTENDED_TOOL_SLUGS,
+  isExtendedToolId,
+  getExtendedToolById,
+  getExtendedToolBySlug,
+} from './extendedTools.ts'
 
 export {
   DEFAULT_SITE_URL,
@@ -39,6 +61,7 @@ export {
   ROUTE_DEFINITIONS,
   ROUTE_SLUGS,
   TOOL_ROUTE_DEFINITIONS,
+  EXTENDED_ROUTE_DEFINITIONS,
   INFO_ROUTE_DEFINITIONS,
   ALL_ROUTES,
   getHtmlLang,
@@ -60,8 +83,15 @@ export { handleSpaLinkClick } from './navHelpers.ts'
 export {
   LOCALE_BUNDLES,
   SUPPORTED_LOCALES,
+  isExtendedSeoSlug,
+  hasSeoLocale,
+  hasExtendedSeoLocale,
+  preloadSeoLocale,
+  preloadExtendedSeoLocale,
+  preloadAllSeoLocales,
   getLocaleBundle,
   getUiLabels,
+  getToolsDirectoryUi,
   getRouteCopy,
   getOgLocale,
 } from './i18n.ts'
@@ -72,6 +102,9 @@ export type {
   WebSiteSchema,
   BreadcrumbListSchema,
   WebPageSchema,
+  ItemListEntrySchema,
+  ItemListSchema,
+  CollectionPageSchema,
   WebApplicationSchema,
   HowToSchema,
   FaqPageSchema,
@@ -85,6 +118,7 @@ export {
   buildWebSiteSchema,
   buildBreadcrumbListSchema,
   buildWebPageSchema,
+  buildCollectionPageSchema,
   buildWebApplicationSchema,
   buildHowToSchema,
   buildFaqPageSchema,

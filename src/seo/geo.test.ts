@@ -1,6 +1,6 @@
 /**
  * [INPUT]: depends on vitest, node:fs/promises, node:path, react, react-dom/server, src/seo/* exports, and @/i18n getStudioDictionary
- * [OUTPUT]: automated GEO verification suite covering 42-route / 168-URL llms.txt non-HTML contract, semantic specTable & Hub/Spoke quick-links strip rendering, native <details>/<summary> FAQ DOM parity, 9 Merge FAQs, Quick Facts & capability boundaries (incl. 23 device & browser frames across 6 categories), /about /privacy /terms pages with visible breadcrumbs, route-archetype JSON-LD compliance, zh-CN/zh-Hans tags, /merge-photos-to-pdf preset, and cross-file em-dash bans
+ * [OUTPUT]: automated GEO verification suite covering 44-route / 176-URL llms.txt non-HTML contract (incl. /tools/ and /perler-bead-pattern-generator/), semantic specTable & Hub/Spoke quick-links strip rendering, native <details>/<summary> FAQ DOM parity, 9 Merge FAQs, Quick Facts & capability boundaries (incl. 23 device & browser frames across 6 categories and extended Fuse-Bead tool), /about /privacy /terms pages with visible breadcrumbs, route-archetype JSON-LD compliance (incl. CollectionPage+ItemList on /tools/), zh-CN/zh-Hans tags, /merge-photos-to-pdf preset, and cross-file em-dash bans
  * [POS]: dedicated GEO and E-E-A-T regression test suite within src/seo alongside seo.test.ts
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
@@ -49,6 +49,13 @@ describe('GEO deliverables: llms.txt, native details FAQ, Quick Facts, trust pag
     expect(llms).toContain('## 日本語 (ja)')
     expect(llms).toContain('## 한국어 (ko)')
     expect(llms).toContain('在线图片拼接')
+    expect(llms).toContain('拼豆图纸生成器')
+    expect(llms).toContain('https://moklu.app/tools/')
+    expect(llms).toContain('https://moklu.app/zh/tools/')
+    expect(llms).toContain('https://moklu.app/perler-bead-pattern-generator/')
+    expect(llms).toContain('https://moklu.app/zh/perler-bead-pattern-generator/')
+    expect(llms).toContain('https://moklu.app/ja/perler-bead-pattern-generator/')
+    expect(llms).toContain('https://moklu.app/ko/perler-bead-pattern-generator/')
     expect(llms).toContain('https://moklu.app/zh/merge-images/')
     expect(llms).toContain('https://moklu.app/merge-photos-to-pdf/')
     expect(llms).toContain('https://moklu.app/macbook-mockup/')
@@ -59,8 +66,8 @@ describe('GEO deliverables: llms.txt, native details FAQ, Quick Facts, trust pag
     expect(llms).toContain('https://moklu.app/stitch-screenshots/')
     expect(llms).toContain('https://moklu.app/heic-to-jpg/')
     expect(llms).toContain('https://moklu.app/remove-exif/')
-    expect(llms).toContain('42 dedicated routes')
-    expect(llms).toContain('168 localized SSG URLs')
+    expect(llms).toContain('44 dedicated routes')
+    expect(llms).toContain('176 localized SSG URLs')
     expect(llms).toContain('https://moklu.app/compress-image-to-50kb/')
     expect(llms).toContain('https://moklu.app/compress-image-to-100kb/')
     expect(llms).toContain('https://moklu.app/compress-image-to-200kb/')
@@ -78,6 +85,7 @@ describe('GEO deliverables: llms.txt, native details FAQ, Quick Facts, trust pag
     expect(llms).toContain('https://moklu.app/ja/terms/')
     expect(llms).toContain(MOKLU_GITHUB_URL)
     expect(llms).toContain('MODNet FP16')
+    expect(llms).toContain('MARD 221')
     expect(llms).toContain('DS-160')
     expect(llms).toContain('DV Lottery')
     expect(llms).toContain('50KB / 100KB / 200KB')
@@ -453,6 +461,59 @@ describe('GEO deliverables: llms.txt, native details FAQ, Quick Facts, trust pag
         expect(fullPageHtml).not.toContain('—')
         expect(fullPageHtml).not.toContain('–')
       }
+    }
+  })
+
+  it('provides 4-locale Quick Facts, brand specTable, and JSON-LD for /tools/ and /perler-bead-pattern-generator/', () => {
+    const noop = () => {}
+    expect(resolveApplicationCategory('extended')).toBe('DesignApplication')
+    expect(resolveApplicationCategory('tools-hub')).toBe('DesignApplication')
+
+    for (const locale of LOCALE_CODES) {
+      const toolsRoute = resolvePathname(locale === 'en' ? '/tools' : `/${locale}/tools`)
+      const beadRoute = resolvePathname(
+        locale === 'en' ? '/perler-bead-pattern-generator' : `/${locale}/perler-bead-pattern-generator`,
+      )
+      expect(toolsRoute.isToolsDirectory).toBe(true)
+      expect(beadRoute.extendedToolId).toBe('bead-pattern')
+
+      const toolsSchemas = buildRouteSchemaList(toolsRoute, 'https://moklu.app')
+      expect(toolsSchemas.map((s) => s['@type'])).toEqual([
+        'Organization',
+        'WebSite',
+        'BreadcrumbList',
+        'CollectionPage',
+      ])
+
+      const beadCopy = getRouteCopy(locale, 'perler-bead-pattern-generator')
+      expect(beadCopy.specTable).toBeDefined()
+      expect(beadCopy.specTable!.rows).toHaveLength(4)
+
+      const beadFacts = getToolQuickFacts(locale, beadRoute)
+      expect(beadFacts.facts.length).toBeGreaterThanOrEqual(5)
+      expect(beadFacts.boundaries.length).toBeGreaterThanOrEqual(2)
+      expect(beadFacts.facts.map((f) => f.value).join(' ')).toContain('MARD 221')
+      for (const value of [
+        beadFacts.heading,
+        beadFacts.subheading,
+        beadFacts.boundariesHeading,
+        ...beadFacts.facts.flatMap((f) => [f.label, f.value]),
+        ...beadFacts.boundaries,
+      ]) {
+        expect(value, `Extended QuickFacts (${locale}) contains em-dash: ${value}`).not.toContain('—')
+        expect(value, `Extended QuickFacts (${locale}) contains en-dash: ${value}`).not.toContain('–')
+      }
+
+      const sectionsHtml = renderToStaticMarkup(
+        createElement(SeoLandingSections, {
+          route: beadRoute,
+          theme: locale === 'zh' || locale === 'ko' ? 'dark' : 'light',
+          onNavigate: noop,
+        }),
+      )
+      expect(sectionsHtml).toContain('data-testid="seo-spec-table"')
+      expect(sectionsHtml).toContain(escapeHtml(beadCopy.specTable!.heading))
+      expect(sectionsHtml).toContain(escapeHtml(beadFacts.facts[0].value))
     }
   })
 })

@@ -1,11 +1,12 @@
 /**
- * [INPUT]: depends on ResolvedRoute from ./types.ts; depends on TOOL_ROUTE_DEFINITIONS, buildLocalizedPath, and getRelatedRoutes from ./routes.ts; depends on getRouteCopy and getUiLabels from ./i18n.ts; depends on NAV_TOOL_ORDER and handleSpaLinkClick from ./navHelpers.ts; depends on getToolQuickFacts from ./quickFacts.ts
+ * [INPUT]: depends on ResolvedRoute from ./types.ts; depends on EXTENDED_TOOLS from ./extendedTools.ts; depends on TOOL_ROUTE_DEFINITIONS, buildLocalizedPath, and getRelatedRoutes from ./routes.ts; depends on getRouteCopy and getUiLabels from ./i18n.ts; depends on NAV_TOOL_ORDER and handleSpaLinkClick from ./navHelpers.ts; depends on getToolQuickFacts from ./quickFacts.ts
  * [OUTPUT]: exports SeoLandingSections component and SeoLandingSectionsProps type
- * [POS]: below-the-fold crawlable editorial and conversion sections within src/seo, rendering subpage accessible breadcrumbs, content-visibility-deferred privacy proof banner, optional scenario spec/cost comparison table, Quick Facts & capability boundaries, 4/8 vertical-rail How-To timeline, 1+2 asymmetric workflow bento, Studio + Pro conversion strip, 2-column related-tools index, category-grouped tool directory, and native details/summary FAQ accordion
+ * [POS]: below-the-fold crawlable editorial and conversion sections within src/seo, rendering subpage accessible breadcrumbs (with /tools/ parent on extended tools), content-visibility-deferred privacy proof banner, optional scenario spec/cost comparison table, Quick Facts & capability boundaries, 4/8 vertical-rail How-To timeline, 1+2 asymmetric workflow bento, Studio + Pro conversion strip, 2-column related-tools index, category-grouped tool directory (with Extended Tools cluster & All Tools CTA), and native details/summary FAQ accordion
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
 
 import type { ResolvedRoute } from './types.ts'
+import { EXTENDED_TOOLS } from './extendedTools.ts'
 import {
   TOOL_ROUTE_DEFINITIONS,
   buildLocalizedPath,
@@ -37,6 +38,7 @@ export function SeoLandingSections({
   const quickFacts = getToolQuickFacts(route.locale, route)
   const relatedRoutes = getRelatedRoutes(route.slug, route.locale)
   const homeHref = buildLocalizedPath(route.locale, '')
+  const toolsHref = buildLocalizedPath(route.locale, 'tools')
   const studioHref = buildLocalizedPath(route.locale, 'studio')
   const deferredSectionCls = '[content-visibility:auto] [contain-intrinsic-size:auto_420px]'
 
@@ -82,6 +84,24 @@ export function SeoLandingSections({
                 /
               </span>
             </li>
+            {route.extendedToolId && (
+              <li className="inline-flex items-center gap-1.5">
+                <a
+                  href={toolsHref}
+                  onClick={(event) => handleSpaLinkClick(event, toolsHref, onNavigate)}
+                  className={`rounded transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+                    isDark
+                      ? 'text-muted hover:text-zinc-100'
+                      : 'text-muted hover:text-zinc-950'
+                  }`}
+                >
+                  {ui.navAllTools}
+                </a>
+                <span aria-hidden="true" className="select-none text-muted/60">
+                  /
+                </span>
+              </li>
+            )}
             <li>
               <a
                 href={route.path}
@@ -499,48 +519,91 @@ export function SeoLandingSections({
         </div>
       </section>
 
-      {/* 6. Complete Tool Directory (2-column category-grouped clusters; 1-col < 768px) */}
-      <section aria-labelledby="seo-directory-heading" className={`${deferredSectionCls} space-y-6`}>
-        <div className="max-w-2xl space-y-1.5">
-          <h2 id="seo-directory-heading" className={`text-2xl font-bold tracking-tight ${headingCls}`}>
-            {ui.directoryHeading}
-          </h2>
-          <p className={`text-sm sm:text-base ${mutedCls}`}>{ui.directorySubheading}</p>
-        </div>
-
-        <div className="grid grid-cols-1 gap-x-8 gap-y-6 md:grid-cols-2">
-          {toolGroups.map((group) => (
-            <div
-              key={group.toolId}
-              className="border-t border-border pt-4"
-            >
-              <h3 className={`text-sm font-semibold ${headingCls}`}>{group.label}</h3>
-              <div className="mt-3 flex flex-wrap gap-2">
-                {group.items.map((def) => {
-                  const href = buildLocalizedPath(route.locale, def.slug)
-                  const toolCopy = getRouteCopy(route.locale, def.slug)
-                  const isCurrent = def.slug === route.slug
-                  return (
-                    <a
-                      key={def.slug}
-                      href={href}
-                      aria-current={isCurrent ? 'page' : undefined}
-                      onClick={(event) => handleSpaLinkClick(event, href, onNavigate)}
-                      className={`inline-flex items-center rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors sm:text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
-                        isCurrent
-                          ? 'border-accent/50 bg-accent-soft text-accent-text'
-                          : interactivePillCls
-                      }`}
-                    >
-                      {toolCopy.navLabel}
-                    </a>
-                  )
-                })}
-              </div>
+      {/* 6. Complete Tool Directory (2-column category-grouped clusters; omitted on /tools/ where full interactive directory sits above) */}
+      {!route.isToolsDirectory && (
+        <section aria-labelledby="seo-directory-heading" className={`${deferredSectionCls} space-y-6`}>
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+            <div className="max-w-2xl space-y-1.5">
+              <h2 id="seo-directory-heading" className={`text-2xl font-bold tracking-tight ${headingCls}`}>
+                {ui.directoryHeading}
+              </h2>
+              <p className={`text-sm sm:text-base ${mutedCls}`}>{ui.directorySubheading}</p>
             </div>
-          ))}
-        </div>
-      </section>
+            <a
+              href={toolsHref}
+              onClick={(event) => handleSpaLinkClick(event, toolsHref, onNavigate)}
+              className={`inline-flex shrink-0 items-center gap-1.5 self-start whitespace-nowrap rounded-lg border px-3.5 py-2 text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent sm:self-auto ${interactivePillCls}`}
+            >
+              <span>{ui.navAllTools}</span>
+              <span aria-hidden="true">→</span>
+            </a>
+          </div>
+
+          <div className="grid grid-cols-1 gap-x-8 gap-y-6 md:grid-cols-2">
+            {toolGroups.map((group) => (
+              <div
+                key={group.toolId}
+                className="border-t border-border pt-4"
+              >
+                <h3 className={`text-sm font-semibold ${headingCls}`}>{group.label}</h3>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {group.items.map((def) => {
+                    const href = buildLocalizedPath(route.locale, def.slug)
+                    const toolCopy = getRouteCopy(route.locale, def.slug)
+                    const isCurrent = def.slug === route.slug
+                    return (
+                      <a
+                        key={def.slug}
+                        href={href}
+                        aria-current={isCurrent ? 'page' : undefined}
+                        onClick={(event) => handleSpaLinkClick(event, href, onNavigate)}
+                        className={`inline-flex items-center rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors sm:text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+                          isCurrent
+                            ? 'border-accent/50 bg-accent-soft text-accent-text'
+                            : interactivePillCls
+                        }`}
+                      >
+                        {toolCopy.navLabel}
+                      </a>
+                    )
+                  })}
+                </div>
+              </div>
+            ))}
+
+            {EXTENDED_TOOLS.length > 0 && (
+              <div className="border-t border-border pt-4 md:col-span-2">
+                <h3 className={`text-sm font-semibold ${headingCls}`}>{ui.navExtendedTools}</h3>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {EXTENDED_TOOLS.map((tool) => {
+                    const href = buildLocalizedPath(route.locale, tool.slug)
+                    const summary = ui.extendedNavSummaries[tool.slug]
+                    const isCurrent = tool.slug === route.slug
+                    return (
+                      <a
+                        key={tool.id}
+                        href={href}
+                        aria-current={isCurrent ? 'page' : undefined}
+                        onClick={(event) => handleSpaLinkClick(event, href, onNavigate)}
+                        className={`inline-flex items-center gap-2 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors sm:text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+                          isCurrent
+                            ? 'border-accent/50 bg-accent-soft text-accent-text'
+                            : interactivePillCls
+                        }`}
+                      >
+                        <span>{summary.navLabel}</span>
+                        <span className="rounded-full bg-accent-soft px-1.5 py-0.5 text-[10px] font-semibold text-accent-text">
+                          {ui.extendedToolBadge}
+                        </span>
+                      </a>
+                    )
+                  })}
+                </div>
+              </div>
+            )}
+          </div>
+        </section>
+      )}
 
       {/* 7. Native <details>/<summary> FAQ Accordion (100% answers in SSG DOM, matches FAQPage JSON-LD verbatim) */}
       <section aria-labelledby="seo-faq-heading" className={`${deferredSectionCls} space-y-6`}>

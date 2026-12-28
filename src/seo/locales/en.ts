@@ -32,6 +32,25 @@ export const EN_LOCALE: LocaleBundle = {
     menuToggleAria: 'Toggle navigation menu',
     primaryNavAria: 'Primary tools',
     mobileNavAria: 'Mobile tools',
+    navMore: 'More',
+    navMoreAria: 'More tools and full directory',
+    navAllTools: 'All Tools',
+    navExtendedTools: 'Extended Tools',
+    navCoreOverflowLabel: 'Core Tools',
+    backToAllTools: 'All Tools',
+    extendedToolBadge: 'Extended Tool',
+    extendedNavSummaries: {
+      tools: {
+        navLabel: 'All Tools',
+        badge: 'Full Directory · 100% Local',
+        shortDescription: 'Browse every Moklu core image tool and extended creative app in one searchable directory.',
+      },
+      'perler-bead-pattern-generator': {
+        navLabel: 'Bead Pattern',
+        badge: 'Fuse-Bead Craft · 100% Local',
+        shortDescription: 'Turn any image into Perler, Hama, Artkal, or MARD 221 pegboard patterns with printable PDF blueprints.',
+      },
+    },
     navCategories: {
       mockup: 'Mockups',
       merge: 'Merge',

@@ -1,6 +1,6 @@
 /**
  * [INPUT]: depends on vitest, node:fs/promises, node:path, react, and react-dom/server; depends on src/seo/* exports, ./navHelpers.ts, and ./notFoundCopy.ts
- * [OUTPUT]: automated unit test suite for 42-slug / 168-route registry, internal-link reachability & orphan guard, 4-language copy hygiene (zero em/en-dashes, max 1 badge middle-dot, EN subtitles <=20 words, zero decorative Seamless) & specTable rendering/uniqueness, Hub/Spoke quick links, 404 NotFoundContent, unprefixed fallback locale detection, fallback head hygiene, active JSON-LD schemas, OG/Twitter head management, exact aria-current nav, subpage breadcrumbs, and content-visibility sections
+ * [OUTPUT]: automated unit test suite for 44-slug / 176-route registry (incl. /tools/ and /perler-bead-pattern-generator/), extended tool registry, internal-link reachability & orphan guard, 4-language copy hygiene (zero em/en-dashes, max 1 badge middle-dot, EN subtitles <=20 words, zero decorative Seamless) & specTable rendering/uniqueness, Hub/Spoke quick links, 404 NotFoundContent, unprefixed fallback locale detection, fallback head hygiene, active JSON-LD schemas (incl. CollectionPage+ItemList on /tools/), OG/Twitter head management, exact aria-current nav, subpage breadcrumbs, and content-visibility sections
  * [POS]: runtime SEO, routing, and UI chrome verification suite within src/seo alongside seoSsg.test.ts
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
@@ -13,6 +13,9 @@ import { describe, expect, it } from 'vitest'
 import {
   ALL_ROUTES,
   DEFAULT_SITE_URL,
+  EXTENDED_ROUTE_DEFINITIONS,
+  EXTENDED_TOOLS,
+  EXTENDED_TOOL_SLUGS,
   LOCALE_CODES,
   NotFoundContent,
   PRIMARY_TOOL_SLUGS,
@@ -27,12 +30,17 @@ import {
   buildLocalizedPath,
   buildRouteSchemaList,
   buildRouteSchemas,
+  getExtendedToolById,
+  getExtendedToolBySlug,
   getHreflangLinks,
   getHubQuickLinks,
   getNotFoundCopy,
   getRouteCopy,
   getSiteUrl,
+  getToolsDirectoryUi,
   getUiLabels,
+  isExtendedSeoSlug,
+  isExtendedToolId,
   resolvePathname,
   serializeJsonLd,
 } from './index.ts'
@@ -46,20 +54,33 @@ import { escapeHtml } from './ssg.ts'
 import { renderRouteMarkup } from './ssrEntry.ts'
 
 describe('SEO route registry and pathname resolution', () => {
-  it('defines all 42 route slugs and 168 localized static routes', () => {
-    expect(ROUTE_SLUGS).toHaveLength(42)
-    expect(ROUTE_DEFINITIONS).toHaveLength(42)
-    expect(ALL_ROUTES).toHaveLength(168)
+  it('defines all 44 route slugs and 176 localized static routes including extended tool registry', () => {
+    expect(ROUTE_SLUGS).toHaveLength(44)
+    expect(ROUTE_DEFINITIONS).toHaveLength(44)
+    expect(ALL_ROUTES).toHaveLength(176)
+    expect(EXTENDED_TOOLS).toHaveLength(1)
+    expect(EXTENDED_TOOL_SLUGS).toEqual(['perler-bead-pattern-generator'])
+    expect(isExtendedToolId('bead-pattern')).toBe(true)
+    expect(isExtendedToolId('mockup')).toBe(false)
+    expect(getExtendedToolById('bead-pattern')?.slug).toBe('perler-bead-pattern-generator')
+    expect(getExtendedToolBySlug('perler-bead-pattern-generator')?.id).toBe('bead-pattern')
+    expect(isExtendedSeoSlug('tools')).toBe(true)
+    expect(isExtendedSeoSlug('perler-bead-pattern-generator')).toBe(true)
+    expect(isExtendedSeoSlug('merge-images')).toBe(false)
 
     const uniquePaths = new Set(ALL_ROUTES.map((r) => r.path))
-    expect(uniquePaths.size).toBe(168)
+    expect(uniquePaths.size).toBe(176)
   })
 
   it('builds root paths for English and trailing-slash paths for all subroutes', () => {
     expect(buildLocalizedPath('en', '')).toBe('/')
     expect(buildLocalizedPath('en', 'merge-images')).toBe('/merge-images/')
     expect(buildLocalizedPath('en', 'studio')).toBe('/studio/')
+    expect(buildLocalizedPath('en', 'tools')).toBe('/tools/')
+    expect(buildLocalizedPath('en', 'perler-bead-pattern-generator')).toBe('/perler-bead-pattern-generator/')
     expect(buildLocalizedPath('zh', '')).toBe('/zh/')
+    expect(buildLocalizedPath('zh', 'tools')).toBe('/zh/tools/')
+    expect(buildLocalizedPath('zh', 'perler-bead-pattern-generator')).toBe('/zh/perler-bead-pattern-generator/')
     expect(buildLocalizedPath('zh', 'id-card-watermark')).toBe('/zh/id-card-watermark/')
     expect(buildLocalizedPath('ja', 'carousel-splitter')).toBe('/ja/carousel-splitter/')
     expect(buildLocalizedPath('ko', 'browser-mockup')).toBe('/ko/browser-mockup/')
@@ -74,6 +95,10 @@ describe('SEO route registry and pathname resolution', () => {
       ['/', { locale: 'en', slug: '', tool: 'mockup', check: (r) => expect(r.isStudio).toBe(false) }],
       ['/studio/', { locale: 'en', slug: 'studio', tool: 'mockup', check: (r) => expect(r.isStudio).toBe(true) }],
       ['/zh/studio', { locale: 'zh', slug: 'studio', tool: 'mockup', check: (r) => expect(r.isStudio).toBe(true) }],
+      ['/tools', { locale: 'en', slug: 'tools', tool: 'mockup', check: (r) => { expect(r.category).toBe('tools-hub'); expect(r.isToolsDirectory).toBe(true); expect(r.extendedToolId).toBeUndefined() } }],
+      ['/zh/tools/', { locale: 'zh', slug: 'tools', tool: 'mockup', check: (r) => { expect(r.category).toBe('tools-hub'); expect(r.isToolsDirectory).toBe(true) } }],
+      ['/perler-bead-pattern-generator', { locale: 'en', slug: 'perler-bead-pattern-generator', tool: 'mockup', check: (r) => { expect(r.category).toBe('extended'); expect(r.isToolsDirectory).toBe(false); expect(r.extendedToolId).toBe('bead-pattern') } }],
+      ['/ja/perler-bead-pattern-generator/', { locale: 'ja', slug: 'perler-bead-pattern-generator', tool: 'mockup', check: (r) => { expect(r.category).toBe('extended'); expect(r.extendedToolId).toBe('bead-pattern') } }],
       ['/browser-mockup', { locale: 'en', slug: 'browser-mockup', tool: 'mockup', check: (r) => expect(r.preset.mockupModel).toBe('browser-chrome') }],
       ['/macbook-mockup/', { locale: 'en', slug: 'macbook-mockup', tool: 'mockup', check: (r) => { expect(r.preset.mockupModel).toBe('macbook-pro'); expect(r.preset.canvasSize).toBe('wide') } }],
       ['/iphone-mockup', { locale: 'en', slug: 'iphone-mockup', tool: 'mockup', check: (r) => expect(r.preset.mockupModel).toBe('iphone-16-pro') }],
@@ -244,10 +269,12 @@ describe('SEO route registry and pathname resolution', () => {
       }
     }
 
-    for (const toolDef of TOOL_ROUTE_DEFINITIONS) {
+    for (const toolDef of [...TOOL_ROUTE_DEFINITIONS, ...EXTENDED_ROUTE_DEFINITIONS]) {
       expect(inboundCounts.get(toolDef.slug) ?? 0, `${toolDef.slug} must have >=1 inbound relatedSlug`).toBeGreaterThanOrEqual(1)
       expect(reachable.has(toolDef.slug), `${toolDef.slug} must be reachable from Home relatedSlugs`).toBe(true)
     }
+    expect(inboundCounts.get('tools') ?? 0).toBeGreaterThanOrEqual(1)
+    expect(reachable.has('tools')).toBe(true)
 
     const expectedAnnotateCluster = ['annotate-image', 'draw-on-image', 'redact-screenshot', 'browser-mockup', 'stitch-screenshots']
     expect(getHubQuickLinks('annotate-image', 'en').map((r) => r.slug)).toEqual(expectedAnnotateCluster)
@@ -306,12 +333,17 @@ describe('4-language SEO content uniqueness and completeness', () => {
   it('unifies duplicate-intent CTAs, eliminates em/en-dashes, caps badge middle-dots, and keeps EN subtitles concise', () => {
     for (const locale of LOCALE_CODES) {
       const ui = getUiLabels(locale)
+      const directoryUi = getToolsDirectoryUi(locale)
       expect(ui.studioBannerAction).toBe(ui.openStudio)
       expect(ui.studioBannerProAction).toBe(ui.proUpgrade)
 
       const uiStrings: string[] = [
         ui.brandName, ui.brandTagline, ui.skipToContent, ui.openStudio, ui.openStudioShort, ui.openInStudioCta,
-        ui.proBadge, ui.proUpgrade, ui.proActive, ui.quickLinksLabel, ui.dropzoneTitle, ui.dropzoneSubtitle,
+        ui.proBadge, ui.proUpgrade, ui.proActive, ui.quickLinksLabel, ui.navMore, ui.navMoreAria, ui.navAllTools,
+        ui.navExtendedTools, ui.navCoreOverflowLabel, ui.backToAllTools, ui.extendedToolBadge,
+        ...Object.values(ui.extendedNavSummaries).flatMap((s) => [s.navLabel, s.badge, s.shortDescription]),
+        ...Object.values(directoryUi),
+        ui.dropzoneTitle, ui.dropzoneSubtitle,
         ui.privacyBadge, ui.privacyBannerTitle, ui.privacyBannerDescription, ...ui.privacyProofPoints,
         ui.howToHeading, ui.howToSubheading, ui.highlightsHeading, ui.highlightsSubheading,
         ui.relatedToolsHeading, ui.relatedToolsSubheading, ui.directoryHeading, ui.directorySubheading,
@@ -385,7 +417,7 @@ describe('4-language SEO content uniqueness and completeness', () => {
 })
 
 describe('Structured data JSON-LD and DOM head synchronization', () => {
-  it('builds valid WebApplication, HowTo, and FAQPage schemas and escapes `<` safely', () => {
+  it('builds valid WebApplication, CollectionPage/ItemList, HowTo, and FAQPage schemas and escapes `<` safely', () => {
     const route = resolvePathname('/zh/id-card-watermark')
     const schemas = buildRouteSchemas(route, 'https://moklu.app')
 
@@ -415,6 +447,33 @@ describe('Structured data JSON-LD and DOM head synchronization', () => {
     expect(buildRouteSchemaList(rootHubRoute, 'https://moklu.app').map((s) => s['@type'])).toEqual([
       'Organization',
       'WebSite',
+      'WebApplication',
+      'FAQPage',
+    ])
+
+    // /tools/ directory emits CollectionPage with ItemList
+    const toolsRoute = resolvePathname('/zh/tools')
+    const toolsSchemaList = buildRouteSchemaList(toolsRoute, 'https://moklu.app')
+    expect(toolsSchemaList.map((s) => s['@type'])).toEqual([
+      'Organization',
+      'WebSite',
+      'BreadcrumbList',
+      'CollectionPage',
+    ])
+    const collectionSchema = buildRouteSchemas(toolsRoute, 'https://moklu.app').collectionPage
+    expect(collectionSchema?.['@type']).toBe('CollectionPage')
+    expect(collectionSchema?.mainEntity['@type']).toBe('ItemList')
+    expect(collectionSchema?.mainEntity.itemListElement.some((item) => item.url === 'https://moklu.app/zh/perler-bead-pattern-generator/')).toBe(true)
+
+    // Extended tool emits WebApplication (DesignApplication) + FAQPage
+    const beadRoute = resolvePathname('/perler-bead-pattern-generator')
+    const beadSchemas = buildRouteSchemas(beadRoute, 'https://moklu.app')
+    expect(beadSchemas.webApplication.applicationCategory).toBe('DesignApplication')
+    expect(beadSchemas.webApplication.url).toBe('https://moklu.app/perler-bead-pattern-generator/')
+    expect(buildRouteSchemaList(beadRoute, 'https://moklu.app').map((s) => s['@type'])).toEqual([
+      'Organization',
+      'WebSite',
+      'BreadcrumbList',
       'WebApplication',
       'FAQPage',
     ])

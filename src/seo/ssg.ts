@@ -1,5 +1,5 @@
 /**
- * [INPUT]: depends on ResolvedRoute and RouteSlug from ./types.ts; depends on ALL_ROUTES, INFO_ROUTE_DEFINITIONS, LOCALE_CODES, TOOL_ROUTE_DEFINITIONS, buildCanonicalUrl, buildLocalizedPath, getHreflangLinks, getHtmlLang, and getSiteUrl from ./routes.ts; depends on getLocaleBundle, getOgLocale, getRouteCopy, and getUiLabels from ./i18n.ts; depends on MOKLU_GITHUB_URL, buildOrganizationSchema, buildRouteSchemaList, buildWebSiteSchema, and serializeJsonLd from ./schema.ts; depends on getNotFoundCopy from ./notFoundCopy.ts
+ * [INPUT]: depends on ResolvedRoute and RouteSlug from ./types.ts; depends on ALL_ROUTES, EXTENDED_ROUTE_DEFINITIONS, INFO_ROUTE_DEFINITIONS, LOCALE_CODES, TOOL_ROUTE_DEFINITIONS, buildCanonicalUrl, buildLocalizedPath, getHreflangLinks, getHtmlLang, and getSiteUrl from ./routes.ts; depends on getLocaleBundle, getOgLocale, getRouteCopy, and getUiLabels from ./i18n.ts; depends on MOKLU_GITHUB_URL, buildOrganizationSchema, buildRouteSchemaList, buildWebSiteSchema, and serializeJsonLd from ./schema.ts; depends on getNotFoundCopy from ./notFoundCopy.ts
  * [OUTPUT]: exports escapeHtml, getRouteRelativeHtmlPath, renderStudioSkeleton, renderRouteHtml, generateSitemapXml, generateRobotsTxt, and generateLlmsTxt
  * [POS]: pure, React-free, Node-agnostic SSG HTML/XML/Markdown string generator within src/seo, emitting full OpenGraph/Twitter image dimensions & alternate locales, fallback 404 noindex head hygiene, Schema.org JSON-LD, and lean per-route lastmod sitemap.xml for scripts/prerender-seo.mjs
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
@@ -8,6 +8,7 @@
 import type { ResolvedRoute, RouteSlug } from './types.ts'
 import {
   ALL_ROUTES,
+  EXTENDED_ROUTE_DEFINITIONS,
   INFO_ROUTE_DEFINITIONS,
   LOCALE_CODES,
   TOOL_ROUTE_DEFINITIONS,
@@ -229,7 +230,9 @@ export function generateLlmsTxt(siteUrl?: string): string {
   const base = getSiteUrl(siteUrl)
   const coreSlugs: readonly RouteSlug[] = [
     '',
+    'tools',
     ...TOOL_ROUTE_DEFINITIONS.map((def) => def.slug),
+    ...EXTENDED_ROUTE_DEFINITIONS.map((def) => def.slug),
     'studio',
   ]
   const infoSlugs: readonly RouteSlug[] = INFO_ROUTE_DEFINITIONS.map((def) => def.slug)
@@ -237,7 +240,7 @@ export function generateLlmsTxt(siteUrl?: string): string {
   const lines: string[] = [
     '# Moklu',
     '',
-    `> Moklu (${base}/) is an open-source, 100% browser-local screenshot mockup studio and online image toolkit spanning 42 dedicated routes across English, Simplified Chinese (在线图片拼接 / 证件照制作 / 截图套壳 / 图片标注), Japanese, and Korean (168 localized SSG URLs). Every image operation runs directly in client-side HTML5 Canvas and lazy local WASM with zero server uploads and zero forced watermarks.`,
+    `> Moklu (${base}/) is an open-source, 100% browser-local screenshot mockup studio and online image toolkit spanning 44 dedicated routes across English, Simplified Chinese (在线图片拼接 / 证件照制作 / 截图套壳 / 图片标注 / 拼豆图纸生成器), Japanese, and Korean (176 localized SSG URLs). Every image operation runs directly in client-side HTML5 Canvas and lazy local WASM with zero server uploads and zero forced watermarks.`,
     '',
     '## Core Capabilities & Boundaries',
     '',
@@ -249,6 +252,7 @@ export function generateLlmsTxt(siteUrl?: string): string {
     '- Vector Image Annotator & Inline Markup (图片标注): Pure client-side vector brush, rounded rectangle, directional arrow, and inline text annotation layers with 8-handle resizing, color swatches, 50-step Undo/Redo, and 1-click inline Annotate modal inside Mockup, Resize, and Merge.',
     '- Local Passport, DS-160 & DV Lottery ID Photo Maker (证件照制作 / 美签 DS-160 / 换底色 / 六寸排版): 100% browser-local MODNet FP16 portrait matting with Guided Filter and foreground color decontamination (zero hair halo, zero server uploads), exact presets for US Visa DS-160 and DV Lottery (600x600px, pure white #FFFFFF, <=240KB JPEG), 1-inch (25x35mm / 295x413px), 2-inch (35x49mm / 413x579px), Schengen/JP/KR 35x45mm & 30x40mm plus custom mm/px, White/Blue/Red/Gray/resume gradient backdrops with 1-click Trio ZIP, binary-search exam KB caps (<=30KB/50KB/100KB/200KB/240KB JPG), and 300 DPI 6-inch (4R, 6-up 2x2 in tight-fit or safe-margin) & A4 print sheets (JPEG/PNG/PDF). Preserves authentic facial features and clothing for official compliance without AI face reshaping or synthetic suit swapping.',
     '- Carousel & Grid Splitter, Discord Emoji Resizer (128x128px / <256KB transparent PNG with optional 1-click local solid-backdrop removal), Resizer/Cropper/Border Pad, and Offline ID Card A4 Watermark Maker (ISO/IEC 7810 ID-1 physical scale).',
+    '- All Tools Directory (/tools/) & Extended Creative Tool: Fuse-Bead Pattern Generator (/perler-bead-pattern-generator/, 拼豆图纸生成器 / アイロンビーズ図案メーカー / 펄러비즈 도안 생성기): Searchable full-site directory plus dedicated local fuse-bead pattern creator supporting Perler, MARD 221 (skipping transparent H1), Hama, and Artkal palettes with OKLab perceptual color matching, out-of-stock color exclusion and auto-remapping, 1-click border flood-fill and optional local MODNet FP16 background removal, A/B/C/D multi-board splitting (52x52 / 29x29 / custom), interactive pixel editing with 50-step Undo/Redo, printable Blueprint PNG, Multi-Page A4 PDF, 3D Bead Preview PNG, and BOM CSV export.',
     '- Explicit boundaries: No fixed photo count limit, with an 8192px / 64MP canvas safety ceiling (auto-scaled with visible UI notice). PDF export creates printable Mode A Multi-Page A4/Fit PDF 1.4 packets or Mode B Single-Page PDF 1.4 sheets from images rather than merging existing PDF documents. Vertical stitching provides optional smart long-screenshot overlap removal, fixed top/bottom bar trimming, and ghost-overlay seam fine-tuning via 100% local pixel matching (falling back safely to full frames when no clear overlap is found), supports lossless multi-layer handoff to Moklu Studio for further editing, and autosaves user drafts locally in browser IndexedDB.',
     `- Open-source repository: ${MOKLU_GITHUB_URL} (MIT License)`,
     `- Sitemap: ${base}/sitemap.xml`,

@@ -1,12 +1,13 @@
 /**
- * [INPUT]: depends on ResolvedRoute, RouteCategory, and RouteCopy from ./types.ts; depends on buildCanonicalUrl, getHtmlLang, and getSiteUrl from ./routes.ts; depends on getRouteCopy from ./i18n.ts
- * [OUTPUT]: exports OrganizationSchema, WebSiteSchema, BreadcrumbListSchema, WebPageSchema, WebApplicationSchema, HowToSchema, FaqPageSchema, RouteStructuredData, buildOrganizationSchema, buildWebSiteSchema, buildBreadcrumbListSchema, buildWebPageSchema, buildWebApplicationSchema, buildHowToSchema, buildFaqPageSchema, buildRouteSchemas, buildRouteSchemaList, and serializeJsonLd
- * [POS]: pure Schema.org JSON-LD generator within src/seo, shared identically between client-side useSeoHead.ts and build-time scripts/prerender-seo.mjs; buildRouteSchemaList emits only visible, Google-active schemas per route archetype (omitting deprecated HowTo, omitting 1-item BreadcrumbList on root hubs, and omitting FAQPage on Studio)
+ * [INPUT]: depends on ResolvedRoute, RouteCategory, RouteCopy, and RouteSlug from ./types.ts; depends on EXTENDED_TOOL_SLUGS from ./extendedTools.ts; depends on PRIMARY_TOOL_SLUGS, buildCanonicalUrl, getHtmlLang, and getSiteUrl from ./routes.ts; depends on getRouteCopy from ./i18n.ts
+ * [OUTPUT]: exports OrganizationSchema, WebSiteSchema, BreadcrumbListSchema, WebPageSchema, ItemListEntrySchema, ItemListSchema, CollectionPageSchema, WebApplicationSchema, HowToSchema, FaqPageSchema, RouteStructuredData, buildOrganizationSchema, buildWebSiteSchema, buildBreadcrumbListSchema, buildWebPageSchema, buildCollectionPageSchema, buildWebApplicationSchema, buildHowToSchema, buildFaqPageSchema, buildRouteSchemas, buildRouteSchemaList, and serializeJsonLd
+ * [POS]: pure Schema.org JSON-LD generator within src/seo, shared identically between client-side useSeoHead.ts and build-time scripts/prerender-seo.mjs; buildRouteSchemaList emits only visible, Google-active schemas per route archetype (CollectionPage+ItemList on /tools/, WebApplication+FAQPage on extended tools, omitting deprecated HowTo, omitting 1-item BreadcrumbList on root hubs, and omitting FAQPage on Studio)
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
 
-import type { ResolvedRoute, RouteCategory, RouteCopy } from './types.ts'
-import { buildCanonicalUrl, getHtmlLang, getSiteUrl } from './routes.ts'
+import type { ResolvedRoute, RouteCategory, RouteCopy, RouteSlug } from './types.ts'
+import { EXTENDED_TOOL_SLUGS } from './extendedTools.ts'
+import { PRIMARY_TOOL_SLUGS, buildCanonicalUrl, getHtmlLang, getSiteUrl } from './routes.ts'
 import { getRouteCopy } from './i18n.ts'
 
 export const MOKLU_GITHUB_URL = 'https://github.com/imwarn/moklu'
@@ -62,6 +63,36 @@ export interface WebPageSchema {
   publisher: {
     '@id': string
   }
+}
+
+export interface ItemListEntrySchema {
+  '@type': 'ListItem'
+  position: number
+  name: string
+  url: string
+}
+
+export interface ItemListSchema {
+  '@type': 'ItemList'
+  name: string
+  numberOfItems: number
+  itemListElement: ItemListEntrySchema[]
+}
+
+export interface CollectionPageSchema {
+  '@context': 'https://schema.org'
+  '@type': 'CollectionPage'
+  name: string
+  url: string
+  description: string
+  inLanguage: string
+  isPartOf: {
+    '@id': string
+  }
+  publisher: {
+    '@id': string
+  }
+  mainEntity: ItemListSchema
 }
 
 export interface WebApplicationSchema {
@@ -131,6 +162,7 @@ export interface RouteStructuredData {
   webSite: WebSiteSchema
   breadcrumbList: BreadcrumbListSchema
   webPage: WebPageSchema
+  collectionPage?: CollectionPageSchema
   webApplication: WebApplicationSchema
   howTo: HowToSchema
   faqPage: FaqPageSchema
@@ -236,6 +268,46 @@ export function buildWebPageSchema(
   }
 }
 
+export function buildCollectionPageSchema(
+  route: ResolvedRoute,
+  copy: RouteCopy = getRouteCopy(route.locale, route.slug),
+  siteUrl?: string,
+): CollectionPageSchema {
+  const base = getSiteUrl(siteUrl)
+  const directorySlugs: readonly RouteSlug[] = [
+    ...EXTENDED_TOOL_SLUGS,
+    ...Object.values(PRIMARY_TOOL_SLUGS),
+    'studio',
+  ]
+  const itemListElement: ItemListEntrySchema[] = directorySlugs.map((slug, index) => ({
+    '@type': 'ListItem',
+    position: index + 1,
+    name: getRouteCopy(route.locale, slug).navLabel,
+    url: buildCanonicalUrl(route.locale, slug, base),
+  }))
+
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: copy.h1,
+    url: buildCanonicalUrl(route.locale, route.slug, base),
+    description: copy.metaDescription,
+    inLanguage: getHtmlLang(route.locale),
+    isPartOf: {
+      '@id': `${base}/#website`,
+    },
+    publisher: {
+      '@id': `${base}/#organization`,
+    },
+    mainEntity: {
+      '@type': 'ItemList',
+      name: copy.navLabel,
+      numberOfItems: itemListElement.length,
+      itemListElement,
+    },
+  }
+}
+
 export function buildWebApplicationSchema(
   route: ResolvedRoute,
   copy: RouteCopy = getRouteCopy(route.locale, route.slug),
@@ -330,6 +402,9 @@ export function buildRouteSchemas(
     webSite: buildWebSiteSchema(route, siteUrl),
     breadcrumbList: buildBreadcrumbListSchema(route, copy, siteUrl),
     webPage: buildWebPageSchema(route, copy, siteUrl),
+    ...(route.isToolsDirectory
+      ? { collectionPage: buildCollectionPageSchema(route, copy, siteUrl) }
+      : {}),
     webApplication: buildWebApplicationSchema(route, copy, siteUrl),
     howTo: buildHowToSchema(route, copy, siteUrl),
     faqPage: buildFaqPageSchema(route, copy),
@@ -344,6 +419,7 @@ export function buildRouteSchemaList(
   | WebSiteSchema
   | BreadcrumbListSchema
   | WebPageSchema
+  | CollectionPageSchema
   | WebApplicationSchema
   | FaqPageSchema
 )[] {
@@ -354,6 +430,14 @@ export function buildRouteSchemaList(
       schemas.webSite,
       schemas.breadcrumbList,
       schemas.webApplication,
+    ] as const
+  }
+  if (route.isToolsDirectory) {
+    return [
+      schemas.organization,
+      schemas.webSite,
+      schemas.breadcrumbList,
+      schemas.collectionPage ?? buildCollectionPageSchema(route, getRouteCopy(route.locale, route.slug), siteUrl),
     ] as const
   }
   if (route.isInfoPage) {

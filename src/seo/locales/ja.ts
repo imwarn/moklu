@@ -32,6 +32,25 @@ export const JA_LOCALE: LocaleBundle = {
     menuToggleAria: 'ナビゲーションメニューを開閉',
     primaryNavAria: '主要ツールナビゲーション',
     mobileNavAria: 'モバイルツールナビゲーション',
+    navMore: 'その他',
+    navMoreAria: 'その他のツールと全ツール一覧',
+    navAllTools: 'すべてのツール',
+    navExtendedTools: '拡張クリエイティブツール',
+    navCoreOverflowLabel: '主要ツール',
+    backToAllTools: 'すべてのツール',
+    extendedToolBadge: '拡張ツール',
+    extendedNavSummaries: {
+      tools: {
+        navLabel: '全ツール一覧',
+        badge: '全ツール一覧 · 完全ローカル',
+        shortDescription: 'Moklu の主要画像ツールと拡張クリエイティブツールをカテゴリ検索・絞り込みできます。',
+      },
+      'perler-bead-pattern-generator': {
+        navLabel: 'ビーズ図案',
+        badge: 'アイロンビーズ · 完全ローカル',
+        shortDescription: 'Perler・Hama・Artkal・MARD 221 対応のアイロンビーズ図案と印刷用 PDF をローカル生成。',
+      },
+    },
     navCategories: {
       mockup: 'モックアップ',
       merge: '画像結合',

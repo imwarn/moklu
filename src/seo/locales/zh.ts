@@ -32,6 +32,25 @@ export const ZH_LOCALE: LocaleBundle = {
     menuToggleAria: '展开或收起导航菜单',
     primaryNavAria: '主要工具导航',
     mobileNavAria: '移动端工具导航',
+    navMore: '更多',
+    navMoreAria: '更多工具与完整目录',
+    navAllTools: '全部工具目录',
+    navExtendedTools: '扩展创意工具',
+    navCoreOverflowLabel: '常用工具',
+    backToAllTools: '全部工具',
+    extendedToolBadge: '扩展工具',
+    extendedNavSummaries: {
+      tools: {
+        navLabel: '全部工具',
+        badge: '完整工具目录 · 100% 本地',
+        shortDescription: '按分类浏览并检索 Moklu 全部核心图片工具与扩展创意应用，全程浏览器本地运行。',
+      },
+      'perler-bead-pattern-generator': {
+        navLabel: '拼豆图纸',
+        badge: '拼豆色号 · 100% 本地',
+        shortDescription: '支持 MARD 221、Perler、Hama、Artkal 色号匹配、本地去背抠图与多页分板打印 PDF 图纸。',
+      },
+    },
     navCategories: {
       mockup: '截图套壳',
       merge: '拼图合并',
