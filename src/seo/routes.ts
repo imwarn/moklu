@@ -1,7 +1,7 @@
 /**
  * [INPUT]: depends on RouteDefinition, RouteSlug, LocaleCode, HtmlLangCode, HreflangCode, ResolvedRoute, HreflangLink, and ToolId types from ./types.ts
- * [OUTPUT]: exports LOCALE_CODES, DEFAULT_LOCALE, DEFAULT_SITE_URL, ROUTE_SLUGS, ROUTE_DEFINITIONS, ALL_ROUTES, TOOL_ROUTE_DEFINITIONS, INFO_ROUTE_DEFINITIONS, PRIMARY_TOOL_SLUGS, getHtmlLang, getHreflangCode, getSiteUrl, isLocaleCode, isRouteSlug, getRouteDefinition, buildLocalizedPath, buildCanonicalUrl, getHreflangLinks, resolvePathname, getRelatedRoutes, and getHubQuickLinks
- * [POS]: single source of truth for all 42 intent/info slugs (168 trailing-slash localized URLs), BCP-47 lang/hreflang tags (`zh-CN`/`zh-Hans`), URL normalization, preset mapping, Hub & Spoke quick-links, and internal link graphs across client routing and build-time SSG
+ * [OUTPUT]: exports LOCALE_CODES, DEFAULT_LOCALE, DEFAULT_SITE_URL, ROUTE_SLUGS, ROUTE_DEFINITIONS, ALL_ROUTES, TOOL_ROUTE_DEFINITIONS, EXTENDED_ROUTE_DEFINITIONS, INFO_ROUTE_DEFINITIONS, PRIMARY_TOOL_SLUGS, getHtmlLang, getHreflangCode, getSiteUrl, isLocaleCode, isRouteSlug, getRouteDefinition, buildLocalizedPath, buildCanonicalUrl, getHreflangLinks, resolvePathname, getRelatedRoutes, and getHubQuickLinks
+ * [POS]: single source of truth for all 44 intent/directory/extended/info slugs (176 trailing-slash localized URLs), BCP-47 lang/hreflang tags (`zh-CN`/`zh-Hans`), URL normalization, preset mapping, Hub & Spoke quick-links, and internal link graphs across client routing and build-time SSG
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
 
@@ -71,6 +71,8 @@ export const ROUTE_DEFINITIONS: readonly RouteDefinition[] = [
       'annotate-image',
       'passport-photo-maker',
       'id-card-watermark',
+      'tools',
+      'perler-bead-pattern-generator',
     ],
   },
   {
@@ -414,6 +416,43 @@ export const ROUTE_DEFINITIONS: readonly RouteDefinition[] = [
     preset: { tool: 'id-card' },
     relatedSlugs: ['passport-photo-maker', 'remove-exif', 'redact-screenshot', 'merge-photos-to-pdf', 'compress-image-to-200kb', 'crop-image'],
   },
+  // All Tools directory & Extended creative tools
+  {
+    slug: 'tools',
+    category: 'tools-hub',
+    isStudio: false,
+    isToolsDirectory: true,
+    priority: 0.92,
+    preset: { tool: 'mockup', mockupModel: 'browser-chrome', canvasSize: 'wide' },
+    relatedSlugs: [
+      'perler-bead-pattern-generator',
+      'browser-mockup',
+      'merge-images',
+      'carousel-splitter',
+      'compress-image',
+      'resize-image',
+      'annotate-image',
+      'passport-photo-maker',
+      'id-card-watermark',
+      'studio',
+    ],
+  },
+  {
+    slug: 'perler-bead-pattern-generator',
+    category: 'extended',
+    isStudio: false,
+    extendedToolId: 'bead-pattern',
+    priority: 0.92,
+    preset: { tool: 'mockup', mockupModel: 'browser-chrome', canvasSize: 'wide' },
+    relatedSlugs: [
+      'tools',
+      'image-grid-splitter',
+      'resize-image',
+      'passport-photo-maker',
+      'compress-image',
+      'studio',
+    ],
+  },
   // Trust & architecture info pages (E-E-A-T)
   {
     slug: 'about',
@@ -447,7 +486,16 @@ export const ROUTE_DEFINITIONS: readonly RouteDefinition[] = [
 export const ROUTE_SLUGS: readonly RouteSlug[] = ROUTE_DEFINITIONS.map((def) => def.slug)
 
 export const TOOL_ROUTE_DEFINITIONS: readonly RouteDefinition[] = ROUTE_DEFINITIONS.filter(
-  (def) => !def.isStudio && !def.isInfoPage && def.slug !== '',
+  (def) =>
+    !def.isStudio &&
+    !def.isInfoPage &&
+    !def.isToolsDirectory &&
+    !def.extendedToolId &&
+    def.slug !== '',
+)
+
+export const EXTENDED_ROUTE_DEFINITIONS: readonly RouteDefinition[] = ROUTE_DEFINITIONS.filter(
+  (def) => Boolean(def.extendedToolId),
 )
 
 export const INFO_ROUTE_DEFINITIONS: readonly RouteDefinition[] = ROUTE_DEFINITIONS.filter(
@@ -534,6 +582,8 @@ function toResolvedRoute(
     category: def.category,
     isStudio: def.isStudio,
     isInfoPage: Boolean(def.isInfoPage),
+    isToolsDirectory: Boolean(def.isToolsDirectory),
+    ...(def.extendedToolId ? { extendedToolId: def.extendedToolId } : {}),
     isFallback,
     priority: def.priority,
     preset: { ...def.preset },

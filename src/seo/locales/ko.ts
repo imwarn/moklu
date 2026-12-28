@@ -32,6 +32,25 @@ export const KO_LOCALE: LocaleBundle = {
     menuToggleAria: '내비게이션 메뉴 열기 또는 닫기',
     primaryNavAria: '주요 도구 내비게이션',
     mobileNavAria: '모바일 도구 내비게이션',
+    navMore: '더보기',
+    navMoreAria: '확장 도구 및 전체 도구 디렉터리',
+    navAllTools: '전체 도구',
+    navExtendedTools: '확장 크리에이티브 도구',
+    navCoreOverflowLabel: '주요 도구',
+    backToAllTools: '전체 도구',
+    extendedToolBadge: '확장 도구',
+    extendedNavSummaries: {
+      tools: {
+        navLabel: '전체 도구',
+        badge: '전체 디렉터리 · 100% 로컬',
+        shortDescription: 'Moklu 핵심 이미지 도구와 확장 크리에이티브 앱을 검색과 카테고리로 한눈에 탐색하세요.',
+      },
+      'perler-bead-pattern-generator': {
+        navLabel: '비즈 도안',
+        badge: '펄러비즈 도안 · 100% 로컬',
+        shortDescription: 'Perler, Hama, Artkal, MARD 221 색상표와 페그보드 분할 A4 PDF 도안을 로컬에서 생성합니다.',
+      },
+    },
     navCategories: {
       mockup: '목업',
       merge: '합치기',

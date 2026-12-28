@@ -1,6 +1,6 @@
 /**
  * [INPUT]: depends on vitest, node:child_process, node:fs/promises, node:os, node:path, and node:util; depends on src/seo/* exports, ./ssg.ts, ./ssrEntry.ts, and scripts/prerender-seo.mjs
- * [OUTPUT]: automated integration test suite verifying build-time SSG HTML prerendering, 4-locale 404.html generation, 168-URL sitemap.xml, git lastmod resolution, robots.txt, llms.txt, and strict CSP zero-inline-script safety
+ * [OUTPUT]: automated integration test suite verifying build-time SSG HTML prerendering, 4-locale 404.html generation, 176-URL sitemap.xml, git lastmod resolution, robots.txt, llms.txt, and strict CSP zero-inline-script safety
  * [POS]: post-build SSG & artifact verification suite within src/seo alongside seo.test.ts
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
@@ -113,7 +113,7 @@ describe('Build-time SSG prerenderer, sitemap.xml, robots.txt, and CSP safety', 
     expect(rerendered.match(/data-testid="tool-landing-page"/g)?.length).toBe(1)
   })
 
-  it('executes scripts/prerender-seo.mjs via Node ESM and writes all 168 static HTML files, sitemap.xml, robots.txt, and llms.txt', async () => {
+  it('executes scripts/prerender-seo.mjs via Node ESM and writes all 176 static HTML files, sitemap.xml, robots.txt, and llms.txt', async () => {
     const tmpDir = await mkdtemp(path.join(os.tmpdir(), 'moklu-ssg-test-'))
     try {
       await writeFile(path.join(tmpDir, 'index.html'), SAMPLE_DIST_TEMPLATE, 'utf8')
@@ -140,12 +140,14 @@ describe('Build-time SSG prerenderer, sitemap.xml, robots.txt, and CSP safety', 
 
       expect(report.ok).toBe(true)
       expect(report.siteUrl).toBe('https://moklu.app')
-      expect(report.routesWritten).toBe(168)
-      expect(report.sitemapUrls).toBe(168)
+      expect(report.routesWritten).toBe(176)
+      expect(report.sitemapUrls).toBe(176)
       expect(report.notFoundPaths).toHaveLength(4)
 
       const spotChecks = [
         { route: resolvePathname('/'), expectedRel: 'index.html', expectedLang: 'en' },
+        { route: resolvePathname('/tools'), expectedRel: path.join('tools', 'index.html'), expectedLang: 'en' },
+        { route: resolvePathname('/perler-bead-pattern-generator'), expectedRel: path.join('perler-bead-pattern-generator', 'index.html'), expectedLang: 'en' },
         { route: resolvePathname('/macbook-mockup'), expectedRel: path.join('macbook-mockup', 'index.html'), expectedLang: 'en' },
         { route: resolvePathname('/android-store-screenshots'), expectedRel: path.join('android-store-screenshots', 'index.html'), expectedLang: 'en' },
         { route: resolvePathname('/merge-images'), expectedRel: path.join('merge-images', 'index.html'), expectedLang: 'en' },
@@ -164,6 +166,8 @@ describe('Build-time SSG prerenderer, sitemap.xml, robots.txt, and CSP safety', 
         { route: resolvePathname('/id-photo-print-sheet'), expectedRel: path.join('id-photo-print-sheet', 'index.html'), expectedLang: 'en' },
         { route: resolvePathname('/studio'), expectedRel: path.join('studio', 'index.html'), expectedLang: 'en' },
         { route: resolvePathname('/zh'), expectedRel: path.join('zh', 'index.html'), expectedLang: 'zh-CN' },
+        { route: resolvePathname('/zh/tools'), expectedRel: path.join('zh', 'tools', 'index.html'), expectedLang: 'zh-CN' },
+        { route: resolvePathname('/zh/perler-bead-pattern-generator'), expectedRel: path.join('zh', 'perler-bead-pattern-generator', 'index.html'), expectedLang: 'zh-CN' },
         { route: resolvePathname('/zh/macbook-mockup'), expectedRel: path.join('zh', 'macbook-mockup', 'index.html'), expectedLang: 'zh-CN' },
         { route: resolvePathname('/zh/android-store-screenshots'), expectedRel: path.join('zh', 'android-store-screenshots', 'index.html'), expectedLang: 'zh-CN' },
         { route: resolvePathname('/zh/stitch-screenshots'), expectedRel: path.join('zh', 'stitch-screenshots', 'index.html'), expectedLang: 'zh-CN' },
@@ -174,10 +178,14 @@ describe('Build-time SSG prerenderer, sitemap.xml, robots.txt, and CSP safety', 
         { route: resolvePathname('/zh/id-photo-background-changer'), expectedRel: path.join('zh', 'id-photo-background-changer', 'index.html'), expectedLang: 'zh-CN' },
         { route: resolvePathname('/zh/id-card-watermark'), expectedRel: path.join('zh', 'id-card-watermark', 'index.html'), expectedLang: 'zh-CN' },
         { route: resolvePathname('/zh/privacy'), expectedRel: path.join('zh', 'privacy', 'index.html'), expectedLang: 'zh-CN' },
+        { route: resolvePathname('/ja/tools'), expectedRel: path.join('ja', 'tools', 'index.html'), expectedLang: 'ja' },
+        { route: resolvePathname('/ja/perler-bead-pattern-generator'), expectedRel: path.join('ja', 'perler-bead-pattern-generator', 'index.html'), expectedLang: 'ja' },
         { route: resolvePathname('/ja/ipad-mockup'), expectedRel: path.join('ja', 'ipad-mockup', 'index.html'), expectedLang: 'ja' },
         { route: resolvePathname('/ja/compress-image-to-100kb'), expectedRel: path.join('ja', 'compress-image-to-100kb', 'index.html'), expectedLang: 'ja' },
         { route: resolvePathname('/ja/draw-on-image'), expectedRel: path.join('ja', 'draw-on-image', 'index.html'), expectedLang: 'ja' },
         { route: resolvePathname('/ja/id-photo-print-sheet'), expectedRel: path.join('ja', 'id-photo-print-sheet', 'index.html'), expectedLang: 'ja' },
+        { route: resolvePathname('/ko/tools'), expectedRel: path.join('ko', 'tools', 'index.html'), expectedLang: 'ko' },
+        { route: resolvePathname('/ko/perler-bead-pattern-generator'), expectedRel: path.join('ko', 'perler-bead-pattern-generator', 'index.html'), expectedLang: 'ko' },
         { route: resolvePathname('/ko/watch-mockup'), expectedRel: path.join('ko', 'watch-mockup', 'index.html'), expectedLang: 'ko' },
         { route: resolvePathname('/ko/discord-emoji-resizer'), expectedRel: path.join('ko', 'discord-emoji-resizer', 'index.html'), expectedLang: 'ko' },
         { route: resolvePathname('/ko/dv-lottery-photo-tool'), expectedRel: path.join('ko', 'dv-lottery-photo-tool', 'index.html'), expectedLang: 'ko' },
@@ -197,6 +205,14 @@ describe('Build-time SSG prerenderer, sitemap.xml, robots.txt, and CSP safety', 
         } else if (route.isInfoPage) {
           expect(html).toContain('data-testid="tool-landing-page"')
           expect(html).not.toContain('data-testid="quick-workspace"')
+        } else if (route.isToolsDirectory) {
+          expect(html).toContain('data-testid="tool-landing-page"')
+          expect(html).toContain('"@type":"CollectionPage"')
+          expect(html).toContain('"@type":"ItemList"')
+        } else if (route.extendedToolId) {
+          expect(html).toContain('data-testid="tool-landing-page"')
+          expect(html).toContain('"@type":"WebApplication"')
+          expect(html).toContain('data-testid="seo-spec-table"')
         } else {
           expect(html).toContain('data-testid="tool-landing-page"')
           expect(html).toContain('data-testid="quick-workspace"')
@@ -224,7 +240,11 @@ describe('Build-time SSG prerenderer, sitemap.xml, robots.txt, and CSP safety', 
 
       const sitemap = await readFile(path.join(tmpDir, 'sitemap.xml'), 'utf8')
       expect(sitemap).toBe(generateSitemapXml('https://moklu.app', '2026-11-23'))
-      expect(sitemap.match(/<url>/g)?.length).toBe(168)
+      expect(sitemap.match(/<url>/g)?.length).toBe(176)
+      expect(sitemap).toContain('<loc>https://moklu.app/tools/</loc>')
+      expect(sitemap).toContain('<loc>https://moklu.app/zh/tools/</loc>')
+      expect(sitemap).toContain('<loc>https://moklu.app/perler-bead-pattern-generator/</loc>')
+      expect(sitemap).toContain('<loc>https://moklu.app/zh/perler-bead-pattern-generator/</loc>')
       expect(sitemap).not.toContain('/404')
       expect(sitemap).not.toContain('<changefreq>')
       expect(sitemap).not.toContain('<priority>')
@@ -311,7 +331,7 @@ describe('Build-time SSG prerenderer, sitemap.xml, robots.txt, and CSP safety', 
         `import { resolveRouteLastmodMap } from ${JSON.stringify(path.resolve('scripts/prerender-seo.mjs'))}; console.log(JSON.stringify(Object.fromEntries(resolveRouteLastmodMap())));`,
       ])
       const gitLastmodRecord = JSON.parse(gitLastmodJson) as Record<string, string>
-      expect(Object.keys(gitLastmodRecord)).toHaveLength(168)
+      expect(Object.keys(gitLastmodRecord)).toHaveLength(176)
       for (const dateValue of Object.values(gitLastmodRecord)) {
         expect(dateValue).toMatch(/^\d{4}-\d{2}-\d{2}$/)
       }
@@ -325,6 +345,9 @@ describe('Build-time SSG prerenderer, sitemap.xml, robots.txt, and CSP safety', 
       expect(llms.startsWith('# Moklu')).toBe(true)
       expect(llms).not.toMatch(/<!doctype html|<html/i)
       expect(llms).toContain('在线图片拼接')
+      expect(llms).toContain('拼豆图纸生成器')
+      expect(llms).toContain('https://moklu.app/tools/')
+      expect(llms).toContain('https://moklu.app/perler-bead-pattern-generator/')
       expect(llms).toContain('https://moklu.app/zh/merge-images/')
       expect(llms).toContain('https://moklu.app/merge-photos-to-pdf/')
       expect(llms).toContain('https://github.com/imwarn/moklu')

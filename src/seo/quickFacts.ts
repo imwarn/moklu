@@ -20,7 +20,7 @@ export interface ToolQuickFacts {
   boundaries: readonly string[]
 }
 
-type SpecBucket = Exclude<RouteCategory, 'studio' | 'info'>
+type SpecBucket = Exclude<RouteCategory, 'studio' | 'info' | 'tools-hub'>
 
 const QUICK_FACTS_BY_LOCALE: Record<
   LocaleCode,
@@ -163,6 +163,20 @@ const QUICK_FACTS_BY_LOCALE: Record<
           'Moklu never transmits or stores identity document pixels on any server.',
         ],
       },
+      extended: {
+        facts: [
+          { label: 'Processing', value: '100% browser-local HTML5 Canvas OKLab quantization + optional local MODNet FP16 cutout (zero uploads)' },
+          { label: 'Bead palettes', value: 'Perler (29x29), MARD 221 (52x52, transparent H1 skipped), Hama (29x29), and Artkal (52x52) with out-of-stock exclusion' },
+          { label: 'Grid & boards', value: '16 to 208 beads long edge, 10 to 64 pegboard size, automatic A/B/C/D multi-board splitting & minimap' },
+          { label: 'Background & edits', value: '1-click border flood-fill solid-background removal, local AI portrait matting, pixel brush, eraser, eyedropper, color swap, 50-step Undo/Redo' },
+          { label: 'Exports', value: 'High-res printable Blueprint PNG (5-cell coordinates & BOM), Multi-Page A4 PDF (overview + 1 page per board), 3D Bead Preview PNG, BOM CSV' },
+          { label: 'Pricing & Privacy', value: 'Free unlimited patterns, zero watermarks, works completely offline in browser RAM' },
+        ],
+        boundaries: [
+          'Color quantization maps pixels in perceptual OKLab space against public RGB reference tables; physical plastic bead dye lots and display calibration can differ slightly.',
+          'All sampling, border flood-fill, pixel editing, and PDF/PNG/CSV generation run strictly locally in your browser; optional AI Portrait Cutout reuses the cached 12.4 MB MODNet FP16 model.',
+        ],
+      },
     },
   },
   zh: {
@@ -295,6 +309,20 @@ const QUICK_FACTS_BY_LOCALE: Record<
         boundaries: [
           '本地生成 A4 打印级 PNG；打印时请在打印对话框勾选“实际大小 / 100% 缩放”以保证 1:1 比例。',
           'Moklu 绝不上传、不记录、不缓存任何身份证件像素。',
+        ],
+      },
+      extended: {
+        facts: [
+          { label: '处理方式', value: '100% 浏览器本地 HTML5 Canvas OKLab 感知配色 + 按需本地 MODNet FP16 抠图（零上传）' },
+          { label: '支持色号', value: 'MARD 221（52×52，自动跳过透明 H1）、Perler（29×29）、Hama（29×29）、Artkal（52×52），支持缺货色号剔除重映射' },
+          { label: '格数与分板', value: '长边 16 至 208 格、单板 10 至 64 格自定义，自动 A/B/C/D 多板拆分与小地图定位' },
+          { label: '去背与精修', value: '一键边界漫水去纯色底、本地 AI 人像去背、像素画笔、橡皮、吸管、全图换色与 50 步撤销重做' },
+          { label: '导出规格', value: '高清施工图纸 PNG（四边 5 格坐标与 BOM 色号清单）、多页分板 A4 PDF（总览 + 每板一页）、立体效果图 PNG、备豆 CSV' },
+          { label: '费用与隐私', value: '免费无限次生成，零水印，离线断网亦可在浏览器内存中完整制作' },
+        ],
+        boundaries: [
+          '配色基于公开品牌 RGB 色表在 OKLab 感知空间匹配；不同批次实体塑料豆色差与屏幕校色可能存在细微视觉差异。',
+          '所有像素量化、漫水去底、手工精修与 PDF/PNG/CSV 导出均在本地浏览器运行；可选 AI 人像去背复用浏览器本地缓存的 12.4 MB MODNet FP16 模型。',
         ],
       },
     },
@@ -431,6 +459,20 @@ const QUICK_FACTS_BY_LOCALE: Record<
           '身分証の画像データがサーバーへ送信・保存されることは一切ありません。',
         ],
       },
+      extended: {
+        facts: [
+          { label: '処理方式', value: '100% ブラウザ内 HTML5 Canvas OKLab 知覚色マッチング ＋ 任意ローカル MODNet FP16 切り抜き（送信ゼロ）' },
+          { label: '対応ブランド', value: 'Perler（29×29）・MARD 221（52×52、透明 H1 除外）・Hama（29×29）・Artkal（52×52）、欠品色の除外＆自動置換対応' },
+          { label: 'グリッド・プレート', value: '長辺 16〜208 マス、プレート 10〜64 マス自由設定、A/B/C/D 自動複数プレート分割＆ミニマップ' },
+          { label: '背景除去・編集', value: 'ワンクリック輪郭フラッドフィル単色背景除去、ローカル AI 人物切り抜き、ドット描画・消しゴム・スポイト・色置換・50 段階 Undo/Redo' },
+          { label: '書き出し形式', value: '印刷用高解像度図案 PNG（4 辺 5 マス座標＆色別リスト）、複数ページ A4 PDF（全体図＋プレート別）、立体ビーズ PNG、BOM CSV' },
+          { label: '料金・プライバシー', value: '無料・回数無制限・透かしなし、オフラインでもブラウザメモリ内で完結' },
+        ],
+        boundaries: [
+          '公開ブランド RGB 色見本をもとに OKLab 知覚空間で最も近い色を算出します。実物プラスチックビーズの生産ロットや画面色域とはわずかに異なる場合があります。',
+          'すべての色量子化、背景フラッドフィル、ドット編集、PDF/PNG/CSV 出力は端末ブラウザ内で完結します。AI 人物切り抜きはローカルキャッシュ済みの 12.4 MB MODNet FP16 モデルを再利用します。',
+        ],
+      },
     },
   },
   ko: {
@@ -565,6 +607,20 @@ const QUICK_FACTS_BY_LOCALE: Record<
           '신분증 픽셀 데이터는 어떤 서버로도 전송되거나 저장되지 않습니다.',
         ],
       },
+      extended: {
+        facts: [
+          { label: '처리 방식', value: '100% 브라우저 로컬 HTML5 Canvas OKLab 인지 색상 매칭 + 선택적 로컬 MODNet FP16 누끼 (업로드 제로)' },
+          { label: '비즈 팔레트', value: 'Perler(29×29), MARD 221(52×52, 투명 H1 제외), Hama(29×29), Artkal(52×52) 및 품절 색상 제외 자동 치환' },
+          { label: '격자 및 보드', value: '긴 변 16~208칸, 페그보드 10~64칸 맞춤 설정, A/B/C/D 멀티 보드 자동 분할 및 미니맵' },
+          { label: '배경 제거 및 편집', value: '원클릭 테두리 플러드필 단색 배경 제거, 로컬 AI 인물 누끼, 픽셀 브러시·지우개·스포이드·색상 교체, 50단계 Undo/Redo' },
+          { label: '내보내기', value: '고해상도 인쇄 도안 PNG (4면 5칸 좌표 및 BOM 수량표), 다중 페이지 A4 PDF (전체 도안 + 보드별 시트), 3D 비즈 PNG, BOM CSV' },
+          { label: '요금 및 프라이버시', value: '무료 무제한 생성, 워터마크 없음, 브라우저 메모리에서 완전 오프라인 작동' },
+        ],
+        boundaries: [
+          '공개 브랜드 RGB 색상표를 기준으로 OKLab 인지 공간에서 근사 색상을 매칭하므로 실제 플라스틱 비즈 생산 로트 및 모니터 색감과 약간의 차이가 있을 수 있습니다.',
+          '모든 픽셀 양자화, 배경 플러드필, 픽셀 편집, PDF/PNG/CSV 생성은 브라우저 로컬 메모리에서 실행되며 AI 인물 누끼는 로컬 캐시된 12.4 MB MODNet FP16 모델을 재사용합니다.',
+        ],
+      },
     },
   },
 }
@@ -575,7 +631,7 @@ export function getToolQuickFacts(
 ): ToolQuickFacts {
   const dict = QUICK_FACTS_BY_LOCALE[locale] ?? QUICK_FACTS_BY_LOCALE.en
   const bucketKey: SpecBucket =
-    route.category === 'hub'
+    route.category === 'hub' || route.category === 'tools-hub'
       ? 'hub'
       : route.category === 'studio' || route.category === 'info'
         ? route.tool

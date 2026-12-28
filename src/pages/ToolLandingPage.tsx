@@ -1,7 +1,7 @@
 /**
- * [INPUT]: depends on react (Suspense, lazy, useCallback, useEffect, useLayoutEffect, useMemo, useState), src/seo (InfoPageContent, NotFoundContent, SiteHeader, SeoLandingSections, SiteFooter, useSeoHead, getRouteCopy, getUiLabels, getHubQuickLinks, handleSpaLinkClick, buildLocalizedPath, ResolvedRoute), QuickWorkspace from @/workspace/QuickWorkspace, StudioHandoffPayload from @/workspace/types, lazy createToolsWorkspaceEngines from @/workspace/engineAdapter, dynamic import of @/bridge/studioHandoff (stageImagesIntoStudioAfterBootstrap), src/commercial/entitlements (isEffectivePro, useEntitlementStore), lazy-loaded @/commercial/PricingModal, src/theme/themeStore (applyDocumentTheme, useThemeStore), buildNotFoundTelemetryProps/trackFunnelEvent from @/utils/telemetry, and PhoneModel from @/types
- * [OUTPUT]: exports ToolLandingPage component rendering the zero-splash above-the-fold QuickWorkspace + Hub & Spoke quick-links strip, editorial InfoPageContent on /about|/privacy|/terms, or 4-locale NotFoundContent on fallback routes (emitting privacy-safe not_found_view telemetry), plus localized SEO sections, pre-paint adaptive Light/Dark chrome sync, funnel telemetry, on-demand PricingModal, and lazy Studio handoff
- * [POS]: primary landing page in src/pages; serves '/', all SEO tool routes, /about|/privacy|/terms, and 404 fallback routes across en/zh/ja/ko without loading Konva, Studio stores, unused tool panels, or unused canvas engines
+ * [INPUT]: depends on react (Suspense, lazy, useCallback, useEffect, useLayoutEffect, useMemo, useState), src/seo (InfoPageContent, NotFoundContent, SeoLandingSections, SiteFooter, SiteHeader, buildLocalizedPath, getHubQuickLinks, getRouteCopy, getUiLabels, handleSpaLinkClick, useSeoHead, ResolvedRoute), ToolsDirectoryContent from @/seo/ToolsDirectoryContent, QuickWorkspace from @/workspace/QuickWorkspace, ExtendedToolShell from @/workspace/extended/ExtendedToolShell, StudioHandoffPayload from @/workspace/types, lazy createToolsWorkspaceEngines from @/workspace/engineAdapter, dynamic import of @/bridge/studioHandoff (stageImagesIntoStudioAfterBootstrap), src/commercial/entitlements (isEffectivePro, useEntitlementStore), lazy-loaded @/commercial/PricingModal, src/theme/themeStore (applyDocumentTheme, useThemeStore), buildNotFoundTelemetryProps/trackFunnelEvent from @/utils/telemetry, and PhoneModel from @/types
+ * [OUTPUT]: exports ToolLandingPage component rendering the /tools/ ToolsDirectoryContent, isolated ExtendedToolShell on extended tool routes, zero-splash above-the-fold QuickWorkspace + Hub & Spoke quick-links strip on core routes, editorial InfoPageContent on /about|/privacy|/terms, or 4-locale NotFoundContent on fallback routes (emitting privacy-safe not_found_view / tool_view telemetry), plus localized SEO sections, pre-paint adaptive Light/Dark chrome sync, on-demand PricingModal, and lazy Studio handoff
+ * [POS]: primary landing page in src/pages; serves '/', /tools/, extended tools, all SEO tool routes, /about|/privacy|/terms, and 404 fallback routes across en/zh/ja/ko without loading Konva, Studio stores, unused tool panels, or unused extended apps
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
 import { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'react'
@@ -20,10 +20,12 @@ import {
   useSeoHead,
   type ResolvedRoute,
 } from '@/seo'
+import { ToolsDirectoryContent } from '@/seo/ToolsDirectoryContent'
 import { applyDocumentTheme, useThemeStore } from '@/theme/themeStore'
 import type { PhoneModel } from '@/types'
 import { buildNotFoundTelemetryProps, trackFunnelEvent } from '@/utils/telemetry'
 import { QuickWorkspace } from '@/workspace/QuickWorkspace'
+import { ExtendedToolShell } from '@/workspace/extended/ExtendedToolShell'
 import { createToolsWorkspaceEngines } from '@/workspace/engineAdapter'
 import type { StudioHandoffPayload as WorkspaceHandoffPayload } from '@/workspace/types'
 
@@ -75,10 +77,16 @@ export function ToolLandingPage({ route, onNavigate }: ToolLandingPageProps) {
   const copy = getRouteCopy(route.locale, route.slug)
   const ui = getUiLabels(route.locale)
   const hubQuickLinks = useMemo(
-    () => getHubQuickLinks(route.slug, route.locale),
-    [route.locale, route.slug],
+    () =>
+      route.isToolsDirectory || route.extendedToolId
+        ? []
+        : getHubQuickLinks(route.slug, route.locale),
+    [route.extendedToolId, route.isToolsDirectory, route.locale, route.slug],
   )
   const isDark = resolvedTheme === 'dark'
+  const telemetryTool = route.isToolsDirectory
+    ? 'tools-hub'
+    : (route.extendedToolId ?? route.tool)
 
   // Sync Light/Dark document theme synchronously before paint so returning from dark /studio never flashes.
   useIsomorphicLayoutEffect(() => {
@@ -103,25 +111,25 @@ export function ToolLandingPage({ route, onNavigate }: ToolLandingPageProps) {
     }
     if (route.isInfoPage) return
     trackFunnelEvent('tool_view', {
-      tool: route.tool,
+      tool: telemetryTool,
       slug: route.slug || 'home',
       locale: route.locale,
     })
-  }, [notFoundPath, route.isFallback, route.isInfoPage, route.locale, route.slug, route.tool])
+  }, [notFoundPath, route.isFallback, route.isInfoPage, route.locale, route.slug, telemetryTool])
 
   const handleOpenProModal = useCallback(() => {
     trackFunnelEvent('pro_cta_clicked', {
-      tool: route.tool,
+      tool: telemetryTool,
       slug: route.slug || 'home',
       locale: route.locale,
     })
     setPricingOpen(true)
-  }, [route.locale, route.slug, route.tool])
+  }, [route.locale, route.slug, telemetryTool])
 
   const handleOpenInStudio = useCallback(
     (payload: WorkspaceHandoffPayload) => {
       trackFunnelEvent('studio_handoff', {
-        tool: route.tool,
+        tool: telemetryTool,
         mode: payload.mode ?? 'canvas',
         locale: route.locale,
       })
@@ -139,7 +147,7 @@ export function ToolLandingPage({ route, onNavigate }: ToolLandingPageProps) {
           console.error('[Moklu] Studio handoff failed:', err)
         })
     },
-    [onNavigate, route.locale, route.tool],
+    [onNavigate, route.locale, telemetryTool],
   )
 
   return (
@@ -172,6 +180,61 @@ export function ToolLandingPage({ route, onNavigate }: ToolLandingPageProps) {
             theme={resolvedTheme}
             onNavigate={onNavigate}
           />
+        ) : route.isToolsDirectory ? (
+          <>
+            <ToolsDirectoryContent
+              route={route}
+              theme={resolvedTheme}
+              onNavigate={onNavigate}
+            />
+            <SeoLandingSections
+              route={route}
+              theme={resolvedTheme}
+              onNavigate={onNavigate}
+              onOpenProModal={handleOpenProModal}
+              isPro={isPro}
+            />
+          </>
+        ) : route.extendedToolId ? (
+          <>
+            {/* Compact Above-the-Fold Hero + Dedicated Extended Tool Shell */}
+            <section className="mx-auto max-w-7xl px-3 pt-4 pb-8 sm:px-6 sm:pt-5 lg:px-8">
+              <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+                <div className="max-w-3xl space-y-1">
+                  <span className="inline-flex items-center rounded-full border border-accent/30 bg-accent-soft px-2.5 py-0.5 text-[11px] font-semibold tracking-wide text-accent-text">
+                    {copy.badge}
+                  </span>
+                  <h1
+                    className={`text-2xl font-bold tracking-tight sm:text-3xl ${
+                      isDark ? 'text-zinc-50' : 'text-zinc-950'
+                    }`}
+                  >
+                    {copy.h1}
+                  </h1>
+                  <p className="text-sm leading-relaxed text-muted sm:text-base">
+                    {copy.subtitle}
+                  </p>
+                </div>
+              </div>
+
+              <ExtendedToolShell
+                key={route.slug}
+                toolId={route.extendedToolId}
+                locale={route.locale}
+                theme={resolvedTheme}
+                onNavigate={onNavigate}
+                onOpenInStudio={handleOpenInStudio}
+              />
+            </section>
+
+            <SeoLandingSections
+              route={route}
+              theme={resolvedTheme}
+              onNavigate={onNavigate}
+              onOpenProModal={handleOpenProModal}
+              isPro={isPro}
+            />
+          </>
         ) : (
           <>
             {/* Compact Above-the-Fold Hero + Instant 8-Tool Workspace */}

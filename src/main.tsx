@@ -1,7 +1,7 @@
 /**
- * [INPUT]: depends on react (StrictMode, lazy, Suspense), react-dom/client (createRoot), ./index.css, ./App.tsx, resolvePathname from @/seo/routes, applyPreferredFallbackLocale from @/seo/notFoundCopy, preloadSeoLocale from @/seo/i18n, preloadWorkspaceLocale from @/workspace/i18n, preloadWorkspaceTool from @/workspace/QuickWorkspace, attemptChunkErrorRecovery/installChunkRecoveryListener from @/utils/chunkRecovery, and Studio-only dynamic imports of @/store/projects and @/utils/fonts
- * [OUTPUT]: installs vite:preloadError and unhandledrejection leaf-chunk auto-recovery, preloads only the active route's locale dictionary (matching browser preferred language on unprefixed 404 URLs and skipping QuickWorkspace chunks on Studio/info/404 fallback routes) before mounting the Moklu SPA (or headless ExportApp when window.__EXPORT_CONFIG__ is present), and loads Studio project bootstrap and Google Fonts only on /studio routes
- * [POS]: browser application entry point of src/; keeps initial landing and 404 JS free of inactive locales, unused tool panels, Studio stores, and editor font bundles while preventing hydration flash on pre-rendered SSG pages
+ * [INPUT]: depends on react (StrictMode, lazy, Suspense), react-dom/client (createRoot), ./index.css, ./App.tsx, resolvePathname from @/seo/routes, applyPreferredFallbackLocale from @/seo/notFoundCopy, preloadSeoLocale from @/seo/i18n, preloadWorkspaceLocale from @/workspace/i18n, preloadWorkspaceTool from @/workspace/QuickWorkspace, preloadExtendedTool from @/workspace/extended/ExtendedToolShell, attemptChunkErrorRecovery/installChunkRecoveryListener from @/utils/chunkRecovery, and Studio-only dynamic imports of @/store/projects and @/utils/fonts
+ * [OUTPUT]: installs vite:preloadError and unhandledrejection leaf-chunk auto-recovery, preloads only the active route's locale dictionary (including lazy extended SEO locale chunks only for /tools/ or extended tools, plus preloadExtendedTool for extended apps while skipping QuickWorkspace chunks on Studio/info/directory/extended/404 routes) before mounting the Moklu SPA (or headless ExportApp when window.__EXPORT_CONFIG__ is present), and loads Studio project bootstrap and Google Fonts only on /studio routes
+ * [POS]: browser application entry point of src/; keeps initial landing, directory, extended, and 404 JS free of inactive locales, unused tool panels, Studio stores, and editor font bundles while preventing hydration flash on pre-rendered SSG pages
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
 import { StrictMode, lazy, Suspense } from 'react'
@@ -14,6 +14,7 @@ import { resolvePathname } from '@/seo/routes'
 import { attemptChunkErrorRecovery, installChunkRecoveryListener } from '@/utils/chunkRecovery'
 import { preloadWorkspaceLocale } from '@/workspace/i18n'
 import { preloadWorkspaceTool } from '@/workspace/QuickWorkspace'
+import { preloadExtendedTool } from '@/workspace/extended/ExtendedToolShell'
 
 declare global {
   interface Window {
@@ -38,14 +39,18 @@ async function bootstrapClientApp(): Promise<void> {
     resolvePathname(initialPathname),
     initialPathname,
   )
-  const tasks: Array<Promise<unknown>> = [preloadSeoLocale(initialRoute.locale)]
+  const tasks: Array<Promise<unknown>> = [
+    preloadSeoLocale(initialRoute.locale, initialRoute.slug),
+  ]
 
   if (initialRoute.isStudio) {
     // Only hydrate IndexedDB Studio projects and editor Google Fonts when entering a /studio route;
     // landing routes stay lightweight and defer Studio bootstrap until handoff or Studio navigation.
     void import('@/store/projects').then((m) => m.ensureProjectsBootstrapped())
     void import('@/utils/fonts').then((m) => m.loadGoogleFonts())
-  } else if (!initialRoute.isInfoPage && !initialRoute.isFallback) {
+  } else if (initialRoute.extendedToolId) {
+    tasks.push(preloadExtendedTool(initialRoute.extendedToolId, initialRoute.locale))
+  } else if (!initialRoute.isInfoPage && !initialRoute.isFallback && !initialRoute.isToolsDirectory) {
     tasks.push(
       preloadWorkspaceLocale(initialRoute.locale),
       preloadWorkspaceTool(initialRoute.tool),

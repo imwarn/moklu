@@ -223,7 +223,7 @@ test('4-locale SEO routes sync lang, canonical, hreflang, JSON-LD, and tool pres
   }
 })
 
-test('Pre-rendered SSG HTML, sitemap.xml, and llms.txt contain all 160 routes with full React UI and zero inline executable scripts', async ({ browserName }) => {
+test('Pre-rendered SSG HTML, sitemap.xml, and llms.txt contain all 176 routes with full React UI and zero inline executable scripts', async ({ browserName }) => {
   test.skip(browserName !== 'chromium', 'Filesystem SSG artifact check runs once on Chromium')
   const distDir = path.resolve('dist')
   try {
@@ -235,7 +235,11 @@ test('Pre-rendered SSG HTML, sitemap.xml, and llms.txt contain all 160 routes wi
 
   const sitemap = await readFile(path.join(distDir, 'sitemap.xml'), 'utf8')
   const urlMatches = sitemap.match(/<url>/g) ?? []
-  expect(urlMatches.length).toBe(160)
+  expect(urlMatches.length).toBe(176)
+  expect(sitemap).toContain('https://moklu.app/tools/')
+  expect(sitemap).toContain('https://moklu.app/zh/tools/')
+  expect(sitemap).toContain('https://moklu.app/perler-bead-pattern-generator/')
+  expect(sitemap).toContain('https://moklu.app/zh/perler-bead-pattern-generator/')
   expect(sitemap).toContain('https://moklu.app/passport-photo-maker/')
   expect(sitemap).toContain('https://moklu.app/zh/passport-photo-maker/')
   expect(sitemap).toContain('https://moklu.app/ds-160-photo-tool/')
@@ -262,7 +266,9 @@ test('Pre-rendered SSG HTML, sitemap.xml, and llms.txt contain all 160 routes wi
   expect(llms.startsWith('# Moklu')).toBe(true)
   expect(llms).not.toMatch(/<!doctype html|<html/i)
   expect(llms).toContain('在线图片拼接')
-  expect(llms).toContain('160 localized SSG URLs')
+  expect(llms).toContain('176 localized SSG URLs')
+  expect(llms).toContain('https://moklu.app/tools/')
+  expect(llms).toContain('https://moklu.app/perler-bead-pattern-generator/')
   expect(llms).toContain('https://moklu.app/passport-photo-maker/')
   expect(llms).toContain('https://moklu.app/ds-160-photo-tool/')
   expect(llms).toContain('https://moklu.app/compress-image-to-50kb/')
