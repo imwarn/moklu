@@ -144,6 +144,15 @@ export function ToolbarMoreMenu({
     })
   }
 
+  const runMenuAction = (action: () => void) => {
+    // Move focus back to the mounted trigger button before unmounting the menu
+    // portal so any dialog opened by `action` captures a live element to restore
+    // focus to on Escape, and non-dialog actions never drop focus to document.body.
+    buttonRef.current?.focus({ preventScroll: true })
+    setOpen(false)
+    action()
+  }
+
   const menuPortal = open ? (
     <div
       ref={menuRef}
@@ -162,7 +171,7 @@ export function ToolbarMoreMenu({
           <button
             type="button"
             role="menuitem"
-            onClick={() => { setOpen(false); onOpenCanvasSize() }}
+            onClick={() => runMenuAction(onOpenCanvasSize)}
             className={MENU_ITEM_CLS}
           >
             <CanvasSizeIcon size={14} className="text-muted" />
@@ -172,7 +181,7 @@ export function ToolbarMoreMenu({
             type="button"
             role="menuitem"
             disabled={!canUndo}
-            onClick={() => { setOpen(false); onUndo() }}
+            onClick={() => runMenuAction(onUndo)}
             className={MENU_ITEM_CLS}
           >
             <UndoIcon size={14} className="text-muted" />
@@ -182,7 +191,7 @@ export function ToolbarMoreMenu({
             type="button"
             role="menuitem"
             disabled={!canRedo}
-            onClick={() => { setOpen(false); onRedo() }}
+            onClick={() => runMenuAction(onRedo)}
             className={MENU_ITEM_CLS}
           >
             <RedoIcon size={14} className="text-muted" />
@@ -196,7 +205,7 @@ export function ToolbarMoreMenu({
         <button
           type="button"
           role="menuitem"
-          onClick={() => { setOpen(false); onToggleLocalization() }}
+          onClick={() => runMenuAction(onToggleLocalization)}
           className={MENU_ITEM_CLS}
         >
           <LanguagesIcon size={14} className="text-muted" />
@@ -208,7 +217,7 @@ export function ToolbarMoreMenu({
         type="button"
         role="menuitem"
         aria-label={t.toolbar.projects}
-        onClick={() => { setOpen(false); onOpenProjects() }}
+        onClick={() => runMenuAction(onOpenProjects)}
         className={MENU_ITEM_CLS}
       >
         <ProjectsIcon size={14} className="text-muted" />
@@ -219,7 +228,7 @@ export function ToolbarMoreMenu({
         type="button"
         role="menuitem"
         aria-label={t.toolbar.templates}
-        onClick={() => { setOpen(false); onOpenTemplates() }}
+        onClick={() => runMenuAction(onOpenTemplates)}
         className={MENU_ITEM_CLS}
       >
         <TemplatesIcon size={14} className="text-muted" />
@@ -230,7 +239,7 @@ export function ToolbarMoreMenu({
         type="button"
         role="menuitem"
         aria-label={t.toolbar.brandKit}
-        onClick={() => { setOpen(false); onOpenBrandKit() }}
+        onClick={() => runMenuAction(onOpenBrandKit)}
         className={MENU_ITEM_CLS}
       >
         <PaletteIcon size={14} className="text-muted" />
@@ -242,7 +251,7 @@ export function ToolbarMoreMenu({
           type="button"
           role="menuitem"
           aria-label={t.context.canvasFormatAria}
-          onClick={() => { setOpen(false); onToggleFormatsBar() }}
+          onClick={() => runMenuAction(onToggleFormatsBar)}
           className={MENU_ITEM_CLS}
         >
           <CanvasSizeIcon size={14} className="text-muted" />
@@ -256,7 +265,7 @@ export function ToolbarMoreMenu({
         role="menuitem"
         disabled={replaceScreenshot.disabled}
         title={replaceScreenshot.title}
-        onClick={() => { setOpen(false); onTriggerReplaceScreenshot() }}
+        onClick={() => runMenuAction(onTriggerReplaceScreenshot)}
         className={MENU_ITEM_CLS}
       >
         <ReplaceImageIcon size={14} className="text-muted" />
@@ -269,7 +278,7 @@ export function ToolbarMoreMenu({
         type="button"
         role="menuitem"
         aria-label={t.toolbar.settings}
-        onClick={() => { setOpen(false); onOpenSettings() }}
+        onClick={() => runMenuAction(onOpenSettings)}
         className={MENU_ITEM_CLS}
       >
         <SettingsIcon size={14} className="text-muted" />
@@ -280,7 +289,7 @@ export function ToolbarMoreMenu({
         type="button"
         role="menuitem"
         aria-label={t.toolbar.help}
-        onClick={() => { setOpen(false); onOpenHelp() }}
+        onClick={() => runMenuAction(onOpenHelp)}
         className={MENU_ITEM_CLS}
       >
         <HelpCircleIcon size={14} className="text-muted" />

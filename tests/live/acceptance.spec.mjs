@@ -157,6 +157,16 @@ test.describe('v0.12 live acceptance', () => {
   test('UI-02 add-format menu stays inside the mobile viewport', async ({ page }) => {
     await page.setViewportSize({ width: 393, height: 852 })
     await page.goto('/studio/', { waitUntil: 'domcontentloaded' })
+    await waitForEditor(page)
+    // In the floating-island Studio shell, the EditingContext format bar is
+    // revealed on demand via ToolbarMoreMenu -> Canvas format.
+    const moreBtn = page.getByTestId('toolbar-more-btn')
+    await expect(moreBtn).toBeVisible()
+    await moreBtn.click()
+    const formatBarToggle = page.getByRole('menuitem', { name: /Canvas format/i })
+    await expect(formatBarToggle).toBeVisible()
+    await formatBarToggle.click()
+
     const addFormat = page.getByRole('button', { name: 'Add a canvas format' })
     await expect(addFormat).toBeVisible()
     await addFormat.click()
@@ -231,15 +241,45 @@ test.describe('v0.12 live acceptance', () => {
     test.setTimeout(180_000)
     await page.setViewportSize({ width: 1440, height: 900 })
     await page.goto('/studio/', { waitUntil: 'domcontentloaded' })
-    await expect(page.getByRole('button', { name: /Quick Design/ }).first()).toBeVisible()
+    await waitForEditor(page)
+    const quickDesignBtn = page.getByRole('button', { name: /Quick Design/ }).first()
+    const moreBtn = page.getByTestId('toolbar-more-btn')
+    await expect(quickDesignBtn).toBeVisible()
+    await expect(moreBtn).toBeVisible()
+
     const dialogs = [
-      { opener: page.getByRole('button', { name: /Quick Design/ }).first(), name: 'Quick Design' },
-      { opener: page.getByRole('button', { name: /Templates/ }).first(), name: 'Templates' },
-      { opener: page.getByRole('button', { name: /Projects/ }).first(), name: 'Projects' },
+      {
+        name: 'Quick Design',
+        openViaKeyboard: async () => {
+          await quickDesignBtn.focus()
+          await page.keyboard.press('Enter')
+        },
+      },
+      {
+        name: 'Templates',
+        openViaKeyboard: async () => {
+          await moreBtn.focus()
+          await page.keyboard.press('Enter')
+          const item = page.getByRole('menuitem', { name: /Templates/ }).first()
+          await expect(item).toBeVisible()
+          await item.focus()
+          await page.keyboard.press('Enter')
+        },
+      },
+      {
+        name: 'Projects',
+        openViaKeyboard: async () => {
+          await moreBtn.focus()
+          await page.keyboard.press('Enter')
+          const item = page.getByRole('menuitem', { name: /Projects/ }).first()
+          await expect(item).toBeVisible()
+          await item.focus()
+          await page.keyboard.press('Enter')
+        },
+      },
     ]
-    for (const { opener, name } of dialogs) {
-      await opener.focus()
-      await page.keyboard.press('Enter')
+    for (const { openViaKeyboard, name } of dialogs) {
+      await openViaKeyboard()
       const dialog = page.locator('[role=dialog]').first()
       await expect(dialog).toBeVisible({ timeout: 20_000 })
       // Give the lazy chunk a moment to mount focusable children.
@@ -258,7 +298,11 @@ test.describe('v0.12 live acceptance', () => {
       }
       await page.keyboard.press('Escape')
       await expect(dialog).toBeHidden({ timeout: 10_000 })
-      const restored = await page.evaluate(() => (document.activeElement?.textContent ?? '').trim())
+      const restored = await page.evaluate(() => {
+        const el = document.activeElement
+        if (!el || el === document.body) return ''
+        return (el.textContent?.trim() || el.getAttribute('aria-label')?.trim() || '')
+      })
       expect(restored.length, `focus was not restored after closing ${name}`).toBeGreaterThan(0)
       await page.waitForTimeout(200)
     }
