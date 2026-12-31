@@ -236,8 +236,12 @@ export interface WorkspaceCompressOptions {
   quality: number
   maxWidth?: number
   maxHeight?: number
+  maxEdge?: number
+  trimMargins?: boolean
+  forceReencode?: boolean
   targetBytes?: number
   preserveOriginalDimensions?: boolean
+  signal?: AbortSignal
 }
 
 export interface WorkspaceCompressItem extends WorkspaceBlobOutput {
@@ -253,6 +257,15 @@ export interface WorkspaceCompressItem extends WorkspaceBlobOutput {
   autoDownscaled?: boolean
   appliedQuality?: number
   exif?: WorkspaceExifSummary
+  keptOriginal?: boolean
+  metadataStripped?: boolean
+  pngMode?: 'lossless-rgb' | 'lossless-rgba' | 'lossless-indexed' | 'lossy-indexed'
+  pngColorCount?: number
+  trimmed?: boolean
+  trimRect?: WorkspaceRect
+  trimmedOriginalDataUrl?: string
+  marginAreaRatio?: number
+  hasSignificantMargins?: boolean
 }
 
 export type WorkspaceAspectPreset = 'free' | '1:1' | '4:5' | '3:4' | '16:9' | '9:16' | '3:2'

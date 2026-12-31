@@ -1,12 +1,13 @@
 /**
- * [INPUT]: depends on react, ModalShell from @/components/ui/ModalShell, isHeicFile from @/tools, trackFunnelEvent from @/utils/telemetry, BeforeAfterSlider from ./BeforeAfterSlider, ComplianceBadgeBar from ../ComplianceBadgeBar, buildCompressComplianceBadges from ../complianceBadges, mergeCompressDraftWithPreset from ../presetDraftMerge, p1ToolsLocale from ../locales/p1ToolsLocale, canvasUtils, draftStorage, i18n, themeTokens, uiPrimitives, useDebouncedValue, useToolDraft, and workspace types
- * [OUTPUT]: exports ExifPrivacyBanner, CompressPreviewModal, and CompressQuickTool supporting quality-slider vs target-KB binary-search compression (50KB/100KB/200KB/500KB/1MB), live target-KB compliance badges, preset-priority draft restoration, lazy WASM WebP encoding with JPEG fallback notice on error, container-query responsive item cards, auto-downscale fallback toggle, HEIC/EXIF ingestion & inspector banner, interactive Before/After split slider with 200% zoom, clipboard copy, trust microcopy, telemetry, draft auto-save, and ZIP download
+ * [INPUT]: depends on react, ModalShell from @/components/ui/ModalShell, isHeicFile from @/tools, qualityToPngColorCount from @/tools/pngEncoder, trackFunnelEvent from @/utils/telemetry, BeforeAfterSlider from ./BeforeAfterSlider, ComplianceBadgeBar from ../ComplianceBadgeBar, buildCompressComplianceBadges from ../complianceBadges, mergeCompressDraftWithPreset from ../presetDraftMerge, p1ToolsLocale from ../locales/p1ToolsLocale, canvasUtils, draftStorage, i18n, themeTokens, uiPrimitives, useDebouncedValue, useToolDraft, and workspace types
+ * [OUTPUT]: exports ExifPrivacyBanner, CompressPreviewModal, CompressQuickTool, testable status/banner/result/max-edge presentation helpers & subcomponents supporting lossless/quantized PNG quality slider and target-KB binary-search compression, live target-KB compliance badges, preset-priority draft restoration, Max Edge presets + custom px input + live dimension summary, auto-trim margins toggle + proactive detection banner, bloat/already-optimal WebP suggestion banner with single-image live probe, container-query responsive item cards, HEIC/EXIF ingestion & inspector banner, interactive Before/After split slider with resolution/trim/kept-original wiring, clipboard copy, trust microcopy, telemetry, draft auto-save, and ZIP download
  * [POS]: local batch image compressor, target-KB optimizer, and EXIF stripper panel inside src/workspace/tools; delegates encoding to injected engines.compress
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { ModalShell } from '@/components/ui/ModalShell'
 import { isHeicFile } from '@/tools'
+import { qualityToPngColorCount } from '@/tools/pngEncoder'
 import { trackFunnelEvent } from '@/utils/telemetry'
 import {
   copyImageToClipboard, createDemoImageInput, formatBytes, loadHtmlImage,
@@ -20,7 +21,7 @@ import { getP1ToolsStrings } from '../locales/p1ToolsLocale'
 import { mergeCompressDraftWithPreset } from '../presetDraftMerge'
 import { getWorkspaceThemeTokens } from '../themeTokens'
 import type {
-  WorkspaceCompressItem, WorkspaceExifSummary, WorkspaceImageFormat,
+  WorkspaceCompressItem, WorkspaceCompressOptions, WorkspaceEngines, WorkspaceExifSummary, WorkspaceImageFormat,
   WorkspaceImageInput, WorkspaceLocale, WorkspaceTheme, WorkspaceToolPanelProps,
 } from '../types'
 import { DraftStatusBar, DropZone, PreviewBusyOverlay, SegmentedControl, SliderField } from '../uiPrimitives'
@@ -34,17 +35,20 @@ interface CompressDraftSettings {
   format: WorkspaceImageFormat
   qualityPercent: number
   maxWidthKey: string
+  customMaxEdgePx: number
+  trimMargins: boolean
   compressMode: CompressMode
   targetKb: number
   preserveOriginalDimensions: boolean
 }
 
-const MAX_WIDTH_OPTIONS = [
+const MAX_EDGE_OPTIONS = [
   { value: '0', label: 'Original' },
   { value: '1920', label: '1920px' },
   { value: '1280', label: '1280px' },
   { value: '800', label: '800px' },
-]
+  { value: 'custom', label: 'Custom' },
+] as const
 
 const TARGET_KB_PRESETS = [
   { value: 50, label: '50 KB' },
@@ -57,6 +61,136 @@ const TARGET_KB_PRESETS = [
 function clampTargetKb(raw: number): number {
   if (!Number.isFinite(raw)) return 200
   return Math.max(10, Math.min(10240, Math.round(raw)))
+}
+
+// eslint-disable-next-line react-refresh/only-export-components
+export function clampMaxEdgePx(raw: number): number {
+  if (!Number.isFinite(raw)) return 1200
+  return Math.max(64, Math.min(8192, Math.round(raw)))
+}
+
+// eslint-disable-next-line react-refresh/only-export-components
+export function resolveEffectiveMaxEdge(maxWidthKey: string, customMaxEdgePx: number): number | undefined {
+  if (maxWidthKey === 'custom') return clampMaxEdgePx(customMaxEdgePx)
+  const parsed = Number(maxWidthKey)
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : undefined
+}
+
+// eslint-disable-next-line react-refresh/only-export-components
+export function isAbortError(err: unknown): boolean {
+  return Boolean(
+    err &&
+      typeof err === 'object' &&
+      'name' in err &&
+      (err as { name?: unknown }).name === 'AbortError',
+  )
+}
+
+export interface CancellableCompressRunResult {
+  items?: WorkspaceCompressItem[]
+  errorMessage?: string
+  aborted: boolean
+}
+
+// eslint-disable-next-line react-refresh/only-export-components
+export async function runCancellableCompress(
+  compress: WorkspaceEngines['compress'],
+  images: WorkspaceImageInput[],
+  options: Omit<WorkspaceCompressOptions, 'signal'>,
+  signal: AbortSignal | undefined,
+  fallbackError: string,
+): Promise<CancellableCompressRunResult> {
+  try {
+    const items = await compress(images, signal ? { ...options, signal } : options)
+    if (signal?.aborted) return { aborted: true }
+    return { items, aborted: false }
+  } catch (err) {
+    if (signal?.aborted || isAbortError(err)) {
+      return { aborted: true }
+    }
+    return {
+      aborted: false,
+      errorMessage: err instanceof Error && err.message ? err.message : fallbackError,
+    }
+  }
+}
+
+// eslint-disable-next-line react-refresh/only-export-components
+export function shouldRunWebpEstimateProbe(params: {
+  format: WorkspaceImageFormat
+  isBusy: boolean
+  images: ReadonlyArray<WorkspaceImageInput>
+  results: ReadonlyArray<WorkspaceCompressItem>
+}): boolean {
+  const { format, isBusy, images, results } = params
+  if (isBusy || format === 'image/webp') return false
+  if (images.length !== 1 || results.length !== 1) return false
+  const singleImage = images[0]
+  const singleResult = results[0]
+  if (singleResult.id !== singleImage.id) return false
+  return Boolean(singleResult.keptOriginal || singleResult.outputBytes > singleResult.originalBytes)
+}
+
+export interface CompressHeaderPillView {
+  text: string
+  variant: 'positive' | 'warning'
+}
+
+// eslint-disable-next-line react-refresh/only-export-components
+export function buildCompressHeaderPill(
+  results: ReadonlyArray<WorkspaceCompressItem>,
+  locale: WorkspaceLocale,
+): CompressHeaderPillView | null {
+  if (results.length === 0) return null
+  const s = getWorkspaceStrings(locale)
+  if (results.every((item) => item.keptOriginal === true)) {
+    return { text: s.compress.keptOriginalTotal, variant: 'positive' }
+  }
+  const totalOriginal = results.reduce((acc, item) => acc + item.originalBytes, 0)
+  const totalOutput = results.reduce((acc, item) => acc + item.outputBytes, 0)
+  const totalSavedPct =
+    totalOriginal > 0 ? Math.round(((totalOriginal - totalOutput) / totalOriginal) * 100) : 0
+  if (totalSavedPct >= 0) {
+    return { text: `${s.compress.totalSaved}: -${totalSavedPct}%`, variant: 'positive' }
+  }
+  return { text: `${s.compress.totalLarger}: +${Math.abs(totalSavedPct)}%`, variant: 'warning' }
+}
+
+// eslint-disable-next-line react-refresh/only-export-components
+export function getPngQualityModeTag(qualityPercent: number, locale: WorkspaceLocale): string {
+  const p1 = getP1ToolsStrings(locale)
+  if (qualityPercent >= 100) return p1.compress.pngLosslessTag
+  return p1.compress.pngQuantizedTag(qualityToPngColorCount(qualityPercent / 100))
+}
+
+// eslint-disable-next-line react-refresh/only-export-components
+export function buildCompressDimensionSummary(
+  item: Pick<WorkspaceCompressItem, 'width' | 'height' | 'originalWidth' | 'originalHeight'>,
+  locale: WorkspaceLocale,
+): string {
+  const p1 = getP1ToolsStrings(locale)
+  const origW = item.originalWidth ?? item.width
+  const origH = item.originalHeight ?? item.height
+  const retainedPct = Math.round(((item.width * item.height) / Math.max(1, origW * origH)) * 100)
+  return p1.compress.dimensionSummary(origW, origH, item.width, item.height, retainedPct)
+}
+
+// eslint-disable-next-line react-refresh/only-export-components
+export function buildWebpSuggestionMessage(params: {
+  locale: WorkspaceLocale
+  results: ReadonlyArray<WorkspaceCompressItem>
+  probeBytes?: number | null
+}): string {
+  const { locale, results, probeBytes } = params
+  const p1 = getP1ToolsStrings(locale)
+  if (results.length === 1 && typeof probeBytes === 'number' && Number.isFinite(probeBytes)) {
+    const single = results[0]
+    if (probeBytes > 0 && probeBytes < single.originalBytes) {
+      const savePct = Math.round(((single.originalBytes - probeBytes) / single.originalBytes) * 100)
+      return p1.compress.largerHintWithEstimate(formatBytes(probeBytes), savePct)
+    }
+  }
+  return p1.compress.largerHintGeneric
 }
 
 async function createRasterCompressDemoInput(variant: DemoVariant, filename: string): Promise<WorkspaceImageInput> {
@@ -208,15 +342,24 @@ export function CompressPreviewModal({
   item, theme, locale, onClose, onDownload, onCopy, copied = false,
 }: CompressPreviewModalProps) {
   const s = getWorkspaceStrings(locale)
+  const p1 = getP1ToolsStrings(locale)
   const tokens = getWorkspaceThemeTokens(theme)
   const pct = Math.round(item.savedRatio * 100)
+  const origW = item.originalWidth ?? item.width
+  const origH = item.originalHeight ?? item.height
+  const dimsChanged = origW !== item.width || origH !== item.height
+  const deltaLabel = item.keptOriginal
+    ? p1.compress.keptOriginalBadge
+    : pct >= 0
+      ? `-${pct}%`
+      : `+${Math.abs(pct)}%`
 
   const header = (
     <div className="mb-3 flex items-center justify-between gap-3">
       <div className="min-w-0">
         <p className={`truncate text-sm font-bold ${tokens.text}`}>{item.filename}</p>
         <p className={`text-xs tabular-nums ${tokens.textSubtle}`}>
-          {item.width} × {item.height} · {formatBytes(item.originalBytes)} → {formatBytes(item.outputBytes)} ({pct >= 0 ? `-${pct}%` : `+${Math.abs(pct)}%`})
+          {dimsChanged ? `${origW}×${origH} → ${item.width}×${item.height}` : `${item.width} × ${item.height}`} · {formatBytes(item.originalBytes)} → {formatBytes(item.outputBytes)} ({deltaLabel})
         </p>
       </div>
       <button
@@ -253,6 +396,11 @@ export function CompressPreviewModal({
           filename={item.filename}
           width={item.width}
           height={item.height}
+          originalWidth={item.originalWidth}
+          originalHeight={item.originalHeight}
+          keptOriginal={item.keptOriginal}
+          trimmedOriginalSrc={item.trimmedOriginalDataUrl}
+          isTrimmed={item.trimmed}
           locale={locale}
           theme={theme}
           copied={copied}
@@ -264,24 +412,354 @@ export function CompressPreviewModal({
   )
 }
 
+export interface CompressHeaderStatusPillProps {
+  results: ReadonlyArray<WorkspaceCompressItem>
+  locale: WorkspaceLocale
+  theme: WorkspaceTheme
+}
+
+export function CompressHeaderStatusPill({ results, locale, theme }: CompressHeaderStatusPillProps) {
+  const pill = buildCompressHeaderPill(results, locale)
+  if (!pill) return null
+  const tokens = getWorkspaceThemeTokens(theme)
+  return (
+    <span
+      data-testid="compress-total-badge"
+      className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold tabular-nums ${
+        pill.variant === 'positive' ? tokens.privacyBadge : tokens.badgeWarning
+      }`}
+    >
+      {pill.text}
+    </span>
+  )
+}
+
+export interface CompressSuggestionBannersProps {
+  results: ReadonlyArray<WorkspaceCompressItem>
+  format: WorkspaceImageFormat
+  trimMargins: boolean
+  webpProbeBytes?: number | null
+  locale: WorkspaceLocale
+  theme: WorkspaceTheme
+  onSwitchToWebp: () => void
+  onEnableTrimMargins: () => void
+}
+
+export function CompressSuggestionBanners({
+  results,
+  format,
+  trimMargins,
+  webpProbeBytes = null,
+  locale,
+  theme,
+  onSwitchToWebp,
+  onEnableTrimMargins,
+}: CompressSuggestionBannersProps) {
+  const p1 = getP1ToolsStrings(locale)
+  const tokens = getWorkspaceThemeTokens(theme)
+
+  const significantMarginItems = !trimMargins
+    ? results.filter((item) => item.hasSignificantMargins === true)
+    : []
+  const maxMarginRatio = significantMarginItems.reduce(
+    (max, item) => Math.max(max, item.marginAreaRatio ?? 0),
+    0,
+  )
+  const showTrimBanner = significantMarginItems.length > 0
+  const showWebpBanner =
+    format !== 'image/webp' &&
+    results.length > 0 &&
+    results.some((item) => item.keptOriginal || item.outputBytes > item.originalBytes)
+
+  if (!showTrimBanner && !showWebpBanner) return null
+
+  return (
+    <>
+      {showTrimBanner && (
+        <div
+          data-testid="compress-trim-suggest-banner"
+          className={`mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border p-3 text-xs ${
+            theme === 'dark' ? 'border-accent/40 bg-accent/10 text-zinc-100' : 'border-accent/30 bg-accent-soft/70 text-zinc-900'
+          }`}
+        >
+          <p className={`min-w-0 flex-1 leading-snug font-medium ${tokens.text}`}>
+            {p1.compress.trimMarginsDetectedNotice(Math.round(maxMarginRatio * 100))}
+          </p>
+          <button
+            type="button"
+            data-testid="compress-trim-enable-btn"
+            onClick={onEnableTrimMargins}
+            className={`min-h-7 shrink-0 rounded-lg border px-2.5 py-1 text-[11px] font-semibold ${tokens.focusRing} ${tokens.buttonSecondary}`}
+          >
+            {p1.compress.trimMarginsEnableAction}
+          </button>
+        </div>
+      )}
+
+      {showWebpBanner && (
+        <div
+          data-testid="compress-webp-suggest-banner"
+          className={`mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border p-3 text-xs ${
+            theme === 'dark' ? 'border-warning/40 bg-warning/10 text-zinc-100' : 'border-warning/35 bg-warning/[0.08] text-zinc-900'
+          }`}
+        >
+          <p className="min-w-0 flex-1 leading-snug font-medium text-warning">
+            {buildWebpSuggestionMessage({ locale, results, probeBytes: webpProbeBytes })}
+          </p>
+          <button
+            type="button"
+            data-testid="compress-switch-webp-btn"
+            onClick={onSwitchToWebp}
+            className={`min-h-7 shrink-0 rounded-lg border px-2.5 py-1 text-[11px] font-semibold ${tokens.focusRing} ${tokens.buttonSecondary}`}
+          >
+            {p1.compress.switchToWebpAction}
+          </button>
+        </div>
+      )}
+    </>
+  )
+}
+
+export interface CompressPngTargetFallbackNoticeProps {
+  locale: WorkspaceLocale
+  theme: WorkspaceTheme
+  onSwitchToWebp: () => void
+}
+
+export function CompressPngTargetFallbackNotice({
+  locale,
+  theme,
+  onSwitchToWebp,
+}: CompressPngTargetFallbackNoticeProps) {
+  const p1 = getP1ToolsStrings(locale)
+  const tokens = getWorkspaceThemeTokens(theme)
+  return (
+    <div
+      data-testid="compress-png-target-fallback-note"
+      className={`flex flex-wrap items-center justify-between gap-2 rounded-xl border p-2.5 text-[11px] ${
+        theme === 'dark' ? 'border-warning/40 bg-warning/10 text-zinc-100' : 'border-warning/35 bg-warning/[0.08] text-zinc-900'
+      }`}
+    >
+      <p className="min-w-0 flex-1 leading-snug text-warning">{p1.compress.pngTargetFallbackNote}</p>
+      <button
+        type="button"
+        data-testid="compress-png-target-webp-btn"
+        onClick={onSwitchToWebp}
+        className={`min-h-7 shrink-0 rounded-lg border px-2.5 py-1 text-[11px] font-semibold ${tokens.focusRing} ${tokens.buttonSecondary}`}
+      >
+        {p1.compress.switchToWebpAction}
+      </button>
+    </div>
+  )
+}
+
+export interface CompressMaxEdgeControlProps {
+  maxWidthKey: string
+  customMaxEdgePx: number
+  primaryResult?: WorkspaceCompressItem | null
+  locale: WorkspaceLocale
+  theme: WorkspaceTheme
+  onMaxWidthKeyChange: (nextKey: string) => void
+  onCustomMaxEdgeChange: (nextPx: number) => void
+}
+
+export function CompressMaxEdgeControl({
+  maxWidthKey,
+  customMaxEdgePx,
+  primaryResult = null,
+  locale,
+  theme,
+  onMaxWidthKeyChange,
+  onCustomMaxEdgeChange,
+}: CompressMaxEdgeControlProps) {
+  const s = getWorkspaceStrings(locale)
+  const p1 = getP1ToolsStrings(locale)
+  const tokens = getWorkspaceThemeTokens(theme)
+
+  return (
+    <div className="space-y-2">
+      <SegmentedControl
+        theme={theme}
+        label={s.compress.maxWidthLabel}
+        value={maxWidthKey}
+        options={MAX_EDGE_OPTIONS.map((opt) => ({
+          value: opt.value,
+          label:
+            opt.value === '0'
+              ? s.compress.keepOriginalWidth
+              : opt.value === 'custom'
+                ? p1.compress.maxEdgeCustomLabel
+                : opt.label,
+        }))}
+        onChange={onMaxWidthKeyChange}
+      />
+      {maxWidthKey === 'custom' && (
+        <div className="flex items-center gap-2">
+          <input
+            type="number"
+            data-testid="compress-custom-max-edge"
+            aria-label={p1.compress.maxEdgeInputAria}
+            min={64}
+            max={8192}
+            step={10}
+            value={customMaxEdgePx}
+            onChange={(e) => onCustomMaxEdgeChange(clampMaxEdgePx(Number(e.target.value)))}
+            className={`h-9 w-full rounded-lg border px-3 text-xs font-semibold tabular-nums ${tokens.input}`}
+          />
+          <span className={`shrink-0 text-xs font-semibold ${tokens.textMuted}`}>px</span>
+        </div>
+      )}
+      {primaryResult && (
+        <p
+          data-testid="compress-dimension-summary"
+          className={`text-[11px] font-medium tabular-nums ${tokens.textSubtle}`}
+        >
+          {buildCompressDimensionSummary(primaryResult, locale)}
+        </p>
+      )}
+    </div>
+  )
+}
+
+export interface CompressResultListProps {
+  results: ReadonlyArray<WorkspaceCompressItem>
+  compressMode: CompressMode
+  locale: WorkspaceLocale
+  theme: WorkspaceTheme
+  onPreview: (id: string) => void
+  onDownload: (item: WorkspaceCompressItem) => void
+  onRemove: (id: string) => void
+}
+
+export function CompressResultList({
+  results,
+  compressMode,
+  locale,
+  theme,
+  onPreview,
+  onDownload,
+  onRemove,
+}: CompressResultListProps) {
+  const s = getWorkspaceStrings(locale)
+  const p1 = getP1ToolsStrings(locale)
+  const tokens = getWorkspaceThemeTokens(theme)
+
+  return (
+    <>
+      <p className={`mb-2 text-[11px] ${tokens.textSubtle}`}>{s.compress.clickToPreview}</p>
+      <ul className="max-h-[320px] space-y-2 overflow-y-auto pr-1">
+        {results.map((item, idx) => {
+          const pct = Math.round(item.savedRatio * 100)
+          const origW = item.originalWidth ?? item.width
+          const origH = item.originalHeight ?? item.height
+          const dimsChanged = origW !== item.width || origH !== item.height
+          const dimsText = dimsChanged
+            ? `${origW}×${origH} → ${item.width}×${item.height}`
+            : `${item.width}×${item.height}`
+
+          return (
+            <li
+              key={item.id}
+              data-testid={`compress-item-${idx}`}
+              className={`@container flex flex-col gap-2.5 rounded-xl border p-2.5 @md:flex-row @md:items-center @md:justify-between ${tokens.card}`}
+            >
+              <button
+                type="button"
+                data-testid={`compress-preview-btn-${idx}`}
+                title={s.compress.clickToPreview}
+                aria-label={`${s.common.inspectPreview}: ${item.filename}`}
+                onClick={() => onPreview(item.id)}
+                className={`group flex w-full min-w-0 items-center gap-3 rounded-lg text-left @md:w-auto @md:flex-1 ${tokens.focusRing}`}
+              >
+                <img src={item.dataUrl} alt={item.filename} className="h-12 w-12 shrink-0 rounded-lg object-cover ring-1 ring-black/10 transition-transform group-hover:scale-105" />
+                <div className="min-w-0 flex-1">
+                  <p className={`truncate text-xs font-semibold group-hover:text-accent-text ${tokens.text}`}>{item.filename}</p>
+                  <p className={`mt-0.5 text-[11px] leading-snug tabular-nums ${tokens.textSubtle}`}>
+                    {formatBytes(item.originalBytes)} → {formatBytes(item.outputBytes)} · {dimsText}
+                    {compressMode === 'target-kb' && item.appliedQuality !== undefined
+                      ? ` · ${p1.compress.appliedQualityLabel} ${Math.round(item.appliedQuality * 100)}%`
+                      : ''}
+                  </p>
+                </div>
+              </button>
+              <div className="flex flex-wrap items-center justify-end gap-1.5 border-t border-current/10 pt-2 @md:shrink-0 @md:border-t-0 @md:pt-0">
+                {item.trimmed && (
+                  <span
+                    data-testid={`compress-item-trimmed-${idx}`}
+                    className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${tokens.accentChip}`}
+                  >
+                    {p1.compress.trimmedBadge}
+                  </span>
+                )}
+                {compressMode === 'target-kb' && item.targetBytesMet && (
+                  <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${tokens.badgePositive}`}>{p1.compress.targetMetBadge}</span>
+                )}
+                {item.keptOriginal ? (
+                  <span
+                    data-testid={`compress-item-status-${idx}`}
+                    className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold ${tokens.privacyBadge}`}
+                  >
+                    {p1.compress.keptOriginalBadge}
+                  </span>
+                ) : item.metadataStripped ? (
+                  <span
+                    data-testid={`compress-item-status-${idx}`}
+                    className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold ${tokens.privacyBadge}`}
+                  >
+                    {p1.compress.metadataStrippedBadge}
+                  </span>
+                ) : (
+                  <span
+                    data-testid={`compress-item-status-${idx}`}
+                    className={`rounded-full px-2 py-0.5 text-[11px] font-bold tabular-nums ${pct >= 0 ? tokens.badgePositive : tokens.badgeWarning}`}
+                  >
+                    {pct >= 0 ? `-${pct}%` : `+${Math.abs(pct)}%`}
+                  </span>
+                )}
+                <button type="button" data-testid={`compress-compare-btn-${idx}`} onClick={() => onPreview(item.id)} className={`min-h-8 rounded-lg px-2 py-1 text-[11px] font-semibold ${tokens.focusRing} ${tokens.accentChip}`}>
+                  {p1.compress.compareAction}
+                </button>
+                <button type="button" onClick={() => onDownload(item)} className={`min-h-8 rounded-lg px-2.5 py-1 text-xs font-semibold ${tokens.focusRing} ${tokens.buttonSecondary}`}>
+                  {s.common.downloadImage}
+                </button>
+                <button
+                  type="button"
+                  data-testid={`compress-remove-${idx}`}
+                  title={s.common.remove}
+                  aria-label={`${s.common.remove}: ${item.filename}`}
+                  onClick={() => onRemove(item.id)}
+                  className={`inline-flex h-8 w-8 items-center justify-center rounded-lg border text-xs font-semibold ${tokens.focusRing} ${tokens.dangerGhost}`}
+                >
+                  ×
+                </button>
+              </div>
+            </li>
+          )
+        })}
+      </ul>
+    </>
+  )
+}
+
 export function CompressQuickTool({ preset, locale, theme, engines }: WorkspaceToolPanelProps) {
   const s = getWorkspaceStrings(locale)
   const p1 = getP1ToolsStrings(locale)
   const tokens = getWorkspaceThemeTokens(theme)
   const targetKbInputId = useId()
   const initialTargetMode = Boolean(preset.targetSizeKb && preset.targetSizeKb > 0)
-  const initialPngSwitched = initialTargetMode && preset.targetFormat === 'image/png'
 
-  const rawInitialFormat: WorkspaceImageFormat = initialPngSwitched ? 'image/webp' : (preset.targetFormat ?? 'image/webp')
+  const rawInitialFormat: WorkspaceImageFormat = preset.targetFormat ?? 'image/webp'
   const [images, setImages] = useState<WorkspaceImageInput[]>([])
   const [compressMode, setCompressMode] = useState<CompressMode>(initialTargetMode ? 'target-kb' : 'quality')
   const [targetKb, setTargetKb] = useState<number>(() => clampTargetKb(preset.targetSizeKb ?? 200))
   const [preserveOriginalDimensions, setPreserveOriginalDimensions] = useState<boolean>(false)
   const [format, setFormat] = useState<WorkspaceImageFormat>(rawInitialFormat)
-  const [pngAutoSwitched, setPngAutoSwitched] = useState<boolean>(initialPngSwitched)
   const [qualityPercent, setQualityPercent] = useState<number>(82)
   const [maxWidthKey, setMaxWidthKey] = useState<string>('0')
+  const [customMaxEdgePx, setCustomMaxEdgePx] = useState<number>(1200)
+  const [trimMargins, setTrimMargins] = useState<boolean>(false)
   const [results, setResults] = useState<WorkspaceCompressItem[]>([])
+  const [webpProbe, setWebpProbe] = useState<{ key: string; bytes: number } | null>(null)
   const [previewId, setPreviewId] = useState<string | null>(null)
   const [processing, setProcessing] = useState(false)
   const [decodingHeic, setDecodingHeic] = useState(false)
@@ -291,8 +769,17 @@ export function CompressQuickTool({ preset, locale, theme, engines }: WorkspaceT
   const copyTimerRef = useRef<number | null>(null)
 
   const draftSettings = useMemo<CompressDraftSettings>(
-    () => ({ format, qualityPercent, maxWidthKey, compressMode, targetKb, preserveOriginalDimensions }),
-    [format, qualityPercent, maxWidthKey, compressMode, targetKb, preserveOriginalDimensions],
+    () => ({
+      format,
+      qualityPercent,
+      maxWidthKey,
+      customMaxEdgePx,
+      trimMargins,
+      compressMode,
+      targetKb,
+      preserveOriginalDimensions,
+    }),
+    [format, qualityPercent, maxWidthKey, customMaxEdgePx, trimMargins, compressMode, targetKb, preserveOriginalDimensions],
   )
 
   const handleRestoreDraft = (draft: WorkspaceToolDraft<CompressDraftSettings>) => {
@@ -303,9 +790,10 @@ export function CompressQuickTool({ preset, locale, theme, engines }: WorkspaceT
     if (patch.targetKb !== undefined) setTargetKb(patch.targetKb)
     if (patch.preserveOriginalDimensions !== undefined) setPreserveOriginalDimensions(patch.preserveOriginalDimensions)
     if (patch.format !== undefined) setFormat(patch.format)
-    if (patch.pngAutoSwitched !== undefined) setPngAutoSwitched(patch.pngAutoSwitched)
     if (patch.qualityPercent !== undefined) setQualityPercent(patch.qualityPercent)
     if (patch.maxWidthKey !== undefined) setMaxWidthKey(patch.maxWidthKey)
+    if (patch.customMaxEdgePx !== undefined) setCustomMaxEdgePx(clampMaxEdgePx(patch.customMaxEdgePx))
+    if (patch.trimMargins !== undefined) setTrimMargins(patch.trimMargins)
   }
 
   const { hasDraft, clearDraft } = useToolDraft<CompressDraftSettings>({
@@ -316,34 +804,27 @@ export function CompressQuickTool({ preset, locale, theme, engines }: WorkspaceT
     if (copyTimerRef.current !== null && typeof window !== 'undefined') window.clearTimeout(copyTimerRef.current)
   }, [])
 
-  const handleModeChange = (nextMode: CompressMode) => {
-    setCompressMode(nextMode)
-    if (nextMode === 'target-kb' && format === 'image/png') {
-      setFormat('image/webp')
-      setPngAutoSwitched(true)
-    } else if (nextMode === 'quality') {
-      setPngAutoSwitched(false)
-    }
-  }
-
-  const handleFormatChange = (nextFormat: WorkspaceImageFormat) => {
-    if (compressMode === 'target-kb' && nextFormat === 'image/png') {
-      setFormat('image/webp')
-      setPngAutoSwitched(true)
-      return
-    }
-    setPngAutoSwitched(false)
-    setFormat(nextFormat)
-  }
-
   const handleClearAll = () => {
-    setImages([]); setResults([]); setPreviewId(null); setCopiedId(null); void clearDraft()
+    setImages([])
+    setResults([])
+    setWebpProbe(null)
+    setProcessing(false)
+    setPreviewId(null)
+    setCopiedId(null)
+    void clearDraft()
   }
 
   const debouncedQualityPercent = useDebouncedValue(qualityPercent)
   const debouncedTargetKb = useDebouncedValue(targetKb)
-  const hasPendingParams = images.length > 0 && (compressMode === 'target-kb' ? debouncedTargetKb !== targetKb : debouncedQualityPercent !== qualityPercent)
-  const isBusy = processing || decodingHeic || hasPendingParams
+  const debouncedCustomMaxEdgePx = useDebouncedValue(customMaxEdgePx)
+  const effectiveMaxEdge = resolveEffectiveMaxEdge(maxWidthKey, debouncedCustomMaxEdgePx)
+  const anyExif = images.some((item) => Boolean(item.exif?.hasExif))
+  const forceReencode = Boolean(preset.inspectExif) || anyExif
+  const hasPendingParams =
+    images.length > 0 &&
+    ((compressMode === 'target-kb' ? debouncedTargetKb !== targetKb : debouncedQualityPercent !== qualityPercent) ||
+      (maxWidthKey === 'custom' && debouncedCustomMaxEdgePx !== customMaxEdgePx))
+  const isBusy = (images.length > 0 && processing) || decodingHeic || hasPendingParams
 
   const handleFiles = useCallback(
     async (files: File[]) => {
@@ -373,48 +854,121 @@ export function CompressQuickTool({ preset, locale, theme, engines }: WorkspaceT
   }
 
   const handleRemoveById = (id: string) => {
-    setImages((prev) => prev.filter((item) => item.id !== id))
+    const remaining = images.filter((item) => item.id !== id)
+    setImages(remaining)
     setResults((prev) => prev.filter((item) => item.id !== id))
+    if (remaining.length === 0) {
+      setProcessing(false)
+      setWebpProbe(null)
+    }
     if (previewId === id) setPreviewId(null)
   }
 
   useEffect(() => {
     if (images.length === 0) return
     let cancelled = false
+    const controller = typeof AbortController !== 'undefined' ? new AbortController() : null
     const run = async () => {
       setProcessing(true)
       setError(null)
-      try {
-        const parsedMaxWidth = Number(maxWidthKey)
-        const compressed = await engines.compress(images, {
+      const outcome = await runCancellableCompress(
+        engines.compress,
+        images,
+        {
           format,
           quality: debouncedQualityPercent / 100,
-          ...(parsedMaxWidth > 0 ? { maxWidth: parsedMaxWidth } : {}),
+          ...(effectiveMaxEdge ? { maxEdge: effectiveMaxEdge } : {}),
+          trimMargins,
+          forceReencode,
           ...(compressMode === 'target-kb' ? { targetBytes: debouncedTargetKb * 1024, preserveOriginalDimensions } : {}),
-        })
-        if (!cancelled) setResults(compressed)
-      } catch (err) {
-        if (!cancelled) setError(err instanceof Error && err.message ? err.message : s.compress.compressError)
-      } finally {
-        if (!cancelled) setProcessing(false)
+        },
+        controller?.signal,
+        s.compress.compressError,
+      )
+      if (cancelled || outcome.aborted) return
+      if (outcome.errorMessage) {
+        setError(outcome.errorMessage)
+      } else if (outcome.items) {
+        setResults(outcome.items)
       }
+      setProcessing(false)
     }
     void run()
-    return () => { cancelled = true }
-  }, [images, format, debouncedQualityPercent, maxWidthKey, compressMode, debouncedTargetKb, preserveOriginalDimensions, engines, s.compress.compressError])
+    return () => {
+      cancelled = true
+      controller?.abort()
+    }
+  }, [
+    images,
+    format,
+    debouncedQualityPercent,
+    effectiveMaxEdge,
+    trimMargins,
+    forceReencode,
+    compressMode,
+    debouncedTargetKb,
+    preserveOriginalDimensions,
+    engines,
+    s.compress.compressError,
+  ])
 
   const activeResults = images.length > 0 ? results : []
   const webpFallbackNote =
     format === 'image/webp' && activeResults.some((item) => item.mimeType === 'image/jpeg')
+  const showPngTargetFallback =
+    compressMode === 'target-kb' &&
+    format === 'image/png' &&
+    activeResults.some((item) => item.targetBytesMet === false)
   const previewItem = previewId ? activeResults.find((item) => item.id === previewId) ?? null : null
-  const totalOriginal = activeResults.reduce((acc, item) => acc + item.originalBytes, 0)
-  const totalOutput = activeResults.reduce((acc, item) => acc + item.outputBytes, 0)
-  const totalSavedPct = totalOriginal > 0 ? Math.round(((totalOriginal - totalOutput) / totalOriginal) * 100) : 0
   const downscaledItem = compressMode === 'target-kb' ? activeResults.find((item) => item.autoDownscaled === true) : undefined
   const preservedUnmetItem = compressMode === 'target-kb' && preserveOriginalDimensions ? activeResults.find((item) => item.targetBytesMet === false) : undefined
-  const anyExif = images.some((item) => Boolean(item.exif?.hasExif))
+  const singleImage = images.length === 1 ? images[0] : null
   const singleResult = activeResults.length === 1 ? activeResults[0] : null
   const singleOriginalSrc = singleResult?.originalDataUrl ?? images[0]?.dataUrl ?? singleResult?.dataUrl
+
+  const shouldProbeWebp = shouldRunWebpEstimateProbe({
+    format,
+    isBusy,
+    images,
+    results: activeResults,
+  })
+  const webpProbeKey =
+    shouldProbeWebp && singleImage && singleResult
+      ? `${singleImage.id}|${singleResult.originalBytes}|${effectiveMaxEdge ?? 0}|${trimMargins ? 1 : 0}|${forceReencode ? 1 : 0}`
+      : null
+
+  useEffect(() => {
+    if (!shouldProbeWebp || !singleImage || !webpProbeKey) return
+    let cancelled = false
+    const controller = typeof AbortController !== 'undefined' ? new AbortController() : null
+    const runProbe = async () => {
+      try {
+        const probed = await engines.compress([singleImage], {
+          format: 'image/webp',
+          quality: 0.82,
+          ...(effectiveMaxEdge ? { maxEdge: effectiveMaxEdge } : {}),
+          ...(trimMargins ? { trimMargins: true } : {}),
+          ...(forceReencode ? { forceReencode: true } : {}),
+          ...(controller ? { signal: controller.signal } : {}),
+        })
+        const first = probed[0]
+        if (!cancelled && !controller?.signal.aborted && first && first.mimeType !== 'image/jpeg' && first.outputBytes > 0) {
+          setWebpProbe({ key: webpProbeKey, bytes: first.outputBytes })
+        }
+      } catch {
+        // Silent background probe: never disrupt UI or toggle processing state.
+      }
+    }
+    void runProbe()
+    return () => {
+      cancelled = true
+      controller?.abort()
+    }
+  }, [shouldProbeWebp, singleImage, webpProbeKey, engines, effectiveMaxEdge, trimMargins, forceReencode])
+
+  const activeWebpProbeBytes =
+    webpProbe && webpProbeKey && webpProbe.key === webpProbeKey ? webpProbe.bytes : null
+
   const compressComplianceProfile =
     preset.complianceProfile === 'target-50kb' || preset.complianceProfile === 'target-100kb'
       ? preset.complianceProfile
@@ -473,15 +1027,7 @@ export function CompressQuickTool({ preset, locale, theme, engines }: WorkspaceT
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <span className={`text-xs font-semibold uppercase tracking-wider ${tokens.textMuted}`}>{s.compress.beforeAfter}</span>
-              {activeResults.length > 0 && (
-                <span
-                  className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold tabular-nums ${
-                    totalSavedPct >= 0 ? tokens.privacyBadge : tokens.badgeWarning
-                  }`}
-                >
-                  {s.compress.totalSaved}: {totalSavedPct >= 0 ? `-${totalSavedPct}%` : `+${Math.abs(totalSavedPct)}%`}
-                </span>
-              )}
+              <CompressHeaderStatusPill results={activeResults} locale={locale} theme={theme} />
             </div>
             <div className="flex items-center gap-2">
               <button type="button" onClick={handleLoadDemo} className={`min-h-8 rounded-lg px-2.5 py-1 text-xs font-semibold transition-colors ${tokens.focusRing} ${tokens.buttonSecondary}`}>
@@ -540,6 +1086,17 @@ export function CompressQuickTool({ preset, locale, theme, engines }: WorkspaceT
             </div>
           )}
 
+          <CompressSuggestionBanners
+            results={activeResults}
+            format={format}
+            trimMargins={trimMargins}
+            webpProbeBytes={activeWebpProbeBytes}
+            locale={locale}
+            theme={theme}
+            onSwitchToWebp={() => setFormat('image/webp')}
+            onEnableTrimMargins={() => setTrimMargins(true)}
+          />
+
           <div aria-busy={isBusy} className="relative">
             {isBusy && <PreviewBusyOverlay theme={theme} label={decodingHeic ? p1.compress.heicDecoding : s.compress.compressing} />}
 
@@ -554,6 +1111,11 @@ export function CompressQuickTool({ preset, locale, theme, engines }: WorkspaceT
                   filename={singleResult.filename}
                   width={singleResult.width}
                   height={singleResult.height}
+                  originalWidth={singleResult.originalWidth}
+                  originalHeight={singleResult.originalHeight}
+                  keptOriginal={singleResult.keptOriginal}
+                  trimmedOriginalSrc={singleResult.trimmedOriginalDataUrl}
+                  isTrimmed={singleResult.trimmed}
                   locale={locale}
                   theme={theme}
                   copied={copiedId === singleResult.id}
@@ -564,65 +1126,15 @@ export function CompressQuickTool({ preset, locale, theme, engines }: WorkspaceT
             )}
 
             {activeResults.length > 0 ? (
-              <>
-                <p className={`mb-2 text-[11px] ${tokens.textSubtle}`}>{s.compress.clickToPreview}</p>
-                <ul className="max-h-[320px] space-y-2 overflow-y-auto pr-1">
-                  {activeResults.map((item, idx) => {
-                    const pct = Math.round(item.savedRatio * 100)
-                    return (
-                      <li
-                        key={item.id}
-                        data-testid={`compress-item-${idx}`}
-                        className={`@container flex flex-col gap-2.5 rounded-xl border p-2.5 @md:flex-row @md:items-center @md:justify-between ${tokens.card}`}
-                      >
-                        <button
-                          type="button"
-                          data-testid={`compress-preview-btn-${idx}`}
-                          title={s.compress.clickToPreview}
-                          aria-label={`${s.common.inspectPreview}: ${item.filename}`}
-                          onClick={() => setPreviewId(item.id)}
-                          className={`group flex w-full min-w-0 items-center gap-3 rounded-lg text-left @md:w-auto @md:flex-1 ${tokens.focusRing}`}
-                        >
-                          <img src={item.dataUrl} alt={item.filename} className="h-12 w-12 shrink-0 rounded-lg object-cover ring-1 ring-black/10 transition-transform group-hover:scale-105" />
-                          <div className="min-w-0 flex-1">
-                            <p className={`truncate text-xs font-semibold group-hover:text-accent-text ${tokens.text}`}>{item.filename}</p>
-                            <p className={`mt-0.5 text-[11px] leading-snug tabular-nums ${tokens.textSubtle}`}>
-                              {formatBytes(item.originalBytes)} → {formatBytes(item.outputBytes)} · {item.width}×{item.height}
-                              {compressMode === 'target-kb' && item.appliedQuality !== undefined
-                                ? ` · ${p1.compress.appliedQualityLabel} ${Math.round(item.appliedQuality * 100)}%`
-                                : ''}
-                            </p>
-                          </div>
-                        </button>
-                        <div className="flex flex-wrap items-center justify-end gap-1.5 border-t border-current/10 pt-2 @md:shrink-0 @md:border-t-0 @md:pt-0">
-                          {compressMode === 'target-kb' && item.targetBytesMet && (
-                            <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${tokens.badgePositive}`}>{p1.compress.targetMetBadge}</span>
-                          )}
-                          <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold tabular-nums ${pct >= 0 ? tokens.badgePositive : tokens.badgeWarning}`}>
-                            {pct >= 0 ? `-${pct}%` : `+${Math.abs(pct)}%`}
-                          </span>
-                          <button type="button" data-testid={`compress-compare-btn-${idx}`} onClick={() => setPreviewId(item.id)} className={`min-h-8 rounded-lg px-2 py-1 text-[11px] font-semibold ${tokens.focusRing} ${tokens.accentChip}`}>
-                            {p1.compress.compareAction}
-                          </button>
-                          <button type="button" onClick={() => handleDownloadItem(item)} className={`min-h-8 rounded-lg px-2.5 py-1 text-xs font-semibold ${tokens.focusRing} ${tokens.buttonSecondary}`}>
-                            {s.common.downloadImage}
-                          </button>
-                          <button
-                            type="button"
-                            data-testid={`compress-remove-${idx}`}
-                            title={s.common.remove}
-                            aria-label={`${s.common.remove}: ${item.filename}`}
-                            onClick={() => handleRemoveById(item.id)}
-                            className={`inline-flex h-8 w-8 items-center justify-center rounded-lg border text-xs font-semibold ${tokens.focusRing} ${tokens.dangerGhost}`}
-                          >
-                            ×
-                          </button>
-                        </div>
-                      </li>
-                    )
-                  })}
-                </ul>
-              </>
+              <CompressResultList
+                results={activeResults}
+                compressMode={compressMode}
+                locale={locale}
+                theme={theme}
+                onPreview={setPreviewId}
+                onDownload={handleDownloadItem}
+                onRemove={handleRemoveById}
+              />
             ) : (
               <div className={`flex min-h-[200px] items-center justify-center rounded-xl border p-4 ${tokens.cardMuted}`}>
                 <p className={`text-xs ${tokens.textSubtle}`}>{s.common.emptyPreview}</p>
@@ -651,7 +1163,7 @@ export function CompressQuickTool({ preset, locale, theme, engines }: WorkspaceT
         </div>
       </div>
 
-      {/* Right: Compression Mode, Target-KB / Quality & Format Controls */}
+      {/* Right: Compression Mode, Target-KB / Quality, Max Edge & Trim Controls */}
       <div className={`flex flex-col justify-between gap-5 rounded-2xl border p-4 sm:p-5 lg:col-span-5 ${tokens.card}`}>
         <div className="space-y-4">
           <SegmentedControl
@@ -659,20 +1171,15 @@ export function CompressQuickTool({ preset, locale, theme, engines }: WorkspaceT
             label={p1.compress.modeLabel}
             value={compressMode}
             options={[{ value: 'quality', label: p1.compress.modeQuality }, { value: 'target-kb', label: p1.compress.modeTargetKb }]}
-            onChange={handleModeChange}
+            onChange={setCompressMode}
           />
           <SegmentedControl
             theme={theme}
             label={s.common.format}
             value={format}
             options={[{ value: 'image/webp', label: 'WebP' }, { value: 'image/jpeg', label: 'JPEG' }, { value: 'image/png', label: 'PNG' }]}
-            onChange={handleFormatChange}
+            onChange={setFormat}
           />
-          {pngAutoSwitched && (
-            <p data-testid="compress-png-autoswitch-note" className={`rounded-lg border px-2.5 py-1.5 text-[11px] ${tokens.cardMuted} ${tokens.textMuted}`}>
-              {p1.compress.pngAutoSwitchedNote}
-            </p>
-          )}
           {webpFallbackNote && (
             <p data-testid="compress-webp-fallback-note" className={`rounded-lg border px-2.5 py-1.5 text-[11px] ${tokens.cardMuted} ${tokens.textMuted}`}>
               {p1.compress.webpFallbackNote}
@@ -716,17 +1223,63 @@ export function CompressQuickTool({ preset, locale, theme, engines }: WorkspaceT
                 />
                 <span className={`shrink-0 text-xs font-semibold ${tokens.textMuted}`}>KB</span>
               </div>
+              {showPngTargetFallback && (
+                <CompressPngTargetFallbackNotice
+                  locale={locale}
+                  theme={theme}
+                  onSwitchToWebp={() => setFormat('image/webp')}
+                />
+              )}
             </div>
           ) : (
-            <SliderField theme={theme} label={s.common.quality} value={qualityPercent} min={10} max={100} unit="%" onChange={setQualityPercent} />
+            <div className="space-y-1.5">
+              <SliderField theme={theme} label={s.common.quality} value={qualityPercent} min={10} max={100} unit="%" onChange={setQualityPercent} />
+              {format === 'image/png' && (
+                <div className="flex items-center justify-end">
+                  <span
+                    data-testid="compress-png-mode-tag"
+                    className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold tabular-nums ${
+                      qualityPercent >= 100 ? tokens.privacyBadge : `${tokens.border} ${tokens.accentChip}`
+                    }`}
+                  >
+                    {getPngQualityModeTag(qualityPercent, locale)}
+                  </span>
+                </div>
+              )}
+            </div>
           )}
-          <SegmentedControl
+
+          <CompressMaxEdgeControl
+            maxWidthKey={maxWidthKey}
+            customMaxEdgePx={customMaxEdgePx}
+            primaryResult={activeResults[0] ?? null}
+            locale={locale}
             theme={theme}
-            label={s.compress.maxWidthLabel}
-            value={maxWidthKey}
-            options={MAX_WIDTH_OPTIONS.map((opt) => ({ value: opt.value, label: opt.value === '0' ? s.compress.keepOriginalWidth : opt.label }))}
-            onChange={setMaxWidthKey}
+            onMaxWidthKeyChange={setMaxWidthKey}
+            onCustomMaxEdgeChange={setCustomMaxEdgePx}
           />
+
+          <div
+            className={`rounded-xl border p-3 ${
+              trimMargins ? `${tokens.cardMuted} border-accent/35` : tokens.cardMuted
+            }`}
+          >
+            <label className={`flex cursor-pointer items-start gap-2.5 text-xs font-semibold ${tokens.text}`}>
+              <input
+                type="checkbox"
+                data-testid="compress-trim-margins-toggle"
+                checked={trimMargins}
+                onChange={(e) => setTrimMargins(e.target.checked)}
+                className={`mt-0.5 h-4 w-4 shrink-0 accent-accent ${tokens.focusRing}`}
+              />
+              <span className="flex flex-col gap-0.5">
+                <span>{p1.compress.trimMarginsLabel}</span>
+                <span className={`text-[11px] font-normal ${tokens.textSubtle}`}>
+                  {p1.compress.trimMarginsHint}
+                </span>
+              </span>
+            </label>
+          </div>
         </div>
 
         <div className="space-y-2 border-t pt-4 border-current/10">

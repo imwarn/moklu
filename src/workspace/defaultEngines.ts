@@ -1,6 +1,6 @@
 /**
- * [INPUT]: depends on dynamic jszip import, applySeamOverlapOverrides, createMultiPagePdfFromJpegs, and createSinglePagePdfFromJpeg from @/tools, canvas helpers from ./canvasUtils, ID photo & backdrop fallbacks from ./defaultIdPhotoEngine, and workspace engine types from ./types
- * [OUTPUT]: exports createDefaultWorkspaceEngines providing standalone browser-native merge (PNG/JPEG/WebP/single-or-multipage PDF, seam overrides, rotation, borders, cross-axis alignment), split, compress (quality slider & target-KB binary search with auto-downscale and EXIF/original passthrough), transform (with aspect-locked fit and optional solid-backdrop removal), idCard, idPhoto (matte/render/trioZip/sheet), and on-demand packZip implementations
+ * [INPUT]: depends on dynamic jszip import, applySeamOverlapOverrides, createMultiPagePdfFromJpegs, createSinglePagePdfFromJpeg, dataUrlToBlob, detectTrimMarginRect, drawHighQualityResized, encodeOptimizedPng, and stripPngMetadataChunks from @/tools, canvas helpers from ./canvasUtils, ID photo & backdrop fallbacks from ./defaultIdPhotoEngine, and workspace engine types from ./types
+ * [OUTPUT]: exports createDefaultWorkspaceEngines providing standalone browser-native merge (PNG/JPEG/WebP/single-or-multipage PDF, seam overrides, rotation, borders, cross-axis alignment), split, compress (quality slider & target-KB binary search for JPEG/WebP/PNG, Lanczos-3 downscaling, margin trimming, anti-bloat / PNG metadata stripping, and EXIF/original passthrough), transform (with Lanczos-3 downscaling, aspect-locked fit, and optional solid-backdrop removal), idCard, idPhoto (matte/render/trioZip/sheet), and on-demand packZip implementations
  * [POS]: default DIP fallback implementation for QuickWorkspace when concrete src/tools engines are not injected
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
@@ -8,7 +8,15 @@ import {
   applySeamOverlapOverrides,
   createMultiPagePdfFromJpegs,
   createSinglePagePdfFromJpeg,
+  dataUrlToBlob,
+  detectTrimMarginRect,
+  drawHighQualityResized,
+  encodeOptimizedPng,
+  stripPngMetadataChunks,
+  type ImageDataLike,
   type MultiPagePdfPageInput,
+  type PngEncodeMode,
+  type PngEncodeResult,
 } from '@/tools'
 import {
   idPhotoMatteFallback,
@@ -488,44 +496,219 @@ async function splitFallback(
   return { slices, zipBlob }
 }
 
-function renderCompressedCanvas(img: HTMLImageElement, w: number, h: number, format: WorkspaceCompressOptions['format']): HTMLCanvasElement {
-  const { canvas, ctx } = createCanvas2d(w, h)
-  if (format === 'image/jpeg') {
-    ctx.fillStyle = '#ffffff'
-    ctx.fillRect(0, 0, w, h)
+function normalizeMime(mime?: string): string {
+  const lower = (mime ?? '').trim().toLowerCase()
+  if (lower === 'image/jpg') return 'image/jpeg'
+  return lower
+}
+
+function blobToDataUrlLocal(blob: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        resolve(reader.result)
+      } else {
+        reject(new Error('Failed to read blob as data URL'))
+      }
+    }
+    reader.onerror = () => reject(new Error('FileReader error'))
+    reader.readAsDataURL(blob)
+  })
+}
+
+function tryExtractCanvasImageData(canvas: HTMLCanvasElement): ImageDataLike | null {
+  try {
+    const ctx = canvas.getContext('2d')
+    if (!ctx || typeof ctx.getImageData !== 'function') return null
+    const data = ctx.getImageData(0, 0, canvas.width, canvas.height)
+    if (!data || !data.data || data.width !== canvas.width || data.height !== canvas.height) {
+      return null
+    }
+    return data
+  } catch {
+    return null
   }
-  ctx.drawImage(img, 0, 0, w, h)
-  return canvas
+}
+
+function resolveOriginalBlob(item: WorkspaceImageInput): Blob | undefined {
+  if (item.file) return item.file
+  if (item.dataUrl.startsWith('data:')) {
+    try {
+      return dataUrlToBlob(item.dataUrl)
+    } catch {
+      return undefined
+    }
+  }
+  return undefined
+}
+
+function throwIfAborted(signal?: AbortSignal): void {
+  if (!signal?.aborted) return
+  if (typeof DOMException !== 'undefined') {
+    throw new DOMException('Compression aborted.', 'AbortError')
+  }
+  const err = new Error('Compression aborted.')
+  err.name = 'AbortError'
+  throw err
+}
+
+async function renderCompressedCanvas(
+  img: HTMLImageElement,
+  sourceRect: WorkspaceRect,
+  w: number,
+  h: number,
+  format: WorkspaceCompressOptions['format'],
+  signal?: AbortSignal,
+): Promise<HTMLCanvasElement> {
+  const rendered = await drawHighQualityResized(img, sourceRect, w, h, {
+    forceOpaqueFallback: format === 'image/jpeg' ? '#ffffff' : undefined,
+    signal,
+  })
+  return rendered as unknown as HTMLCanvasElement
+}
+
+async function renderTrimmedPreviewDataUrl(
+  img: HTMLImageElement,
+  trimRect: WorkspaceRect,
+): Promise<string | undefined> {
+  if (trimRect.width <= 0 || trimRect.height <= 0) return undefined
+  try {
+    const dims = clampDimensions(trimRect.width, trimRect.height)
+    const { canvas, ctx } = createCanvas2d(dims.width, dims.height)
+    ctx.imageSmoothingEnabled = true
+    ctx.imageSmoothingQuality = 'high'
+    ctx.drawImage(
+      img,
+      trimRect.x,
+      trimRect.y,
+      trimRect.width,
+      trimRect.height,
+      0,
+      0,
+      canvas.width,
+      canvas.height,
+    )
+    const url = canvas.toDataURL('image/png')
+    return url.startsWith('data:') ? url : undefined
+  } catch {
+    return undefined
+  }
+}
+
+async function binarySearchPngFallback(
+  imageData: ImageDataLike,
+  targetBytes: number,
+  signal?: AbortSignal,
+): Promise<{ result: PngEncodeResult; q: number; met: boolean }> {
+  throwIfAborted(signal)
+  const lossless = await encodeOptimizedPng(imageData, { quality: 1, signal })
+  if (lossless.blob.size <= targetBytes) {
+    return { result: lossless, q: 1, met: true }
+  }
+  let lo = 0.1
+  let hi = 0.99
+  let bestUnder: { result: PngEncodeResult; q: number } | null = null
+  let smallest: { result: PngEncodeResult; q: number } = { result: lossless, q: 1 }
+  for (let i = 0; i < 7; i += 1) {
+    throwIfAborted(signal)
+    const mid = (lo + hi) / 2
+    const encoded = await encodeOptimizedPng(imageData, { quality: mid, signal })
+    if (encoded.blob.size < smallest.result.blob.size) {
+      smallest = { result: encoded, q: mid }
+    }
+    if (encoded.blob.size <= targetBytes) {
+      bestUnder = { result: encoded, q: mid }
+      lo = mid
+    } else {
+      hi = mid
+    }
+  }
+  if (bestUnder) {
+    return { ...bestUnder, met: true }
+  }
+  throwIfAborted(signal)
+  const floor = await encodeOptimizedPng(imageData, { quality: 0.1, maxColors: 16, signal })
+  if (floor.blob.size <= targetBytes) {
+    return { result: floor, q: 0.1, met: true }
+  }
+  if (floor.blob.size <= smallest.result.blob.size) {
+    return { result: floor, q: 0.1, met: false }
+  }
+  return { ...smallest, met: false }
 }
 
 async function compressFallback(
   images: WorkspaceImageInput[],
   options: WorkspaceCompressOptions,
 ): Promise<WorkspaceCompressItem[]> {
+  throwIfAborted(options.signal)
   const ext = extensionForMime(options.format)
   const targetBytes = options.targetBytes && options.targetBytes > 0 ? Math.floor(options.targetBytes) : undefined
   const isLossy = options.format === 'image/webp' || options.format === 'image/jpeg'
   const results: WorkspaceCompressItem[] = []
   for (const item of images) {
+    throwIfAborted(options.signal)
     const img = await loadHtmlImage(item.dataUrl)
+    throwIfAborted(options.signal)
     const origW = img.naturalWidth || img.width
     const origH = img.naturalHeight || img.height
-    let w = origW
-    let h = origH
-    if (options.maxWidth && options.maxWidth > 0 && w > options.maxWidth) {
-      h = Math.max(1, Math.round(h * (options.maxWidth / w)))
-      w = options.maxWidth
+
+    let sourceRect: WorkspaceRect = { x: 0, y: 0, width: origW, height: origH }
+    let trimmed: boolean | undefined
+    let trimRect: WorkspaceRect | undefined
+    let marginAreaRatio: number | undefined
+    let hasSignificantMargins: boolean | undefined
+
+    try {
+      const probeDims = clampDimensions(origW, origH)
+      const { canvas: probeCanvas, ctx: probeCtx } = createCanvas2d(probeDims.width, probeDims.height)
+      probeCtx.drawImage(img, 0, 0, probeCanvas.width, probeCanvas.height)
+      const probeData = tryExtractCanvasImageData(probeCanvas)
+      if (probeData) {
+        const analysis = detectTrimMarginRect(probeData.data, probeData.width, probeData.height)
+        marginAreaRatio = analysis.marginAreaRatio
+        hasSignificantMargins = analysis.hasSignificantMargins
+        if (options.trimMargins && analysis.changed) {
+          const sx = origW / probeCanvas.width
+          const sy = origH / probeCanvas.height
+          const tx = Math.max(0, Math.min(origW - 1, Math.round(analysis.trimRect.x * sx)))
+          const ty = Math.max(0, Math.min(origH - 1, Math.round(analysis.trimRect.y * sy)))
+          const tw = Math.max(1, Math.min(origW - tx, Math.round(analysis.trimRect.width * sx)))
+          const th = Math.max(1, Math.min(origH - ty, Math.round(analysis.trimRect.height * sy)))
+          sourceRect = { x: tx, y: ty, width: tw, height: th }
+          trimmed = true
+          trimRect = sourceRect
+        }
+      }
+    } catch {
+      // Skip margin analysis when pixel extraction is unavailable
     }
-    if (options.maxHeight && options.maxHeight > 0 && h > options.maxHeight) {
-      w = Math.max(1, Math.round(w * (options.maxHeight / h)))
-      h = options.maxHeight
+
+    let dimScale = 1
+    if (options.maxWidth && Number.isFinite(options.maxWidth) && options.maxWidth > 0 && sourceRect.width > options.maxWidth) {
+      dimScale = Math.min(dimScale, options.maxWidth / sourceRect.width)
     }
-    const baseDims = clampDimensions(w, h)
+    if (options.maxHeight && Number.isFinite(options.maxHeight) && options.maxHeight > 0 && sourceRect.height > options.maxHeight) {
+      dimScale = Math.min(dimScale, options.maxHeight / sourceRect.height)
+    }
+    if (options.maxEdge && Number.isFinite(options.maxEdge) && options.maxEdge > 0) {
+      const longEdge = Math.max(sourceRect.width, sourceRect.height)
+      if (longEdge > options.maxEdge) {
+        dimScale = Math.min(dimScale, options.maxEdge / longEdge)
+      }
+    }
+    const baseDims = clampDimensions(
+      Math.max(1, Math.round(sourceRect.width * dimScale)),
+      Math.max(1, Math.round(sourceRect.height * dimScale)),
+    )
     const filename = `${stripExtension(item.name) || 'image'}-compressed.${ext}`
     let out: WorkspaceBlobOutput
     let targetBytesMet: boolean | undefined
     let autoDownscaled: boolean | undefined
     let appliedQuality: number | undefined
+    let pngMode: PngEncodeMode | undefined
+    let pngColorCount: number | undefined
 
     if (targetBytes !== undefined && isLossy) {
       let curW = baseDims.width
@@ -533,12 +716,14 @@ async function compressFallback(
       let scale = 1
       autoDownscaled = false
       const searchQuality = async (cw: number, ch: number) => {
-        const canvas = renderCompressedCanvas(img, cw, ch, options.format)
+        throwIfAborted(options.signal)
+        const canvas = await renderCompressedCanvas(img, sourceRect, cw, ch, options.format, options.signal)
         let lo = 0.05
         let hi = 0.98
         let bestUnder: { out: WorkspaceBlobOutput; q: number } | null = null
         let smallest: { out: WorkspaceBlobOutput; q: number } | null = null
         for (let i = 0; i < 7; i += 1) {
+          throwIfAborted(options.signal)
           const mid = (lo + hi) / 2
           const candidate = await finalizeCanvasOutput(canvas, filename, options.format, mid)
           if (!smallest || candidate.sizeBytes < smallest.out.sizeBytes) smallest = { out: candidate, q: mid }
@@ -549,11 +734,17 @@ async function compressFallback(
             hi = mid
           }
         }
-        return bestUnder ? { ...bestUnder, met: true } : { ...(smallest as { out: WorkspaceBlobOutput; q: number }), met: false }
+        if (bestUnder) return { ...bestUnder, met: true }
+        throwIfAborted(options.signal)
+        const floor = await finalizeCanvasOutput(canvas, filename, options.format, 0.05)
+        if (floor.sizeBytes <= targetBytes) return { out: floor, q: 0.05, met: true }
+        if (!smallest || floor.sizeBytes <= smallest.out.sizeBytes) return { out: floor, q: 0.05, met: false }
+        return { ...smallest, met: false }
       }
       let attempt = await searchQuality(curW, curH)
       if (!attempt.met && !options.preserveOriginalDimensions && curW > 320) {
         for (let step = 0; step < 4 && !attempt.met; step += 1) {
+          throwIfAborted(options.signal)
           const ratio = attempt.out.sizeBytes > 0 ? Math.sqrt(targetBytes / attempt.out.sizeBytes) * 0.92 : 0.8
           scale *= Math.min(0.8, ratio)
           const nextW = Math.max(320, Math.round(baseDims.width * scale))
@@ -568,8 +759,90 @@ async function compressFallback(
       out = attempt.out
       targetBytesMet = attempt.met
       appliedQuality = Math.round(attempt.q * 1000) / 1000
+    } else if (options.format === 'image/png') {
+      let curW = baseDims.width
+      let curH = baseDims.height
+      const firstCanvas = await renderCompressedCanvas(img, sourceRect, curW, curH, options.format, options.signal)
+      const firstData = tryExtractCanvasImageData(firstCanvas)
+      if (firstData && targetBytes !== undefined) {
+        let scale = 1
+        autoDownscaled = false
+        let attempt = await binarySearchPngFallback(firstData, targetBytes, options.signal)
+        if (!attempt.met && !options.preserveOriginalDimensions && curW > 320) {
+          for (let step = 0; step < 4 && !attempt.met; step += 1) {
+            throwIfAborted(options.signal)
+            const ratio =
+              attempt.result.blob.size > 0
+                ? Math.sqrt(targetBytes / attempt.result.blob.size) * 0.92
+                : 0.8
+            scale *= Math.min(0.8, ratio)
+            const nextW = Math.max(320, Math.round(baseDims.width * scale))
+            if (nextW >= curW) break
+            curW = nextW
+            curH = Math.max(1, Math.round(baseDims.height * (nextW / baseDims.width)))
+            autoDownscaled = true
+            const nextCanvas = await renderCompressedCanvas(
+              img,
+              sourceRect,
+              curW,
+              curH,
+              options.format,
+              options.signal,
+            )
+            const nextData = tryExtractCanvasImageData(nextCanvas)
+            if (!nextData) break
+            attempt = await binarySearchPngFallback(nextData, targetBytes, options.signal)
+            if (curW <= 320) break
+          }
+        }
+        const dataUrl = await blobToDataUrlLocal(attempt.result.blob)
+        out = {
+          blob: attempt.result.blob,
+          dataUrl,
+          width: curW,
+          height: curH,
+          filename,
+          sizeBytes: attempt.result.blob.size,
+          mimeType: 'image/png',
+        }
+        targetBytesMet = attempt.met
+        appliedQuality = Math.round(attempt.q * 1000) / 1000
+        pngMode = attempt.result.mode
+        pngColorCount = attempt.result.colorCount
+      } else if (firstData) {
+        const encoded = await encodeOptimizedPng(firstData, {
+          quality: options.quality,
+          signal: options.signal,
+        })
+        const dataUrl = await blobToDataUrlLocal(encoded.blob)
+        out = {
+          blob: encoded.blob,
+          dataUrl,
+          width: curW,
+          height: curH,
+          filename,
+          sizeBytes: encoded.blob.size,
+          mimeType: 'image/png',
+        }
+        appliedQuality = options.quality
+        pngMode = encoded.mode
+        pngColorCount = encoded.colorCount
+      } else {
+        out = await finalizeCanvasOutput(firstCanvas, filename, options.format, options.quality)
+        if (targetBytes !== undefined) {
+          targetBytesMet = out.sizeBytes <= targetBytes
+          autoDownscaled = false
+        }
+      }
     } else {
-      const canvas = renderCompressedCanvas(img, baseDims.width, baseDims.height, options.format)
+      const canvas = await renderCompressedCanvas(
+        img,
+        sourceRect,
+        baseDims.width,
+        baseDims.height,
+        options.format,
+        options.signal,
+      )
       out = await finalizeCanvasOutput(canvas, filename, options.format, options.quality)
       appliedQuality = isLossy ? options.quality : undefined
       if (targetBytes !== undefined) {
@@ -578,6 +851,72 @@ async function compressFallback(
       }
     }
 
+    let keptOriginal: boolean | undefined
+    let metadataStripped: boolean | undefined
+    const originalBlob = resolveOriginalBlob(item)
+
+    if (
+      item.sizeBytes > 0 &&
+      out.sizeBytes >= item.sizeBytes &&
+      !options.forceReencode &&
+      !trimmed &&
+      out.width === origW &&
+      out.height === origH &&
+      normalizeMime(item.mimeType) === out.mimeType &&
+      originalBlob
+    ) {
+      if (out.mimeType === 'image/png') {
+        let adoptedStripped = false
+        try {
+          const origBytes = new Uint8Array(await originalBlob.arrayBuffer())
+          const stripped = stripPngMetadataChunks(origBytes)
+          if (stripped && stripped.bytes.byteLength < item.sizeBytes) {
+            const strippedDataUrl = await blobToDataUrlLocal(stripped.blob)
+            out = {
+              ...out,
+              blob: stripped.blob,
+              dataUrl: strippedDataUrl,
+              sizeBytes: stripped.blob.size,
+            }
+            metadataStripped = true
+            keptOriginal = false
+            pngMode = undefined
+            pngColorCount = undefined
+            adoptedStripped = true
+          }
+        } catch {
+          // Fall through to keeping originalBlob verbatim
+        }
+        if (!adoptedStripped && originalBlob.size <= out.sizeBytes) {
+          const origDataUrl = await blobToDataUrlLocal(originalBlob)
+          out = {
+            ...out,
+            blob: originalBlob,
+            dataUrl: origDataUrl,
+            sizeBytes: originalBlob.size,
+          }
+          keptOriginal = true
+          pngMode = undefined
+          pngColorCount = undefined
+        }
+      } else if (originalBlob.size <= out.sizeBytes) {
+        const origDataUrl = await blobToDataUrlLocal(originalBlob)
+        out = {
+          ...out,
+          blob: originalBlob,
+          dataUrl: origDataUrl,
+          sizeBytes: originalBlob.size,
+        }
+        keptOriginal = true
+      }
+    }
+
+    if (targetBytes !== undefined && (keptOriginal || metadataStripped)) {
+      targetBytesMet = out.sizeBytes <= targetBytes
+    }
+
+    const trimmedOriginalDataUrl =
+      trimmed && trimRect ? await renderTrimmedPreviewDataUrl(img, trimRect) : undefined
     const savedRatio = item.sizeBytes > 0 ? (item.sizeBytes - out.sizeBytes) / item.sizeBytes : 0
     results.push({
       ...out,
@@ -593,6 +932,15 @@ async function compressFallback(
       ...(autoDownscaled !== undefined ? { autoDownscaled } : {}),
       ...(appliedQuality !== undefined ? { appliedQuality } : {}),
       ...(item.exif !== undefined ? { exif: item.exif } : {}),
+      ...(keptOriginal !== undefined ? { keptOriginal } : {}),
+      ...(metadataStripped !== undefined ? { metadataStripped } : {}),
+      ...(pngMode !== undefined ? { pngMode } : {}),
+      ...(pngColorCount !== undefined ? { pngColorCount } : {}),
+      ...(trimmed !== undefined ? { trimmed } : {}),
+      ...(trimRect !== undefined ? { trimRect } : {}),
+      ...(trimmedOriginalDataUrl !== undefined ? { trimmedOriginalDataUrl } : {}),
+      ...(marginAreaRatio !== undefined ? { marginAreaRatio } : {}),
+      ...(hasSignificantMargins !== undefined ? { hasSignificantMargins } : {}),
     })
   }
   return results
@@ -634,9 +982,16 @@ async function transformFallback(
         targetW = options.lockAspect ? Math.max(1, Math.round((sw / sh) * targetH)) : sw
       }
       const clamped = clampDimensions(targetW, targetH)
-      const { canvas, ctx } = createCanvas2d(clamped.width, clamped.height)
-      ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
-      if (options.removeSolidBackdrop && options.format !== 'image/jpeg') {
+      const rendered = await drawHighQualityResized(
+        img,
+        { x: 0, y: 0, width: sw, height: sh },
+        clamped.width,
+        clamped.height,
+        { forceOpaqueFallback: options.format === 'image/jpeg' ? '#ffffff' : undefined },
+      )
+      const canvas = rendered as unknown as HTMLCanvasElement
+      const ctx = canvas.getContext('2d')
+      if (ctx && options.removeSolidBackdrop && options.format !== 'image/jpeg') {
         stripSolidBackdropFromCanvas(canvas, ctx)
       }
       outputs.push(await finalizeCanvasOutput(canvas, `${stripExtension(item.name) || 'image'}-${canvas.width}x${canvas.height}.${ext}`, options.format, options.quality))
@@ -648,9 +1003,21 @@ async function transformFallback(
       const cropW = sw / sh > ratio ? Math.max(1, Math.round(sh * ratio)) : sw
       const cropH = sw / sh > ratio ? sh : Math.max(1, Math.round(sw / ratio))
       const clamped = clampDimensions(cropW, cropH)
-      const { canvas, ctx } = createCanvas2d(clamped.width, clamped.height)
-      ctx.drawImage(img, Math.round((sw - cropW) / 2), Math.round((sh - cropH) / 2), cropW, cropH, 0, 0, canvas.width, canvas.height)
-      if (options.removeSolidBackdrop && options.format !== 'image/jpeg') {
+      const rendered = await drawHighQualityResized(
+        img,
+        {
+          x: Math.round((sw - cropW) / 2),
+          y: Math.round((sh - cropH) / 2),
+          width: cropW,
+          height: cropH,
+        },
+        clamped.width,
+        clamped.height,
+        { forceOpaqueFallback: options.format === 'image/jpeg' ? '#ffffff' : undefined },
+      )
+      const canvas = rendered as unknown as HTMLCanvasElement
+      const ctx = canvas.getContext('2d')
+      if (ctx && options.removeSolidBackdrop && options.format !== 'image/jpeg') {
         stripSolidBackdropFromCanvas(canvas, ctx)
       }
       outputs.push(await finalizeCanvasOutput(canvas, `${stripExtension(item.name) || 'image'}-crop.${ext}`, options.format, options.quality))
@@ -689,7 +1056,17 @@ async function transformFallback(
     ctx.save()
     drawRoundedRectPath(ctx, dx, dy, drawW, drawH, radius)
     ctx.clip()
-    ctx.drawImage(img, dx, dy, drawW, drawH)
+    if (drawW < sw || drawH < sh) {
+      const downscaled = await drawHighQualityResized(
+        img,
+        { x: 0, y: 0, width: sw, height: sh },
+        drawW,
+        drawH,
+      )
+      ctx.drawImage(downscaled as unknown as HTMLCanvasElement, dx, dy, drawW, drawH)
+    } else {
+      ctx.drawImage(img, dx, dy, drawW, drawH)
+    }
     ctx.restore()
 
     outputs.push(await finalizeCanvasOutput(canvas, `${stripExtension(item.name) || 'image'}-framed.${ext}`, options.format, options.quality))

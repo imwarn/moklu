@@ -47,7 +47,9 @@ describe('Preset-Priority Draft Restoration', () => {
         targetKb: 500,
         format: 'image/webp',
         qualityPercent: 76,
-        maxWidthKey: '1280',
+        maxWidthKey: 'custom',
+        customMaxEdgePx: 1440,
+        trimMargins: true,
         preserveOriginalDimensions: true,
       },
       {
@@ -61,23 +63,29 @@ describe('Preset-Priority Draft Restoration', () => {
     expect(patch.targetKb).toBeUndefined()
     expect(patch.format).toBeUndefined()
     expect(patch.qualityPercent).toBe(76)
-    expect(patch.maxWidthKey).toBe('1280')
+    expect(patch.maxWidthKey).toBe('custom')
+    expect(patch.customMaxEdgePx).toBe(1440)
+    expect(patch.trimMargins).toBe(true)
     expect(patch.preserveOriginalDimensions).toBe(true)
 
-    // Without explicit route presets, all draft settings restore cleanly (including PNG -> WebP auto-switch in target-kb).
+    // Without explicit route presets, all draft settings restore cleanly and PNG stays supported in target-kb mode.
     const genericPatch = mergeCompressDraftWithPreset(
       {
         compressMode: 'target-kb',
         targetKb: 100,
         format: 'image/png',
         qualityPercent: 80,
+        customMaxEdgePx: 99_999,
+        trimMargins: false,
       },
       { tool: 'compress' },
     )
     expect(genericPatch.compressMode).toBe('target-kb')
     expect(genericPatch.targetKb).toBe(100)
-    expect(genericPatch.format).toBe('image/webp')
-    expect(genericPatch.pngAutoSwitched).toBe(true)
+    expect(genericPatch.format).toBe('image/png')
+    expect(genericPatch.pngAutoSwitched).toBeFalsy()
+    expect(genericPatch.customMaxEdgePx).toBe(8192)
+    expect(genericPatch.trimMargins).toBe(false)
   })
 
   it('protects explicit IdPhoto preset idPhotoPreset, idPhotoBg, targetSizeKb, and targetFormat from stale drafts', () => {

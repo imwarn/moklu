@@ -1,5 +1,5 @@
 /**
- * [INPUT]: depends on canvas & ZIP helpers from ./canvasHelpers, solid-backdrop matting math from ./portraitMattingMath, and Transform* types from ./types
+ * [INPUT]: depends on canvas & ZIP helpers from ./canvasHelpers, solid-backdrop matting math from ./portraitMattingMath, Lanczos-3 downscaling from ./resample, and Transform* types from ./types
  * [OUTPUT]: exports ASPECT_RATIOS, computeResizeGeometry, computeCropGeometry, computePadGeometry, computeTransformGeometry, transformImage, and transformImages
  * [POS]: batch resize, normalized/preset crop, non-cropping border/pad, and optional local solid-backdrop removal engine within src/tools
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
@@ -22,9 +22,11 @@ import {
   decontaminatePixelRgb,
   estimateOuterBackgroundRgb,
 } from './portraitMattingMath'
+import { drawHighQualityResized } from './resample'
 import type {
   AspectPreset,
   CanvasContextLike,
+  CanvasLike,
   Dimensions,
   ImageDataLike,
   LoadedImageItem,
@@ -307,53 +309,75 @@ export async function transformImage(
 ): Promise<TransformResultItem> {
   const format = options.format ?? 'image/png'
   const geometry = computeTransformGeometry({ width: item.width, height: item.height }, options)
-  const canvas = createCanvas(geometry.outputWidth, geometry.outputHeight, options.createCanvas)
-  const ctx = get2dContext(canvas)
-
   const opaqueFallback = format === 'image/jpeg' ? '#ffffff' : undefined
-  if (options.mode === 'pad') {
-    fillBackground(
-      ctx,
-      geometry.outputWidth,
-      geometry.outputHeight,
-      options.pad?.background ?? '#ffffff',
-      opaqueFallback,
-    )
-  } else if (opaqueFallback) {
-    fillBackground(ctx, geometry.outputWidth, geometry.outputHeight, opaqueFallback)
-  }
-
   const { sourceRect, destRect, radius, shadow, scaleFactor } = geometry
 
-  // Draw unclipped shadow backing before clipped image so rounded corners keep a soft drop shadow.
-  if (options.mode === 'pad' && shadow) {
+  const isDirectDownscale =
+    (options.mode === 'resize' || options.mode === 'crop') &&
+    (geometry.outputWidth < Math.round(sourceRect.width) ||
+      geometry.outputHeight < Math.round(sourceRect.height))
+
+  let canvas: CanvasLike
+  let ctx: CanvasContextLike
+
+  if (isDirectDownscale) {
+    canvas = await drawHighQualityResized(
+      item.source,
+      sourceRect,
+      geometry.outputWidth,
+      geometry.outputHeight,
+      {
+        createCanvas: options.createCanvas,
+        forceOpaqueFallback: opaqueFallback,
+      },
+    )
+    ctx = get2dContext(canvas)
+  } else {
+    canvas = createCanvas(geometry.outputWidth, geometry.outputHeight, options.createCanvas)
+    ctx = get2dContext(canvas)
+
+    if (options.mode === 'pad') {
+      fillBackground(
+        ctx,
+        geometry.outputWidth,
+        geometry.outputHeight,
+        options.pad?.background ?? '#ffffff',
+        opaqueFallback,
+      )
+    } else if (opaqueFallback) {
+      fillBackground(ctx, geometry.outputWidth, geometry.outputHeight, opaqueFallback)
+    }
+
+    // Draw unclipped shadow backing before clipped image so rounded corners keep a soft drop shadow.
+    if (options.mode === 'pad' && shadow) {
+      ctx.save()
+      ctx.shadowColor = options.pad?.shadowColor ?? 'rgba(15, 23, 42, 0.22)'
+      ctx.shadowBlur = Math.max(0, (options.pad?.shadowBlur ?? 28) * scaleFactor)
+      ctx.shadowOffsetX = 0
+      ctx.shadowOffsetY = (options.pad?.shadowOffsetY ?? 10) * scaleFactor
+      ctx.fillStyle = '#ffffff'
+      traceRoundedRectPath(ctx, destRect.x, destRect.y, destRect.width, destRect.height, radius)
+      ctx.fill()
+      ctx.restore()
+    }
+
     ctx.save()
-    ctx.shadowColor = options.pad?.shadowColor ?? 'rgba(15, 23, 42, 0.22)'
-    ctx.shadowBlur = Math.max(0, (options.pad?.shadowBlur ?? 28) * scaleFactor)
-    ctx.shadowOffsetX = 0
-    ctx.shadowOffsetY = (options.pad?.shadowOffsetY ?? 10) * scaleFactor
-    ctx.fillStyle = '#ffffff'
-    traceRoundedRectPath(ctx, destRect.x, destRect.y, destRect.width, destRect.height, radius)
-    ctx.fill()
+    if (radius > 0) {
+      clipRoundedRect(ctx, destRect.x, destRect.y, destRect.width, destRect.height, radius)
+    }
+    ctx.drawImage(
+      item.source,
+      sourceRect.x,
+      sourceRect.y,
+      sourceRect.width,
+      sourceRect.height,
+      destRect.x,
+      destRect.y,
+      destRect.width,
+      destRect.height,
+    )
     ctx.restore()
   }
-
-  ctx.save()
-  if (radius > 0) {
-    clipRoundedRect(ctx, destRect.x, destRect.y, destRect.width, destRect.height, radius)
-  }
-  ctx.drawImage(
-    item.source,
-    sourceRect.x,
-    sourceRect.y,
-    sourceRect.width,
-    sourceRect.height,
-    destRect.x,
-    destRect.y,
-    destRect.width,
-    destRect.height,
-  )
-  ctx.restore()
 
   if (options.removeSolidBackdrop && format !== 'image/jpeg') {
     applySolidBackdropRemoval(ctx, geometry.outputWidth, geometry.outputHeight)

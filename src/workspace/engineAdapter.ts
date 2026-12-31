@@ -1,6 +1,6 @@
 /**
  * [INPUT]: depends on type contracts from @/tools/types and ./types, plus on-demand dynamic imports of @/tools/canvasHelpers, @/tools/mergeEngine, @/tools/splitEngine, @/tools/compressEngine, @/tools/transformEngine, @/tools/idCardEngine, @/tools/portraitMatting, and @/tools/idPhotoEngine
- * [OUTPUT]: exports parseBackgroundFill, formatSuffixedFilename, and createToolsWorkspaceEngines lazily adapting src/tools pure canvas and portrait matting engines (including seam overrides, multipage PDF, target-KB compression, solid-backdrop removal, ID photo matting/trio/sheets with layoutMode/tightFit/JPEG, and EXIF/original metadata passthrough) to the WorkspaceEngines DIP contract with guaranteed LoadedImageItem disposal
+ * [OUTPUT]: exports parseBackgroundFill, formatSuffixedFilename, and createToolsWorkspaceEngines lazily adapting src/tools pure canvas and portrait matting engines (including seam overrides, multipage PDF, target-KB JPEG/WebP/PNG compression, maxEdge/trimMargins/forceReencode/anti-bloat/trimmedOriginalDataUrl, solid-backdrop removal, ID photo matting/trio/sheets with layoutMode/tightFit/JPEG, and EXIF/original metadata passthrough) to the WorkspaceEngines DIP contract with guaranteed LoadedImageItem disposal
  * [POS]: concrete lazy integration adapter inside src/workspace; keeps pure canvas and ONNX matting engines out of initial landing JS while bridging UI panels in src/workspace/tools to src/tools
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
@@ -8,9 +8,11 @@ import type {
   AspectPreset,
   BackgroundFill,
   GradientStop,
+  ImageDrawable,
   ImageFormat,
   LoadedImageItem,
   PortraitMatteData,
+  Rect,
 } from '@/tools/types'
 import type {
   WorkspaceAspectPreset,
@@ -78,18 +80,63 @@ function blobToDataUrl(blob: Blob): Promise<string> {
   })
 }
 
+async function renderTrimmedOriginalDataUrl(
+  source: ImageDrawable | undefined,
+  trimRect: Rect,
+): Promise<string | undefined> {
+  if (!source || trimRect.width <= 0 || trimRect.height <= 0) return undefined
+  if (typeof document === 'undefined' || typeof document.createElement !== 'function') return undefined
+  try {
+    const canvas = document.createElement('canvas')
+    canvas.width = Math.max(1, Math.min(8192, Math.round(trimRect.width)))
+    canvas.height = Math.max(1, Math.min(8192, Math.round(trimRect.height)))
+    const ctx = canvas.getContext('2d')
+    if (!ctx) return undefined
+    ctx.imageSmoothingEnabled = true
+    ctx.imageSmoothingQuality = 'high'
+    ctx.drawImage(
+      source as CanvasImageSource,
+      trimRect.x,
+      trimRect.y,
+      trimRect.width,
+      trimRect.height,
+      0,
+      0,
+      canvas.width,
+      canvas.height,
+    )
+    if (typeof canvas.toDataURL === 'function') {
+      const url = canvas.toDataURL('image/png')
+      if (typeof url === 'string' && url.startsWith('data:')) {
+        return url
+      }
+    }
+    if (typeof canvas.toBlob === 'function') {
+      const blob = await new Promise<Blob | null>((resolve) => {
+        canvas.toBlob((result) => resolve(result), 'image/png')
+      })
+      if (blob) return await blobToDataUrl(blob)
+    }
+    return undefined
+  } catch {
+    return undefined
+  }
+}
+
 async function loadImageLifecycle() {
   if (import.meta.env.MODE === 'test') {
     const tools = await import('@/tools')
     return {
       loadImageItem: tools.loadImageItem,
       disposeImageItems: tools.disposeImageItems,
+      dataUrlToBlob: tools.dataUrlToBlob,
     }
   }
   const helpers = await import('@/tools/canvasHelpers')
   return {
     loadImageItem: helpers.loadImageItem,
     disposeImageItems: helpers.disposeImageItems,
+    dataUrlToBlob: helpers.dataUrlToBlob,
   }
 }
 
@@ -97,13 +144,22 @@ async function withLoadedImages<T>(
   inputs: readonly WorkspaceImageInput[],
   fn: (loaded: LoadedImageItem[]) => Promise<T>,
 ): Promise<T> {
-  const { loadImageItem, disposeImageItems } = await loadImageLifecycle()
+  const { loadImageItem, disposeImageItems, dataUrlToBlob } = await loadImageLifecycle()
   const loaded: LoadedImageItem[] = []
   try {
     for (const input of inputs) {
       const item = await loadImageItem(input.file ?? input.dataUrl, { name: input.name })
       if (input.sizeBytes > 0) {
         item.originalBytes = input.sizeBytes
+      }
+      if (input.file) {
+        item.originalBlob = input.file
+      } else if (input.dataUrl.startsWith('data:')) {
+        try {
+          item.originalBlob = dataUrlToBlob(input.dataUrl)
+        } catch {
+          // Ignore non-base64 mock data URLs in unit tests
+        }
       }
       loaded.push(item)
     }
@@ -329,14 +385,19 @@ export function createToolsWorkspaceEngines(): WorkspaceEngines {
           quality: options.quality,
           maxWidth: options.maxWidth,
           maxHeight: options.maxHeight,
+          maxEdge: options.maxEdge,
+          trimMargins: options.trimMargins,
+          forceReencode: options.forceReencode,
           targetBytes: options.targetBytes,
           preserveOriginalDimensions: options.preserveOriginalDimensions,
+          signal: options.signal,
           includeZip: false,
         })
 
         return Promise.all(
           batch.items.map(async (item, index) => {
             const source = images[index]
+            const loadedItem = loaded[index]
             const originalName = source?.name ?? item.originalName
             const originalBytes = source?.sizeBytes && source.sizeBytes > 0
               ? source.sizeBytes
@@ -350,6 +411,10 @@ export function createToolsWorkspaceEngines(): WorkspaceEngines {
               filename,
               actualFormat,
             )
+            const trimmedOriginalDataUrl =
+              item.trimmed && item.trimRect
+                ? await renderTrimmedOriginalDataUrl(loadedItem?.source, item.trimRect)
+                : undefined
             const savedRatio = originalBytes > 0 ? (originalBytes - item.outputBytes) / originalBytes : 0
             return {
               ...base,
@@ -365,6 +430,17 @@ export function createToolsWorkspaceEngines(): WorkspaceEngines {
               ...(item.autoDownscaled !== undefined ? { autoDownscaled: item.autoDownscaled } : {}),
               ...(item.appliedQuality !== undefined ? { appliedQuality: item.appliedQuality } : {}),
               ...(source?.exif !== undefined ? { exif: source.exif } : {}),
+              ...(item.keptOriginal !== undefined ? { keptOriginal: item.keptOriginal } : {}),
+              ...(item.metadataStripped !== undefined ? { metadataStripped: item.metadataStripped } : {}),
+              ...(item.pngMode !== undefined ? { pngMode: item.pngMode } : {}),
+              ...(item.pngColorCount !== undefined ? { pngColorCount: item.pngColorCount } : {}),
+              ...(item.trimmed !== undefined ? { trimmed: item.trimmed } : {}),
+              ...(item.trimRect !== undefined ? { trimRect: { ...item.trimRect } } : {}),
+              ...(trimmedOriginalDataUrl !== undefined ? { trimmedOriginalDataUrl } : {}),
+              ...(item.marginAreaRatio !== undefined ? { marginAreaRatio: item.marginAreaRatio } : {}),
+              ...(item.hasSignificantMargins !== undefined
+                ? { hasSignificantMargins: item.hasSignificantMargins }
+                : {}),
             }
           }),
         )

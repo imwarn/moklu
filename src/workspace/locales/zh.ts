@@ -208,9 +208,11 @@ export const ZH: WorkspaceStrings = {
     splitError: '图片切分失败，请重试。',
   },
   compress: {
-    maxWidthLabel: '最大宽度',
-    keepOriginalWidth: '保持原宽',
+    maxWidthLabel: '最大长边',
+    keepOriginalWidth: '保持原尺寸',
     totalSaved: '累计节省体积',
+    totalLarger: '体积增大',
+    keptOriginalTotal: '已保留原图',
     beforeAfter: '体积变化',
     compressing: '正在压缩…',
     addImages: '添加待压缩图片',

@@ -131,6 +131,8 @@ export interface LoadedImageItem {
   source: ImageDrawable
   originalBytes: number
   mimeType: string
+  /** Original binary file/blob preserved for anti-bloat pass-through and lossless PNG metadata stripping. */
+  originalBlob?: Blob
   /** Present only when a blob: object URL was allocated during load. */
   objectUrl?: string
   /** Idempotent resource cleanup releasing any allocated object URL or ImageBitmap. */
@@ -348,13 +350,21 @@ export interface SplitResult {
 
 export interface CompressOptions extends EngineRuntimeOptions {
   format: ImageFormat
-  /** Compression quality in [0.05, 1]. Ignored for lossless PNG. */
+  /** Compression quality in [0.05, 1]. For image/png, >= 0.995 encodes strictly lossless optimized PNG; < 0.995 encodes lossy palette-quantized PNG. */
   quality?: number
   maxWidth?: number
   maxHeight?: number
-  /** Target maximum output byte size (e.g. 200_000 for 200 KB). Triggers quality binary search for JPEG/WebP. */
+  /** Proportional cap on Math.max(width, height); never upscales. Coexists with maxWidth/maxHeight. */
+  maxEdge?: number
+  /** Trim uniform solid or transparent outer margins (with ~2% breathing padding) before resizing and compressing. */
+  trimMargins?: boolean
+  /** When true (e.g. EXIF metadata present or /remove-exif/ route), never return untouched original bytes. */
+  forceReencode?: boolean
+  /** Optional abort signal checked during Lanczos-3 downsampling and PNG quantization/encoding. */
+  signal?: AbortSignal
+  /** Target maximum output byte size (e.g. 200_000 for 200 KB). Triggers quality binary search for JPEG, WebP, and PNG. */
   targetBytes?: number
-  /** When true, never auto-downscale dimensions below maxWidth/maxHeight to satisfy targetBytes. */
+  /** When true, never auto-downscale dimensions below maxWidth/maxHeight/maxEdge to satisfy targetBytes. */
   preserveOriginalDimensions?: boolean
   /** Fill color behind transparent pixels when encoding to image/jpeg. */
   background?: string
@@ -382,6 +392,22 @@ export interface CompressResultItem {
   autoDownscaled?: boolean
   /** Effective lossy quality applied to the final encoded blob. */
   appliedQuality?: number
+  /** True when anti-bloat safeguard returned the untouched original blob verbatim. */
+  keptOriginal?: boolean
+  /** True when anti-bloat safeguard losslessly stripped ancillary PNG metadata chunks without re-encoding IDAT. */
+  metadataStripped?: boolean
+  /** Concrete PNG encoding mode selected by encodeOptimizedPng. */
+  pngMode?: 'lossless-rgb' | 'lossless-rgba' | 'lossless-indexed' | 'lossy-indexed'
+  /** Palette size when encoded as an indexed PNG. */
+  pngColorCount?: number
+  /** True when uniform outer margins were trimmed before resizing/compressing. */
+  trimmed?: boolean
+  /** Source crop rectangle applied when trimmed === true. */
+  trimRect?: Rect
+  /** Fraction of source pixel area occupied by detected uniform outer margins in [0, 1]. */
+  marginAreaRatio?: number
+  /** True when detected uniform outer margins exceed the significance threshold. */
+  hasSignificantMargins?: boolean
   blob: Blob
 }
 

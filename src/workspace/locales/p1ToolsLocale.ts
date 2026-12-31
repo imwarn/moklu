@@ -75,6 +75,22 @@ export interface P1ToolsLocaleStrings {
     exifStripGuarantee: string
     exifCleanNotice: string
     exifRouteIntro: string
+    maxEdgeCustomLabel: string
+    maxEdgeInputAria: string
+    dimensionSummary: (origW: number, origH: number, outW: number, outH: number, retainedPct: number) => string
+    pngLosslessTag: string
+    pngQuantizedTag: (colors: number) => string
+    keptOriginalBadge: string
+    metadataStrippedBadge: string
+    largerHintGeneric: string
+    largerHintWithEstimate: (webpSize: string, savePct: number) => string
+    switchToWebpAction: string
+    trimMarginsLabel: string
+    trimMarginsHint: string
+    trimMarginsDetectedNotice: (marginPct: number) => string
+    trimMarginsEnableAction: string
+    trimmedBadge: string
+    pngTargetFallbackNote: string
   }
   slider: {
     original: string
@@ -83,8 +99,16 @@ export interface P1ToolsLocaleStrings {
     larger: string
     dividerAriaLabel: string
     zoomLabel: string
+    zoomFit: string
+    zoomActual: string
     keyboardHint: string
     touchHint: string
+    panHint: string
+    heavyDownscaleNote: (origW: number, origH: number, outW: number, outH: number, retainedPct: number) => string
+    viewModeAligned: string
+    viewModeSideBySide: string
+    trimmedCompareNote: string
+    keptOriginalLabel: string
     copyImage: string
     copied: string
     download: string
@@ -164,6 +188,25 @@ const EN_P1_STRINGS: P1ToolsLocaleStrings = {
     exifStripGuarantee: 'Exported images are re-encoded locally via Canvas with zero EXIF or GPS metadata.',
     exifCleanNotice: 'No EXIF or GPS metadata detected in uploaded images.',
     exifRouteIntro: 'Upload photos to inspect embedded GPS and camera EXIF tags. All exports strip EXIF locally.',
+    maxEdgeCustomLabel: 'Custom',
+    maxEdgeInputAria: 'Custom max edge (px)',
+    dimensionSummary: (origW, origH, outW, outH, retainedPct) =>
+      `${origW}×${origH} -> ${outW}×${outH} · ${retainedPct}% pixels kept`,
+    pngLosslessTag: 'Lossless optimized PNG',
+    pngQuantizedTag: (colors) => `Smart ${colors}-color PNG`,
+    keptOriginalBadge: 'Kept Original',
+    metadataStrippedBadge: 'Metadata Stripped',
+    largerHintGeneric: 'Already optimal or larger in this format. Switching to WebP usually reduces file size significantly.',
+    largerHintWithEstimate: (webpSize, savePct) =>
+      `Switching to WebP can shrink this image to ~${webpSize} (-${savePct}%).`,
+    switchToWebpAction: 'Switch to WebP',
+    trimMarginsLabel: 'Auto-trim solid/transparent margins',
+    trimMarginsHint: 'Trims uniform outer borders (keeping ~2% breathing margin) before resizing so the subject stays sharper.',
+    trimMarginsDetectedNotice: (marginPct) =>
+      `Detected ~${marginPct}% uniform margins. Enable auto-trim before resizing to keep the subject sharper.`,
+    trimMarginsEnableAction: 'Enable Auto-Trim',
+    trimmedBadge: 'Trimmed',
+    pngTargetFallbackNote: 'Lossy PNG reached its minimum color palette and still exceeds the size cap. Try WebP for smaller files.',
   },
   slider: {
     original: 'Original',
@@ -172,8 +215,17 @@ const EN_P1_STRINGS: P1ToolsLocaleStrings = {
     larger: 'Larger',
     dividerAriaLabel: 'Before and after comparison divider',
     zoomLabel: 'Zoom',
+    zoomFit: 'Fit',
+    zoomActual: '1:1',
     keyboardHint: 'ArrowLeft/ArrowRight to move divider · Wheel to zoom',
     touchHint: 'Drag divider to compare · Tap zoom buttons above',
+    panHint: 'Drag handle to compare · Drag image to pan when zoomed',
+    heavyDownscaleNote: (origW, origH, outW, outH, retainedPct) =>
+      `Resized from ${origW}×${origH} to ${outW}×${outH} (${retainedPct}% pixels kept). Zoomed view stretches fewer pixels.`,
+    viewModeAligned: 'Aligned Detail',
+    viewModeSideBySide: 'Side-by-Side Full',
+    trimmedCompareNote: 'Left original is matched to the trimmed subject for pixel-aligned comparison.',
+    keptOriginalLabel: 'Kept Original',
     copyImage: 'Copy Image',
     copied: 'Copied!',
     download: 'Download',
@@ -253,6 +305,25 @@ const ZH_P1_STRINGS: P1ToolsLocaleStrings = {
     exifStripGuarantee: '导出图片均在本地 Canvas 重新编码，彻底清除所有 EXIF 与 GPS 定位信息。',
     exifCleanNotice: '未检测到 EXIF 或 GPS 隐私元数据。',
     exifRouteIntro: '上传照片即可检测隐藏的 GPS 定位与相机参数，导出时自动在本地彻底抹除。',
+    maxEdgeCustomLabel: '自定义',
+    maxEdgeInputAria: '自定义最大长边（像素）',
+    dimensionSummary: (origW, origH, outW, outH, retainedPct) =>
+      `${origW}×${origH} → ${outW}×${outH} · 保留 ${retainedPct}% 像素`,
+    pngLosslessTag: '无损优化 PNG',
+    pngQuantizedTag: (colors) => `智能 ${colors} 色有损 PNG`,
+    keptOriginalBadge: '已保留原图',
+    metadataStrippedBadge: '已无损去元数据',
+    largerHintGeneric: '当前格式已接近最优或体积反而增大，切换为 WebP 通常可大幅减小文件体积。',
+    largerHintWithEstimate: (webpSize, savePct) =>
+      `改用 WebP 预计可降至 ${webpSize}（节省 ${savePct}%）。`,
+    switchToWebpAction: '一键切换 WebP',
+    trimMarginsLabel: '自动裁切纯色/透明留白',
+    trimMarginsHint: '缩放前先裁除四周纯色或透明留白（保留约 2% 呼吸边距），让主体分配到更多像素更清晰。',
+    trimMarginsDetectedNotice: (marginPct) =>
+      `检测到约 ${marginPct}% 纯色/透明留白，开启自动裁边后再缩放可让主体更清晰。`,
+    trimMarginsEnableAction: '一键开启自动裁边',
+    trimmedBadge: '已裁边',
+    pngTargetFallbackNote: '有损 PNG 已压缩至最低调色板仍超出体积上限，建议切换为 WebP 以获得更小体积。',
   },
   slider: {
     original: '原图',
@@ -261,8 +332,17 @@ const ZH_P1_STRINGS: P1ToolsLocaleStrings = {
     larger: '增加',
     dividerAriaLabel: '拖动对比压缩前后画质',
     zoomLabel: '缩放',
+    zoomFit: '适应',
+    zoomActual: '1:1',
     keyboardHint: '支持 ←/→ 键微调对比线 · 滚轮缩放',
     touchHint: '左右拖动对比线查看细节 · 点击上方按钮缩放',
+    panHint: '拖动手柄调对比线 · 放大后拖动画面可平移查看细节',
+    heavyDownscaleNote: (origW, origH, outW, outH, retainedPct) =>
+      `已从 ${origW}×${origH} 缩放至 ${outW}×${outH}（保留 ${retainedPct}% 像素），放大对比时画面会拉伸较少像素。`,
+    viewModeAligned: '对齐主体细节',
+    viewModeSideBySide: '并排看完整构图',
+    trimmedCompareNote: '左侧原图已按同一裁切区域对齐，便于像素级对比细节。',
+    keptOriginalLabel: '已保留原图',
     copyImage: '复制图片',
     copied: '已复制',
     download: '下载图片',
@@ -342,6 +422,25 @@ const JA_P1_STRINGS: P1ToolsLocaleStrings = {
     exifStripGuarantee: '書き出し画像はローカル Canvas で再エンコードされ、EXIF / GPS 情報は完全に消去されます。',
     exifCleanNotice: 'EXIF または GPS メタデータは検出されませんでした。',
     exifRouteIntro: '写真を読み込むと GPS やカメラの EXIF 情報を確認でき、書き出し時に自動で完全削除します。',
+    maxEdgeCustomLabel: 'カスタム',
+    maxEdgeInputAria: 'カスタム最大長辺 (px)',
+    dimensionSummary: (origW, origH, outW, outH, retainedPct) =>
+      `${origW}×${origH} → ${outW}×${outH} · 画素保持 ${retainedPct}%`,
+    pngLosslessTag: '可逆最適化 PNG',
+    pngQuantizedTag: (colors) => `スマート ${colors}色 PNG`,
+    keptOriginalBadge: '元画像保持',
+    metadataStrippedBadge: 'メタデータ除去',
+    largerHintGeneric: 'この形式ではすでに最適化済みか容量が増加しています。WebP に切り替えると大幅に軽量化できます。',
+    largerHintWithEstimate: (webpSize, savePct) =>
+      `WebP に切り替えると約 ${webpSize}（-${savePct}%）まで軽量化できます。`,
+    switchToWebpAction: 'WebP に切替',
+    trimMarginsLabel: '単色・透明余白を自動トリミング',
+    trimMarginsHint: 'リサイズ前に周囲の単色・透明余白を約 2% 残して自動カットし、被写体をより鮮明に保ちます。',
+    trimMarginsDetectedNotice: (marginPct) =>
+      `約 ${marginPct}% の均一な余白を検出しました。リサイズ前に自動トリミングをオンにすると被写体がより鮮明になります。`,
+    trimMarginsEnableAction: '自動トリミングをオン',
+    trimmedBadge: '余白カット',
+    pngTargetFallbackNote: '非可逆 PNG は最小パレット数に達しても上限を超えています。より軽量な WebP をお試しください。',
   },
   slider: {
     original: '元画像',
@@ -350,8 +449,17 @@ const JA_P1_STRINGS: P1ToolsLocaleStrings = {
     larger: '増加',
     dividerAriaLabel: '圧縮前後の比較スライダー',
     zoomLabel: 'ズーム',
+    zoomFit: '全体',
+    zoomActual: '1:1',
     keyboardHint: '←/→ キーで比較線を移動 · ホイールで拡大縮小',
     touchHint: '比較線をドラッグして確認 · 上のボタンで拡大',
+    panHint: 'ハンドルで比較位置を調整 · 拡大時はドラッグで移動',
+    heavyDownscaleNote: (origW, origH, outW, outH, retainedPct) =>
+      `${origW}×${origH} から ${outW}×${outH} へ縮小（画素保持 ${retainedPct}%）。拡大表示では少ない画素が引き伸ばされます。`,
+    viewModeAligned: '被写体比較',
+    viewModeSideBySide: '並べて全体比較',
+    trimmedCompareNote: '左側の元画像も同一トリミング範囲に合わせて細部を比較できます。',
+    keptOriginalLabel: '元画像保持',
     copyImage: '画像をコピー',
     copied: 'コピー済み',
     download: 'ダウンロード',
@@ -431,6 +539,25 @@ const KO_P1_STRINGS: P1ToolsLocaleStrings = {
     exifStripGuarantee: '내보낸 이미지는 로컬 Canvas에서 재인코딩되어 모든 EXIF 및 GPS 정보가 완전히 제거됩니다.',
     exifCleanNotice: '업로드된 이미지에서 EXIF 또는 GPS 메타데이터가 감지되지 않았습니다.',
     exifRouteIntro: '사진을 업로드하면 숨겨진 GPS 위치와 카메라 EXIF 정보를 확인하고 내보내기 시 로컬에서 삭제합니다.',
+    maxEdgeCustomLabel: '직접 입력',
+    maxEdgeInputAria: '사용자 지정 최대 긴 변 (px)',
+    dimensionSummary: (origW, origH, outW, outH, retainedPct) =>
+      `${origW}×${origH} → ${outW}×${outH} · 픽셀 ${retainedPct}% 유지`,
+    pngLosslessTag: '무손실 최적화 PNG',
+    pngQuantizedTag: (colors) => `스마트 ${colors}색 PNG`,
+    keptOriginalBadge: '원본 유지',
+    metadataStrippedBadge: '메타데이터 제거',
+    largerHintGeneric: '현재 형식에서는 이미 최적 상태이거나 용량이 커집니다. WebP로 전환하면 파일 크기를 크게 줄일 수 있습니다.',
+    largerHintWithEstimate: (webpSize, savePct) =>
+      `WebP로 전환하면 약 ${webpSize}(-${savePct}%)까지 용량을 줄일 수 있습니다.`,
+    switchToWebpAction: 'WebP로 전환',
+    trimMarginsLabel: '단색/투명 여백 자동 자르기',
+    trimMarginsHint: '크기 조정 전 외곽 단색/투명 여백을 약 2% 남기고 자동 정리해 주제가 더 선명하게 유지됩니다.',
+    trimMarginsDetectedNotice: (marginPct) =>
+      `약 ${marginPct}%의 단색/투명 여백이 감지되었습니다. 크기 조정 전 자동 자르기를 켜면 주제가 더 선명해집니다.`,
+    trimMarginsEnableAction: '자동 자르기 켜기',
+    trimmedBadge: '여백 자름',
+    pngTargetFallbackNote: '손실 PNG가 최소 색상 팔레트에 도달했지만 여전히 용량 제한을 초과합니다. 더 작은 용량을 위해 WebP를 사용해 보세요.',
   },
   slider: {
     original: '원본',
@@ -439,8 +566,17 @@ const KO_P1_STRINGS: P1ToolsLocaleStrings = {
     larger: '증가',
     dividerAriaLabel: '압축 전후 비교 슬라이더',
     zoomLabel: '확대',
+    zoomFit: '맞춤',
+    zoomActual: '1:1',
     keyboardHint: '←/→ 키로 비교선 이동 · 마우스 휠로 확대/축소',
     touchHint: '비교선을 좌우로 드래그 · 상단 버튼으로 확대',
+    panHint: '핸들로 비교선 이동 · 확대 시 화면 드래그로 이동',
+    heavyDownscaleNote: (origW, origH, outW, outH, retainedPct) =>
+      `${origW}×${origH}에서 ${outW}×${outH}로 축소됨(픽셀 ${retainedPct}% 유지). 확대 비교 시 적은 픽셀이 늘어나 보입니다.`,
+    viewModeAligned: '주제 정렬 비교',
+    viewModeSideBySide: '나란히 전체 비교',
+    trimmedCompareNote: '왼쪽 원본도 동일한 자르기 영역에 맞춰 픽셀 단위로 비교합니다.',
+    keptOriginalLabel: '원본 유지',
     copyImage: '이미지 복사',
     copied: '복사됨',
     download: '다운로드',

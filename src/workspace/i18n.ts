@@ -191,6 +191,8 @@ export interface WorkspaceStrings {
     maxWidthLabel: string
     keepOriginalWidth: string
     totalSaved: string
+    totalLarger: string
+    keptOriginalTotal: string
     beforeAfter: string
     compressing: string
     addImages: string

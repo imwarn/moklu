@@ -1,6 +1,6 @@
 /**
- * [INPUT]: depends on ./types, ./canvasHelpers, ./pdfHelper, ./stitchOverlap, ./heicDecoder, ./webpEncoder, ./exifReader, ./mergeEngine, ./splitEngine, ./compressEngine, ./transformEngine, ./idCardEngine, ./annotateEngine, ./idPhotoSpecs, ./portraitMatting, ./idPhotoBoundaryRefine, and ./idPhotoEngine
- * [OUTPUT]: re-exports all client-side image processing engines, ID photo & portrait matting engine, vector annotation engine, HEIC decoder, lazy WASM WebP encoder, EXIF inspector, overlap detector & seam override resolver, single-/multi-page PDF builders, helpers, constants, and TypeScript interfaces
+ * [INPUT]: depends on ./types, ./canvasHelpers, ./pdfHelper, ./stitchOverlap, ./heicDecoder, ./webpEncoder, ./pngEncoder, ./resample, ./exifReader, ./mergeEngine, ./splitEngine, ./compressEngine, ./transformEngine, ./idCardEngine, ./annotateEngine, ./idPhotoSpecs, ./portraitMatting, ./idPhotoBoundaryRefine, and ./idPhotoEngine
+ * [OUTPUT]: re-exports all client-side image processing engines, pure-TS lossless/lossy PNG encoder & metadata stripper, separable Lanczos-3 resampler & margin detector, ID photo & portrait matting engine, vector annotation engine, HEIC decoder, lazy WASM WebP encoder, EXIF inspector, overlap detector & seam override resolver, single-/multi-page PDF builders, helpers, constants, and TypeScript interfaces
  * [POS]: sole public barrel entry point of src/tools; imported by workspace tools and integration adapters
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
@@ -181,6 +181,26 @@ export {
   compressImages,
   computeCompressedDimensions,
 } from './compressEngine'
+
+export {
+  encodeOptimizedPng,
+  qualityToPngColorCount,
+  stripPngMetadataChunks,
+  type PngEncodeMode,
+  type PngEncodeOptions,
+  type PngEncodeResult,
+  type StripPngMetadataResult,
+} from './pngEncoder'
+
+export {
+  detectTrimMarginRect,
+  drawHighQualityResized,
+  lanczos3DownscaleImageData,
+  lanczos3Kernel,
+  type HighQualityResizeOptions,
+  type TrimMarginAnalysis,
+  type TrimMarginOptions,
+} from './resample'
 
 export {
   ASPECT_RATIOS,

@@ -15,13 +15,15 @@ import type {
   WorkspaceTransformOptions,
 } from './types'
 
-const VALID_MAX_WIDTH_KEYS = new Set(['0', '1920', '1280', '800'])
+const VALID_MAX_WIDTH_KEYS = new Set(['0', '1920', '1280', '800', 'custom'])
 const VALID_ASPECTS = new Set<WorkspaceAspectPreset>(['free', '1:1', '4:5', '3:4', '16:9', '9:16', '3:2'])
 
 export interface CompressDraftSettingsInput {
   format?: WorkspaceImageFormat
   qualityPercent?: number
   maxWidthKey?: string
+  customMaxEdgePx?: number
+  trimMargins?: boolean
   compressMode?: 'quality' | 'target-kb'
   targetKb?: number
   preserveOriginalDimensions?: boolean
@@ -35,11 +37,18 @@ export interface CompressDraftMergePatch {
   pngAutoSwitched?: boolean
   qualityPercent?: number
   maxWidthKey?: string
+  customMaxEdgePx?: number
+  trimMargins?: boolean
 }
 
 function clampCompressTargetKb(raw: number): number {
   if (!Number.isFinite(raw)) return 200
   return Math.max(10, Math.min(10240, Math.round(raw)))
+}
+
+function clampCustomMaxEdgePx(raw: number): number {
+  if (!Number.isFinite(raw)) return 1920
+  return Math.max(64, Math.min(8192, Math.round(raw)))
 }
 
 /**
@@ -69,20 +78,11 @@ export function mergeCompressDraftWithPreset(
     patch.preserveOriginalDimensions = cfg.preserveOriginalDimensions
   }
 
-  const effectiveMode: 'quality' | 'target-kb' = hasPresetTargetKb
-    ? 'target-kb'
-    : (patch.compressMode ?? 'quality')
-
   if (
     !hasPresetFormat &&
     (cfg.format === 'image/png' || cfg.format === 'image/jpeg' || cfg.format === 'image/webp')
   ) {
-    if (effectiveMode === 'target-kb' && cfg.format === 'image/png') {
-      patch.format = 'image/webp'
-      patch.pngAutoSwitched = true
-    } else {
-      patch.format = cfg.format
-    }
+    patch.format = cfg.format
   }
 
   if (typeof cfg.qualityPercent === 'number' && Number.isFinite(cfg.qualityPercent)) {
@@ -91,6 +91,14 @@ export function mergeCompressDraftWithPreset(
 
   if (typeof cfg.maxWidthKey === 'string' && VALID_MAX_WIDTH_KEYS.has(cfg.maxWidthKey)) {
     patch.maxWidthKey = cfg.maxWidthKey
+  }
+
+  if (typeof cfg.customMaxEdgePx === 'number' && Number.isFinite(cfg.customMaxEdgePx)) {
+    patch.customMaxEdgePx = clampCustomMaxEdgePx(cfg.customMaxEdgePx)
+  }
+
+  if (typeof cfg.trimMargins === 'boolean') {
+    patch.trimMargins = cfg.trimMargins
   }
 
   return patch

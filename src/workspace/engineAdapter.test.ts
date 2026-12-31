@@ -437,6 +437,109 @@ describe('createToolsWorkspaceEngines', () => {
     expect(items[0].originalBytes).toBe(2_150_000)
   })
 
+  it('populates originalBlob, forwards maxEdge/trimMargins/forceReencode, and renders trimmedOriginalDataUrl', async () => {
+    const drawImageSpy = vi.fn()
+    const origDocument = globalThis.document
+    globalThis.document = {
+      createElement: (tag: string) => {
+        if (tag !== 'canvas') return {}
+        return {
+          width: 0,
+          height: 0,
+          getContext: () => ({
+            imageSmoothingEnabled: true,
+            imageSmoothingQuality: 'high',
+            drawImage: drawImageSpy,
+          }),
+          toDataURL: () => 'data:image/png;base64,VFJJTU1FRA==',
+        }
+      },
+    } as unknown as Document
+
+    try {
+      const mockFile = new File([new Uint8Array(512)], 'padded.png', { type: 'image/png' })
+      mockTools.compressImages.mockResolvedValue({
+        items: [
+          {
+            id: 'c-trim',
+            originalName: 'padded.png',
+            originalBytes: 512,
+            outputBytes: 240,
+            originalWidth: 1600,
+            originalHeight: 1600,
+            width: 800,
+            height: 600,
+            blob: new Blob(['png'], { type: 'image/png' }),
+            format: 'image/png',
+            appliedQuality: 0.82,
+            keptOriginal: false,
+            metadataStripped: true,
+            pngMode: 'lossy-indexed',
+            pngColorCount: 192,
+            trimmed: true,
+            trimRect: { x: 200, y: 300, width: 1200, height: 900 },
+            marginAreaRatio: 0.58,
+            hasSignificantMargins: true,
+          },
+        ],
+      })
+
+      const controller = new AbortController()
+      const engines = createToolsWorkspaceEngines()
+      const items = await engines.compress(
+        [
+          { ...SAMPLE_INPUT, name: 'padded.png', sizeBytes: 512, file: mockFile },
+        ],
+        {
+          format: 'image/png',
+          quality: 0.82,
+          maxEdge: 800,
+          trimMargins: true,
+          forceReencode: true,
+          signal: controller.signal,
+        },
+      )
+
+      const loadedArg = mockTools.compressImages.mock.calls[0][0]
+      expect(loadedArg[0].originalBlob).toBe(mockFile)
+
+      const passedOpts = mockTools.compressImages.mock.calls[0][1]
+      expect(passedOpts.maxEdge).toBe(800)
+      expect(passedOpts.trimMargins).toBe(true)
+      expect(passedOpts.forceReencode).toBe(true)
+      expect(passedOpts.signal).toBe(controller.signal)
+
+      expect(items[0].keptOriginal).toBe(false)
+      expect(items[0].metadataStripped).toBe(true)
+      expect(items[0].pngMode).toBe('lossy-indexed')
+      expect(items[0].pngColorCount).toBe(192)
+      expect(items[0].trimmed).toBe(true)
+      expect(items[0].trimRect).toEqual({ x: 200, y: 300, width: 1200, height: 900 })
+      expect(items[0].marginAreaRatio).toBe(0.58)
+      expect(items[0].hasSignificantMargins).toBe(true)
+      expect(items[0].trimmedOriginalDataUrl).toBe('data:image/png;base64,VFJJTU1FRA==')
+      expect(drawImageSpy).toHaveBeenCalledWith(
+        expect.anything(),
+        200,
+        300,
+        1200,
+        900,
+        0,
+        0,
+        1200,
+        900,
+      )
+
+      // Also verifies dataUrl fallback populates originalBlob when input.file is absent
+      await engines.compress([SAMPLE_INPUT], { format: 'image/png', quality: 0.8 })
+      const dataUrlLoaded = mockTools.compressImages.mock.calls[1][0]
+      expect(dataUrlLoaded[0].originalBlob).toBeInstanceOf(Blob)
+      expect(dataUrlLoaded[0].originalBlob.type).toBe('image/png')
+    } finally {
+      globalThis.document = origDocument
+    }
+  })
+
   it('adapts idPhotoMatte, idPhotoRender, idPhotoTrioZip, and idPhotoSheet with disposal and gradient parsing', async () => {
     const fakeMattePayload = {
       width: 720,

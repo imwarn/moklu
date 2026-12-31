@@ -1,6 +1,6 @@
 /**
- * [INPUT]: depends on node:fs, node:path, vitest, react-dom/server, QuickWorkspace, getP1ToolsStrings, MergeQuickTool, OverlapTunerModal, SeamOverlapPills, CompressQuickTool, ExifPrivacyBanner, CompressPreviewModal, BeforeAfterSlider, and workspace types
- * [OUTPUT]: Vitest unit and SSR component verification suite covering 4-language P1 locale strings (zero em-dashes), MergeQuickTool overlap presets & dual-mode PDF cards, OverlapTunerModal ghost overlay & keyboard math, CompressQuickTool target-KB presets & PNG auto-switch, ExifPrivacyBanner GPS/metadata inspection, and BeforeAfterSlider split/zoom logic
+ * [INPUT]: depends on node:fs, node:path, vitest, react-dom/server, QuickWorkspace, getP1ToolsStrings, MergeQuickTool, OverlapTunerModal, SeamOverlapPills, CompressQuickTool helpers/subcomponents, ExifPrivacyBanner, CompressPreviewModal, BeforeAfterSlider, and workspace types
+ * [OUTPUT]: Vitest unit and SSR component verification suite covering 4-language P1 locale strings (zero em-dashes), MergeQuickTool overlap presets & dual-mode PDF cards, OverlapTunerModal ghost overlay & keyboard math, CompressQuickTool PNG quality/target-KB modes, header/item status pills, WebP bloat suggestion banner, custom Max Edge + dimension summary, auto-trim toggle + proactive margin banner, ExifPrivacyBanner GPS/metadata inspection, and BeforeAfterSlider split/zoom logic
  * [POS]: automated verification suite for Stage 2 merge & compress upgrades in src/workspace/tools
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
@@ -18,7 +18,24 @@ import type {
   WorkspaceMergeSeamInfo,
 } from '../types'
 import { BeforeAfterSlider } from './BeforeAfterSlider'
-import { CompressPreviewModal, ExifPrivacyBanner } from './CompressQuickTool'
+import {
+  CompressHeaderStatusPill,
+  CompressMaxEdgeControl,
+  CompressPngTargetFallbackNotice,
+  CompressPreviewModal,
+  CompressResultList,
+  CompressSuggestionBanners,
+  ExifPrivacyBanner,
+  buildCompressDimensionSummary,
+  buildCompressHeaderPill,
+  buildWebpSuggestionMessage,
+  clampMaxEdgePx,
+  getPngQualityModeTag,
+  isAbortError,
+  resolveEffectiveMaxEdge,
+  runCancellableCompress,
+  shouldRunWebpEstimateProbe,
+} from './CompressQuickTool'
 import { OverlapTunerModal, SeamOverlapPills } from './OverlapTunerModal'
 
 const ALL_LOCALES: WorkspaceLocale[] = ['en', 'zh', 'ja', 'ko']
@@ -320,7 +337,7 @@ describe('CompressQuickTool Target-KB, EXIF Inspector, and BeforeAfterSlider', (
     expect(html100).toContain('data-testid="compress-target-preset-100" aria-pressed="true"')
   })
 
-  it('auto-switches lossless PNG to WebP with an informative note when Target-KB preset is active', () => {
+  it('keeps PNG directly supported in Target-KB mode and renders fallback WebP notice when target is unmet', () => {
     const html = renderToStaticMarkup(
       <QuickWorkspace
         preset={{ tool: 'compress', targetFormat: 'image/png', targetSizeKb: 200 }}
@@ -329,8 +346,366 @@ describe('CompressQuickTool Target-KB, EXIF Inspector, and BeforeAfterSlider', (
         onOpenInStudio={vi.fn()}
       />,
     )
-    expect(html).toContain('data-testid="compress-png-autoswitch-note"')
-    expect(html).toContain('PNG is lossless')
+    expect(html).not.toContain('data-testid="compress-png-autoswitch-note"')
+    expect(html).toContain('data-testid="compress-target-kb-controls"')
+    expect(html).toMatch(/role="radio"[^>]*aria-checked="true"[^>]*>PNG<\/button>/)
+
+    const fallbackHtml = renderToStaticMarkup(
+      <CompressPngTargetFallbackNotice
+        locale="en"
+        theme="dark"
+        onSwitchToWebp={vi.fn()}
+      />,
+    )
+    expect(fallbackHtml).toContain('data-testid="compress-png-target-fallback-note"')
+    expect(fallbackHtml).toContain('data-testid="compress-png-target-webp-btn"')
+    expect(fallbackHtml).toContain('Lossy PNG reached its minimum color palette')
+    expect(fallbackHtml).toContain('Switch to WebP')
+  })
+
+  it('displays dynamic PNG quality slider mode tags for lossless (100%) vs quantized (<100%) PNG', () => {
+    expect(getPngQualityModeTag(100, 'en')).toBe('Lossless optimized PNG')
+    expect(getPngQualityModeTag(82, 'en')).toBe('Smart 256-color PNG')
+    expect(getPngQualityModeTag(50, 'en')).toBe('Smart 96-color PNG')
+    expect(getPngQualityModeTag(12, 'en')).toBe('Smart 16-color PNG')
+
+    const pngQualityHtml = renderToStaticMarkup(
+      <QuickWorkspace
+        preset={{ tool: 'compress', targetFormat: 'image/png' }}
+        locale="en"
+        theme="light"
+        onOpenInStudio={vi.fn()}
+      />,
+    )
+    expect(pngQualityHtml).toContain('data-testid="compress-png-mode-tag"')
+    expect(pngQualityHtml).toContain('Smart 256-color PNG')
+    expect(pngQualityHtml).toContain('data-testid="compress-trim-margins-toggle"')
+
+    const webpQualityHtml = renderToStaticMarkup(
+      <QuickWorkspace
+        preset={{ tool: 'compress', targetFormat: 'image/webp' }}
+        locale="en"
+        theme="light"
+        onOpenInStudio={vi.fn()}
+      />,
+    )
+    expect(webpQualityHtml).not.toContain('data-testid="compress-png-mode-tag"')
+  })
+
+  it('renders accurate header status pills (Total Saved / Larger / Already Optimal) and item badges without contradictory copy', () => {
+    const baseItem: WorkspaceCompressItem = {
+      id: 'item-1',
+      blob: new Blob(['out'], { type: 'image/png' }),
+      dataUrl: 'data:image/png;base64,OUT',
+      originalDataUrl: 'data:image/png;base64,ORIG',
+      width: 1280,
+      height: 720,
+      originalWidth: 2560,
+      originalHeight: 1440,
+      filename: 'hero-compressed.png',
+      sizeBytes: 600_000,
+      mimeType: 'image/png',
+      originalName: 'hero.png',
+      originalBytes: 1_000_000,
+      outputBytes: 600_000,
+      savedRatio: 0.4,
+    }
+
+    const largerItem: WorkspaceCompressItem = {
+      ...baseItem,
+      id: 'item-larger',
+      width: 2560,
+      height: 1440,
+      outputBytes: 1_370_000,
+      sizeBytes: 1_370_000,
+      savedRatio: -0.37,
+    }
+
+    const keptItem: WorkspaceCompressItem = {
+      ...baseItem,
+      id: 'item-kept',
+      width: 2560,
+      height: 1440,
+      outputBytes: 1_000_000,
+      sizeBytes: 1_000_000,
+      savedRatio: 0,
+      keptOriginal: true,
+    }
+
+    const strippedItem: WorkspaceCompressItem = {
+      ...baseItem,
+      id: 'item-stripped',
+      width: 2560,
+      height: 1440,
+      outputBytes: 980_000,
+      sizeBytes: 980_000,
+      savedRatio: 0.02,
+      metadataStripped: true,
+    }
+
+    expect(buildCompressHeaderPill([baseItem], 'en')).toEqual({ text: 'Total Saved: -40%', variant: 'positive' })
+    expect(buildCompressHeaderPill([largerItem], 'en')).toEqual({ text: 'Larger: +37%', variant: 'warning' })
+    expect(buildCompressHeaderPill([keptItem], 'en')).toEqual({ text: 'Already Optimal', variant: 'positive' })
+
+    const largerPillHtml = renderToStaticMarkup(
+      <CompressHeaderStatusPill results={[largerItem]} locale="en" theme="dark" />,
+    )
+    expect(largerPillHtml).toContain('data-testid="compress-total-badge"')
+    expect(largerPillHtml).toContain('Larger: +37%')
+    expect(largerPillHtml).not.toContain('Total Saved: +37%')
+
+    const optimalPillHtml = renderToStaticMarkup(
+      <CompressHeaderStatusPill results={[keptItem]} locale="en" theme="light" />,
+    )
+    expect(optimalPillHtml).toContain('Already Optimal')
+
+    const listHtml = renderToStaticMarkup(
+      <CompressResultList
+        results={[{ ...baseItem, trimmed: true }, keptItem, strippedItem]}
+        compressMode="quality"
+        locale="en"
+        theme="light"
+        onPreview={vi.fn()}
+        onDownload={vi.fn()}
+        onRemove={vi.fn()}
+      />,
+    )
+    expect(listHtml).toContain('2560×1440 → 1280×720')
+    expect(listHtml).toContain('data-testid="compress-item-trimmed-0"')
+    expect(listHtml).toContain('Trimmed')
+    expect(listHtml).toContain('Kept Original')
+    expect(listHtml).toContain('Metadata Stripped')
+  })
+
+  it('renders bloat/keptOriginal WebP suggestion banner with single-image live estimate and generic fallback', () => {
+    const keptPng: WorkspaceCompressItem = {
+      id: 'k1',
+      blob: new Blob(['png'], { type: 'image/png' }),
+      dataUrl: 'data:image/png;base64,PNG',
+      width: 1920,
+      height: 1080,
+      filename: 'diagram.png',
+      sizeBytes: 1_000_000,
+      mimeType: 'image/png',
+      originalName: 'diagram.png',
+      originalBytes: 1_000_000,
+      outputBytes: 1_000_000,
+      savedRatio: 0,
+      keptOriginal: true,
+    }
+
+    expect(
+      buildWebpSuggestionMessage({ locale: 'en', results: [keptPng], probeBytes: 240_000 }),
+    ).toBe('Switching to WebP can shrink this image to ~234.4 KB (-76%).')
+    expect(
+      buildWebpSuggestionMessage({ locale: 'en', results: [keptPng], probeBytes: null }),
+    ).toBe('Already optimal or larger in this format. Switching to WebP usually reduces file size significantly.')
+
+    const estimatedBannerHtml = renderToStaticMarkup(
+      <CompressSuggestionBanners
+        results={[keptPng]}
+        format="image/png"
+        trimMargins={false}
+        webpProbeBytes={240_000}
+        locale="en"
+        theme="dark"
+        onSwitchToWebp={vi.fn()}
+        onEnableTrimMargins={vi.fn()}
+      />,
+    )
+    expect(estimatedBannerHtml).toContain('data-testid="compress-webp-suggest-banner"')
+    expect(estimatedBannerHtml).toContain('data-testid="compress-switch-webp-btn"')
+    expect(estimatedBannerHtml).toContain('234.4 KB (-76%)')
+    expect(estimatedBannerHtml).toContain('Switch to WebP')
+
+    const webpFormatHtml = renderToStaticMarkup(
+      <CompressSuggestionBanners
+        results={[keptPng]}
+        format="image/webp"
+        trimMargins={false}
+        webpProbeBytes={240_000}
+        locale="en"
+        theme="dark"
+        onSwitchToWebp={vi.fn()}
+        onEnableTrimMargins={vi.fn()}
+      />,
+    )
+    expect(webpFormatHtml).not.toContain('data-testid="compress-webp-suggest-banner"')
+  })
+
+  it('supports Custom Max Edge input with clamping and renders live dimension & pixel retention summary', () => {
+    expect(clampMaxEdgePx(32)).toBe(64)
+    expect(clampMaxEdgePx(1440)).toBe(1440)
+    expect(clampMaxEdgePx(12000)).toBe(8192)
+    expect(resolveEffectiveMaxEdge('0', 1200)).toBeUndefined()
+    expect(resolveEffectiveMaxEdge('1280', 1200)).toBe(1280)
+    expect(resolveEffectiveMaxEdge('custom', 960)).toBe(960)
+
+    const resizedItem: WorkspaceCompressItem = {
+      id: 'r1',
+      blob: new Blob(['webp'], { type: 'image/webp' }),
+      dataUrl: 'data:image/webp;base64,WEBP',
+      width: 1280,
+      height: 720,
+      originalWidth: 2560,
+      originalHeight: 1440,
+      filename: 'shot.webp',
+      sizeBytes: 120_000,
+      mimeType: 'image/webp',
+      originalName: 'shot.png',
+      originalBytes: 2_000_000,
+      outputBytes: 120_000,
+      savedRatio: 0.94,
+    }
+    expect(buildCompressDimensionSummary(resizedItem, 'en')).toBe('2560×1440 -> 1280×720 · 25% pixels kept')
+
+    const customHtml = renderToStaticMarkup(
+      <CompressMaxEdgeControl
+        maxWidthKey="custom"
+        customMaxEdgePx={1440}
+        primaryResult={resizedItem}
+        locale="en"
+        theme="light"
+        onMaxWidthKeyChange={vi.fn()}
+        onCustomMaxEdgeChange={vi.fn()}
+      />,
+    )
+    expect(customHtml).toContain('Custom')
+    expect(customHtml).toContain('data-testid="compress-custom-max-edge"')
+    expect(customHtml).toContain('value="1440"')
+    expect(customHtml).toContain('min="64"')
+    expect(customHtml).toContain('max="8192"')
+    expect(customHtml).toContain('data-testid="compress-dimension-summary"')
+    expect(customHtml).toContain('2560×1440 -&gt; 1280×720 · 25% pixels kept')
+  })
+
+  it('renders proactive >35% margin detection banner with 1-click enable and hides it once auto-trim is active', () => {
+    const paddedItem: WorkspaceCompressItem = {
+      id: 'm1',
+      blob: new Blob(['png'], { type: 'image/png' }),
+      dataUrl: 'data:image/png;base64,PNG',
+      width: 2560,
+      height: 1440,
+      originalWidth: 2560,
+      originalHeight: 1440,
+      filename: 'padded.png',
+      sizeBytes: 500_000,
+      mimeType: 'image/png',
+      originalName: 'padded.png',
+      originalBytes: 900_000,
+      outputBytes: 500_000,
+      savedRatio: 0.44,
+      marginAreaRatio: 0.62,
+      hasSignificantMargins: true,
+    }
+
+    const suggestHtml = renderToStaticMarkup(
+      <CompressSuggestionBanners
+        results={[paddedItem]}
+        format="image/webp"
+        trimMargins={false}
+        locale="en"
+        theme="light"
+        onSwitchToWebp={vi.fn()}
+        onEnableTrimMargins={vi.fn()}
+      />,
+    )
+    expect(suggestHtml).toContain('data-testid="compress-trim-suggest-banner"')
+    expect(suggestHtml).toContain('data-testid="compress-trim-enable-btn"')
+    expect(suggestHtml).toContain('Detected ~62% uniform margins')
+    expect(suggestHtml).toContain('Enable Auto-Trim')
+
+    const enabledHtml = renderToStaticMarkup(
+      <CompressSuggestionBanners
+        results={[paddedItem]}
+        format="image/webp"
+        trimMargins
+        locale="en"
+        theme="light"
+        onSwitchToWebp={vi.fn()}
+        onEnableTrimMargins={vi.fn()}
+      />,
+    )
+    expect(enabledHtml).not.toContain('data-testid="compress-trim-suggest-banner"')
+  })
+
+  it('propagates AbortSignal, suppresses AbortError cleanly, and gates background WebP probe on !isBusy', async () => {
+    expect(isAbortError(new DOMException('Aborted', 'AbortError'))).toBe(true)
+    const namedErr = new Error('cancelled')
+    namedErr.name = 'AbortError'
+    expect(isAbortError(namedErr)).toBe(true)
+    expect(isAbortError(new Error('disk full'))).toBe(false)
+
+    // 1. Signal propagation + AbortError suppression (never surfaces as UI error)
+    const abortCtrl = new AbortController()
+    let seenSignal: AbortSignal | undefined
+    const abortingCompress = vi.fn(async (_imgs, opts) => {
+      seenSignal = opts.signal
+      abortCtrl.abort()
+      throw new DOMException('Aborted', 'AbortError')
+    })
+    const abortedOutcome = await runCancellableCompress(
+      abortingCompress,
+      [SAMPLE_IMG_A],
+      { format: 'image/png', quality: 0.82 },
+      abortCtrl.signal,
+      'fallback error',
+    )
+    expect(seenSignal).toBe(abortCtrl.signal)
+    expect(abortedOutcome).toEqual({ aborted: true })
+
+    // 2. Real non-abort error surfaces cleanly
+    const failingOutcome = await runCancellableCompress(
+      vi.fn(async () => {
+        throw new Error('Encode failure')
+      }),
+      [SAMPLE_IMG_A],
+      { format: 'image/png', quality: 0.82 },
+      new AbortController().signal,
+      'fallback error',
+    )
+    expect(failingOutcome).toEqual({ aborted: false, errorMessage: 'Encode failure' })
+
+    // 3. Background WebP probe stays gated while main compression is busy
+    const keptResult: WorkspaceCompressItem = {
+      id: SAMPLE_IMG_A.id,
+      blob: new Blob(['png'], { type: 'image/png' }),
+      dataUrl: 'data:image/png;base64,PNG',
+      width: 1170,
+      height: 2532,
+      filename: 'chat-01.png',
+      sizeBytes: 420_000,
+      mimeType: 'image/png',
+      originalName: 'chat-01.png',
+      originalBytes: 420_000,
+      outputBytes: 420_000,
+      savedRatio: 0,
+      keptOriginal: true,
+    }
+    expect(
+      shouldRunWebpEstimateProbe({
+        format: 'image/png',
+        isBusy: true,
+        images: [SAMPLE_IMG_A],
+        results: [keptResult],
+      }),
+    ).toBe(false)
+    expect(
+      shouldRunWebpEstimateProbe({
+        format: 'image/png',
+        isBusy: false,
+        images: [SAMPLE_IMG_A],
+        results: [keptResult],
+      }),
+    ).toBe(true)
+    expect(
+      shouldRunWebpEstimateProbe({
+        format: 'image/webp',
+        isBusy: false,
+        images: [SAMPLE_IMG_A],
+        results: [keptResult],
+      }),
+    ).toBe(false)
   })
 
   it('renders /remove-exif route intro and ExifPrivacyBanner with GPS, camera, and exposure details', () => {
@@ -372,12 +747,13 @@ describe('CompressQuickTool Target-KB, EXIF Inspector, and BeforeAfterSlider', (
     expect(collapsedHtml).not.toContain('data-testid="compress-exif-details"')
   })
 
-  it('renders BeforeAfterSlider inside CompressPreviewModal with 100%/150%/200% zoom, split labels, and Copy/Download actions', () => {
+  it('renders BeforeAfterSlider inside CompressPreviewModal with Fit/1:1/200% zoom, resolution/trimmed wiring, and Copy/Download actions', () => {
     const mockItem: WorkspaceCompressItem = {
       id: 'c1',
       blob: new Blob(['out'], { type: 'image/webp' }),
       dataUrl: 'data:image/webp;base64,OUT',
       originalDataUrl: 'data:image/png;base64,ORIG',
+      trimmedOriginalDataUrl: 'data:image/png;base64,TRIMMED_ORIG',
       width: 1600,
       height: 1200,
       originalWidth: 3200,
@@ -392,6 +768,7 @@ describe('CompressQuickTool Target-KB, EXIF Inspector, and BeforeAfterSlider', (
       targetBytesMet: true,
       autoDownscaled: true,
       appliedQuality: 0.78,
+      trimmed: true,
     }
     const html = renderToStaticMarkup(
       <CompressPreviewModal
@@ -406,12 +783,14 @@ describe('CompressQuickTool Target-KB, EXIF Inspector, and BeforeAfterSlider', (
     expect(html).toContain('data-testid="before-after-slider"')
     expect(html).toContain('data-testid="ba-split-viewport"')
     expect(html).toContain('data-testid="ba-zoom-100"')
-    expect(html).toContain('data-testid="ba-zoom-150"')
+    expect(html).toContain('data-testid="ba-zoom-1to1"')
     expect(html).toContain('data-testid="ba-zoom-200"')
+    expect(html).toContain('data-testid="ba-view-aligned"')
+    expect(html).toContain('data-testid="ba-view-side-by-side"')
     expect(html).toContain('data-testid="ba-copy-image"')
     expect(html).toContain('data-testid="ba-download-image"')
-    expect(html).toContain('原图 (4.01 MB)')
-    expect(html).toContain('压缩后 (181.6 KB · 节省 95.6%)')
+    expect(html).toContain('原图 (3200×2400 · 4.01 MB)')
+    expect(html).toContain('压缩后 (1600×1200 · 181.6 KB · 节省 95.6%)')
 
     const standaloneHtml = renderToStaticMarkup(
       <BeforeAfterSlider

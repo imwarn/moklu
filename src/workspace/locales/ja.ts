@@ -208,9 +208,11 @@ export const JA: WorkspaceStrings = {
     splitError: '画像の分割に失敗しました。',
   },
   compress: {
-    maxWidthLabel: '最大幅',
-    keepOriginalWidth: '元の幅',
+    maxWidthLabel: '最大長辺',
+    keepOriginalWidth: '元サイズ',
     totalSaved: '削減サイズ合計',
+    totalLarger: 'サイズ増加',
+    keptOriginalTotal: '元画像を保持',
     beforeAfter: '容量変化',
     compressing: '圧縮中…',
     addImages: '圧縮する画像を追加',

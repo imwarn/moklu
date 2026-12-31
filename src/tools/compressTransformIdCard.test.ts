@@ -239,6 +239,446 @@ describe('compressEngine', () => {
     expect(res.outputBytes).toBe(410_000)
     expect(res.savedRatio).toBeGreaterThan(0.75)
   })
+
+  it('caps the longer edge proportionally with maxEdge on landscape and portrait images without upscaling', () => {
+    const landscape = computeCompressedDimensions({ width: 4000, height: 2000 }, undefined, undefined, 1600)
+    expect(landscape.width).toBe(1600)
+    expect(landscape.height).toBe(800)
+    expect(landscape.clamped).toBe(true)
+
+    const portrait = computeCompressedDimensions({ width: 2000, height: 4000 }, undefined, undefined, 1600)
+    expect(portrait.width).toBe(800)
+    expect(portrait.height).toBe(1600)
+    expect(portrait.clamped).toBe(true)
+
+    const small = computeCompressedDimensions({ width: 800, height: 600 }, undefined, undefined, 1600)
+    expect(small.width).toBe(800)
+    expect(small.height).toBe(600)
+    expect(small.clamped).toBe(false)
+
+    // Coexists with maxWidth/maxHeight, picking the tightest proportional cap
+    const combined = computeCompressedDimensions({ width: 3000, height: 1500 }, 2000, 2000, 1000)
+    expect(combined.width).toBe(1000)
+    expect(combined.height).toBe(500)
+  })
+
+  it('encodes lossless vs lossy palette-quantized PNG via quality slider and supports PNG targetBytes binary search + auto-downscale', async () => {
+    const createPixelCanvasFactory = (
+      srcRgba: Uint8ClampedArray,
+      srcW: number,
+      srcH: number,
+    ): CanvasFactory => {
+      return (cw, ch): CanvasLike => {
+        const buf = new Uint8ClampedArray(cw * ch * 4)
+        const ctx: CanvasContextLike = {
+          fillStyle: '#000000',
+          strokeStyle: '#000000',
+          lineWidth: 1,
+          globalAlpha: 1,
+          font: '10px sans-serif',
+          textAlign: 'start',
+          textBaseline: 'alphabetic',
+          filter: 'none',
+          shadowColor: 'rgba(0,0,0,0)',
+          shadowBlur: 0,
+          shadowOffsetX: 0,
+          shadowOffsetY: 0,
+          imageSmoothingEnabled: true,
+          save() {},
+          restore() {},
+          beginPath() {},
+          closePath() {},
+          moveTo() {},
+          lineTo() {},
+          arcTo() {},
+          rect() {},
+          clip() {},
+          clearRect() {},
+          fillRect() {},
+          strokeRect() {},
+          fill() {},
+          stroke() {},
+          translate() {},
+          rotate() {},
+          scale() {},
+          createLinearGradient: () => ({ addColorStop() {} }),
+          drawImage(_img, sx, sy, sw, sh, dx, dy, dw, dh) {
+            const outW = Math.max(1, Math.round(dw))
+            const outH = Math.max(1, Math.round(dh))
+            for (let y = 0; y < outH; y += 1) {
+              const dstY = Math.round(dy) + y
+              if (dstY < 0 || dstY >= ch) continue
+              const sampleY = Math.min(srcH - 1, Math.max(0, Math.floor(sy + (y * sh) / outH)))
+              for (let x = 0; x < outW; x += 1) {
+                const dstX = Math.round(dx) + x
+                if (dstX < 0 || dstX >= cw) continue
+                const sampleX = Math.min(srcW - 1, Math.max(0, Math.floor(sx + (x * sw) / outW)))
+                const sIdx = (sampleY * srcW + sampleX) * 4
+                const dIdx = (dstY * cw + dstX) * 4
+                buf[dIdx] = srcRgba[sIdx]
+                buf[dIdx + 1] = srcRgba[sIdx + 1]
+                buf[dIdx + 2] = srcRgba[sIdx + 2]
+                buf[dIdx + 3] = srcRgba[sIdx + 3]
+              }
+            }
+          },
+          fillText() {},
+          createImageData: (w, h) => ({ width: w, height: h, data: new Uint8ClampedArray(w * h * 4) }),
+          getImageData: (_sx, _sy, sw, sh) => ({
+            width: sw,
+            height: sh,
+            data: new Uint8ClampedArray(buf),
+          }),
+          putImageData: (imgData) => {
+            buf.set(imgData.data)
+          },
+        }
+        return {
+          width: cw,
+          height: ch,
+          getContext: (id) => (id === '2d' ? ctx : null),
+          convertToBlob: async (opts) => new Blob([new Uint8Array(64)], { type: opts?.type ?? 'image/png' }),
+        }
+      }
+    }
+
+    // Build a deterministic colorful pseudo-photo RGBA buffer (>256 unique colors)
+    const makeColorfulRgba = (w: number, h: number): Uint8ClampedArray => {
+      const data = new Uint8ClampedArray(w * h * 4)
+      for (let y = 0; y < h; y += 1) {
+        for (let x = 0; x < w; x += 1) {
+          const p = (y * w + x) * 4
+          const hash = ((x * 73856093) ^ (y * 19349663)) >>> 0
+          data[p] = ((x * 3 + (hash & 31)) & 255)
+          data[p + 1] = ((y * 3 + ((hash >>> 5) & 31)) & 255)
+          data[p + 2] = (((x + y) * 2 + ((hash >>> 10) & 63)) & 255)
+          data[p + 3] = 255
+        }
+      }
+      return data
+    }
+
+    const w = 96
+    const h = 96
+    const rgba = makeColorfulRgba(w, h)
+    const createCanvas = createPixelCanvasFactory(rgba, w, h)
+    const item = makeMockImageItem({ id: 'png-q', name: 'colorful.png', width: w, height: h, originalBytes: 60_000 })
+
+    const lossless = await compressImage(item, { format: 'image/png', quality: 1, createCanvas })
+    expect(lossless.pngMode).toBe('lossless-rgb')
+    expect(lossless.appliedQuality).toBe(1)
+    const losslessHeader = new Uint8Array(await lossless.blob.arrayBuffer()).slice(0, 8)
+    expect(Array.from(losslessHeader)).toEqual([137, 80, 78, 71, 13, 10, 26, 10])
+
+    const lossy80 = await compressImage(item, { format: 'image/png', quality: 0.8, createCanvas })
+    expect(lossy80.pngMode).toBe('lossy-indexed')
+    expect(lossy80.pngColorCount).toBeGreaterThan(0)
+    expect(lossy80.pngColorCount!).toBeLessThanOrEqual(256)
+    expect(lossy80.appliedQuality).toBe(0.8)
+    expect(lossy80.outputBytes).toBeLessThan(lossless.outputBytes)
+
+    // Generous targetBytes keeps lossless PNG
+    const generousTarget = await compressImage(item, {
+      format: 'image/png',
+      targetBytes: lossless.outputBytes + 4096,
+      createCanvas,
+    })
+    expect(generousTarget.targetBytesMet).toBe(true)
+    expect(generousTarget.autoDownscaled).toBe(false)
+    expect(generousTarget.pngMode).toBe('lossless-rgb')
+    expect(generousTarget.appliedQuality).toBe(1)
+
+    // Mid targetBytes triggers binary search on lossy PNG palette without downscaling
+    const floorSample = await compressImage(item, { format: 'image/png', quality: 0.1, createCanvas })
+    const midTargetBytes = Math.round((floorSample.outputBytes + lossless.outputBytes) / 2)
+    const midTarget = await compressImage(item, {
+      format: 'image/png',
+      targetBytes: midTargetBytes,
+      createCanvas,
+    })
+    expect(midTarget.targetBytesMet).toBe(true)
+    expect(midTarget.autoDownscaled).toBe(false)
+    expect(midTarget.pngMode).toBe('lossy-indexed')
+    expect(midTarget.outputBytes).toBeLessThanOrEqual(midTargetBytes)
+
+    // Large image (>320px wide) with tight targetBytes auto-downscales unless preserveOriginalDimensions is set
+    const bigW = 420
+    const bigH = 210
+    const bigRgba = makeColorfulRgba(bigW, bigH)
+    const bigCreateCanvas = createPixelCanvasFactory(bigRgba, bigW, bigH)
+    const bigItem = makeMockImageItem({
+      id: 'png-big',
+      name: 'poster.png',
+      width: bigW,
+      height: bigH,
+      originalBytes: 250_000,
+    })
+    const bigFloor = await compressImage(bigItem, {
+      format: 'image/png',
+      quality: 0.1,
+      createCanvas: bigCreateCanvas,
+    })
+    const tightTarget = Math.max(2048, Math.floor(bigFloor.outputBytes * 0.6))
+
+    const downscaledPng = await compressImage(bigItem, {
+      format: 'image/png',
+      targetBytes: tightTarget,
+      createCanvas: bigCreateCanvas,
+    })
+    expect(downscaledPng.autoDownscaled).toBe(true)
+    expect(downscaledPng.width).toBeLessThan(bigW)
+    expect(downscaledPng.width).toBeGreaterThanOrEqual(320)
+
+    const preservedPng = await compressImage(bigItem, {
+      format: 'image/png',
+      targetBytes: tightTarget,
+      preserveOriginalDimensions: true,
+      createCanvas: bigCreateCanvas,
+    })
+    expect(preservedPng.autoDownscaled).toBe(false)
+    expect(preservedPng.width).toBe(bigW)
+    expect(preservedPng.targetBytesMet).toBe(false)
+  })
+
+  it('enforces anti-bloat safeguard: keeps original when larger, strips PNG metadata chunks, and respects forceReencode', async () => {
+    const { createCanvas } = createRecordingCanvasFactory({
+      blobSizeFor: () => 25_000,
+    })
+
+    // 1. JPEG (image/jpg normalized to image/jpeg) keeps original when re-encoded output is larger
+    const origJpegBlob = new Blob([new Uint8Array(12_000)], { type: 'image/jpeg' })
+    const jpegItem = {
+      ...makeMockImageItem({
+        id: 'tiny-jpg',
+        name: 'already-optimized.jpg',
+        width: 800,
+        height: 600,
+        originalBytes: 12_000,
+        mimeType: 'image/jpg',
+      }),
+      originalBlob: origJpegBlob,
+    }
+    const keptRes = await compressImage(jpegItem, {
+      format: 'image/jpeg',
+      quality: 0.85,
+      createCanvas,
+    })
+    expect(keptRes.keptOriginal).toBe(true)
+    expect(keptRes.blob).toBe(origJpegBlob)
+    expect(keptRes.outputBytes).toBe(12_000)
+    expect(keptRes.savedBytes).toBe(0)
+
+    // 2. forceReencode: true (EXIF / remove-exif) bypasses anti-bloat and never returns untouched bytes
+    const forcedRes = await compressImage(jpegItem, {
+      format: 'image/jpeg',
+      quality: 0.85,
+      forceReencode: true,
+      createCanvas,
+    })
+    expect(forcedRes.keptOriginal).toBeUndefined()
+    expect(forcedRes.blob).not.toBe(origJpegBlob)
+    expect(forcedRes.outputBytes).toBe(25_000)
+
+    // 3. PNG with ancillary tEXt metadata chunk triggers lossless metadata strip when re-encode >= original
+    const buildChunk = (type: string, data: Uint8Array): Uint8Array => {
+      const table = new Uint32Array(256)
+      for (let n = 0; n < 256; n += 1) {
+        let c = n
+        for (let k = 0; k < 8; k += 1) c = (c & 1) !== 0 ? 0xedb88320 ^ (c >>> 1) : c >>> 1
+        table[n] = c >>> 0
+      }
+      const chunk = new Uint8Array(12 + data.byteLength)
+      const dv = new DataView(chunk.buffer)
+      dv.setUint32(0, data.byteLength, false)
+      for (let i = 0; i < 4; i += 1) chunk[4 + i] = type.charCodeAt(i)
+      chunk.set(data, 8)
+      let crc = 0xffffffff
+      for (let i = 4; i < 8 + data.byteLength; i += 1) {
+        crc = table[(crc ^ chunk[i]) & 0xff] ^ (crc >>> 8)
+      }
+      dv.setUint32(8 + data.byteLength, (crc ^ 0xffffffff) >>> 0, false)
+      return chunk
+    }
+    const { encodeOptimizedPng } = await import('./pngEncoder')
+    const basePng = await encodeOptimizedPng({
+      width: 8,
+      height: 8,
+      data: new Uint8ClampedArray(8 * 8 * 4).fill(200),
+    })
+    const metaPayload = new Uint8Array(2048).fill(65)
+    const textChunk = buildChunk('tEXt', metaPayload)
+    // Insert tEXt chunk right before the 12-byte IEND chunk
+    const iendOffset = basePng.bytes.byteLength - 12
+    const pngWithMeta = new Uint8Array(basePng.bytes.byteLength + textChunk.byteLength)
+    pngWithMeta.set(basePng.bytes.subarray(0, iendOffset), 0)
+    pngWithMeta.set(textChunk, iendOffset)
+    pngWithMeta.set(basePng.bytes.subarray(iendOffset), iendOffset + textChunk.byteLength)
+
+    const pngMetaBlob = new Blob([pngWithMeta], { type: 'image/png' })
+    const pngMetaItem = {
+      ...makeMockImageItem({
+        id: 'meta-png',
+        name: 'ai-gen.png',
+        width: 8,
+        height: 8,
+        originalBytes: pngMetaBlob.size,
+        mimeType: 'image/png',
+      }),
+      originalBlob: pngMetaBlob,
+    }
+    const strippedRes = await compressImage(pngMetaItem, {
+      format: 'image/png',
+      quality: 1,
+      createCanvas,
+    })
+    expect(strippedRes.metadataStripped).toBe(true)
+    expect(strippedRes.keptOriginal).toBe(false)
+    expect(strippedRes.outputBytes).toBe(basePng.bytes.byteLength)
+    expect(strippedRes.outputBytes).toBeLessThan(pngMetaBlob.size)
+
+    // 4. Clean PNG with no strippable chunks keeps original verbatim when re-encode is larger
+    const cleanPngItem = {
+      ...makeMockImageItem({
+        id: 'clean-png',
+        name: 'clean.png',
+        width: 8,
+        height: 8,
+        originalBytes: basePng.blob.size,
+        mimeType: 'image/png',
+      }),
+      originalBlob: basePng.blob,
+    }
+    const cleanKept = await compressImage(cleanPngItem, {
+      format: 'image/png',
+      quality: 1,
+      createCanvas,
+    })
+    expect(cleanKept.keptOriginal).toBe(true)
+    expect(cleanKept.metadataStripped).toBeUndefined()
+    expect(cleanKept.blob).toBe(basePng.blob)
+  })
+
+  it('detects uniform outer margins and trims margins before resizing when trimMargins is enabled', async () => {
+    const srcW = 200
+    const srcH = 200
+    const rgba = new Uint8ClampedArray(srcW * srcH * 4)
+    // Solid white outer margin with centered 60x40 dark blue subject at x=[70..129], y=[80..119]
+    for (let y = 0; y < srcH; y += 1) {
+      for (let x = 0; x < srcW; x += 1) {
+        const p = (y * srcW + x) * 4
+        const inSubject = x >= 70 && x <= 129 && y >= 80 && y <= 119
+        rgba[p] = inSubject ? 20 : 255
+        rgba[p + 1] = inSubject ? 60 : 255
+        rgba[p + 2] = inSubject ? 180 : 255
+        rgba[p + 3] = 255
+      }
+    }
+
+    const createBlitFactory = (): CanvasFactory => (cw, ch): CanvasLike => {
+      const buf = new Uint8ClampedArray(cw * ch * 4)
+      const ctx: CanvasContextLike = {
+        fillStyle: '#000000',
+        strokeStyle: '#000000',
+        lineWidth: 1,
+        globalAlpha: 1,
+        font: '10px sans-serif',
+        textAlign: 'start',
+        textBaseline: 'alphabetic',
+        filter: 'none',
+        shadowColor: 'rgba(0,0,0,0)',
+        shadowBlur: 0,
+        shadowOffsetX: 0,
+        shadowOffsetY: 0,
+        imageSmoothingEnabled: true,
+        save() {},
+        restore() {},
+        beginPath() {},
+        closePath() {},
+        moveTo() {},
+        lineTo() {},
+        arcTo() {},
+        rect() {},
+        clip() {},
+        clearRect() {},
+        fillRect() {},
+        strokeRect() {},
+        fill() {},
+        stroke() {},
+        translate() {},
+        rotate() {},
+        scale() {},
+        createLinearGradient: () => ({ addColorStop() {} }),
+        drawImage(_img, sx, sy, sw, sh, dx, dy, dw, dh) {
+          const outW = Math.max(1, Math.round(dw))
+          const outH = Math.max(1, Math.round(dh))
+          for (let y = 0; y < outH; y += 1) {
+            const dstY = Math.round(dy) + y
+            if (dstY < 0 || dstY >= ch) continue
+            const sampleY = Math.min(srcH - 1, Math.max(0, Math.floor(sy + (y * sh) / outH)))
+            for (let x = 0; x < outW; x += 1) {
+              const dstX = Math.round(dx) + x
+              if (dstX < 0 || dstX >= cw) continue
+              const sampleX = Math.min(srcW - 1, Math.max(0, Math.floor(sx + (x * sw) / outW)))
+              const sIdx = (sampleY * srcW + sampleX) * 4
+              const dIdx = (dstY * cw + dstX) * 4
+              buf[dIdx] = rgba[sIdx]
+              buf[dIdx + 1] = rgba[sIdx + 1]
+              buf[dIdx + 2] = rgba[sIdx + 2]
+              buf[dIdx + 3] = rgba[sIdx + 3]
+            }
+          }
+        },
+        fillText() {},
+        createImageData: (w, h) => ({ width: w, height: h, data: new Uint8ClampedArray(w * h * 4) }),
+        getImageData: (_sx, _sy, sw, sh) => ({
+          width: sw,
+          height: sh,
+          data: new Uint8ClampedArray(buf),
+        }),
+        putImageData: (imgData) => {
+          buf.set(imgData.data)
+        },
+      }
+      return {
+        width: cw,
+        height: ch,
+        getContext: (id) => (id === '2d' ? ctx : null),
+        convertToBlob: async (opts) => new Blob([new Uint8Array(256)], { type: opts?.type ?? 'image/png' }),
+      }
+    }
+
+    const item = makeMockImageItem({ id: 'padded', name: 'logo.png', width: srcW, height: srcH, originalBytes: 20_000 })
+
+    // Without trimMargins: reports significant margins without cropping
+    const detected = await compressImage(item, {
+      format: 'image/png',
+      quality: 1,
+      createCanvas: createBlitFactory(),
+    })
+    expect(detected.trimmed).toBeUndefined()
+    expect(detected.marginAreaRatio).toBeGreaterThan(0.75)
+    expect(detected.hasSignificantMargins).toBe(true)
+    expect(detected.width).toBe(200)
+    expect(detected.height).toBe(200)
+
+    // With trimMargins + maxEdge=40: trims to ~62x42 first, then scales long edge to 40x27
+    const trimmedAndScaled = await compressImage(item, {
+      format: 'image/png',
+      quality: 1,
+      trimMargins: true,
+      maxEdge: 40,
+      createCanvas: createBlitFactory(),
+    })
+    expect(trimmedAndScaled.trimmed).toBe(true)
+    expect(trimmedAndScaled.trimRect).toBeDefined()
+    expect(trimmedAndScaled.trimRect!.width).toBeGreaterThanOrEqual(60)
+    expect(trimmedAndScaled.trimRect!.width).toBeLessThanOrEqual(66)
+    expect(trimmedAndScaled.trimRect!.height).toBeGreaterThanOrEqual(40)
+    expect(trimmedAndScaled.trimRect!.height).toBeLessThanOrEqual(46)
+    expect(trimmedAndScaled.width).toBe(40)
+    expect(trimmedAndScaled.height).toBeLessThan(32)
+    expect(trimmedAndScaled.hasSignificantMargins).toBe(true)
+  })
 })
 
 describe('transformEngine', () => {

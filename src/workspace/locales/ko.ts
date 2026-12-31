@@ -208,9 +208,11 @@ export const KO: WorkspaceStrings = {
     splitError: '이미지 분할에 실패했습니다.',
   },
   compress: {
-    maxWidthLabel: '최대 너비',
-    keepOriginalWidth: '원본 유지',
+    maxWidthLabel: '최대 긴 변',
+    keepOriginalWidth: '원본 크기',
     totalSaved: '총 절감 용량',
+    totalLarger: '용량 증가',
+    keptOriginalTotal: '원본 유지',
     beforeAfter: '용량 변화',
     compressing: '압축 중…',
     addImages: '압축할 이미지 추가',

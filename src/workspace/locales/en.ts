@@ -208,9 +208,11 @@ export const EN: WorkspaceStrings = {
     splitError: 'Failed to split image.',
   },
   compress: {
-    maxWidthLabel: 'Max Width',
+    maxWidthLabel: 'Max Edge',
     keepOriginalWidth: 'Original',
     totalSaved: 'Total Saved',
+    totalLarger: 'Larger',
+    keptOriginalTotal: 'Already Optimal',
     beforeAfter: 'Size Change',
     compressing: 'Compressing…',
     addImages: 'Add Images to Compress',
