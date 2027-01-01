@@ -127,6 +127,7 @@ export interface WorkspaceStrings {
     modeOff: string
     blur: string
     pixelate: string
+    magicErase: string
     spotlight: string
     intensity: string
     spotlightZoom: string
@@ -249,12 +250,26 @@ export interface WorkspaceStrings {
     toolbarLabel: string
     toolSelect: string
     toolBrush: string
+    toolErase: string
     toolRect: string
     toolArrow: string
     toolText: string
     colorLabel: string
     strokeWidthLabel: string
+    eraseWidthLabel: string
     fontSizeLabel: string
+    eraseEngineLabel: string
+    eraseModeFast: string
+    eraseModeFastDesc: string
+    eraseModeAi: string
+    eraseModeAiDesc: string
+    eraseDownloadAi: string
+    eraseDownloadingAi: string
+    eraseCancelDownload: string
+    eraseAiReadyBadge: string
+    eraseClearAiCache: string
+    eraseInpaintingStatus: string
+    eraseAiUnavailableHint: string
     undo: string
     redo: string
     deleteLayer: string

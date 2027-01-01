@@ -146,6 +146,7 @@ export function MockupQuickTool({
   const [isExporting, setIsExporting] = useState(false)
   const [isCopying, setIsCopying] = useState(false)
   const [annotateOpen, setAnnotateOpen] = useState(false)
+  const [annotateInitialTool, setAnnotateInitialTool] = useState<'rect' | 'erase'>('rect')
   const [exportError, setExportError] = useState<string | null>(null)
 
   // Redact & Spotlight state (kept separate from raw screenshot.dataUrl for non-destructive handoff).
@@ -474,7 +475,10 @@ export function MockupQuickTool({
                 <button
                   type="button"
                   data-testid="mockup-annotate-btn"
-                  onClick={() => setAnnotateOpen(true)}
+                  onClick={() => {
+                    setAnnotateInitialTool('rect')
+                    setAnnotateOpen(true)
+                  }}
                   className={`inline-flex min-h-8 items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold transition-colors ${tokens.focusRing} ${tokens.buttonSecondary}`}
                 >
                   <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
@@ -493,7 +497,7 @@ export function MockupQuickTool({
             </div>
           </div>
 
-          {/* 3-Second Redact / Pixelate / Spotlight Micro-Toolbar */}
+          {/* 3-Second Redact / Pixelate / Magic Erase / Spotlight Micro-Toolbar */}
           <RedactToolbar
             theme={theme}
             locale={locale}
@@ -503,6 +507,14 @@ export function MockupQuickTool({
             regions={redactions}
             selectedId={selectedRedactId}
             onModeChange={setRedactMode}
+            onOpenMagicErase={
+              screenshot
+                ? () => {
+                    setAnnotateInitialTool('erase')
+                    setAnnotateOpen(true)
+                  }
+                : undefined
+            }
             onIntensityChange={handleIntensityChange}
             onSpotlightZoomChange={handleSpotlightZoomChange}
             onDeleteSelected={handleDeleteSelectedRedact}
@@ -739,6 +751,7 @@ export function MockupQuickTool({
           image={screenshot}
           locale={locale}
           theme={theme}
+          initialTool={annotateInitialTool}
           onClose={() => setAnnotateOpen(false)}
           onSave={(baked) => { setScreenshot(baked); setAnnotateOpen(false) }}
         />

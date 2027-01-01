@@ -19,15 +19,22 @@ export {
   mergeIdPhotoDraftWithPreset,
   mergeResizeDraftWithPreset,
 } from './presetDraftMerge'
+export { AnnotateEraserBar, type AnnotateEraserBarProps } from './AnnotateEraserBar'
 export { AnnotateModal, type AnnotateModalProps } from './AnnotateModal'
 export {
   AnnotateCanvas,
   AnnotateToolbar,
   useAnnotateShortcuts,
   type AnnotateCanvasProps,
+  type AnnotateSizeSliderKind,
   type AnnotateToolbarProps,
   type UseAnnotateShortcutsOptions,
 } from './AnnotateOverlay'
+export {
+  useAnnotateInpaint,
+  type AnnotateInpaintController,
+  type UseAnnotateInpaintOptions,
+} from './useAnnotateInpaint'
 export {
   buildBatchStudioHandoff,
   clampBatchIndex,

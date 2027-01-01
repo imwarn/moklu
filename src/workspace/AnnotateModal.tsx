@@ -1,7 +1,7 @@
 /**
- * [INPUT]: depends on react, ModalShell from @/components/ui/ModalShell, annotation history and renderAnnotatedImageToBlob from @/tools/annotateEngine, AnnotateCanvas/AnnotateToolbar/useAnnotateShortcuts from ./AnnotateOverlay, loadHtmlImage from ./canvasUtils, getWorkspaceStrings from ./i18n, getWorkspaceThemeTokens from ./themeTokens, and workspace types from ./types
- * [OUTPUT]: exports AnnotateModal and AnnotateModalProps providing an accessible inline annotation dialog over any WorkspaceImageInput
- * [POS]: inline annotation modal inside src/workspace; invoked from MockupQuickTool, ResizeQuickTool, and MergeQuickTool to annotate images without leaving the current tool
+ * [INPUT]: depends on react, ModalShell from @/components/ui/ModalShell, annotation history/constants and renderAnnotatedImageToBlob from @/tools/annotateEngine, AnnotateEraserBar from ./AnnotateEraserBar, AnnotateCanvas/AnnotateToolbar/useAnnotateShortcuts from ./AnnotateOverlay, loadHtmlImage from ./canvasUtils, getWorkspaceStrings from ./i18n, getWorkspaceThemeTokens from ./themeTokens, useAnnotateInpaint from ./useAnnotateInpaint, and workspace types from ./types
+ * [OUTPUT]: exports AnnotateModal and AnnotateModalProps providing an accessible inline vector & magic-eraser annotation dialog over any WorkspaceImageInput
+ * [POS]: inline annotation & magic-eraser modal inside src/workspace; invoked from MockupQuickTool (including RedactToolbar Magic Erase), ResizeQuickTool, and MergeQuickTool to edit images without leaving the current tool
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
 import { useCallback, useMemo, useState } from 'react'
@@ -10,6 +10,7 @@ import {
   DEFAULT_ANNOTATION_COLOR,
   DEFAULT_ANNOTATION_FONT_SIZE,
   DEFAULT_ANNOTATION_STROKE_WIDTH,
+  DEFAULT_ERASE_STROKE_WIDTH,
   canRedoAnnotation,
   canUndoAnnotation,
   createAnnotationHistory,
@@ -21,11 +22,18 @@ import {
   type AnnotationLayer,
   type AnnotationToolMode,
 } from '@/tools/annotateEngine'
-import { AnnotateCanvas, AnnotateToolbar, useAnnotateShortcuts } from './AnnotateOverlay'
+import { AnnotateEraserBar } from './AnnotateEraserBar'
+import {
+  AnnotateCanvas,
+  AnnotateToolbar,
+  useAnnotateShortcuts,
+  type AnnotateSizeSliderKind,
+} from './AnnotateOverlay'
 import { loadHtmlImage } from './canvasUtils'
 import { getWorkspaceStrings } from './i18n'
 import { getWorkspaceThemeTokens } from './themeTokens'
 import type { WorkspaceImageInput, WorkspaceLocale, WorkspaceTheme } from './types'
+import { useAnnotateInpaint } from './useAnnotateInpaint'
 
 export interface AnnotateModalProps {
   image: WorkspaceImageInput
@@ -51,13 +59,14 @@ export function AnnotateModal({
   const [activeTool, setActiveTool] = useState<AnnotationToolMode>(initialTool)
   const [color, setColor] = useState<string>(DEFAULT_ANNOTATION_COLOR)
   const [strokeWidth, setStrokeWidth] = useState<number>(DEFAULT_ANNOTATION_STROKE_WIDTH)
+  const [eraseStrokeWidth, setEraseStrokeWidth] = useState<number>(DEFAULT_ERASE_STROKE_WIDTH)
   const [fontSize, setFontSize] = useState<number>(DEFAULT_ANNOTATION_FONT_SIZE)
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [editingTextId, setEditingTextId] = useState<string | null>(null)
   const [colorPopoverOpen, setColorPopoverOpen] = useState(false)
   const [previewSizeOverride, setPreviewSizeOverride] = useState<{
     id: string
-    kind: 'stroke' | 'font'
+    kind: AnnotateSizeSliderKind
     value: number
   } | null>(null)
   const [saving, setSaving] = useState(false)
@@ -73,6 +82,12 @@ export function AnnotateModal({
       return { ...layer, strokeWidth: previewSizeOverride.value }
     })
   }, [history.present, previewSizeOverride])
+
+  const inpaint = useAnnotateInpaint({
+    image,
+    layers: displayLayers,
+    unavailableHint: s.annotate.eraseAiUnavailableHint,
+  })
 
   const selectedLayer = useMemo(
     () => (selectedId ? displayLayers.find((l) => l.id === selectedId) ?? null : null),
@@ -114,7 +129,9 @@ export function AnnotateModal({
       setColor(nextColor)
       if (selectedId) {
         commitLayers(
-          history.present.map((layer) => (layer.id === selectedId ? { ...layer, color: nextColor } : layer)),
+          history.present.map((layer) =>
+            layer.id === selectedId && layer.type !== 'erase' ? { ...layer, color: nextColor } : layer,
+          ),
         )
       }
     },
@@ -122,8 +139,9 @@ export function AnnotateModal({
   )
 
   const handleSizePreview = useCallback(
-    (nextValue: number, kind: 'stroke' | 'font') => {
+    (nextValue: number, kind: AnnotateSizeSliderKind) => {
       if (kind === 'font') setFontSize(nextValue)
+      else if (kind === 'erase') setEraseStrokeWidth(nextValue)
       else setStrokeWidth(nextValue)
       if (selectedId) {
         setPreviewSizeOverride({ id: selectedId, kind, value: nextValue })
@@ -133,8 +151,9 @@ export function AnnotateModal({
   )
 
   const handleSizeCommit = useCallback(
-    (nextValue: number, kind: 'stroke' | 'font') => {
+    (nextValue: number, kind: AnnotateSizeSliderKind) => {
       if (kind === 'font') setFontSize(nextValue)
+      else if (kind === 'erase') setEraseStrokeWidth(nextValue)
       else setStrokeWidth(nextValue)
       setPreviewSizeOverride(null)
       if (!selectedId) return
@@ -202,6 +221,8 @@ export function AnnotateModal({
       const naturalH = img.naturalHeight || image.height
       const rendered = await renderAnnotatedImageToBlob(img, naturalW, naturalH, displayLayers, {
         format: 'image/png',
+        mode: inpaint.effectiveExportMode,
+        userInitiated: false,
       })
       const bakedFile =
         typeof File !== 'undefined'
@@ -224,6 +245,8 @@ export function AnnotateModal({
     }
   }
 
+  const showEraserBar = activeTool === 'erase' || inpaint.eraseLayerCount > 0
+
   return (
     <ModalShell
       open
@@ -245,6 +268,7 @@ export function AnnotateModal({
             activeTool={activeTool}
             color={color}
             strokeWidth={strokeWidth}
+            eraseStrokeWidth={eraseStrokeWidth}
             fontSize={fontSize}
             selectedLayer={selectedLayer}
             canUndo={canUndoAnnotation(history)}
@@ -260,17 +284,38 @@ export function AnnotateModal({
             onSave={() => void handleSave()}
             onColorPopoverOpenChange={setColorPopoverOpen}
           />
+          {showEraserBar && (
+            <AnnotateEraserBar
+              theme={theme}
+              locale={locale}
+              variant="compact"
+              engineMode={inpaint.engineMode}
+              aiCached={inpaint.aiCached}
+              downloadingAi={inpaint.downloadingAi}
+              downloadProgress={inpaint.downloadProgress}
+              aiNotice={inpaint.aiNotice}
+              isInpainting={inpaint.isInpainting}
+              onSelectFast={inpaint.selectFastMode}
+              onSelectOrDownloadAi={() => void inpaint.selectOrDownloadAiMode()}
+              onCancelDownload={inpaint.cancelAiDownload}
+              onClearAiCache={() => void inpaint.clearAiCache()}
+            />
+          )}
         </div>
       }
     >
       <div data-testid="annotate-modal" className="flex flex-1 flex-col gap-2.5 overflow-y-auto">
         <AnnotateCanvas
           image={image}
+          previewImageSrc={inpaint.previewImageSrc}
+          bakedEraseIds={inpaint.bakedEraseIds}
+          isInpainting={inpaint.isInpainting}
           theme={theme}
           locale={locale}
           activeTool={activeTool}
           color={color}
           strokeWidth={strokeWidth}
+          eraseStrokeWidth={eraseStrokeWidth}
           fontSize={fontSize}
           layers={displayLayers}
           selectedId={selectedId}

@@ -115,6 +115,7 @@ describe('QuickWorkspace', () => {
       { preset: { tool: 'resize', resizeMode: 'pad' }, expectSnippet: 'Border Size' },
       { preset: { tool: 'resize', resizeMode: 'resize' }, expectSnippet: 'Scale (%)' },
       { preset: { tool: 'annotate', annotateTool: 'brush' }, expectSnippet: 'data-testid="annotate-tool-brush" aria-label="Brush" aria-pressed="true"' },
+      { preset: { tool: 'annotate', annotateTool: 'erase' }, expectSnippet: 'data-testid="annotate-tool-erase" aria-label="Magic Eraser" aria-pressed="true"' },
       { preset: { tool: 'annotate', annotateTool: 'rect' }, expectSnippet: 'data-testid="annotate-tool-rect" aria-label="Rectangle" aria-pressed="true"' },
       { preset: { tool: 'id-photo', idPhotoTab: 'trio' }, expectSnippet: 'data-testid="id-photo-tab-trio" aria-selected="true"' },
       { preset: { tool: 'id-photo', idPhotoTab: 'sheet' }, expectSnippet: 'data-testid="id-photo-tab-sheet" aria-selected="true"' },
@@ -172,6 +173,8 @@ describe('QuickWorkspace', () => {
     expect(browserZh).toContain('data-testid="mockup-copy-image"')
     expect(browserZh).toContain('data-testid="redact-micro-toolbar"')
     expect(browserZh).toContain('data-testid="redact-mode-blur" aria-pressed="true"')
+    expect(browserZh).toContain('data-testid="redact-mode-erase"')
+    expect(browserZh).toContain('无痕擦除')
     expect(browserZh).toContain('像素马赛克')
     expect(browserZh).toContain('聚焦高亮框')
 
@@ -574,13 +577,22 @@ describe('workspace i18n and utilities', () => {
     }
   })
 
-  it('renders AnnotateQuickTool, AnnotateModal, 8-handle selection, adaptive font slider, and inline triggers', () => {
+  it('renders AnnotateQuickTool, AnnotateModal, Magic Eraser opt-in AI bar, 8-handle selection, adaptive font/eraser sliders, and inline triggers', () => {
     const demo = createDemoImageInput('saas', 'demo.svg')
     const annotateHtml = renderToStaticMarkup(<QuickWorkspace preset={{ tool: 'annotate', annotateTool: 'brush' }} locale="zh" theme="dark" onOpenInStudio={vi.fn()} />)
     expect(annotateHtml).toContain('role="toolbar"')
     expect(annotateHtml).toContain('data-testid="annotate-tool-brush"')
+    expect(annotateHtml).toContain('data-testid="annotate-tool-erase"')
     expect(annotateHtml).toContain('data-testid="annotate-undo-btn" aria-label="撤销" aria-disabled="true"')
     expect(annotateHtml).toContain('data-testid="annotate-copy-image"')
+    const eraseWorkspaceHtml = renderToStaticMarkup(<QuickWorkspace preset={{ tool: 'annotate', annotateTool: 'erase' }} locale="zh" theme="light" onOpenInStudio={vi.fn()} />)
+    expect(eraseWorkspaceHtml).toContain('data-testid="annotate-eraser-bar"')
+    expect(eraseWorkspaceHtml).toContain('data-testid="erase-mode-fast" aria-pressed="true"')
+    expect(eraseWorkspaceHtml).toContain('data-testid="erase-download-ai-btn"')
+    expect(eraseWorkspaceHtml).toContain('aria-label="擦除笔刷粗细"')
+    const eraseModalHtml = renderToStaticMarkup(<AnnotateModal image={demo} locale="zh" theme="light" initialTool="erase" onClose={vi.fn()} onSave={vi.fn()} />)
+    expect(eraseModalHtml).toContain('data-testid="annotate-eraser-bar"')
+    expect(eraseModalHtml).toContain('手动下载并启用 AI (~101 MB)')
     const modalHtml = renderToStaticMarkup(<AnnotateModal image={demo} locale="zh" theme="light" onClose={vi.fn()} onSave={vi.fn()} />)
     expect(modalHtml).toContain('role="dialog"')
     expect(modalHtml).toContain('aria-modal="true"')

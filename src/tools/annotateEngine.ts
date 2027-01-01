@@ -1,7 +1,7 @@
 /**
- * [INPUT]: depends on canvas creation, dimension clamping, rounded-rect path tracing, background fill, and Blob encoding helpers from ./canvasHelpers, plus CanvasFactory, ImageDrawable, and ImageFormat from ./types
- * [OUTPUT]: exports vector annotation types, preset color/stroke/font constants, immutable undo/redo history reducers, RDP brush thinning, quadratic SVG path builder, bounds/move/8-handle resize geometry, z-order hit testing, Canvas 2D vector renderer, and full-res annotated image Blob/dataUrl compositor
- * [POS]: pure client-side vector image annotation engine within src/tools; zero external dependencies; consumed by AnnotateCanvas, AnnotateModal, and AnnotateQuickTool in src/workspace
+ * [INPUT]: depends on canvas creation, dimension clamping, rounded-rect path tracing, background fill, and Blob encoding helpers from ./canvasHelpers, inpaintRgbaBuffer/rasterizeInpaintStrokes/DEFAULT_INPAINT_BRUSH_SIZE from ./inpaintEngine, plus CanvasFactory, ImageDrawable, and ImageFormat from ./types
+ * [OUTPUT]: exports vector & magic-erase annotation types, preset color/stroke/erase/font constants, immutable undo/redo history reducers, RDP brush thinning, quadratic SVG path builder, bounds/move/8-handle resize geometry, z-order hit testing, erase-stroke extractor, Canvas 2D vector renderer, and full-res inpaint + vector annotated image Blob/dataUrl compositor
+ * [POS]: pure client-side vector & seamless-erase image annotation engine within src/tools; consumed by AnnotateCanvas, AnnotateModal, and AnnotateQuickTool in src/workspace
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
 
@@ -15,13 +15,21 @@ import {
   resolveEncodedImageFormat,
   traceRoundedRectPath,
 } from './canvasHelpers'
+import {
+  DEFAULT_INPAINT_BRUSH_SIZE,
+  inpaintRgbaBuffer,
+  rasterizeInpaintStrokes,
+  type InpaintBufferOptions,
+  type InpaintStroke,
+  type ResolvedInpaintMode,
+} from './inpaintEngine'
 import type { CanvasFactory, ImageDrawable, ImageFormat } from './types'
 
 // ============================================================================
 // Public Types & Constants
 // ============================================================================
 
-export type AnnotationToolMode = 'select' | 'brush' | 'rect' | 'arrow' | 'text'
+export type AnnotationToolMode = 'select' | 'brush' | 'erase' | 'rect' | 'arrow' | 'text'
 export type AnnotationResizeHandle = 'nw' | 'n' | 'ne' | 'e' | 'se' | 's' | 'sw' | 'w'
 
 export interface AnnotationPoint {
@@ -39,11 +47,16 @@ export interface AnnotationBounds {
 export interface BaseAnnotationLayer {
   id: string
   color: string
-  strokeWidth: number // normalized fraction of min(imgW, imgH), e.g. 0.004..0.06
+  strokeWidth: number // normalized fraction of min(imgW, imgH), e.g. 0.004..0.08
 }
 
 export interface BrushAnnotationLayer extends BaseAnnotationLayer {
   type: 'brush'
+  points: AnnotationPoint[]
+}
+
+export interface EraseAnnotationLayer extends BaseAnnotationLayer {
+  type: 'erase'
   points: AnnotationPoint[]
 }
 
@@ -74,7 +87,12 @@ export interface TextAnnotationLayer extends BaseAnnotationLayer {
   fontSize: number // normalized fraction of min(imgW, imgH), e.g. 0.02..0.14
 }
 
-export type AnnotationLayer = BrushAnnotationLayer | RectAnnotationLayer | ArrowAnnotationLayer | TextAnnotationLayer
+export type AnnotationLayer =
+  | BrushAnnotationLayer
+  | EraseAnnotationLayer
+  | RectAnnotationLayer
+  | ArrowAnnotationLayer
+  | TextAnnotationLayer
 
 export interface AnnotationHistoryState {
   past: AnnotationLayer[][]
@@ -82,7 +100,7 @@ export interface AnnotationHistoryState {
   future: AnnotationLayer[][]
 }
 
-export interface RenderAnnotatedImageOptions {
+export interface RenderAnnotatedImageOptions extends InpaintBufferOptions {
   format?: ImageFormat
   quality?: number
   createCanvas?: CanvasFactory
@@ -94,6 +112,8 @@ export interface RenderAnnotatedImageResult {
   width: number
   height: number
   mimeType: string
+  inpaintModeUsed?: ResolvedInpaintMode
+  lamaAvailableToUpgrade?: boolean
 }
 
 /** Minimal structural subset of CanvasRenderingContext2D required by renderAnnotationsToCanvas. */
@@ -114,6 +134,7 @@ export const ANNOTATION_PRESET_COLORS: readonly string[] = [
 
 export const DEFAULT_ANNOTATION_COLOR = '#ff0000'
 export const DEFAULT_ANNOTATION_STROKE_WIDTH = 0.012
+export const DEFAULT_ERASE_STROKE_WIDTH = DEFAULT_INPAINT_BRUSH_SIZE
 export const DEFAULT_ANNOTATION_FONT_SIZE = 0.055
 
 const DEFAULT_RECT_CORNER_RADIUS = 0.008
@@ -131,8 +152,14 @@ const ANNOTATION_FONT_STACK =
 // Internal Helpers
 // ============================================================================
 
+function isPointPathLayer(
+  layer: AnnotationLayer,
+): layer is BrushAnnotationLayer | EraseAnnotationLayer {
+  return layer.type === 'brush' || layer.type === 'erase'
+}
+
 function cloneLayer(layer: AnnotationLayer): AnnotationLayer {
-  return layer.type === 'brush'
+  return isPointPathLayer(layer)
     ? { ...layer, points: layer.points.map((pt) => ({ x: pt.x, y: pt.y })) }
     : { ...layer }
 }
@@ -375,6 +402,26 @@ export function redoAnnotationHistory(state: AnnotationHistoryState): Annotation
 export const canUndoAnnotation = (state: AnnotationHistoryState): boolean => state.past.length > 0
 export const canRedoAnnotation = (state: AnnotationHistoryState): boolean => state.future.length > 0
 
+/**
+ * Convert all `'erase'` layers inside `layers` into normalized `InpaintStroke[]` items
+ * ready for `rasterizeInpaintStrokes` / `inpaintRgbaBuffer`.
+ */
+export function extractEraseInpaintStrokes(layers: readonly AnnotationLayer[]): InpaintStroke[] {
+  const strokes: InpaintStroke[] = []
+  for (const layer of layers) {
+    if (layer.type === 'erase' && layer.points.length > 0) {
+      strokes.push({
+        kind: 'brush',
+        points: layer.points,
+        brushSize: Number.isFinite(layer.strokeWidth) && layer.strokeWidth > 0
+          ? layer.strokeWidth
+          : DEFAULT_ERASE_STROKE_WIDTH,
+      })
+    }
+  }
+  return strokes
+}
+
 // ============================================================================
 // Brush Point Simplification & Smooth SVG Path
 // ============================================================================
@@ -465,7 +512,7 @@ export function getAnnotationBounds(layer: AnnotationLayer): AnnotationBounds {
   const extents = getRawGeometryExtents(layer)
   if (!extents) return { x: 0, y: 0, width: MIN_SAFE_BOX_SIZE, height: MIN_SAFE_BOX_SIZE }
 
-  const pad = layer.type === 'brush' ? getBrushStrokePad(layer.strokeWidth) : 0
+  const pad = isPointPathLayer(layer) ? getBrushStrokePad(layer.strokeWidth) : 0
   const [x0, x1] = expandSpanToMin(extents.minX - pad, extents.maxX + pad, MIN_SAFE_BOX_SIZE)
   const [y0, y1] = expandSpanToMin(extents.minY - pad, extents.maxY + pad, MIN_SAFE_BOX_SIZE)
   return { x: x0, y: y0, width: x1 - x0, height: y1 - y0 }
@@ -521,7 +568,7 @@ export function resizeAnnotationLayer(
   }
 
   const extents = getRawGeometryExtents(layer)
-  if (!extents) return layer.type === 'brush' ? { ...layer, points: [] } : { ...layer }
+  if (!extents) return isPointPathLayer(layer) ? { ...layer, points: [] } : { ...layer }
   const spanX = extents.maxX - extents.minX
   const spanY = extents.maxY - extents.minY
 
@@ -733,6 +780,8 @@ export function renderAnnotationsToCanvas(
   if (width <= 0 || height <= 0 || layers.length === 0) return
   const minDim = Math.min(width, height)
   for (const layer of layers) {
+    // Erase layers reconstruct the underlying base raster before vector callouts are drawn.
+    if (layer.type === 'erase') continue
     const strokePx = Math.max(1, layer.strokeWidth * minDim)
     ctx.save()
     try {
@@ -767,11 +816,47 @@ export async function renderAnnotatedImageToBlob(
   const drawSrcH = naturalSrc.naturalHeight && naturalSrc.naturalHeight > 0 ? naturalSrc.naturalHeight : safeSrcH
   ctx.drawImage(source, 0, 0, drawSrcW, drawSrcH, 0, 0, clamped.width, clamped.height)
 
+  let inpaintModeUsed: ResolvedInpaintMode | undefined
+  let lamaAvailableToUpgrade: boolean | undefined
+  const eraseStrokes = extractEraseInpaintStrokes(layers)
+
+  if (
+    eraseStrokes.length > 0 &&
+    typeof ctx.getImageData === 'function' &&
+    typeof ctx.putImageData === 'function'
+  ) {
+    const rawData = ctx.getImageData(0, 0, clamped.width, clamped.height)
+    const rawMask = rasterizeInpaintStrokes(eraseStrokes, clamped.width, clamped.height)
+    const inpainted = await inpaintRgbaBuffer(
+      new Uint8ClampedArray(rawData.data),
+      rawMask,
+      clamped.width,
+      clamped.height,
+      options,
+    )
+    inpaintModeUsed = inpainted.modeUsed
+    lamaAvailableToUpgrade = inpainted.lamaAvailableToUpgrade
+    const outImgData =
+      typeof ctx.createImageData === 'function'
+        ? ctx.createImageData(clamped.width, clamped.height)
+        : { width: clamped.width, height: clamped.height, data: new Uint8ClampedArray(inpainted.rgba.length) }
+    outImgData.data.set(inpainted.rgba)
+    ctx.putImageData(outImgData, 0, 0)
+  }
+
   renderAnnotationsToCanvas(ctx as unknown as AnnotationCanvasContext, clamped.width, clamped.height, layers)
 
   const blob = await canvasToBlob(canvas, format, options?.quality)
   const mimeType = resolveEncodedImageFormat(format, blob)
   const dataUrl = await encodeBlobToDataUrl(blob, mimeType)
 
-  return { blob, dataUrl, width: clamped.width, height: clamped.height, mimeType }
+  return {
+    blob,
+    dataUrl,
+    width: clamped.width,
+    height: clamped.height,
+    mimeType,
+    ...(inpaintModeUsed ? { inpaintModeUsed } : {}),
+    ...(typeof lamaAvailableToUpgrade === 'boolean' ? { lamaAvailableToUpgrade } : {}),
+  }
 }

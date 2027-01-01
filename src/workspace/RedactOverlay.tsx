@@ -37,6 +37,7 @@ export interface RedactToolbarProps {
   regions: readonly WorkspaceRedactionRegion[]
   selectedId: string | null
   onModeChange: (next: RedactToolMode) => void
+  onOpenMagicErase?: () => void
   onIntensityChange: (next: number) => void
   onSpotlightZoomChange: (zoomed: boolean) => void
   onDeleteSelected: () => void
@@ -59,6 +60,7 @@ export function RedactToolbar({
   regions,
   selectedId,
   onModeChange,
+  onOpenMagicErase,
   onIntensityChange,
   onSpotlightZoomChange,
   onDeleteSelected,
@@ -95,7 +97,38 @@ export function RedactToolbar({
           <span className={`text-[11px] font-semibold ${tokens.textMuted}`}>
             {s.redact.toolbarLabel}
           </span>
-          {modes.map((item) => {
+          {modes.slice(0, 2).map((item) => {
+            const active = activeMode === item.id
+            return (
+              <button
+                key={item.id}
+                type="button"
+                data-testid={`redact-mode-${item.id}`}
+                aria-pressed={active}
+                onClick={() => onModeChange(active ? null : item.id)}
+                className={`min-h-7 rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition-colors ${tokens.focusRing} ${
+                  active ? tokens.pillActive : tokens.pillIdle
+                }`}
+              >
+                {item.label}
+              </button>
+            )
+          })}
+          {onOpenMagicErase && (
+            <button
+              type="button"
+              data-testid="redact-mode-erase"
+              onClick={() => {
+                onModeChange(null)
+                onOpenMagicErase()
+              }}
+              className={`inline-flex min-h-7 items-center gap-1 rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition-colors ${tokens.focusRing} ${tokens.pillIdle}`}
+            >
+              <span aria-hidden="true">✦</span>
+              <span>{s.redact.magicErase}</span>
+            </button>
+          )}
+          {modes.slice(2).map((item) => {
             const active = activeMode === item.id
             return (
               <button

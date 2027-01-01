@@ -60,3 +60,7 @@ release-evidence/
 .wrangler/
 .dev.vars
 .dev.vars.*
+
+# Local split ONNX heavy model chunks (>25 MiB opt-in models)
+public/models/*.part*.bin
+public/models/*.manifest.json

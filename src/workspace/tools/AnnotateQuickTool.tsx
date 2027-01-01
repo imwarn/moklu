@@ -1,7 +1,7 @@
 /**
- * [INPUT]: depends on react, isHeicFile from @/tools, annotation engine helpers from @/tools/annotateEngine, trackFunnelEvent from @/utils/telemetry, AnnotateCanvas/AnnotateToolbar/useAnnotateShortcuts from ../AnnotateOverlay, canvasUtils from ../canvasUtils, draftStorage from ../draftStorage, ExifPrivacyBanner from ../ExifPrivacyBanner, i18n from ../i18n, themeTokens from ../themeTokens, UI primitives from ../uiPrimitives, useToolDraft from ../useToolDraft, and workspace types from ../types
- * [OUTPUT]: exports AnnotateQuickTool component providing the standalone 7th QuickWorkspace panel for local-first vector image markup (brush, rectangle, arrow, text, 8-handle resize, undo/redo, draft persistence, copy, download, and Studio handoff)
- * [POS]: standalone annotation tool panel inside src/workspace/tools; dynamically loaded by QuickWorkspace for /annotate-image and /draw-on-image routes
+ * [INPUT]: depends on react, isHeicFile from @/tools, annotation engine helpers from @/tools/annotateEngine, trackFunnelEvent from @/utils/telemetry, AnnotateEraserBar from ../AnnotateEraserBar, AnnotateCanvas/AnnotateToolbar/useAnnotateShortcuts from ../AnnotateOverlay, canvasUtils from ../canvasUtils, draftStorage from ../draftStorage, ExifPrivacyBanner from ../ExifPrivacyBanner, i18n from ../i18n, themeTokens from ../themeTokens, UI primitives from ../uiPrimitives, useAnnotateInpaint from ../useAnnotateInpaint, useToolDraft from ../useToolDraft, and workspace types from ../types
+ * [OUTPUT]: exports AnnotateQuickTool component providing the standalone QuickWorkspace panel for local-first vector image markup & magic-eraser redaction (brush, 0MB/AI magic eraser, rectangle, arrow, text, 8-handle resize, undo/redo, draft persistence, copy, download, and Studio handoff)
+ * [POS]: standalone annotation & magic-eraser tool panel inside src/workspace/tools; dynamically loaded by QuickWorkspace for /annotate-image and /draw-on-image routes
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
 import { useCallback, useMemo, useState } from 'react'
@@ -10,6 +10,7 @@ import {
   DEFAULT_ANNOTATION_COLOR,
   DEFAULT_ANNOTATION_FONT_SIZE,
   DEFAULT_ANNOTATION_STROKE_WIDTH,
+  DEFAULT_ERASE_STROKE_WIDTH,
   canRedoAnnotation,
   canUndoAnnotation,
   createAnnotationHistory,
@@ -22,7 +23,13 @@ import {
   type AnnotationToolMode,
 } from '@/tools/annotateEngine'
 import { trackFunnelEvent } from '@/utils/telemetry'
-import { AnnotateCanvas, AnnotateToolbar, useAnnotateShortcuts } from '../AnnotateOverlay'
+import { AnnotateEraserBar } from '../AnnotateEraserBar'
+import {
+  AnnotateCanvas,
+  AnnotateToolbar,
+  useAnnotateShortcuts,
+  type AnnotateSizeSliderKind,
+} from '../AnnotateOverlay'
 import {
   createDemoImageInput,
   extensionForMime,
@@ -49,12 +56,14 @@ import {
   SliderField,
   StudioHandoffButton,
 } from '../uiPrimitives'
+import { useAnnotateInpaint } from '../useAnnotateInpaint'
 import { useToolDraft } from '../useToolDraft'
 
 interface AnnotateDraftSettings {
   layers: AnnotationLayer[]
   color: string
   strokeWidth: number
+  eraseStrokeWidth?: number
   fontSize: number
   format: WorkspaceImageFormat
   qualityPercent: number
@@ -66,7 +75,13 @@ function isValidAnnotationLayer(item: unknown): item is AnnotationLayer {
   if (typeof rec.id !== 'string' || typeof rec.color !== 'string' || typeof rec.strokeWidth !== 'number') {
     return false
   }
-  return rec.type === 'brush' || rec.type === 'rect' || rec.type === 'arrow' || rec.type === 'text'
+  return (
+    rec.type === 'brush' ||
+    rec.type === 'erase' ||
+    rec.type === 'rect' ||
+    rec.type === 'arrow' ||
+    rec.type === 'text'
+  )
 }
 
 export function AnnotateQuickTool({
@@ -85,12 +100,13 @@ export function AnnotateQuickTool({
   const [activeTool, setActiveTool] = useState<AnnotationToolMode>(preset.annotateTool ?? 'rect')
   const [color, setColor] = useState<string>(DEFAULT_ANNOTATION_COLOR)
   const [strokeWidth, setStrokeWidth] = useState<number>(DEFAULT_ANNOTATION_STROKE_WIDTH)
+  const [eraseStrokeWidth, setEraseStrokeWidth] = useState<number>(DEFAULT_ERASE_STROKE_WIDTH)
   const [fontSize, setFontSize] = useState<number>(DEFAULT_ANNOTATION_FONT_SIZE)
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [editingTextId, setEditingTextId] = useState<string | null>(null)
   const [previewSizeOverride, setPreviewSizeOverride] = useState<{
     id: string
-    kind: 'stroke' | 'font'
+    kind: AnnotateSizeSliderKind
     value: number
   } | null>(null)
   const [format, setFormat] = useState<WorkspaceImageFormat>(preset.targetFormat ?? 'image/png')
@@ -112,6 +128,12 @@ export function AnnotateQuickTool({
     })
   }, [history.present, previewSizeOverride])
 
+  const inpaint = useAnnotateInpaint({
+    image,
+    layers: displayLayers,
+    unavailableHint: s.annotate.eraseAiUnavailableHint,
+  })
+
   const selectedLayer = useMemo(
     () => (selectedId ? displayLayers.find((l) => l.id === selectedId) ?? null : null),
     [displayLayers, selectedId],
@@ -123,11 +145,12 @@ export function AnnotateQuickTool({
       layers: history.present,
       color,
       strokeWidth,
+      eraseStrokeWidth,
       fontSize,
       format,
       qualityPercent,
     }),
-    [history.present, color, strokeWidth, fontSize, format, qualityPercent],
+    [history.present, color, strokeWidth, eraseStrokeWidth, fontSize, format, qualityPercent],
   )
 
   const handleRestoreDraft = useCallback((draft: WorkspaceToolDraft<AnnotateDraftSettings>) => {
@@ -141,6 +164,9 @@ export function AnnotateQuickTool({
     if (typeof cfg.color === 'string' && cfg.color) setColor(cfg.color)
     if (typeof cfg.strokeWidth === 'number' && Number.isFinite(cfg.strokeWidth)) {
       setStrokeWidth(cfg.strokeWidth)
+    }
+    if (typeof cfg.eraseStrokeWidth === 'number' && Number.isFinite(cfg.eraseStrokeWidth)) {
+      setEraseStrokeWidth(cfg.eraseStrokeWidth)
     }
     if (typeof cfg.fontSize === 'number' && Number.isFinite(cfg.fontSize)) {
       setFontSize(cfg.fontSize)
@@ -202,7 +228,9 @@ export function AnnotateQuickTool({
       setColor(nextColor)
       if (selectedId) {
         commitLayers(
-          history.present.map((layer) => (layer.id === selectedId ? { ...layer, color: nextColor } : layer)),
+          history.present.map((layer) =>
+            layer.id === selectedId && layer.type !== 'erase' ? { ...layer, color: nextColor } : layer,
+          ),
         )
       }
     },
@@ -210,8 +238,9 @@ export function AnnotateQuickTool({
   )
 
   const handleSizePreview = useCallback(
-    (nextValue: number, kind: 'stroke' | 'font') => {
+    (nextValue: number, kind: AnnotateSizeSliderKind) => {
       if (kind === 'font') setFontSize(nextValue)
+      else if (kind === 'erase') setEraseStrokeWidth(nextValue)
       else setStrokeWidth(nextValue)
       if (selectedId) {
         setPreviewSizeOverride({ id: selectedId, kind, value: nextValue })
@@ -221,8 +250,9 @@ export function AnnotateQuickTool({
   )
 
   const handleSizeCommit = useCallback(
-    (nextValue: number, kind: 'stroke' | 'font') => {
+    (nextValue: number, kind: AnnotateSizeSliderKind) => {
       if (kind === 'font') setFontSize(nextValue)
+      else if (kind === 'erase') setEraseStrokeWidth(nextValue)
       else setStrokeWidth(nextValue)
       setPreviewSizeOverride(null)
       if (!selectedId) return
@@ -319,9 +349,11 @@ export function AnnotateQuickTool({
       return renderAnnotatedImageToBlob(img, naturalW, naturalH, displayLayers, {
         format: targetFormat,
         quality: targetFormat === 'image/png' ? 1 : qualityPercent / 100,
+        mode: inpaint.effectiveExportMode,
+        userInitiated: false,
       })
     },
-    [displayLayers, format, image.dataUrl, image.height, image.width, qualityPercent],
+    [displayLayers, format, image.dataUrl, image.height, image.width, inpaint.effectiveExportMode, qualityPercent],
   )
 
   const handleDownload = async () => {
@@ -338,6 +370,7 @@ export function AnnotateQuickTool({
       trackFunnelEvent('export_completed', {
         tool: 'annotate',
         layers: displayLayers.length,
+        erased: inpaint.eraseLayerCount > 0,
         mime: rendered.mimeType,
       })
     } catch (err) {
@@ -389,7 +422,7 @@ export function AnnotateQuickTool({
 
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-12" data-testid="annotate-quick-tool">
-      {/* Left: Floating Toolbar + Interactive Vector Annotation Stage */}
+      {/* Left: Floating Toolbar + Interactive Vector & Magic-Eraser Annotation Stage */}
       <div className="flex flex-col gap-4 lg:col-span-7">
         <div className={`rounded-2xl border p-3.5 sm:p-4 ${tokens.stage}`}>
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
@@ -417,6 +450,7 @@ export function AnnotateQuickTool({
               activeTool={activeTool}
               color={color}
               strokeWidth={strokeWidth}
+              eraseStrokeWidth={eraseStrokeWidth}
               fontSize={fontSize}
               selectedLayer={selectedLayer}
               canUndo={canUndoAnnotation(history)}
@@ -434,11 +468,15 @@ export function AnnotateQuickTool({
             {isBusy && <PreviewBusyOverlay theme={theme} label={s.common.downloading} />}
             <AnnotateCanvas
               image={image}
+              previewImageSrc={inpaint.previewImageSrc}
+              bakedEraseIds={inpaint.bakedEraseIds}
+              isInpainting={inpaint.isInpainting}
               theme={theme}
               locale={locale}
               activeTool={activeTool}
               color={color}
               strokeWidth={strokeWidth}
+              eraseStrokeWidth={eraseStrokeWidth}
               fontSize={fontSize}
               layers={displayLayers}
               selectedId={selectedId}
@@ -476,9 +514,31 @@ export function AnnotateQuickTool({
         </div>
       </div>
 
-      {/* Right: Layer Controls & Export Inspector */}
+      {/* Right: Magic-Eraser Engine Selector, Layer Controls & Export Inspector */}
       <div className={`flex flex-col justify-between gap-5 rounded-2xl border p-4 sm:p-5 lg:col-span-5 ${tokens.card}`}>
         <div className="space-y-4">
+          <AnnotateEraserBar
+            theme={theme}
+            locale={locale}
+            variant="inspector"
+            engineMode={inpaint.engineMode}
+            aiCached={inpaint.aiCached}
+            downloadingAi={inpaint.downloadingAi}
+            downloadProgress={inpaint.downloadProgress}
+            aiNotice={inpaint.aiNotice}
+            isInpainting={inpaint.isInpainting}
+            onSelectFast={() => {
+              inpaint.selectFastMode()
+              handleToolChange('erase')
+            }}
+            onSelectOrDownloadAi={() => {
+              handleToolChange('erase')
+              void inpaint.selectOrDownloadAiMode()
+            }}
+            onCancelDownload={inpaint.cancelAiDownload}
+            onClearAiCache={() => void inpaint.clearAiCache()}
+          />
+
           <div className={`rounded-xl border p-3.5 ${tokens.cardMuted}`}>
             <div className="flex min-h-7 flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">

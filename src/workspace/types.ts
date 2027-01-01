@@ -38,7 +38,7 @@ export interface WorkspacePreset {
   resizeHeight?: number
   enableSolidBgRemoval?: boolean
   complianceProfile?: ComplianceProfileId
-  annotateTool?: 'select' | 'brush' | 'rect' | 'arrow' | 'text'
+  annotateTool?: 'select' | 'brush' | 'erase' | 'rect' | 'arrow' | 'text'
   removeOverlap?: boolean
   pdfMode?: 'multipage' | 'single'
   targetSizeKb?: number

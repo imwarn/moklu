@@ -1,11 +1,11 @@
 /**
- * [INPUT]: depends on react, getWorkspaceStrings from ./i18n, getWorkspaceThemeTokens from ./themeTokens, and WorkspaceImageInput/WorkspaceLocale/WorkspaceTheme from ./types
+ * [INPUT]: depends on react, getWorkspaceStrings/hasWorkspaceLocale from ./i18n, getWorkspaceThemeTokens from ./themeTokens, and WorkspaceImageInput/WorkspaceLocale/WorkspaceTheme from ./types
  * [OUTPUT]: exports ExifPrivacyBannerProps and ExifPrivacyBanner rendering an expandable amber EXIF & GPS privacy notice for uploaded user images
- * [POS]: shared EXIF privacy trust badge in src/workspace; wired into MockupQuickTool, IdCardQuickTool, and ResizeQuickTool
+ * [POS]: shared EXIF privacy trust badge in src/workspace; wired into MockupQuickTool, IdCardQuickTool, ResizeQuickTool, MagicEraserTool, and FilmDarkroomTool
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
 import { useState } from 'react'
-import { getWorkspaceStrings } from './i18n'
+import { getWorkspaceStrings, hasWorkspaceLocale } from './i18n'
 import { getWorkspaceThemeTokens } from './themeTokens'
 import type {
   WorkspaceExifSummary,
@@ -55,15 +55,15 @@ export function ExifPrivacyBanner({
   className = '',
 }: ExifPrivacyBannerProps) {
   const [expanded, setExpanded] = useState(defaultExpanded)
-  const s = getWorkspaceStrings(locale)
-  const tokens = getWorkspaceThemeTokens(theme)
-
   const flagged = images.filter(
     (img): img is WorkspaceImageInput & { exif: WorkspaceExifSummary } =>
       !img.isDemo && Boolean(img.exif?.hasExif),
   )
 
-  if (flagged.length === 0) return null
+  if (flagged.length === 0 || !hasWorkspaceLocale(locale)) return null
+
+  const s = getWorkspaceStrings(locale)
+  const tokens = getWorkspaceThemeTokens(theme)
 
   const hasGps = flagged.some((img) => Boolean(img.exif.gps))
   const totalTags = flagged.reduce((sum, img) => sum + Math.max(1, img.exif.tagCount), 0)

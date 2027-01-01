@@ -1,7 +1,7 @@
 /**
  * [INPUT]: depends on react, nanoid, annotation types/constants/geometry helpers from @/tools/annotateEngine, getWorkspaceStrings from ./i18n, getWorkspaceThemeTokens from ./themeTokens, and workspace types from ./types
- * [OUTPUT]: exports AnnotateToolbar, AnnotateCanvas, useAnnotateShortcuts, AnnotateToolbarProps, AnnotateCanvasProps, and UseAnnotateShortcutsOptions for floating pill toolbar and interactive vector annotation stage with 8-handle resizing and inline text editing
- * [POS]: reusable vector annotation UI primitives in src/workspace; shared by AnnotateModal (inline mode) and AnnotateQuickTool (standalone 7th QuickWorkspace panel)
+ * [OUTPUT]: exports AnnotateSizeSliderKind, AnnotateToolbar, AnnotateCanvas, useAnnotateShortcuts, AnnotateToolbarProps, AnnotateCanvasProps, and UseAnnotateShortcutsOptions for floating pill toolbar and interactive vector + magic-eraser annotation stage with 8-handle resizing and inline text editing
+ * [POS]: reusable vector & magic-eraser annotation UI primitives in src/workspace; shared by AnnotateModal (inline mode) and AnnotateQuickTool (standalone QuickWorkspace panel)
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
 import { nanoid } from 'nanoid'
@@ -11,12 +11,12 @@ import {
   type PointerEvent as ReactPointerEvent, type ReactNode,
 } from 'react'
 import {
-  ANNOTATION_PRESET_COLORS, buildSmoothSvgPath, computeResizedBounds,
+  ANNOTATION_PRESET_COLORS, DEFAULT_ERASE_STROKE_WIDTH, buildSmoothSvgPath, computeResizedBounds,
   getAnnotationBounds, hitTestAnnotationLayers, moveAnnotationLayer,
   resizeAnnotationLayer, simplifyBrushPoints,
   type AnnotationBounds, type AnnotationLayer, type AnnotationPoint,
   type AnnotationResizeHandle, type AnnotationToolMode,
-  type ArrowAnnotationLayer, type BrushAnnotationLayer,
+  type ArrowAnnotationLayer, type BrushAnnotationLayer, type EraseAnnotationLayer,
   type RectAnnotationLayer, type TextAnnotationLayer,
 } from '@/tools/annotateEngine'
 import { getWorkspaceStrings } from './i18n'
@@ -25,9 +25,13 @@ import type { WorkspaceImageInput, WorkspaceLocale, WorkspaceTheme } from './typ
 
 const MIN_STROKE_WIDTH = 0.004
 const MAX_STROKE_WIDTH = 0.06
+const MIN_ERASE_WIDTH = 0.008
+const MAX_ERASE_WIDTH = 0.09
 const MIN_FONT_SIZE = 0.025
 const MAX_FONT_SIZE = 0.14
 const DEFAULT_CORNER_RADIUS = 0.008
+
+export type AnnotateSizeSliderKind = 'stroke' | 'font' | 'erase'
 
 const RESIZE_HANDLES: readonly { id: AnnotationResizeHandle; posClass: string; cursor: string; label: string }[] = [
   { id: 'nw', posClass: '-left-1.5 -top-1.5', cursor: 'cursor-nwse-resize', label: 'Resize top-left' },
@@ -67,6 +71,12 @@ function ToolModeIcon({ mode }: { mode: AnnotationToolMode }): ReactNode {
           <path d="M11.8 5.6 14.5 8.3" strokeLinecap="round" />
         </>
       )}
+      {mode === 'erase' && (
+        <>
+          <path d="m11.6 4.2 4.2 4.2a1.6 1.6 0 0 1 0 2.3l-5.1 5.1H6.2l-2.6-2.6a1.6 1.6 0 0 1 0-2.3l5.7-6.7a1.6 1.6 0 0 1 2.3 0Z" strokeLinejoin="round" />
+          <path d="M7.6 8.4 12 12.8M10.7 15.8h5.8" strokeLinecap="round" />
+        </>
+      )}
       {mode === 'rect' && <rect x="3.5" y="4.5" width="13" height="11" rx="2.2" />}
       {mode === 'arrow' && <path d="M4.5 15.5 15 5M15 5H8.5M15 5v6.5" strokeLinecap="round" strokeLinejoin="round" />}
       {mode === 'text' && <path d="M4.5 5.5V4h11v1.5M10 4v12M7.5 16h5" strokeLinecap="round" strokeLinejoin="round" />}
@@ -80,6 +90,7 @@ export interface AnnotateToolbarProps {
   activeTool: AnnotationToolMode
   color: string
   strokeWidth: number
+  eraseStrokeWidth?: number
   fontSize: number
   selectedLayer: AnnotationLayer | null
   canUndo: boolean
@@ -87,8 +98,8 @@ export interface AnnotateToolbarProps {
   saving?: boolean
   onToolChange: (tool: AnnotationToolMode) => void
   onColorChange: (color: string) => void
-  onSizePreview: (nextValue: number, kind: 'stroke' | 'font') => void
-  onSizeCommit: (nextValue: number, kind: 'stroke' | 'font') => void
+  onSizePreview: (nextValue: number, kind: AnnotateSizeSliderKind) => void
+  onSizeCommit: (nextValue: number, kind: AnnotateSizeSliderKind) => void
   onUndo: () => void
   onRedo: () => void
   onClose?: () => void
@@ -98,7 +109,7 @@ export interface AnnotateToolbarProps {
 }
 
 export function AnnotateToolbar({
-  theme, locale, activeTool, color, strokeWidth, fontSize, selectedLayer,
+  theme, locale, activeTool, color, strokeWidth, eraseStrokeWidth, fontSize, selectedLayer,
   canUndo, canRedo, saving = false, onToolChange, onColorChange,
   onSizePreview, onSizeCommit, onUndo, onRedo, onClose, onSave,
   onColorPopoverOpenChange, className = '',
@@ -170,17 +181,30 @@ export function AnnotateToolbar({
   }, [onClose, onSave])
 
   const isTextSizeMode = selectedLayer?.type === 'text' || (!selectedLayer && activeTool === 'text')
-  const effectiveColor = selectedLayer?.color ?? color
+  const isEraseSizeMode = !isTextSizeMode && (selectedLayer?.type === 'erase' || (!selectedLayer && activeTool === 'erase'))
+  const effectiveColor = selectedLayer && selectedLayer.type !== 'erase' ? selectedLayer.color : color
+  const resolvedEraseWidth = eraseStrokeWidth ?? DEFAULT_ERASE_STROKE_WIDTH
+
   const effectiveSliderValue = isTextSizeMode
     ? selectedLayer?.type === 'text' ? selectedLayer.fontSize : fontSize
-    : selectedLayer ? selectedLayer.strokeWidth : strokeWidth
+    : isEraseSizeMode
+      ? selectedLayer?.type === 'erase' ? selectedLayer.strokeWidth : resolvedEraseWidth
+      : selectedLayer ? selectedLayer.strokeWidth : strokeWidth
 
-  const sliderKind: 'stroke' | 'font' = isTextSizeMode ? 'font' : 'stroke'
-  const sliderAriaLabel = isTextSizeMode ? s.annotate.fontSizeLabel : s.annotate.strokeWidthLabel
+  const sliderKind: AnnotateSizeSliderKind = isTextSizeMode ? 'font' : isEraseSizeMode ? 'erase' : 'stroke'
+  const sliderAriaLabel = isTextSizeMode
+    ? s.annotate.fontSizeLabel
+    : isEraseSizeMode
+      ? s.annotate.eraseWidthLabel
+      : s.annotate.strokeWidthLabel
+  const sliderMin = isTextSizeMode ? MIN_FONT_SIZE : isEraseSizeMode ? MIN_ERASE_WIDTH : MIN_STROKE_WIDTH
+  const sliderMax = isTextSizeMode ? MAX_FONT_SIZE : isEraseSizeMode ? MAX_ERASE_WIDTH : MAX_STROKE_WIDTH
+  const sliderStep = isTextSizeMode ? 0.005 : 0.002
 
   const toolItems: readonly { id: AnnotationToolMode; label: string; keyHint: string }[] = [
     { id: 'select', label: s.annotate.toolSelect, keyHint: 'V' },
     { id: 'brush', label: s.annotate.toolBrush, keyHint: 'B' },
+    { id: 'erase', label: s.annotate.toolErase, keyHint: 'E' },
     { id: 'rect', label: s.annotate.toolRect, keyHint: 'R' },
     { id: 'arrow', label: s.annotate.toolArrow, keyHint: 'A' },
     { id: 'text', label: s.annotate.toolText, keyHint: 'T' },
@@ -235,9 +259,12 @@ export function AnnotateToolbar({
               aria-pressed={active}
               title={`${item.label} (${item.keyHint})`}
               onClick={() => onToolChange(item.id)}
-              className={`${toolBtnBase} ${active ? '' : idleCls}`}
+              className={`${toolBtnBase} ${item.id === 'erase' ? 'gap-1 px-2.5' : ''} ${active ? '' : idleCls}`}
             >
               <ToolModeIcon mode={item.id} />
+              {item.id === 'erase' && (
+                <span className="text-[11px] font-semibold leading-none">{item.label}</span>
+              )}
             </button>
           )
         })}
@@ -253,9 +280,10 @@ export function AnnotateToolbar({
           aria-label={s.annotate.colorLabel}
           aria-haspopup="true"
           aria-expanded={colorOpen}
+          aria-disabled={isEraseSizeMode}
           title={s.annotate.colorLabel}
-          onClick={() => setColorPopover(!colorOpen)}
-          className={`inline-flex min-h-8 min-w-8 items-center justify-center rounded-full transition-colors ${tokens.focusRing} ${idleCls}`}
+          onClick={() => { if (!isEraseSizeMode) setColorPopover(!colorOpen) }}
+          className={`inline-flex min-h-8 min-w-8 items-center justify-center rounded-full transition-colors aria-disabled:opacity-35 aria-disabled:cursor-not-allowed ${tokens.focusRing} ${idleCls}`}
         >
           <span
             aria-hidden="true"
@@ -264,7 +292,7 @@ export function AnnotateToolbar({
           />
         </button>
 
-        {colorOpen && (
+        {colorOpen && !isEraseSizeMode && (
           <div
             role="group"
             aria-label={s.annotate.colorLabel}
@@ -303,9 +331,9 @@ export function AnnotateToolbar({
           data-toolbar-item="true"
           data-testid="annotate-size-slider"
           aria-label={sliderAriaLabel}
-          min={isTextSizeMode ? MIN_FONT_SIZE : MIN_STROKE_WIDTH}
-          max={isTextSizeMode ? MAX_FONT_SIZE : MAX_STROKE_WIDTH}
-          step={isTextSizeMode ? 0.005 : 0.002}
+          min={sliderMin}
+          max={sliderMax}
+          step={sliderStep}
           value={effectiveSliderValue}
           onChange={(e) => onSizePreview(Number(e.target.value), sliderKind)}
           onPointerUp={(e) => onSizeCommit(Number(e.currentTarget.value), sliderKind)}
@@ -356,7 +384,7 @@ export interface UseAnnotateShortcutsOptions {
 }
 
 const TOOL_KEY_MAP: Record<string, AnnotationToolMode> = {
-  v: 'select', b: 'brush', r: 'rect', a: 'arrow', t: 'text',
+  v: 'select', b: 'brush', e: 'erase', r: 'rect', a: 'arrow', t: 'text',
 }
 
 // eslint-disable-next-line react-refresh/only-export-components
@@ -391,11 +419,15 @@ export function useAnnotateShortcuts({
 
 export interface AnnotateCanvasProps {
   image: WorkspaceImageInput
+  previewImageSrc?: string
+  bakedEraseIds?: ReadonlySet<string>
+  isInpainting?: boolean
   theme: WorkspaceTheme
   locale: WorkspaceLocale
   activeTool: AnnotationToolMode
   color: string
   strokeWidth: number
+  eraseStrokeWidth?: number
   fontSize: number
   layers: readonly AnnotationLayer[]
   selectedId: string | null
@@ -408,6 +440,7 @@ export interface AnnotateCanvasProps {
 
 type PointerSession =
   | { kind: 'draw-brush'; id: string; points: AnnotationPoint[] }
+  | { kind: 'draw-erase'; id: string; points: AnnotationPoint[] }
   | { kind: 'draw-rect'; id: string; start: AnnotationPoint }
   | { kind: 'draw-arrow'; id: string; start: AnnotationPoint }
   | { kind: 'move'; id: string; start: AnnotationPoint; origin: AnnotationLayer; dirty: boolean }
@@ -451,8 +484,40 @@ function renderLayerSvg(
   imgH: number,
   minDim: number,
   editingTextId: string | null,
+  selectedId: string | null,
+  bakedEraseIds?: ReadonlySet<string>,
 ): ReactNode {
   const strokePx = Math.max(1.5, layer.strokeWidth * minDim)
+  if (layer.type === 'erase') {
+    const isBaked = Boolean(bakedEraseIds?.has(layer.id))
+    const isSelected = layer.id === selectedId
+    if (isBaked && !isSelected) return null
+    const d = buildSmoothSvgPath(layer.points, imgW, imgH)
+    if (!d) return null
+    return (
+      <g key={layer.id} data-testid={`annotate-layer-${layer.id}`}>
+        <path
+          d={d}
+          fill="none"
+          stroke={isBaked ? 'rgba(249, 115, 22, 0.24)' : 'rgba(249, 115, 22, 0.46)'}
+          strokeWidth={strokePx}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        {!isBaked && (
+          <path
+            d={d}
+            fill="none"
+            stroke="rgba(255, 255, 255, 0.78)"
+            strokeWidth={Math.max(1.5, strokePx * 0.16)}
+            strokeDasharray={`${Math.max(4, Math.round(strokePx * 0.35))} ${Math.max(4, Math.round(strokePx * 0.35))}`}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        )}
+      </g>
+    )
+  }
   if (layer.type === 'brush') {
     const d = buildSmoothSvgPath(layer.points, imgW, imgH)
     return d ? (
@@ -478,7 +543,8 @@ function renderLayerSvg(
 }
 
 export function AnnotateCanvas({
-  image, theme, locale, activeTool, color, strokeWidth, fontSize,
+  image, previewImageSrc, bakedEraseIds, isInpainting = false,
+  theme, locale, activeTool, color, strokeWidth, eraseStrokeWidth, fontSize,
   layers, selectedId, editingTextId, maxHeightClass = 'max-h-[460px]',
   onSelect, onEditingTextIdChange, onCommitLayers,
 }: AnnotateCanvasProps) {
@@ -496,6 +562,7 @@ export function AnnotateCanvas({
   const imgW = Math.max(1, image.width)
   const imgH = Math.max(1, image.height)
   const minDim = Math.min(imgW, imgH)
+  const effectiveEraseWidth = eraseStrokeWidth ?? DEFAULT_ERASE_STROKE_WIDTH
 
   useEffect(() => {
     const el = frameRef.current
@@ -579,6 +646,15 @@ export function AnnotateCanvas({
       return
     }
 
+    if (activeTool === 'erase') {
+      onSelect(null)
+      const id = nanoid(8)
+      event.currentTarget.setPointerCapture?.(event.pointerId)
+      sessionRef.current = { kind: 'draw-erase', id, points: [pt] }
+      setDraftLayer({ id, type: 'erase', color, strokeWidth: effectiveEraseWidth, points: [pt] })
+      return
+    }
+
     const hit = hitTestAnnotationLayers(layers, pt)
     if (hit) {
       onSelect(hit.id)
@@ -623,7 +699,7 @@ export function AnnotateCanvas({
   }
 
   const handleSurfaceDoubleClick = (event: ReactMouseEvent<HTMLDivElement>) => {
-    if (activeTool === 'brush') return
+    if (activeTool === 'brush' || activeTool === 'erase') return
     const pt = clientToNorm(event.clientX, event.clientY)
     const hit = pt ? hitTestAnnotationLayers(layers, pt) : null
     if (hit && hit.type === 'text') { event.preventDefault(); onSelect(hit.id); setTextDraftState({ id: hit.id, text: hit.text }); onEditingTextIdChange(hit.id) }
@@ -640,6 +716,14 @@ export function AnnotateCanvas({
       const nextPoints = [...session.points, pt]
       session.points = nextPoints
       setDraftLayer({ id: session.id, type: 'brush', color, strokeWidth, points: nextPoints })
+      return
+    }
+    if (session.kind === 'draw-erase') {
+      const prev = session.points[session.points.length - 1]
+      if (prev && Math.hypot(pt.x - prev.x, pt.y - prev.y) < 0.002) return
+      const nextPoints = [...session.points, pt]
+      session.points = nextPoints
+      setDraftLayer({ id: session.id, type: 'erase', color, strokeWidth: effectiveEraseWidth, points: nextPoints })
       return
     }
     if (session.kind === 'draw-rect') {
@@ -675,6 +759,15 @@ export function AnnotateCanvas({
       const simplified = simplifyBrushPoints(session.points)
       if (simplified.length > 0) {
         const created: BrushAnnotationLayer = { id: session.id, type: 'brush', color, strokeWidth, points: simplified }
+        onCommitLayers([...layers, created])
+      }
+      setDraftLayer(null)
+      return
+    }
+    if (session.kind === 'draw-erase') {
+      const simplified = simplifyBrushPoints(session.points)
+      if (simplified.length > 0) {
+        const created: EraseAnnotationLayer = { id: session.id, type: 'erase', color, strokeWidth: effectiveEraseWidth, points: simplified }
         onCommitLayers([...layers, created])
       }
       setDraftLayer(null)
@@ -730,6 +823,14 @@ export function AnnotateCanvas({
   const cursorClass = activeTool === 'select' ? 'cursor-default' : activeTool === 'text' ? 'cursor-text' : 'cursor-crosshair'
   const renderScale = frameSize.width / imgW
 
+  // If a baked erase layer is currently being dragged/resized via liveOverride, exclude it from bakedIds so its live preview mask displays immediately.
+  const effectiveBakedIds = useMemo(() => {
+    if (!bakedEraseIds || !liveOverride || liveOverride.type !== 'erase') return bakedEraseIds
+    const next = new Set(bakedEraseIds)
+    next.delete(liveOverride.id)
+    return next
+  }, [bakedEraseIds, liveOverride])
+
   return (
     <div
       data-testid="annotate-stage"
@@ -747,11 +848,27 @@ export function AnnotateCanvas({
         style={{ aspectRatio: `${imgW} / ${imgH}` }}
         className={`relative max-w-full touch-none select-none overflow-visible rounded-lg shadow-md ${maxHeightClass} ${cursorClass}`}
       >
-        <img src={image.dataUrl} alt={image.name} draggable={false} className={`block h-full w-full rounded-lg object-contain ${maxHeightClass}`} />
+        <img
+          src={previewImageSrc ?? image.dataUrl}
+          alt={image.name}
+          draggable={false}
+          className={`block h-full w-full rounded-lg object-contain ${maxHeightClass}`}
+        />
 
         <svg data-testid="annotate-svg-overlay" viewBox={`0 0 ${imgW} ${imgH}`} preserveAspectRatio="none" aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full overflow-visible">
-          {renderedLayers.map((layer) => renderLayerSvg(layer, imgW, imgH, minDim, editingTextId))}
+          {renderedLayers.map((layer) => renderLayerSvg(layer, imgW, imgH, minDim, editingTextId, selectedId, effectiveBakedIds))}
         </svg>
+
+        {isInpainting && (
+          <div
+            role="status"
+            data-testid="annotate-inpaint-busy"
+            className="pointer-events-none absolute bottom-2.5 right-2.5 z-20 inline-flex items-center gap-1.5 rounded-full bg-zinc-950/80 px-2.5 py-1 text-[11px] font-medium text-zinc-100 shadow backdrop-blur-xs"
+          >
+            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-accent" aria-hidden="true" />
+            <span>{s.annotate.eraseInpaintingStatus}</span>
+          </div>
+        )}
 
         {selectedBounds && (
           <div

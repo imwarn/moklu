@@ -11,11 +11,13 @@ import {
   DEFAULT_ANNOTATION_COLOR,
   DEFAULT_ANNOTATION_FONT_SIZE,
   DEFAULT_ANNOTATION_STROKE_WIDTH,
+  DEFAULT_ERASE_STROKE_WIDTH,
   buildSmoothSvgPath,
   canRedoAnnotation,
   canUndoAnnotation,
   computeResizedBounds,
   createAnnotationHistory,
+  extractEraseInpaintStrokes,
   getAnnotationBounds,
   hitTestAnnotationLayers,
   moveAnnotationLayer,
@@ -32,6 +34,7 @@ import {
   type AnnotationResizeHandle,
   type ArrowAnnotationLayer,
   type BrushAnnotationLayer,
+  type EraseAnnotationLayer,
   type RectAnnotationLayer,
   type TextAnnotationLayer,
 } from './annotateEngine'
@@ -220,10 +223,13 @@ describe('annotateEngine constants & barrel exports', () => {
     ])
     expect(DEFAULT_ANNOTATION_COLOR).toBe('#ff0000')
     expect(DEFAULT_ANNOTATION_STROKE_WIDTH).toBe(0.012)
+    expect(DEFAULT_ERASE_STROKE_WIDTH).toBe(0.028)
     expect(DEFAULT_ANNOTATION_FONT_SIZE).toBe(0.055)
   })
 
   it('re-exports the full annotation API from src/tools/index.ts', () => {
+    expect(toolsBarrel.DEFAULT_ERASE_STROKE_WIDTH).toBe(DEFAULT_ERASE_STROKE_WIDTH)
+    expect(toolsBarrel.extractEraseInpaintStrokes).toBe(extractEraseInpaintStrokes)
     expect(toolsBarrel.createAnnotationHistory).toBe(createAnnotationHistory)
     expect(toolsBarrel.pushAnnotationHistory).toBe(pushAnnotationHistory)
     expect(toolsBarrel.undoAnnotationHistory).toBe(undoAnnotationHistory)
@@ -600,5 +606,154 @@ describe('renderAnnotationsToCanvas and renderAnnotatedImageToBlob', () => {
     expect(factory.canvases[1].fillRects).toHaveLength(1)
     expect(factory.canvases[1].fillRects[0].fillStyle).toBe('#ffffff')
     expect(factory.canvases[1].encodedQuality).toBeCloseTo(0.85, 5)
+  })
+
+  it('supports erase layers (bounds/move/resize/hit-test) and reconstructs background pixels before drawing vector callouts', async () => {
+    const eraseLayer: EraseAnnotationLayer = {
+      id: 'erase-1',
+      type: 'erase',
+      color: '#ff0000',
+      strokeWidth: 0.08,
+      points: [
+        { x: 0.35, y: 0.5 },
+        { x: 0.65, y: 0.5 },
+      ],
+    }
+
+    const bounds = getAnnotationBounds(eraseLayer)
+    expect(bounds.width).toBeGreaterThan(0.25)
+    expect(hitTestAnnotationLayers([eraseLayer], { x: 0.5, y: 0.5 })?.id).toBe('erase-1')
+
+    const moved = moveAnnotationLayer(eraseLayer, 0.1, -0.1) as EraseAnnotationLayer
+    expect(moved.points[0].x).toBeCloseTo(0.45, 5)
+    expect(moved.points[0].y).toBeCloseTo(0.4, 5)
+
+    const resized = resizeAnnotationLayer(eraseLayer, 'se', {
+      x: 0.2,
+      y: 0.4,
+      width: 0.6,
+      height: 0.2,
+    }) as EraseAnnotationLayer
+    expect(resized.points).toHaveLength(2)
+
+    const extracted = extractEraseInpaintStrokes([makeRect(), eraseLayer])
+    expect(extracted).toHaveLength(1)
+    expect(extracted[0]).toEqual({
+      kind: 'brush',
+      points: eraseLayer.points,
+      brushSize: 0.08,
+    })
+
+    // Vector pass skips erase layers directly
+    const { ctx: spyCtx, record: spyRec } = createVectorSpyContext()
+    renderAnnotationsToCanvas(spyCtx, 400, 300, [eraseLayer, makeRect()])
+    expect(spyRec.saves).toBe(1)
+
+    // Full pixel-level compositor test: dark UI text bar on smooth gradient gets seamlessly erased before vector rect draws
+    const w = 160
+    const h = 120
+    const raster = new Uint8ClampedArray(w * h * 4)
+    const expectedBgAt = (x: number, y: number): [number, number, number] => [
+      Math.round(40 + (x / (w - 1)) * 120),
+      Math.round(80 + (y / (h - 1)) * 100),
+      180,
+    ]
+    for (let y = 0; y < h; y += 1) {
+      for (let x = 0; x < w; x += 1) {
+        const p = (y * w + x) * 4
+        const [r, g, b] = expectedBgAt(x, y)
+        const isDarkText = x >= 62 && x <= 98 && y >= 58 && y <= 62
+        raster[p] = isDarkText ? 12 : r
+        raster[p + 1] = isDarkText ? 14 : g
+        raster[p + 2] = isDarkText ? 18 : b
+        raster[p + 3] = 255
+      }
+    }
+
+    let vectorStrokeCount = 0
+    const pixelCanvasFactory = (cw: number, ch: number) => {
+      const buf = new Uint8ClampedArray(cw * ch * 4)
+      const ctx = {
+        fillStyle: '#000000',
+        strokeStyle: '#000000',
+        lineWidth: 1,
+        globalAlpha: 1,
+        font: '14px sans-serif',
+        textAlign: 'left' as CanvasTextAlign,
+        textBaseline: 'top' as CanvasTextBaseline,
+        filter: 'none',
+        shadowColor: 'transparent',
+        shadowBlur: 0,
+        shadowOffsetX: 0,
+        shadowOffsetY: 0,
+        imageSmoothingEnabled: true,
+        save() {},
+        restore() {},
+        beginPath() {},
+        closePath() {},
+        moveTo() {},
+        lineTo() {},
+        arcTo() {},
+        rect() {},
+        clip() {},
+        clearRect() {},
+        fillRect() {},
+        strokeRect() {},
+        fill() {},
+        stroke() {
+          vectorStrokeCount += 1
+        },
+        translate() {},
+        rotate() {},
+        scale() {},
+        createLinearGradient: () => ({ addColorStop() {} }),
+        drawImage() {
+          buf.set(raster)
+        },
+        fillText() {},
+        getImageData: () => ({ width: cw, height: ch, data: new Uint8ClampedArray(buf) }),
+        createImageData: (iw: number, ih: number) => ({
+          width: iw,
+          height: ih,
+          data: new Uint8ClampedArray(iw * ih * 4),
+        }),
+        putImageData(imgData: { data: Uint8ClampedArray }) {
+          buf.set(imgData.data)
+        },
+      }
+      return {
+        width: cw,
+        height: ch,
+        buf,
+        getContext: () => ctx,
+        convertToBlob: async () => new Blob([buf], { type: 'image/png' }),
+      }
+    }
+
+    let lastCanvas: ReturnType<typeof pixelCanvasFactory> | null = null
+    const res = await renderAnnotatedImageToBlob(
+      { width: w, height: h, label: 'ui-shot.png' },
+      w,
+      h,
+      [eraseLayer, makeRect({ x: 0.05, y: 0.05, width: 0.2, height: 0.2 })],
+      {
+        format: 'image/png',
+        mode: 'pull-push',
+        createCanvas: (cw, ch) => {
+          lastCanvas = pixelCanvasFactory(cw, ch)
+          return lastCanvas
+        },
+      },
+    )
+
+    expect(res.inpaintModeUsed).toBe('pull-push')
+    expect(vectorStrokeCount).toBe(1)
+    const cx = 80
+    const cy = 60
+    const cp = (cy * w + cx) * 4
+    const [er, eg, eb] = expectedBgAt(cx, cy)
+    expect(Math.abs(lastCanvas!.buf[cp] - er)).toBeLessThanOrEqual(4)
+    expect(Math.abs(lastCanvas!.buf[cp + 1] - eg)).toBeLessThanOrEqual(4)
+    expect(Math.abs(lastCanvas!.buf[cp + 2] - eb)).toBeLessThanOrEqual(4)
   })
 })
