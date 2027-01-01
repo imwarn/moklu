@@ -1,21 +1,25 @@
 /**
- * [INPUT]: depends on clampNumber from ./canvasHelpers, boxFilter2D, decontaminatePixelRgb, & estimateOuterBackgroundRgb from ./portraitMattingMath, and LocalBackgroundGrid, PortraitFramingHints, Rect from ./types
+ * [INPUT]: depends on clampNumber from ./canvasHelpers, boxFilter2D, computeExclusionBandRadius, decontaminatePixelRgb, edt2D, estimateOuterBackgroundRgb, & srgbByteToLinear from ./portraitMattingMath, and LocalBackgroundGrid, PortraitFramingHints, Rect from ./types
  * [OUTPUT]: exports buildLocalBackgroundGrid, sampleLocalBackgroundRgb, refineCroppedBoundaryMatte, and BoundaryRefineOptions
- * [POS]: zero-halo cropped boundary post-processor & spatially varying background field solver in src/tools combining exterior-connected BFS, color-affinity pure foreground propagation, warm-skin-protected physical alpha projection, and luminance-adaptive ceiling unmixing
+ * [POS]: zero-halo cropped boundary post-processor & Exclusion-Band spatially varying background field solver in src/tools combining exterior-connected BFS, dual-EDT Voronoi clean background & pure foreground priors, linear-light physical alpha projection, and ridge-regularized linear color unmixing
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
 
 import { clampNumber } from './canvasHelpers'
 import {
   boxFilter2D,
+  computeExclusionBandRadius,
   decontaminatePixelRgb,
+  edt2D,
   estimateOuterBackgroundRgb,
+  srgbByteToLinear,
 } from './portraitMattingMath'
 import type { LocalBackgroundGrid, PortraitFramingHints, Rect } from './types'
 
 /**
  * Build a smooth coarse 2D RGB grid of local background lighting (shadows, wall gradients)
- * from confident exterior background pixels (`alpha < 0.025`) with neighbor diffusion fill.
+ * from confident exterior background pixels (`alpha < 0.025`) strictly outside the O(N) EDT
+ * foreground Exclusion Band so wispy stray-hair spill never darkens background cells.
  */
 export function buildLocalBackgroundGrid(
   rgba: Uint8ClampedArray,
@@ -24,6 +28,7 @@ export function buildLocalBackgroundGrid(
   height: number,
   gridW = 32,
   gridH = 32,
+  exclusionBandPx?: number,
 ): LocalBackgroundGrid {
   const safeW = Math.max(2, Math.floor(gridW))
   const safeH = Math.max(2, Math.floor(gridH))
@@ -34,12 +39,25 @@ export function buildLocalBackgroundGrid(
   const counts = new Int32Array(totalCells)
 
   if (width > 0 && height > 0) {
+    const n = width * height
+    const rExcl = computeExclusionBandRadius(width, height, exclusionBandPx)
+    const minDistSq = rExcl * rExcl
+    const fgMask = new Uint8Array(n)
+    for (let i = 0; i < n; i += 1) {
+      if ((alpha[i] ?? 0) >= 0.04) {
+        fgMask[i] = 1
+      }
+    }
+    const { distSq } = edt2D(fgMask, width, height)
+
     const step = Math.max(1, Math.floor(Math.min(width, height) / 400))
+    let admittedTotal = 0
+
     for (let y = 0; y < height; y += step) {
       const gy = Math.min(safeH - 1, Math.floor((y * safeH) / height))
       for (let x = 0; x < width; x += step) {
         const idx = y * width + x
-        if ((alpha[idx] ?? 0) < 0.025) {
+        if ((alpha[idx] ?? 0) < 0.025 && distSq[idx] > minDistSq) {
           const gx = Math.min(safeW - 1, Math.floor((x * safeW) / width))
           const cell = gy * safeW + gx
           const p = idx * 4
@@ -47,6 +65,30 @@ export function buildLocalBackgroundGrid(
           sumG[cell] += rgba[p + 1]
           sumB[cell] += rgba[p + 2]
           counts[cell] += 1
+          admittedTotal += 1
+        }
+      }
+    }
+
+    // Fallback when extreme tight framing leaves zero samples outside the Exclusion Band
+    if (admittedTotal < 4) {
+      sumR.fill(0)
+      sumG.fill(0)
+      sumB.fill(0)
+      counts.fill(0)
+      for (let y = 0; y < height; y += step) {
+        const gy = Math.min(safeH - 1, Math.floor((y * safeH) / height))
+        for (let x = 0; x < width; x += step) {
+          const idx = y * width + x
+          if ((alpha[idx] ?? 0) < 0.025) {
+            const gx = Math.min(safeW - 1, Math.floor((x * safeW) / width))
+            const cell = gy * safeW + gx
+            const p = idx * 4
+            sumR[cell] += rgba[p]
+            sumG[cell] += rgba[p + 1]
+            sumB[cell] += rgba[p + 2]
+            counts[cell] += 1
+          }
         }
       }
     }
@@ -77,7 +119,7 @@ export function buildLocalBackgroundGrid(
   const fallback =
     globalN > 0
       ? ([globalR / globalN, globalG / globalN, globalB / globalN] as const)
-      : estimateOuterBackgroundRgb(rgba, width, height, alpha)
+      : estimateOuterBackgroundRgb(rgba, width, height, alpha, exclusionBandPx)
 
   for (let pass = 0; pass < safeW + safeH; pass += 1) {
     let anyMissing = false
@@ -90,16 +132,28 @@ export function buildLocalBackgroundGrid(
         let sb = 0
         let k = 0
         if (gx > 0 && known[c - 1] === 1) {
-          sr += bgR[c - 1]; sg += bgG[c - 1]; sb += bgB[c - 1]; k += 1
+          sr += bgR[c - 1]
+          sg += bgG[c - 1]
+          sb += bgB[c - 1]
+          k += 1
         }
         if (gx + 1 < safeW && known[c + 1] === 1) {
-          sr += bgR[c + 1]; sg += bgG[c + 1]; sb += bgB[c + 1]; k += 1
+          sr += bgR[c + 1]
+          sg += bgG[c + 1]
+          sb += bgB[c + 1]
+          k += 1
         }
         if (gy > 0 && known[c - safeW] === 1) {
-          sr += bgR[c - safeW]; sg += bgG[c - safeW]; sb += bgB[c - safeW]; k += 1
+          sr += bgR[c - safeW]
+          sg += bgG[c - safeW]
+          sb += bgB[c - safeW]
+          k += 1
         }
         if (gy + 1 < safeH && known[c + safeW] === 1) {
-          sr += bgR[c + safeW]; sg += bgG[c + safeW]; sb += bgB[c + safeW]; k += 1
+          sr += bgR[c + safeW]
+          sg += bgG[c + safeW]
+          sb += bgB[c + safeW]
+          k += 1
         }
         if (k > 0) {
           bgR[c] = sr / k
@@ -180,11 +234,19 @@ export interface BoundaryRefineOptions {
   localBgGrid?: LocalBackgroundGrid
   framing: PortraitFramingHints
   decontaminate: number
+  /** Optional override (in cropped target pixels) for the outward EDT Exclusion Band radius. */
+  exclusionBandPx?: number
 }
 
 /**
  * Reconstruct clean foreground colors and recalibrate bloated soft boundary alpha across
- * the exterior background-connected contour band while guaranteeing 100% interior solidity.
+ * the exterior background-connected contour band while guaranteeing 100% interior solidity:
+ * - Outward EDT Exclusion Band (`alpha >= 0.04` dilated by `rExcl`) prevents semi-transparent
+ *   stray-hair spill from contaminating the Voronoi nearest clean background color field.
+ * - Inward color-affinity foreground propagation + EDT Voronoi fallback supplies pure local
+ *   hair/cloth color priors across arbitrarily long flyaway strands.
+ * - Scene-linear physical alpha projection and ridge-regularized linear-light unmixing preserve
+ *   true sub-pixel strand coverage while removing gamma-curve bright/colored halos.
  */
 export function refineCroppedBoundaryMatte(
   opts: BoundaryRefineOptions,
@@ -200,6 +262,7 @@ export function refineCroppedBoundaryMatte(
     estimatedBgRgb,
     localBgGrid,
     framing,
+    exclusionBandPx,
   } = opts
   const strength = clampNumber(opts.decontaminate, 0, 1)
   const n = width * height
@@ -208,7 +271,7 @@ export function refineCroppedBoundaryMatte(
     return { rgb, alpha }
   }
 
-  // For tiny synthetic grids without spatial interior structure, run per-pixel unmixing directly.
+  // For tiny synthetic grids without spatial interior structure, run per-pixel linear unmixing directly.
   if (width < 12 || height < 12) {
     const outRgb = new Uint8ClampedArray(n * 3)
     for (let i = 0; i < n; i += 1) {
@@ -271,10 +334,73 @@ export function refineCroppedBoundaryMatte(
     }
   }
 
+  // Step A2: Outward EDT Exclusion Band & Voronoi nearest uncontaminated background anchor
+  const rExcl = computeExclusionBandRadius(width, height, exclusionBandPx)
+  const exclDistSq = rExcl * rExcl
+  const fgPresenceMask = new Uint8Array(n)
+  for (let i = 0; i < n; i += 1) {
+    if (!isExteriorBand[i] || alpha[i] >= 0.04) {
+      fgPresenceMask[i] = 1
+    }
+  }
+  const { distSq: fgDistSq } = edt2D(fgPresenceMask, width, height)
+
+  const cleanBgSeedMask = new Uint8Array(n)
+  let cleanBgSeedCount = 0
+  for (let i = 0; i < n; i += 1) {
+    if (isExteriorBand[i] && alpha[i] < 0.015 && fgDistSq[i] > exclDistSq) {
+      cleanBgSeedMask[i] = 1
+      cleanBgSeedCount += 1
+    }
+  }
+
+  let nearestCleanBgIdx: Int32Array | null = null
+  let smoothedCleanBgRgb: Float32Array | null = null
+
+  if (cleanBgSeedCount >= 8) {
+    nearestCleanBgIdx = edt2D(cleanBgSeedMask, width, height).nearestIdx
+    // 3x3 masked neighborhood average over clean background seeds to suppress single-pixel wall grain
+    smoothedCleanBgRgb = new Float32Array(n * 3)
+    for (let y = 0; y < height; y += 1) {
+      const y0 = Math.max(0, y - 1)
+      const y1 = Math.min(height - 1, y + 1)
+      for (let x = 0; x < width; x += 1) {
+        const i = y * width + x
+        if (!cleanBgSeedMask[i]) continue
+        const x0 = Math.max(0, x - 1)
+        const x1 = Math.min(width - 1, x + 1)
+        let sr = 0
+        let sg = 0
+        let sb = 0
+        let cnt = 0
+        for (let ny = y0; ny <= y1; ny += 1) {
+          for (let nx = x0; nx <= x1; nx += 1) {
+            const ni = ny * width + nx
+            if (cleanBgSeedMask[ni]) {
+              const np = ni * 3
+              sr += rgb[np]
+              sg += rgb[np + 1]
+              sb += rgb[np + 2]
+              cnt += 1
+            }
+          }
+        }
+        const p = i * 3
+        const inv = cnt > 0 ? 1 / cnt : 1
+        smoothedCleanBgRgb[p] = cnt > 0 ? sr * inv : rgb[p]
+        smoothedCleanBgRgb[p + 1] = cnt > 0 ? sg * inv : rgb[p + 1]
+        smoothedCleanBgRgb[p + 2] = cnt > 0 ? sb * inv : rgb[p + 2]
+      }
+    }
+  }
+
   // Step B: Seed pure interior foreground colors (eroded alpha >= 0.94 or enclosed interior)
-  // and propagate them outward with color-affinity weighting so hair/skin/cloth never cross-bleed.
+  // and propagate them outward with color-affinity weighting so hair/skin/cloth never cross-bleed,
+  // backed by an inward EDT Voronoi fallback for long wispy strands beyond maxPasses.
+  const initialFgSeedMask = new Uint8Array(n)
   const seedMask = new Uint8Array(n)
   const pureRgb = new Float32Array(n * 3)
+  let hasInitialFgSeeds = false
 
   for (let y = 0; y < height; y += 1) {
     const ym1 = Math.max(0, y - 1)
@@ -286,7 +412,9 @@ export function refineCroppedBoundaryMatte(
       const p = i * 3
 
       if (!isExteriorBand[i]) {
+        initialFgSeedMask[i] = 1
         seedMask[i] = 1
+        hasInitialFgSeeds = true
         pureRgb[p] = rgb[p]
         pureRgb[p + 1] = rgb[p + 1]
         pureRgb[p + 2] = rgb[p + 2]
@@ -301,7 +429,9 @@ export function refineCroppedBoundaryMatte(
         alpha[y * width + xp1],
       )
       if (minA >= 0.94) {
+        initialFgSeedMask[i] = 1
         seedMask[i] = 1
+        hasInitialFgSeeds = true
         pureRgb[p] = rgb[p]
         pureRgb[p + 1] = rgb[p + 1]
         pureRgb[p + 2] = rgb[p + 2]
@@ -380,7 +510,21 @@ export function refineCroppedBoundaryMatte(
     if (!changed) break
   }
 
-  // Step C: Physical alpha recalibration + luminance-adaptive unmixing & halo ceiling clamp
+  let nearestFgVoronoiIdx: Int32Array | null = null
+  if (hasInitialFgSeeds) {
+    let anyUnseededExterior = false
+    for (let i = 0; i < n; i += 1) {
+      if (isExteriorBand[i] && alpha[i] > 0.015 && !seedMask[i]) {
+        anyUnseededExterior = true
+        break
+      }
+    }
+    if (anyUnseededExterior) {
+      nearestFgVoronoiIdx = edt2D(initialFgSeedMask, width, height).nearestIdx
+    }
+  }
+
+  // Step C: Linear-light physical alpha recalibration + ridge-regularized unmixing & halo ceiling clamp
   const outAlpha = new Float32Array(n)
   const outRgb = new Uint8ClampedArray(n * 3)
   const lowerFaceYNorm = framing.headTopRatio + framing.headHeightRatio * 0.5
@@ -411,40 +555,99 @@ export function refineCroppedBoundaryMatte(
         continue
       }
 
+      let hasFgPrior = seedMask[i] === 1
+      let fR = r
+      let fG = g
+      let fB = b
+      if (hasFgPrior) {
+        fR = pureRgb[p]
+        fG = pureRgb[p + 1]
+        fB = pureRgb[p + 2]
+      } else if (nearestFgVoronoiIdx) {
+        const fi = nearestFgVoronoiIdx[i]
+        if (fi >= 0) {
+          const fp = fi * 3
+          fR = pureRgb[fp]
+          fG = pureRgb[fp + 1]
+          fB = pureRgb[fp + 2]
+          hasFgPrior = true
+        }
+      }
+
       let a = alpha[i]
       if (a <= 0.02 * strength) {
         outAlpha[i] = 0
-        outRgb[p] = seedMask[i] ? Math.round(pureRgb[p]) : r
-        outRgb[p + 1] = seedMask[i] ? Math.round(pureRgb[p + 1]) : g
-        outRgb[p + 2] = seedMask[i] ? Math.round(pureRgb[p + 2]) : b
+        outRgb[p] = Math.round(fR)
+        outRgb[p + 1] = Math.round(fG)
+        outRgb[p + 2] = Math.round(fB)
         continue
       }
 
-      const bg = localBgGrid
-        ? sampleLocalBackgroundRgb(localBgGrid, uNorm, vNorm)
-        : estimatedBgRgb
-      const bgR = bg[0]
-      const bgG = bg[1]
-      const bgB = bg[2]
+      let bgR = estimatedBgRgb[0]
+      let bgG = estimatedBgRgb[1]
+      let bgB = estimatedBgRgb[2]
 
-      const fR = seedMask[i] ? pureRgb[p] : r
-      const fG = seedMask[i] ? pureRgb[p + 1] : g
-      const fB = seedMask[i] ? pureRgb[p + 2] : b
+      if (localBgGrid) {
+        const gridBg = sampleLocalBackgroundRgb(localBgGrid, uNorm, vNorm)
+        bgR = gridBg[0]
+        bgG = gridBg[1]
+        bgB = gridBg[2]
+      }
 
-      const dfR = fR - bgR
-      const dfG = fG - bgG
-      const dfB = fB - bgB
-      const distSq = dfR * dfR + dfG * dfG + dfB * dfB
+      if (nearestCleanBgIdx && smoothedCleanBgRgb) {
+        const bi = nearestCleanBgIdx[i]
+        if (bi >= 0) {
+          const bp = bi * 3
+          const anchorR = smoothedCleanBgRgb[bp]
+          const anchorG = smoothedCleanBgRgb[bp + 1]
+          const anchorB = smoothedCleanBgRgb[bp + 2]
+          if (localBgGrid) {
+            bgR = anchorR * 0.65 + bgR * 0.35
+            bgG = anchorG * 0.65 + bgG * 0.35
+            bgB = anchorB * 0.65 + bgB * 0.35
+          } else {
+            bgR = anchorR
+            bgG = anchorG
+            bgB = anchorB
+          }
+        }
+      }
+
+      const bgTuple: [number, number, number] = [bgR, bgG, bgB]
+
+      const dfSrgbR = fR - bgR
+      const dfSrgbG = fG - bgG
+      const dfSrgbB = fB - bgB
+      const srgbDistSq = dfSrgbR * dfSrgbR + dfSrgbG * dfSrgbG + dfSrgbB * dfSrgbB
       const skinWarmth = r - b - (bgR - bgB)
 
-      if (distSq > 1600 && seedMask[i] && skinWarmth <= 22) {
-        const aPhys = clampNumber(
-          ((r - bgR) * dfR + (g - bgG) * dfG + (b - bgB) * dfB) / distSq,
-          0,
-          1,
-        )
-        const contrastWeight = clampNumber((Math.sqrt(distSq) - 40) / 80, 0, 0.85) * strength
-        a = a * (1 - contrastWeight) + Math.min(a, aPhys * 1.06) * contrastWeight
+      if (srgbDistSq > 1600 && hasFgPrior && skinWarmth <= 22) {
+        const iLinR = srgbByteToLinear(r)
+        const iLinG = srgbByteToLinear(g)
+        const iLinB = srgbByteToLinear(b)
+        const bLinR = srgbByteToLinear(bgR)
+        const bLinG = srgbByteToLinear(bgG)
+        const bLinB = srgbByteToLinear(bgB)
+        const fLinR = srgbByteToLinear(fR)
+        const fLinG = srgbByteToLinear(fG)
+        const fLinB = srgbByteToLinear(fB)
+
+        const dLinR = fLinR - bLinR
+        const dLinG = fLinG - bLinG
+        const dLinB = fLinB - bLinB
+        const linDistSq = dLinR * dLinR + dLinG * dLinG + dLinB * dLinB
+
+        if (linDistSq > 1e-4) {
+          const aPhysLin = clampNumber(
+            ((iLinR - bLinR) * dLinR + (iLinG - bLinG) * dLinG + (iLinB - bLinB) * dLinB) /
+              linDistSq,
+            0,
+            1,
+          )
+          const contrastWeight =
+            clampNumber((Math.sqrt(srgbDistSq) - 40) / 80, 0, 0.85) * strength
+          a = a * (1 - contrastWeight) + Math.min(a, aPhysLin * 1.06) * contrastWeight
+        }
       }
 
       if (a < lowFloor) {
@@ -455,16 +658,31 @@ export function refineCroppedBoundaryMatte(
         continue
       }
 
-      a = clampNumber(a * (1 - strength) + clampNumber((a - lowFloor) * invSpan, 0, 1) * strength, 0, 1)
+      a = clampNumber(
+        a * (1 - strength) + clampNumber((a - lowFloor) * invSpan, 0, 1) * strength,
+        0,
+        1,
+      )
       outAlpha[i] = a
 
-      const [unmixedR, unmixedG, unmixedB] = decontaminatePixelRgb(r, g, b, a, bg, strength)
+      const fgPriorTuple: [number, number, number] | undefined = hasFgPrior
+        ? [fR, fG, fB]
+        : undefined
+      const [unmixedR, unmixedG, unmixedB] = decontaminatePixelRgb(
+        r,
+        g,
+        b,
+        a,
+        bgTuple,
+        strength,
+        fgPriorTuple,
+      )
       let ur = unmixedR
       let ug = unmixedG
       let ub = unmixedB
 
-      if (seedMask[i]) {
-        const inwardWeight = clampNumber((1 - a * 0.85) * strength, 0, 0.95)
+      if (hasFgPrior) {
+        const inwardWeight = clampNumber((1 - a * 0.88) * strength * 0.55, 0, 0.65)
         ur = ur * (1 - inwardWeight) + fR * inwardWeight
         ug = ug * (1 - inwardWeight) + fG * inwardWeight
         ub = ub * (1 - inwardWeight) + fB * inwardWeight

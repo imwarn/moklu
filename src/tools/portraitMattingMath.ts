@@ -1,12 +1,207 @@
 /**
  * [INPUT]: depends on clampNumber from ./canvasHelpers and PortraitFramingHints from ./types
- * [OUTPUT]: exports boxFilter2D, guidedFilterAlpha, adaptiveGuidedFilterAlpha, estimateOuterBackgroundRgb, computePureBackdropAlpha, decontaminatePixelRgb, and detectPortraitFramingFromAlpha
- * [POS]: pure CPU pixel-math primitives for O(N) single/dual-channel Guided Filter edge refinement, CIELAB border-connected studio backdrop matting, anti-halo color decontamination, and portrait framing in src/tools
+ * [OUTPUT]: exports srgbByteToLinear, linearToSrgbByte, Edt2DResult, edt2D, computeExclusionBandRadius, boxFilter2D, guidedFilterAlpha, adaptiveGuidedFilterAlpha, estimateOuterBackgroundRgb, computePureBackdropAlpha, decontaminatePixelRgb, and detectPortraitFramingFromAlpha
+ * [POS]: pure CPU pixel-math primitives for cache-sequential O(N) separable 2D Euclidean Distance Transform (EDT), sRGB/linear LUT conversion, single/dual-channel Guided Filter edge refinement, Exclusion-Band backdrop estimation, CIELAB studio backdrop matting, linear-light ridge anti-halo color decontamination, and portrait framing in src/tools
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
 
 import { clampNumber } from './canvasHelpers'
 import type { PortraitFramingHints } from './types'
+
+// ============================================================================
+// Precomputed IEC 61966-2-1 sRGB <-> Linear Light Conversion Primitives
+// ============================================================================
+
+const SRGB_TO_LINEAR_LUT = (() => {
+  const lut = new Float32Array(256)
+  for (let i = 0; i < 256; i += 1) {
+    const v = i / 255
+    lut[i] = v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)
+  }
+  return lut
+})()
+
+/**
+ * Convert an sRGB channel value in `[0, 255]` to scene-linear light in `[0, 1]`.
+ * Uses an O(1) precomputed LUT for integer byte values and exact analytical evaluation for fractional inputs.
+ */
+export function srgbByteToLinear(c: number): number {
+  if (c <= 0) return 0
+  if (c >= 255) return 1
+  const rounded = c | 0
+  if (rounded === c) {
+    return SRGB_TO_LINEAR_LUT[rounded]
+  }
+  const v = c / 255
+  return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)
+}
+
+/**
+ * Convert a scene-linear light value in `[0, 1]` back to continuous sRGB byte scale `[0, 255]`.
+ */
+export function linearToSrgbByte(linear: number): number {
+  if (linear <= 0) return 0
+  if (linear >= 1) return 255
+  const encoded =
+    linear <= 0.0031308 ? 12.92 * linear : 1.055 * Math.pow(linear, 1 / 2.4) - 0.055
+  return clampNumber(encoded * 255, 0, 255)
+}
+
+// ============================================================================
+// Exact O(N) Separable 2D Euclidean Distance Transform (EDT) & Exclusion Band
+// ============================================================================
+
+export interface Edt2DResult {
+  /** Exact squared Euclidean distance (px^2) to the nearest non-zero seed pixel (`+Infinity` if zero seeds exist). */
+  readonly distSq: Float32Array
+  /** Flat pixel index (`y * width + x`) of the nearest non-zero seed pixel (`-1` if zero seeds exist). */
+  readonly nearestIdx: Int32Array
+}
+
+/**
+ * Compute the exact 2D squared Euclidean Distance Transform and Voronoi nearest-seed index map
+ * in strict O(W * H) time using cache-sequential vertical sweeps and Felzenszwalb & Huttenlocher
+ * horizontal lower-envelope parabolas.
+ */
+export function edt2D(
+  seedMask: Uint8Array,
+  width: number,
+  height: number,
+): Edt2DResult {
+  const w = Math.max(0, Math.floor(width))
+  const h = Math.max(0, Math.floor(height))
+  const n = w * h
+  const distSq = new Float32Array(n)
+  const nearestIdx = new Int32Array(n)
+
+  if (n === 0) {
+    return { distSq, nearestIdx }
+  }
+
+  let hasAnySeed = false
+  for (let i = 0; i < n; i += 1) {
+    if (seedMask[i] !== 0) {
+      hasAnySeed = true
+      break
+    }
+  }
+
+  if (!hasAnySeed) {
+    distSq.fill(Number.POSITIVE_INFINITY)
+    nearestIdx.fill(-1)
+    return { distSq, nearestIdx }
+  }
+
+  const INF = 1e20
+  // IEEE-754 Float32 represents all integer squared distances <= 2^24 (up to 2896x2896) with zero rounding error.
+  const colDistSq = new Float32Array(n)
+  const colSeedY = new Int32Array(n)
+  const colTracker = new Int32Array(w).fill(-1)
+
+  // Pass 1A: cache-sequential row-major downward vertical distance sweep
+  for (let y = 0; y < h; y += 1) {
+    const rowOffset = y * w
+    for (let x = 0; x < w; x += 1) {
+      const idx = rowOffset + x
+      if (seedMask[idx] !== 0) {
+        colTracker[x] = y
+      }
+      const ly = colTracker[x]
+      if (ly >= 0) {
+        const dy = y - ly
+        colDistSq[idx] = dy * dy
+        colSeedY[idx] = ly
+      } else {
+        colDistSq[idx] = INF
+        colSeedY[idx] = -1
+      }
+    }
+  }
+
+  // Pass 1B: cache-sequential row-major upward vertical distance sweep
+  colTracker.fill(-1)
+  for (let y = h - 1; y >= 0; y -= 1) {
+    const rowOffset = y * w
+    for (let x = 0; x < w; x += 1) {
+      const idx = rowOffset + x
+      if (seedMask[idx] !== 0) {
+        colTracker[x] = y
+      }
+      const ny = colTracker[x]
+      if (ny >= 0) {
+        const dy = ny - y
+        const d2 = dy * dy
+        if (d2 < colDistSq[idx]) {
+          colDistSq[idx] = d2
+          colSeedY[idx] = ny
+        }
+      }
+    }
+  }
+
+  // Pass 2: exact 1D horizontal lower envelope of parabolas f_q(x) = (x - q)^2 + colDistSq(q)
+  const v = new Int32Array(w)
+  const z = new Float64Array(w + 1)
+
+  for (let y = 0; y < h; y += 1) {
+    const rowOffset = y * w
+    let k = -1
+
+    for (let q = 0; q < w; q += 1) {
+      if (colSeedY[rowOffset + q] < 0) {
+        continue
+      }
+      const gq = colDistSq[rowOffset + q]
+      let s = -INF
+
+      while (k >= 0) {
+        const u = v[k]
+        const gu = colDistSq[rowOffset + u]
+        s = (gq + q * q - (gu + u * u)) / (2 * (q - u))
+        if (s > z[k]) {
+          break
+        }
+        k -= 1
+      }
+
+      k += 1
+      v[k] = q
+      z[k] = k === 0 ? -INF : s
+      z[k + 1] = INF
+    }
+
+    let ptr = 0
+    for (let x = 0; x < w; x += 1) {
+      while (ptr < k && z[ptr + 1] < x) {
+        ptr += 1
+      }
+      const bestQ = v[ptr]
+      const bestY = colSeedY[rowOffset + bestQ]
+      const dx = x - bestQ
+      distSq[rowOffset + x] = dx * dx + colDistSq[rowOffset + bestQ]
+      nearestIdx[rowOffset + x] = bestY * w + bestQ
+    }
+  }
+
+  return { distSq, nearestIdx }
+}
+
+/**
+ * Resolution-adaptive foreground Exclusion Band width (in pixels) keeping 3x-4x upsampled
+ * wispy hair and motion-blurred clothing spill out of clean background color estimation.
+ */
+export function computeExclusionBandRadius(
+  width: number,
+  height: number,
+  overridePx?: number,
+): number {
+  if (overridePx !== undefined && Number.isFinite(overridePx)) {
+    return Math.max(0, Math.round(overridePx))
+  }
+  const maxDim = Math.max(width, height)
+  if (maxDim < 24) return 1
+  return Math.round(clampNumber(maxDim / 160, 2, 14))
+}
 
 // ============================================================================
 // O(N) Separable Box Filter & Guided Filter Alpha Refinement
@@ -283,7 +478,7 @@ export function adaptiveGuidedFilterAlpha(
 }
 
 // ============================================================================
-// Background Color Estimation, CIELAB Studio Matting & Color Decontamination
+// Exclusion-Band Background Estimation, CIELAB Matting & Linear Unmixing
 // ============================================================================
 
 function trimmedChannelMean(values: number[]): number {
@@ -300,14 +495,15 @@ function trimmedChannelMean(values: number[]): number {
 }
 
 /**
- * Estimate the dominant backdrop RGB using a robust trimmed mean over background-classified pixels
- * or the outer 4% border ring (excluding bottom-center shoulder contact).
+ * Estimate the dominant backdrop RGB using a robust trimmed mean over clean background pixels
+ * outside an O(N) EDT foreground Exclusion Band (or the outer 4% border ring when alpha is absent).
  */
 export function estimateOuterBackgroundRgb(
   rgba: Uint8ClampedArray,
   width: number,
   height: number,
   alpha?: Float32Array,
+  exclusionRadiusPx?: number,
 ): [number, number, number] {
   const n = width * height
   if (n === 0) return [255, 255, 255]
@@ -317,13 +513,38 @@ export function estimateOuterBackgroundRgb(
   const bs: number[] = []
 
   if (alpha && alpha.length >= n) {
+    const rExcl = computeExclusionBandRadius(width, height, exclusionRadiusPx)
+    const minDistSq = rExcl * rExcl
+    const fgMask = new Uint8Array(n)
+    for (let i = 0; i < n; i += 1) {
+      if (alpha[i] >= 0.04) {
+        fgMask[i] = 1
+      }
+    }
+    const { distSq } = edt2D(fgMask, width, height)
     const step = Math.max(1, Math.floor(n / 4096))
+
     for (let i = 0; i < n; i += step) {
-      if (alpha[i] < 0.03) {
+      if (alpha[i] < 0.02 && distSq[i] > minDistSq) {
         const idx = i * 4
         rs.push(rgba[idx])
         gs.push(rgba[idx + 1])
         bs.push(rgba[idx + 2])
+      }
+    }
+
+    // Fallback when tight framing leaves < 16 samples outside the Exclusion Band
+    if (rs.length < 16) {
+      rs.length = 0
+      gs.length = 0
+      bs.length = 0
+      for (let i = 0; i < n; i += step) {
+        if (alpha[i] < 0.03) {
+          const idx = i * 4
+          rs.push(rgba[idx])
+          gs.push(rgba[idx + 1])
+          bs.push(rgba[idx + 2])
+        }
       }
     }
   }
@@ -365,11 +586,6 @@ export function estimateOuterBackgroundRgb(
   }
 
   return [trimmedChannelMean(rs), trimmedChannelMean(gs), trimmedChannelMean(bs)]
-}
-
-function srgbByteToLinear(c: number): number {
-  const v = c / 255
-  return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)
 }
 
 function labPivot(t: number): number {
@@ -494,8 +710,10 @@ export function computePureBackdropAlpha(
 }
 
 /**
- * Unmix source backdrop spill from semi-transparent portrait boundary pixels to eliminate
- * white, blue, or red hair halos when compositing onto a new ID photo background.
+ * Unmix source backdrop spill from semi-transparent portrait boundary pixels in scene-linear light
+ * (`I_lin = alpha * F_lin + (1 - alpha) * B_lin`), with optional inward foreground prior ridge
+ * regularization (`fgPriorRgb`) so dark hair against bright walls recovers true strand darkness
+ * without gamma-curve gray halos or small-alpha division noise.
  */
 export function decontaminatePixelRgb(
   r: number,
@@ -504,6 +722,7 @@ export function decontaminatePixelRgb(
   alpha: number,
   bgRgb: readonly [number, number, number],
   strength = 0.88,
+  fgPriorRgb?: readonly [number, number, number],
 ): [number, number, number] {
   if (alpha <= 0.015 || alpha >= 0.985 || strength <= 0) {
     return [clampNumber(r, 0, 255), clampNumber(g, 0, 255), clampNumber(b, 0, 255)]
@@ -511,11 +730,39 @@ export function decontaminatePixelRgb(
 
   const s = clampNumber(strength, 0, 1)
   const invAlpha = 1 - alpha
-  const denom = Math.max(alpha, 0.15)
 
-  let fr = clampNumber((r - invAlpha * bgRgb[0]) / denom, 0, 255)
-  let fg = clampNumber((g - invAlpha * bgRgb[1]) / denom, 0, 255)
-  let fb = clampNumber((b - invAlpha * bgRgb[2]) / denom, 0, 255)
+  const iLinR = srgbByteToLinear(r)
+  const iLinG = srgbByteToLinear(g)
+  const iLinB = srgbByteToLinear(b)
+
+  const bLinR = srgbByteToLinear(bgRgb[0])
+  const bLinG = srgbByteToLinear(bgRgb[1])
+  const bLinB = srgbByteToLinear(bgRgb[2])
+
+  let fLinR: number
+  let fLinG: number
+  let fLinB: number
+
+  if (fgPriorRgb) {
+    const pLinR = srgbByteToLinear(fgPriorRgb[0])
+    const pLinG = srgbByteToLinear(fgPriorRgb[1])
+    const pLinB = srgbByteToLinear(fgPriorRgb[2])
+    const lambda = 0.06 * invAlpha * invAlpha + 0.004
+    const denom = alpha * alpha + lambda
+
+    fLinR = clampNumber((alpha * (iLinR - invAlpha * bLinR) + lambda * pLinR) / denom, 0, 1)
+    fLinG = clampNumber((alpha * (iLinG - invAlpha * bLinG) + lambda * pLinG) / denom, 0, 1)
+    fLinB = clampNumber((alpha * (iLinB - invAlpha * bLinB) + lambda * pLinB) / denom, 0, 1)
+  } else {
+    const denom = Math.max(alpha, 0.15)
+    fLinR = clampNumber((iLinR - invAlpha * bLinR) / denom, 0, 1)
+    fLinG = clampNumber((iLinG - invAlpha * bLinG) / denom, 0, 1)
+    fLinB = clampNumber((iLinB - invAlpha * bLinB) / denom, 0, 1)
+  }
+
+  let fr = linearToSrgbByte(fLinR)
+  let fg = linearToSrgbByte(fLinG)
+  let fb = linearToSrgbByte(fLinB)
 
   if (alpha < 0.65) {
     const bgLuma = 0.299 * bgRgb[0] + 0.587 * bgRgb[1] + 0.114 * bgRgb[2]
@@ -603,7 +850,7 @@ export function detectPortraitFramingFromAlpha(
   const minRowFg = Math.max(2, Math.ceil(width * 0.015))
   let headTopY = -1
   for (let y = 0; y < height; y += 1) {
-    if (rowCounts[y] >= minRowFg) {
+    if (rowCounts[y >= 0 ? y : 0] >= minRowFg) {
       headTopY = y
       break
     }
