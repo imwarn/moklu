@@ -312,6 +312,7 @@ export function SliderField({
   max,
   step = 1,
   unit = '',
+  formatValue,
   onChange,
 }: {
   theme: WorkspaceTheme
@@ -321,6 +322,7 @@ export function SliderField({
   max: number
   step?: number
   unit?: string
+  formatValue?: (val: number) => string
   onChange: (next: number) => void
 }) {
   const id = useId()
@@ -332,8 +334,7 @@ export function SliderField({
           {label}
         </label>
         <span className={`text-xs font-medium tabular-nums ${tokens.text}`}>
-          {value}
-          {unit}
+          {formatValue ? formatValue(value) : `${value}${unit}`}
         </span>
       </div>
       <input

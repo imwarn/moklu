@@ -40,7 +40,7 @@ function needsRoutePreload(route: ResolvedRoute): boolean {
   if (!hasSeoLocale(route.locale)) return true
   if (isExtendedSeoSlug(route.slug) && !hasExtendedSeoLocale(route.locale)) return true
   if (route.extendedToolId) {
-    return !hasExtendedTool(route.extendedToolId)
+    return !hasExtendedTool(route.extendedToolId, route.locale)
   }
   if (!route.isStudio && !route.isInfoPage && !route.isFallback && !route.isToolsDirectory) {
     if (!hasWorkspaceLocale(route.locale) || !hasWorkspaceTool(route.tool)) {

@@ -1,6 +1,6 @@
 /**
  * [INPUT]: depends on vitest, node:fs/promises, node:path, react, and react-dom/server; depends on src/seo/* exports, ./navHelpers.ts, and ./notFoundCopy.ts
- * [OUTPUT]: automated unit test suite for 44-slug / 176-route registry (incl. /tools/ and /perler-bead-pattern-generator/), extended tool registry, internal-link reachability & orphan guard, 4-language copy hygiene (zero em/en-dashes, max 1 badge middle-dot, EN subtitles <=20 words, zero decorative Seamless) & specTable rendering/uniqueness, Hub/Spoke quick links, 404 NotFoundContent, unprefixed fallback locale detection, fallback head hygiene, active JSON-LD schemas (incl. CollectionPage+ItemList on /tools/), OG/Twitter head management, exact aria-current nav, subpage breadcrumbs, and content-visibility sections
+ * [OUTPUT]: automated unit test suite for 45-slug / 180-route registry (incl. /tools/, /magic-eraser/, and /perler-bead-pattern-generator/), extended tool registry, internal-link reachability & orphan guard, 4-language copy hygiene (zero em/en-dashes, max 1 badge middle-dot, EN subtitles <=20 words, zero decorative Seamless) & specTable rendering/uniqueness, Hub/Spoke quick links, 404 NotFoundContent, unprefixed fallback locale detection, fallback head hygiene, active JSON-LD schemas (incl. CollectionPage+ItemList on /tools/), OG/Twitter head management, exact aria-current nav, subpage breadcrumbs, and content-visibility sections
  * [POS]: runtime SEO, routing, and UI chrome verification suite within src/seo alongside seoSsg.test.ts
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
@@ -54,22 +54,34 @@ import { escapeHtml } from './ssg.ts'
 import { renderRouteMarkup } from './ssrEntry.ts'
 
 describe('SEO route registry and pathname resolution', () => {
-  it('defines all 44 route slugs and 176 localized static routes including extended tool registry', () => {
-    expect(ROUTE_SLUGS).toHaveLength(44)
-    expect(ROUTE_DEFINITIONS).toHaveLength(44)
-    expect(ALL_ROUTES).toHaveLength(176)
-    expect(EXTENDED_TOOLS).toHaveLength(1)
-    expect(EXTENDED_TOOL_SLUGS).toEqual(['perler-bead-pattern-generator'])
+  it('defines all 46 route slugs and 184 localized static routes including extended tool registry', () => {
+    expect(ROUTE_SLUGS).toHaveLength(46)
+    expect(ROUTE_DEFINITIONS).toHaveLength(46)
+    expect(ALL_ROUTES).toHaveLength(184)
+    expect(EXTENDED_TOOLS).toHaveLength(3)
+    expect(EXTENDED_TOOL_SLUGS).toEqual([
+      'magic-eraser',
+      'film-photo-editor',
+      'perler-bead-pattern-generator',
+    ])
+    expect(isExtendedToolId('magic-eraser')).toBe(true)
+    expect(isExtendedToolId('film-darkroom')).toBe(true)
     expect(isExtendedToolId('bead-pattern')).toBe(true)
     expect(isExtendedToolId('mockup')).toBe(false)
+    expect(getExtendedToolById('magic-eraser')?.slug).toBe('magic-eraser')
+    expect(getExtendedToolBySlug('magic-eraser')?.id).toBe('magic-eraser')
+    expect(getExtendedToolById('film-darkroom')?.slug).toBe('film-photo-editor')
+    expect(getExtendedToolBySlug('film-photo-editor')?.id).toBe('film-darkroom')
     expect(getExtendedToolById('bead-pattern')?.slug).toBe('perler-bead-pattern-generator')
     expect(getExtendedToolBySlug('perler-bead-pattern-generator')?.id).toBe('bead-pattern')
     expect(isExtendedSeoSlug('tools')).toBe(true)
+    expect(isExtendedSeoSlug('magic-eraser')).toBe(true)
+    expect(isExtendedSeoSlug('film-photo-editor')).toBe(true)
     expect(isExtendedSeoSlug('perler-bead-pattern-generator')).toBe(true)
     expect(isExtendedSeoSlug('merge-images')).toBe(false)
 
     const uniquePaths = new Set(ALL_ROUTES.map((r) => r.path))
-    expect(uniquePaths.size).toBe(176)
+    expect(uniquePaths.size).toBe(184)
   })
 
   it('builds root paths for English and trailing-slash paths for all subroutes', () => {
@@ -77,9 +89,13 @@ describe('SEO route registry and pathname resolution', () => {
     expect(buildLocalizedPath('en', 'merge-images')).toBe('/merge-images/')
     expect(buildLocalizedPath('en', 'studio')).toBe('/studio/')
     expect(buildLocalizedPath('en', 'tools')).toBe('/tools/')
+    expect(buildLocalizedPath('en', 'magic-eraser')).toBe('/magic-eraser/')
+    expect(buildLocalizedPath('en', 'film-photo-editor')).toBe('/film-photo-editor/')
     expect(buildLocalizedPath('en', 'perler-bead-pattern-generator')).toBe('/perler-bead-pattern-generator/')
     expect(buildLocalizedPath('zh', '')).toBe('/zh/')
     expect(buildLocalizedPath('zh', 'tools')).toBe('/zh/tools/')
+    expect(buildLocalizedPath('zh', 'magic-eraser')).toBe('/zh/magic-eraser/')
+    expect(buildLocalizedPath('zh', 'film-photo-editor')).toBe('/zh/film-photo-editor/')
     expect(buildLocalizedPath('zh', 'perler-bead-pattern-generator')).toBe('/zh/perler-bead-pattern-generator/')
     expect(buildLocalizedPath('zh', 'id-card-watermark')).toBe('/zh/id-card-watermark/')
     expect(buildLocalizedPath('ja', 'carousel-splitter')).toBe('/ja/carousel-splitter/')
@@ -97,6 +113,10 @@ describe('SEO route registry and pathname resolution', () => {
       ['/zh/studio', { locale: 'zh', slug: 'studio', tool: 'mockup', check: (r) => expect(r.isStudio).toBe(true) }],
       ['/tools', { locale: 'en', slug: 'tools', tool: 'mockup', check: (r) => { expect(r.category).toBe('tools-hub'); expect(r.isToolsDirectory).toBe(true); expect(r.extendedToolId).toBeUndefined() } }],
       ['/zh/tools/', { locale: 'zh', slug: 'tools', tool: 'mockup', check: (r) => { expect(r.category).toBe('tools-hub'); expect(r.isToolsDirectory).toBe(true) } }],
+      ['/magic-eraser', { locale: 'en', slug: 'magic-eraser', tool: 'annotate', check: (r) => { expect(r.category).toBe('extended'); expect(r.isToolsDirectory).toBe(false); expect(r.extendedToolId).toBe('magic-eraser'); expect(r.preset.annotateTool).toBe('erase') } }],
+      ['/zh/magic-eraser/', { locale: 'zh', slug: 'magic-eraser', tool: 'annotate', check: (r) => { expect(r.category).toBe('extended'); expect(r.extendedToolId).toBe('magic-eraser') } }],
+      ['/film-photo-editor', { locale: 'en', slug: 'film-photo-editor', tool: 'resize', check: (r) => { expect(r.category).toBe('extended'); expect(r.isToolsDirectory).toBe(false); expect(r.extendedToolId).toBe('film-darkroom'); expect(r.preset.resizeMode).toBe('pad') } }],
+      ['/zh/film-photo-editor/', { locale: 'zh', slug: 'film-photo-editor', tool: 'resize', check: (r) => { expect(r.category).toBe('extended'); expect(r.extendedToolId).toBe('film-darkroom') } }],
       ['/perler-bead-pattern-generator', { locale: 'en', slug: 'perler-bead-pattern-generator', tool: 'mockup', check: (r) => { expect(r.category).toBe('extended'); expect(r.isToolsDirectory).toBe(false); expect(r.extendedToolId).toBe('bead-pattern') } }],
       ['/ja/perler-bead-pattern-generator/', { locale: 'ja', slug: 'perler-bead-pattern-generator', tool: 'mockup', check: (r) => { expect(r.category).toBe('extended'); expect(r.extendedToolId).toBe('bead-pattern') } }],
       ['/browser-mockup', { locale: 'en', slug: 'browser-mockup', tool: 'mockup', check: (r) => expect(r.preset.mockupModel).toBe('browser-chrome') }],
@@ -463,9 +483,12 @@ describe('Structured data JSON-LD and DOM head synchronization', () => {
     const collectionSchema = buildRouteSchemas(toolsRoute, 'https://moklu.app').collectionPage
     expect(collectionSchema?.['@type']).toBe('CollectionPage')
     expect(collectionSchema?.mainEntity['@type']).toBe('ItemList')
-    expect(collectionSchema?.mainEntity.itemListElement.some((item) => item.url === 'https://moklu.app/zh/perler-bead-pattern-generator/')).toBe(true)
+    expect(collectionSchema?.mainEntity.itemListElement.some((item) => item.url === buildCanonicalUrl('zh', 'magic-eraser', DEFAULT_SITE_URL))).toBe(true)
+    expect(collectionSchema?.mainEntity.itemListElement.some((item) => item.url === buildCanonicalUrl('zh', 'perler-bead-pattern-generator', DEFAULT_SITE_URL))).toBe(true)
 
     // Extended tool emits WebApplication (DesignApplication) + FAQPage
+    const magicRoute = resolvePathname('/magic-eraser')
+    expect(buildRouteSchemas(magicRoute, DEFAULT_SITE_URL).webApplication.url).toBe(buildCanonicalUrl('en', 'magic-eraser', DEFAULT_SITE_URL))
     const beadRoute = resolvePathname('/perler-bead-pattern-generator')
     const beadSchemas = buildRouteSchemas(beadRoute, 'https://moklu.app')
     expect(beadSchemas.webApplication.applicationCategory).toBe('DesignApplication')

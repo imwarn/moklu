@@ -93,12 +93,16 @@ test('/tools/ directory supports real-time search, category filter pills, and em
 
   const dir = page.getByTestId('tools-directory-page')
   await expect(dir).toBeVisible()
+  await expect(dir.getByTestId('tools-card-extended-magic-eraser')).toBeVisible()
+  await expect(dir.getByTestId('tools-card-extended-film-darkroom')).toBeVisible()
   await expect(dir.getByTestId('tools-card-extended-bead-pattern')).toBeVisible()
   await expect(dir.getByTestId('tools-card-core-mockup')).toBeVisible()
 
   // Category filter: Extended & Creative
   await dir.getByTestId('tools-filter-extended').click()
   await expect(dir.getByTestId('tools-filter-extended')).toHaveAttribute('aria-pressed', 'true')
+  await expect(dir.getByTestId('tools-card-extended-magic-eraser')).toBeVisible()
+  await expect(dir.getByTestId('tools-card-extended-film-darkroom')).toBeVisible()
   await expect(dir.getByTestId('tools-card-extended-bead-pattern')).toBeVisible()
   await expect(dir.getByTestId('tools-directory-core')).toHaveCount(0)
 

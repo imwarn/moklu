@@ -1,11 +1,11 @@
 /**
- * [INPUT]: depends on LocaleCode, ResolvedRoute, and RouteCategory types from ./types.ts
- * [OUTPUT]: exports QuickFactItem, ToolQuickFacts, and getToolQuickFacts() returning 4-locale structured specifications and capability boundaries for each tool family
+ * [INPUT]: depends on ExtendedToolId, LocaleCode, ResolvedRoute, and RouteCategory types from ./types.ts
+ * [OUTPUT]: exports QuickFactItem, ToolQuickFacts, and getToolQuickFacts() returning 4-locale structured specifications and capability boundaries for each tool family and extended browser app
  * [POS]: structured factual spec and boundary copy provider within src/seo, rendered by SeoLandingSections.tsx for transparent human scanning and GEO/LLM fact extraction
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
 
-import type { LocaleCode, ResolvedRoute, RouteCategory } from './types.ts'
+import type { ExtendedToolId, LocaleCode, ResolvedRoute, RouteCategory } from './types.ts'
 
 export interface QuickFactItem {
   label: string
@@ -625,11 +625,156 @@ const QUICK_FACTS_BY_LOCALE: Record<
   },
 }
 
+const MAGIC_ERASER_FACTS_BY_LOCALE: Record<
+  LocaleCode,
+  { facts: readonly QuickFactItem[]; boundaries: readonly string[] }
+> = {
+  en: {
+    facts: [
+      { label: 'Default 0 MB engine', value: 'Instant multi-scale Pull-Push harmonic pyramid + structure-tensor directional diffusion (zero model download)' },
+      { label: 'Opt-in AI engine', value: 'Apache-2.0 LaMa FP16 ONNX (~101 MB, manual user-initiated click only, WebGPU -> SIMD WASM fallback)' },
+      { label: 'Erase tools', value: 'Freehand Erase Brush (B, adjustable px size) & Rectangle Erase Box (R), Hold-to-Compare original, 50-step Undo/Redo' },
+      { label: 'Untouched pixels', value: '512x512 ROI context crop + 5px EDT dilation + 4px cosine feathering; 100% bit-exact outside mask' },
+      { label: 'Formats & Studio', value: 'Reads PNG, JPEG, WebP, AVIF, iPhone HEIC; exports PNG, WebP, JPEG, Copy to Clipboard, or Moklu Studio handoff' },
+      { label: 'Privacy & offline', value: '100% browser-local execution, automatic EXIF stripping, works offline once page (and optional model) is cached' },
+    ],
+    boundaries: [
+      'Never downloads the ~101 MB LaMa model automatically on page load; 0 MB Pull-Push runs immediately out of the box and excels on UI cards, gradients, and text redaction.',
+      'Designed for localized screenshot text, watermark, and small-object removal rather than full-scene generative AI outpainting; pixels outside your dilated mask stay 100% bit-exact.',
+    ],
+  },
+  zh: {
+    facts: [
+      { label: '默认 0 MB 引擎', value: '多尺度 Pull-Push 调和金字塔 + 结构张量边缘各向异性扩散（0 MB 秒开，零模型下载）' },
+      { label: '按需本地 AI 引擎', value: 'Apache-2.0 LaMa FP16 ONNX（约 101 MB，仅手动点击授权后分片下载缓存，WebGPU / SIMD WASM）' },
+      { label: '交互擦除工具', value: '涂抹消除笔 (B，粗细可调) 与矩形框选擦除 (R)、按住对比原图、50 步撤销与重做' },
+      { label: '未涂抹像素保护', value: '512×512 局部上下文 ROI 裁剪 + 5px EDT 膨胀 + 4px 余弦羽化，掩码外像素 100% 逐比特无损' },
+      { label: '输入导出与联动', value: '支持 PNG / JPEG / WebP / AVIF / iPhone HEIC；导出高清 PNG / WebP / JPEG、一键复制或移交 Moklu Studio' },
+      { label: '隐私与离线能力', value: '100% 浏览器本地内存运算、导出自动剥离 EXIF 定位元数据，模型缓存后断网离线可用' },
+    ],
+    boundaries: [
+      '严格遵循大模型不静默自动下载原则：首次打开页面零模型网络请求，0 MB 引擎对 UI 卡片、CSS 渐变与文字擦除开箱即用。',
+      '专注于截图文字脱敏、角标水印与局部杂物无痕修补，不进行全图生成式虚构重绘；未涂抹区域的 2K/4K 界面字体 100% 原样保留。',
+    ],
+  },
+  ja: {
+    facts: [
+      { label: '標準 0 MB エンジン', value: 'マルチスケール Pull-Push ピラミッド補間 ＋ 構造テンソル方向性拡散（0 MB 即時動作・モデル通信ゼロ）' },
+      { label: '任意ローカル AI', value: 'Apache-2.0 LaMa FP16 ONNX（約 101 MB、手動クリック同意時のみ分割取得、WebGPU / SIMD WASM）' },
+      { label: '消去ツール', value: '消去ブラシ (B・太さ調整) ＆ 矩形範囲消去 (R)、長押し元画像比較、50 段階の元に戻す/やり直す' },
+      { label: '未編集ピクセル保護', value: '512×512 局所 ROI 切り出し ＋ 5px EDT 膨張 ＋ 4px コサイン境界合成によりマスク外は 100% ビット単位で無劣化' },
+      { label: '対応形式・連携', value: 'PNG / JPEG / WebP / AVIF / iPhone HEIC 対応；PNG / WebP / JPEG 保存、コピー、Moklu Studio 連携' },
+      { label: 'プライバシー', value: '100% ブラウザ内メモリ処理、EXIF 自動除去、キャッシュ後はオフライン動作に対応' },
+    ],
+    boundaries: [
+      'ページ表示時に約 101 MB の LaMa モデルを自動通信することは一切ありません。初期状態の 0 MB エンジンで UI カードやグラデーション上の文字を即座に消去できます。',
+      'スクショ文字・透かし・小物の局所背景補完に特化しており、画像全体の生成 AI 改変は行いません。触れていない 2K/4K 文字は 100% そのまま保たれます。',
+    ],
+  },
+  ko: {
+    facts: [
+      { label: '기본 0 MB 엔진', value: '멀티스케일 Pull-Push 조화 피라미드 + 구조 텐서 에지 방향 확산 (0 MB 즉시 실행, 모델 다운로드 제로)' },
+      { label: '선택형 로컬 AI', value: 'Apache-2.0 LaMa FP16 ONNX (약 101 MB, 사용자 직접 클릭 동의 시에만 분할 다운로드, WebGPU / SIMD WASM)' },
+      { label: '지우기 도구', value: '지우개 브러시(B, 크기 조절) 및 사각 영역 지우기(R), 길게 눌러 원본 비교, 50단계 실행 취소·다시 실행' },
+      { label: '미편집 픽셀 보존', value: '512×512 부분 ROI 크롭 + 5px EDT 확장 + 4px 코사인 페더링으로 마스크 외부 픽셀 100% 비트 단위 무손실' },
+      { label: '입출력 및 연동', value: 'PNG, JPEG, WebP, AVIF, iPhone HEIC 지원; PNG / WebP / JPEG 저장, 클립보드 복사, Moklu Studio 연동' },
+      { label: '프라이버시 · 오프라인', value: '100% 브라우저 로컬 메모리 실행, EXIF 자동 제거, 캐시 완료 후 오프라인 작동 지원' },
+    ],
+    boundaries: [
+      '페이지 로드 시 약 101 MB LaMa 모델을 백그라운드에서 자동 다운로드하지 않으며, 기본 0 MB 엔진으로 UI 카드와 그라디언트 위 텍스트를 즉시 지울 수 있습니다.',
+      '스크린샷 글자, 워터마크, 작은 불필요 요소의 부분 배경 복원에 특화되어 있으며 전체 화면 생성형 왜곡 없이 주변 2K/4K 텍스트 선명도를 100% 유지합니다.',
+    ],
+  },
+}
+
+const FILM_DARKROOM_FACTS_BY_LOCALE: Record<
+  LocaleCode,
+  { facts: readonly QuickFactItem[]; boundaries: readonly string[] }
+> = {
+  en: {
+    facts: [
+      { label: 'Film color pipeline', value: 'Scene-linear sRGB un-gamma + 6 presets (Gold 200, Portra 400, Classic 400, Cine 800T, Tri-X 400 B&W, Neutral)' },
+      { label: 'Halation & grain', value: 'Two-scale separable red-layer highlight halation, soft negative shoulder roll-off, cos^4 vignette, midtone silver grain' },
+      { label: 'Default 0 MB bokeh', value: 'Instant click-to-focus Portrait Radial & Tilt-Shift optical Circle-of-Confusion fields with linear specular bokeh boost' },
+      { label: 'Opt-in AI 3D depth', value: 'Apache-2.0 Depth Anything V2 Small ONNX (~27 MB, manual click consent only, WebGPU -> SIMD WASM, depth heatmap view)' },
+      { label: 'EXIF gallery frames', value: 'Auto-reads Make/Model/Aperture/Shutter/ISO/Date into Gallery Bar, Instant Card, or 4-Side Exhibition Mat (Cream/White/Dark)' },
+      { label: 'Privacy & exports', value: '100% browser-local RAM, 100% raw GPS stripped on JPEG/PNG/WebP export, Copy to Clipboard, and Moklu Studio handoff' },
+    ],
+    boundaries: [
+      'Never downloads the ~27 MB Depth Anything V2 Small model on page load; all film stocks, halation, EXIF frames, and 0 MB radial/tilt-shift bokeh run immediately with zero model network calls.',
+      'Reads benign camera/exposure EXIF strings purely in local memory for visible caption typesetting while stripping 100% of raw binary GPS coordinates from exported image files.',
+    ],
+  },
+  zh: {
+    facts: [
+      { label: '线性光胶片管线', value: 'sRGB 解算物理线性光 + 6 款胶片（Gold 200、Portra 400、Classic 400、Cine 800T、Tri-X 400 黑白、数码原色）' },
+      { label: '红层光晕与颗粒', value: '双尺度高光红敏层散射光晕（Halation）、负片高光肩部软压缩、cos^4 光学暗角与中间调微相关银盐颗粒' },
+      { label: '默认 0 MB 光学虚化', value: '零下载秒开的画布点击定焦人像径向光斑与移轴微缩虚化，自带线性光点光源能量增强' },
+      { label: '按需本地 AI 景深', value: 'Apache-2.0 Depth Anything V2 Small ONNX（约 27 MB，仅手动点击授权缓存，支持深度热力图与点击瞬时重对焦）' },
+      { label: '相机 EXIF 画廊框', value: '本地自动读取机身型号/光圈/快门/ISO/日期，内置底部签名栏、拍立得画卡与四边画廊装裱框（暖白/纯白/曜石黑）' },
+      { label: '隐私与高清导出', value: '100% 本机内存冲印、导出 JPEG/PNG/WebP 自动 100% 清除 GPS 经纬度、支持一键复制与转入 Moklu Studio' },
+    ],
+    boundaries: [
+      '严格执行大模型零静默自动下载：首次打开页面零模型请求，全部胶片模拟、红晕颗粒、EXIF 画框及 0 MB 人像/移轴虚化开箱即用。',
+      '仅在本地内存中提取机身与曝光文字用于画框排版，导出成片由本地 Canvas 全新编码，原始文件隐藏的 GPS 定位坐标会被 100% 剥离。',
+    ],
+  },
+  ja: {
+    facts: [
+      { label: '線形光フィルム現像', value: 'シーンリニア色変換 ＋ 6 銘柄（Gold 200・Portra 400・Classic 400・Cine 800T・Tri-X 400 白黒・ニュートラル）' },
+      { label: 'ハレーション・粒子', value: '2 スケール赤層ハイライトハレーション、ネガ軟調ショルダー圧縮、cos^4 周辺減光、中間調銀塩グレイン' },
+      { label: '標準 0 MB 光学ボケ', value: '通信ゼロで即時動作するクリック焦点ポートレート円形ボケ＆チルトシフト＋点光源ハイライト強調' },
+      { label: '任意ローカル AI 深度', value: 'Apache-2.0 Depth Anything V2 Small ONNX（約 27 MB、手動クリック同意時のみ取得、深度マップ表示＆再フォーカス）' },
+      { label: 'カメラ EXIF 台紙枠', value: '機種名・F値・シャッター・ISO・撮影日を自動読取し、下部署名バー・ポラロイド枠・四辺マット枠（3 色台紙）へ組版' },
+      { label: 'プライバシーと出力', value: '100% ブラウザ内メモリ処理、JPEG/PNG/WebP 保存時に GPS 位置情報を 100% 除去、コピー＆Moklu Studio 連携' },
+    ],
+    boundaries: [
+      'ページ表示時に約 27 MB の Depth Anything V2 Small モデルを自動取得することは一切ありません。フィルム色調・EXIF 枠・0 MB 光学ボケは通信ゼロで即利用できます。',
+      'カメラ名と露出文字列のみをローカルメモリで読み取って枠内に印字し、元画像に含まれる GPS 座標バイナリは書き出し時に 100% 完全除去されます。',
+    ],
+  },
+  ko: {
+    facts: [
+      { label: '선형광 필름 파이프라인', value: '씬 리니어 색 변환 + 6종 프리셋 (Gold 200, Portra 400, Classic 400, Cine 800T, Tri-X 400 흑백, 디지털 원본)' },
+      { label: '할레이션 · 그레인', value: '2단계 적색 유제층 하이라이트 할레이션, 네거티브 소프트 롤오프, cos^4 광학 비네팅, 중간톤 은염 그레인' },
+      { label: '기본 0 MB 광학 보케', value: '다운로드 없이 즉시 작동하는 클릭 초점 인물 원형 & 틸트시프트 보케 + 점광원 빛망울 에너지 부스트' },
+      { label: '선택형 로컬 AI 심도', value: 'Apache-2.0 Depth Anything V2 Small ONNX (약 27 MB, 직접 클릭 동의 시에만 다운로드, 깊이 맵 보기 및 재초점)' },
+      { label: '카메라 EXIF 액자', value: '기종·조리개·셔터·ISO·촬영일 자동 인식 및 하단 서명 바·폴라로이드·4면 갤러리 매트 액자(3종 인화지 색상) 지원' },
+      { label: '프라이버시 · 내보내기', value: '100% 브라우저 로컬 RAM 실행, JPEG/PNG/WebP 저장 시 원본 GPS 좌표 100% 제거, 클립보드 복사 및 Studio 연동' },
+    ],
+    boundaries: [
+      '페이지 로드 시 약 27 MB Depth Anything V2 Small 모델을 백그라운드에서 자동 다운로드하지 않으며 필름 색감, EXIF 액자, 0 MB 광학 보케는 즉시 작동합니다.',
+      '카메라 기종과 노출 정보 텍스트만 로컬 메모리에서 읽어 액자에 표기하며, 저장되는 이미지 파일에서는 원본 GPS 위치 메타데이터가 100% 제거됩니다.',
+    ],
+  },
+}
+
 export function getToolQuickFacts(
   locale: LocaleCode,
-  route: Pick<ResolvedRoute, 'category' | 'tool'>,
+  route: Pick<ResolvedRoute, 'category' | 'tool'> & { extendedToolId?: ExtendedToolId },
 ): ToolQuickFacts {
   const dict = QUICK_FACTS_BY_LOCALE[locale] ?? QUICK_FACTS_BY_LOCALE.en
+  if (route.extendedToolId === 'magic-eraser') {
+    const magicBucket = MAGIC_ERASER_FACTS_BY_LOCALE[locale] ?? MAGIC_ERASER_FACTS_BY_LOCALE.en
+    return {
+      heading: dict.heading,
+      subheading: dict.subheading,
+      boundariesHeading: dict.boundariesHeading,
+      facts: magicBucket.facts,
+      boundaries: magicBucket.boundaries,
+    }
+  }
+  if (route.extendedToolId === 'film-darkroom') {
+    const filmBucket = FILM_DARKROOM_FACTS_BY_LOCALE[locale] ?? FILM_DARKROOM_FACTS_BY_LOCALE.en
+    return {
+      heading: dict.heading,
+      subheading: dict.subheading,
+      boundariesHeading: dict.boundariesHeading,
+      facts: filmBucket.facts,
+      boundaries: filmBucket.boundaries,
+    }
+  }
+
   const bucketKey: SpecBucket =
     route.category === 'hub' || route.category === 'tools-hub'
       ? 'hub'

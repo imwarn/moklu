@@ -1,6 +1,6 @@
 /**
  * [INPUT]: depends on vitest, node:fs/promises, node:path, react, react-dom/server, src/seo/* exports, and @/i18n getStudioDictionary
- * [OUTPUT]: automated GEO verification suite covering 44-route / 176-URL llms.txt non-HTML contract (incl. /tools/ and /perler-bead-pattern-generator/), semantic specTable & Hub/Spoke quick-links strip rendering, native <details>/<summary> FAQ DOM parity, 9 Merge FAQs, Quick Facts & capability boundaries (incl. 23 device & browser frames across 6 categories and extended Fuse-Bead tool), /about /privacy /terms pages with visible breadcrumbs, route-archetype JSON-LD compliance (incl. CollectionPage+ItemList on /tools/), zh-CN/zh-Hans tags, /merge-photos-to-pdf preset, and cross-file em-dash bans
+ * [OUTPUT]: automated GEO verification suite covering 45-route / 180-URL llms.txt non-HTML contract (incl. /tools/, /magic-eraser/, and /perler-bead-pattern-generator/), semantic specTable & Hub/Spoke quick-links strip rendering, native <details>/<summary> FAQ DOM parity, 9 Merge FAQs, Quick Facts & capability boundaries (incl. 23 device & browser frames across 6 categories and extended Magic Eraser & Fuse-Bead apps), /about /privacy /terms pages with visible breadcrumbs, route-archetype JSON-LD compliance (incl. CollectionPage+ItemList on /tools/), zh-CN/zh-Hans tags, /merge-photos-to-pdf preset, and cross-file em-dash bans
  * [POS]: dedicated GEO and E-E-A-T regression test suite within src/seo alongside seo.test.ts
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
@@ -12,10 +12,12 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { getStudioDictionary } from '@/i18n'
 import {
+  DEFAULT_SITE_URL,
   INFO_ROUTE_DEFINITIONS,
   LOCALE_CODES,
   MOKLU_GITHUB_URL,
   SeoLandingSections,
+  buildCanonicalUrl,
   buildRouteSchemaList,
   buildRouteSchemas,
   getHreflangCode,
@@ -49,25 +51,28 @@ describe('GEO deliverables: llms.txt, native details FAQ, Quick Facts, trust pag
     expect(llms).toContain('## 日本語 (ja)')
     expect(llms).toContain('## 한국어 (ko)')
     expect(llms).toContain('在线图片拼接')
+    expect(llms).toContain('无痕消除笔')
+    expect(llms).toContain('胶片色彩与景深相框')
     expect(llms).toContain('拼豆图纸生成器')
-    expect(llms).toContain('https://moklu.app/tools/')
-    expect(llms).toContain('https://moklu.app/zh/tools/')
-    expect(llms).toContain('https://moklu.app/perler-bead-pattern-generator/')
-    expect(llms).toContain('https://moklu.app/zh/perler-bead-pattern-generator/')
-    expect(llms).toContain('https://moklu.app/ja/perler-bead-pattern-generator/')
-    expect(llms).toContain('https://moklu.app/ko/perler-bead-pattern-generator/')
-    expect(llms).toContain('https://moklu.app/zh/merge-images/')
-    expect(llms).toContain('https://moklu.app/merge-photos-to-pdf/')
-    expect(llms).toContain('https://moklu.app/macbook-mockup/')
-    expect(llms).toContain('https://moklu.app/android-store-screenshots/')
-    expect(llms).toContain('https://moklu.app/zh/android-store-screenshots/')
-    expect(llms).toContain('https://moklu.app/ipad-mockup/')
-    expect(llms).toContain('https://moklu.app/watch-mockup/')
-    expect(llms).toContain('https://moklu.app/stitch-screenshots/')
-    expect(llms).toContain('https://moklu.app/heic-to-jpg/')
-    expect(llms).toContain('https://moklu.app/remove-exif/')
-    expect(llms).toContain('44 dedicated routes')
-    expect(llms).toContain('176 localized SSG URLs')
+    expect(llms).toContain(buildCanonicalUrl('en', 'tools', DEFAULT_SITE_URL))
+    expect(llms).toContain(buildCanonicalUrl('zh', 'tools', DEFAULT_SITE_URL))
+    for (const loc of LOCALE_CODES) {
+      expect(llms).toContain(buildCanonicalUrl(loc, 'magic-eraser', DEFAULT_SITE_URL))
+      expect(llms).toContain(buildCanonicalUrl(loc, 'film-photo-editor', DEFAULT_SITE_URL))
+      expect(llms).toContain(buildCanonicalUrl(loc, 'perler-bead-pattern-generator', DEFAULT_SITE_URL))
+    }
+    expect(llms).toContain(buildCanonicalUrl('zh', 'merge-images', DEFAULT_SITE_URL))
+    expect(llms).toContain(buildCanonicalUrl('en', 'merge-photos-to-pdf', DEFAULT_SITE_URL))
+    expect(llms).toContain(buildCanonicalUrl('en', 'macbook-mockup', DEFAULT_SITE_URL))
+    expect(llms).toContain(buildCanonicalUrl('en', 'android-store-screenshots', DEFAULT_SITE_URL))
+    expect(llms).toContain(buildCanonicalUrl('zh', 'android-store-screenshots', DEFAULT_SITE_URL))
+    expect(llms).toContain(buildCanonicalUrl('en', 'ipad-mockup', DEFAULT_SITE_URL))
+    expect(llms).toContain(buildCanonicalUrl('en', 'watch-mockup', DEFAULT_SITE_URL))
+    expect(llms).toContain(buildCanonicalUrl('en', 'stitch-screenshots', DEFAULT_SITE_URL))
+    expect(llms).toContain(buildCanonicalUrl('en', 'heic-to-jpg', DEFAULT_SITE_URL))
+    expect(llms).toContain(buildCanonicalUrl('en', 'remove-exif', DEFAULT_SITE_URL))
+    expect(llms).toContain('46 dedicated routes')
+    expect(llms).toContain('184 localized SSG URLs')
     expect(llms).toContain('https://moklu.app/compress-image-to-50kb/')
     expect(llms).toContain('https://moklu.app/compress-image-to-100kb/')
     expect(llms).toContain('https://moklu.app/compress-image-to-200kb/')
@@ -464,18 +469,80 @@ describe('GEO deliverables: llms.txt, native details FAQ, Quick Facts, trust pag
     }
   })
 
-  it('provides 4-locale Quick Facts, brand specTable, and JSON-LD for /tools/ and /perler-bead-pattern-generator/', () => {
+  it('provides 4-locale Quick Facts, specTable, and JSON-LD for /tools/, /magic-eraser/, and /perler-bead-pattern-generator/', () => {
     const noop = () => {}
     expect(resolveApplicationCategory('extended')).toBe('DesignApplication')
     expect(resolveApplicationCategory('tools-hub')).toBe('DesignApplication')
 
     for (const locale of LOCALE_CODES) {
       const toolsRoute = resolvePathname(locale === 'en' ? '/tools' : `/${locale}/tools`)
+      const magicRoute = resolvePathname(
+        locale === 'en' ? '/magic-eraser' : `/${locale}/magic-eraser`,
+      )
+      const filmRoute = resolvePathname(
+        locale === 'en' ? '/film-photo-editor' : `/${locale}/film-photo-editor`,
+      )
       const beadRoute = resolvePathname(
         locale === 'en' ? '/perler-bead-pattern-generator' : `/${locale}/perler-bead-pattern-generator`,
       )
       expect(toolsRoute.isToolsDirectory).toBe(true)
+      expect(magicRoute.extendedToolId).toBe('magic-eraser')
+      expect(filmRoute.extendedToolId).toBe('film-darkroom')
       expect(beadRoute.extendedToolId).toBe('bead-pattern')
+
+      const filmCopy = getRouteCopy(locale, 'film-photo-editor')
+      expect(filmCopy.specTable).toBeDefined()
+      expect(filmCopy.specTable!.rows).toHaveLength(4)
+      const filmFacts = getToolQuickFacts(locale, filmRoute)
+      expect(filmFacts.facts.length).toBeGreaterThanOrEqual(5)
+      expect(filmFacts.facts.map((f) => f.value).join(' ')).toContain('Depth Anything V2')
+      for (const value of [
+        filmFacts.heading,
+        filmFacts.subheading,
+        filmFacts.boundariesHeading,
+        ...filmFacts.facts.flatMap((f) => [f.label, f.value]),
+        ...filmFacts.boundaries,
+      ]) {
+        expect(value, `FilmDarkroom QuickFacts (${locale}) contains em-dash: ${value}`).not.toContain('—')
+        expect(value, `FilmDarkroom QuickFacts (${locale}) contains en-dash: ${value}`).not.toContain('–')
+      }
+      const filmSectionsHtml = renderToStaticMarkup(
+        createElement(SeoLandingSections, {
+          route: filmRoute,
+          theme: locale === 'zh' || locale === 'ko' ? 'dark' : 'light',
+          onNavigate: noop,
+        }),
+      )
+      expect(filmSectionsHtml).toContain('data-testid="seo-spec-table"')
+      expect(filmSectionsHtml).toContain(escapeHtml(filmCopy.specTable!.heading))
+      expect(filmSectionsHtml).toContain(escapeHtml(filmFacts.facts[0].value))
+
+      const magicCopy = getRouteCopy(locale, 'magic-eraser')
+      expect(magicCopy.specTable).toBeDefined()
+      expect(magicCopy.specTable!.rows).toHaveLength(4)
+      const magicFacts = getToolQuickFacts(locale, magicRoute)
+      expect(magicFacts.facts.length).toBeGreaterThanOrEqual(5)
+      expect(magicFacts.facts.map((f) => f.value).join(' ')).toContain('LaMa')
+      for (const value of [
+        magicFacts.heading,
+        magicFacts.subheading,
+        magicFacts.boundariesHeading,
+        ...magicFacts.facts.flatMap((f) => [f.label, f.value]),
+        ...magicFacts.boundaries,
+      ]) {
+        expect(value, `MagicEraser QuickFacts (${locale}) contains em-dash: ${value}`).not.toContain('—')
+        expect(value, `MagicEraser QuickFacts (${locale}) contains en-dash: ${value}`).not.toContain('–')
+      }
+      const magicSectionsHtml = renderToStaticMarkup(
+        createElement(SeoLandingSections, {
+          route: magicRoute,
+          theme: locale === 'zh' || locale === 'ko' ? 'dark' : 'light',
+          onNavigate: noop,
+        }),
+      )
+      expect(magicSectionsHtml).toContain('data-testid="seo-spec-table"')
+      expect(magicSectionsHtml).toContain(escapeHtml(magicCopy.specTable!.heading))
+      expect(magicSectionsHtml).toContain(escapeHtml(magicFacts.facts[0].value))
 
       const toolsSchemas = buildRouteSchemaList(toolsRoute, 'https://moklu.app')
       expect(toolsSchemas.map((s) => s['@type'])).toEqual([

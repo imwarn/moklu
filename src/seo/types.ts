@@ -13,9 +13,13 @@ export type HreflangCode = 'en' | 'zh-Hans' | 'ja' | 'ko' | 'x-default'
 
 export type ToolId = 'mockup' | 'merge' | 'split' | 'compress' | 'resize' | 'annotate' | 'id-photo' | 'id-card'
 
-export type ExtendedToolId = 'bead-pattern'
+export type ExtendedToolId = 'bead-pattern' | 'magic-eraser' | 'film-darkroom'
 
-export type ExtendedRouteSlug = 'tools' | 'perler-bead-pattern-generator'
+export type ExtendedRouteSlug =
+  | 'tools'
+  | 'perler-bead-pattern-generator'
+  | 'magic-eraser'
+  | 'film-photo-editor'
 
 export type RouteCategory = 'hub' | 'studio' | 'info' | 'tools-hub' | 'extended' | ToolId
 
@@ -142,7 +146,7 @@ export interface RoutePreset {
   resizeWidth?: number
   resizeHeight?: number
   enableSolidBgRemoval?: boolean
-  annotateTool?: 'select' | 'brush' | 'rect' | 'arrow' | 'text'
+  annotateTool?: 'select' | 'brush' | 'erase' | 'rect' | 'arrow' | 'text'
   idPhotoPreset?: string
   idPhotoTab?: 'single' | 'trio' | 'sheet'
   idPhotoBg?: string

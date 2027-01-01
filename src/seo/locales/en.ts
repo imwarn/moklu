@@ -50,6 +50,16 @@ export const EN_LOCALE: LocaleBundle = {
         badge: 'Fuse-Bead Craft · 100% Local',
         shortDescription: 'Turn any image into Perler, Hama, Artkal, or MARD 221 pegboard patterns with printable PDF blueprints.',
       },
+      'magic-eraser': {
+        navLabel: 'Magic Eraser',
+        badge: 'Local Inpainting · Zero Uploads',
+        shortDescription: 'Erase screenshot text, watermarks, emails, or small objects locally with instant 0MB math or opt-in LaMa AI.',
+      },
+      'film-photo-editor': {
+        navLabel: 'Film & Bokeh',
+        badge: 'Linear Film & Bokeh · 100% Local',
+        shortDescription: 'Grade photos with linear film stocks, red halation, 0MB or AI depth bokeh, and EXIF camera gallery frames.',
+      },
     },
     navCategories: {
       mockup: 'Mockups',

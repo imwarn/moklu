@@ -1,6 +1,6 @@
 /**
  * [INPUT]: depends on ExtendedToolId and ExtendedRouteSlug types from ./types.ts
- * [OUTPUT]: exports ExtendedToolCategory, ExtendedToolBadgeType, ExtendedToolRegistryEntry, EXTENDED_TOOLS, EXTENDED_TOOL_SLUGS, isExtendedToolId, getExtendedToolById, and getExtendedToolBySlug
+ * [OUTPUT]: exports ExtendedToolCategory, ExtendedToolBadgeType, ExtendedToolSlug, ExtendedToolRegistryEntry, EXTENDED_TOOLS, EXTENDED_TOOL_SLUGS, isExtendedToolId, getExtendedToolById, and getExtendedToolBySlug
  * [POS]: declarative Extended Tool Registry within src/seo, registering secondary and creative tools for /tools/, Header More dropdown, and ExtendedToolShell without expanding the Tier-1 QuickWorkspace 8-tab bar
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
@@ -23,6 +23,22 @@ export interface ExtendedToolRegistryEntry {
 }
 
 export const EXTENDED_TOOLS: readonly ExtendedToolRegistryEntry[] = [
+  {
+    id: 'magic-eraser',
+    slug: 'magic-eraser',
+    category: 'utility',
+    featured: true,
+    badgeType: 'new',
+    tags: ['0MB Pull-Push', 'LaMa ONNX', 'WebGPU / WASM', 'ROI Lossless'],
+  },
+  {
+    id: 'film-darkroom',
+    slug: 'film-photo-editor',
+    category: 'creative',
+    featured: true,
+    badgeType: 'new',
+    tags: ['Linear Film', 'Red Halation', '0MB / AI Bokeh', 'EXIF Frame'],
+  },
   {
     id: 'bead-pattern',
     slug: 'perler-bead-pattern-generator',

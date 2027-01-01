@@ -50,6 +50,16 @@ export const KO_LOCALE: LocaleBundle = {
         badge: '펄러비즈 도안 · 100% 로컬',
         shortDescription: 'Perler, Hama, Artkal, MARD 221 색상표와 페그보드 분할 A4 PDF 도안을 로컬에서 생성합니다.',
       },
+      'magic-eraser': {
+        navLabel: '매직 지우개',
+        badge: '매직 지우개 · 100% 로컬',
+        shortDescription: '스크린샷 텍스트, 계정 정보, 워터마크, 불필요한 요소를 0MB 즉시 복원 또는 선택형 로컬 LaMa AI로 지웁니다.',
+      },
+      'film-photo-editor': {
+        navLabel: '필름 & 보케 액자',
+        badge: '필름 색감 & 보케 · 100% 로컬',
+        shortDescription: '리니어 필름 색감, 레드 할레이션, 0MB/AI 광학 심도 보케 및 카메라 EXIF 갤러리 프레임을 로컬 현상합니다.',
+      },
     },
     navCategories: {
       mockup: '목업',

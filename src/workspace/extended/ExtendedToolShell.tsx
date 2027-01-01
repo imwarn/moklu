@@ -1,6 +1,6 @@
 /**
- * [INPUT]: depends on react (Suspense, lazy, type ComponentType), ChunkErrorBoundary from @/components/common/ChunkErrorBoundary, buildLocalizedPath/getUiLabels/handleSpaLinkClick and ExtendedToolId/LocaleCode from @/seo, StudioHandoffPayload from @/workspace/types, and lazy dynamic imports of ./BeadPatternTool and ./locales/beadPattern
- * [OUTPUT]: exports ExtendedToolShell component, ExtendedToolShellProps type, hasExtendedTool, and preloadExtendedTool for isolated lazy loading of extended browser apps outside QuickWorkspace's 8-tab bar
+ * [INPUT]: depends on react (Suspense, createElement, lazy, type ComponentType), ChunkErrorBoundary from @/components/common/ChunkErrorBoundary, buildLocalizedPath/getUiLabels/handleSpaLinkClick and ExtendedToolId/LocaleCode from @/seo, hasWorkspaceLocale/preloadWorkspaceLocale from @/workspace/i18n, StudioHandoffPayload from @/workspace/types, and lazy dynamic imports of ./BeadPatternTool, ./MagicEraserTool, ./FilmDarkroomTool, and ./locales/{beadPattern,magicEraser,filmDarkroom}
+ * [OUTPUT]: exports ExtendedToolShell component, ExtendedToolShellProps type, hasExtendedTool(toolId, locale?), and preloadExtendedTool for isolated lazy loading of extended browser apps (and their shared workspace locale when needed) outside QuickWorkspace's 8-tab bar
  * [POS]: dedicated workspace shell inside src/workspace/extended; mounted by ToolLandingPage on extended tool routes and preloaded on boot/navigation by src/main.tsx and src/App.tsx with SSR-safe skeleton rendering
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
@@ -14,6 +14,7 @@ import {
   type ExtendedToolId,
   type LocaleCode,
 } from '@/seo'
+import { hasWorkspaceLocale, preloadWorkspaceLocale } from '@/workspace/i18n'
 import type { StudioHandoffPayload } from '@/workspace/types'
 
 export interface ExtendedToolComponentProps {
@@ -34,6 +35,39 @@ type ExtendedToolComponent = ComponentType<ExtendedToolComponentProps>
 
 const extendedToolRegistry = new Map<ExtendedToolId, ExtendedToolComponent>()
 const pendingExtendedToolLoads = new Map<ExtendedToolId, Promise<ExtendedToolComponent>>()
+const loadedExtendedLocales = new Set<string>()
+
+function extendedLocaleKey(toolId: ExtendedToolId, locale: LocaleCode): string {
+  return `${toolId}:${locale}`
+}
+
+function requiresWorkspaceLocale(toolId: ExtendedToolId): boolean {
+  return toolId === 'magic-eraser' || toolId === 'film-darkroom'
+}
+
+function preloadExtendedToolLocale(toolId: ExtendedToolId, locale: LocaleCode): Promise<unknown> {
+  const key = extendedLocaleKey(toolId, locale)
+  const toolLocalePromise = (() => {
+    switch (toolId) {
+      case 'bead-pattern':
+        return import('./locales/beadPattern').then((m) => m.preloadBeadPatternLocale(locale))
+      case 'magic-eraser':
+        return import('./locales/magicEraser').then((m) => m.preloadMagicEraserLocale(locale))
+      case 'film-darkroom':
+        return import('./locales/filmDarkroom').then((m) => m.preloadFilmDarkroomLocale(locale))
+    }
+  })()
+
+  const tasks: Promise<unknown>[] = [toolLocalePromise]
+  if (requiresWorkspaceLocale(toolId)) {
+    tasks.push(preloadWorkspaceLocale(locale))
+  }
+
+  return Promise.all(tasks).then((res) => {
+    loadedExtendedLocales.add(key)
+    return res
+  })
+}
 
 function importExtendedTool(
   toolId: ExtendedToolId,
@@ -43,17 +77,33 @@ function importExtendedTool(
     case 'bead-pattern': {
       const modulePromise = import('./BeadPatternTool').then((m) => m.BeadPatternTool)
       if (!locale) return modulePromise
-      const localePromise = import('./locales/beadPattern').then((m) =>
-        m.preloadBeadPatternLocale(locale),
+      return Promise.all([modulePromise, preloadExtendedToolLocale(toolId, locale)]).then(
+        ([Component]) => Component,
       )
-      return Promise.all([modulePromise, localePromise]).then(([Component]) => Component)
+    }
+    case 'magic-eraser': {
+      const modulePromise = import('./MagicEraserTool').then((m) => m.MagicEraserTool)
+      if (!locale) return modulePromise
+      return Promise.all([modulePromise, preloadExtendedToolLocale(toolId, locale)]).then(
+        ([Component]) => Component,
+      )
+    }
+    case 'film-darkroom': {
+      const modulePromise = import('./FilmDarkroomTool').then((m) => m.FilmDarkroomTool)
+      if (!locale) return modulePromise
+      return Promise.all([modulePromise, preloadExtendedToolLocale(toolId, locale)]).then(
+        ([Component]) => Component,
+      )
     }
   }
 }
 
 // eslint-disable-next-line react-refresh/only-export-components
-export function hasExtendedTool(toolId: ExtendedToolId): boolean {
-  return extendedToolRegistry.has(toolId)
+export function hasExtendedTool(toolId: ExtendedToolId, locale?: LocaleCode): boolean {
+  if (!extendedToolRegistry.has(toolId)) return false
+  if (!locale) return true
+  if (requiresWorkspaceLocale(toolId) && !hasWorkspaceLocale(locale)) return false
+  return loadedExtendedLocales.has(extendedLocaleKey(toolId, locale))
 }
 
 // eslint-disable-next-line react-refresh/only-export-components
@@ -63,21 +113,18 @@ export function preloadExtendedTool(
 ): Promise<ExtendedToolComponent> {
   const cached = extendedToolRegistry.get(toolId)
   if (cached) {
-    if (locale && toolId === 'bead-pattern') {
-      return import('./locales/beadPattern')
-        .then((m) => m.preloadBeadPatternLocale(locale))
-        .then(() => cached)
+    if (locale) {
+      return preloadExtendedToolLocale(toolId, locale).then(() => cached)
     }
     return Promise.resolve(cached)
   }
 
   const pending = pendingExtendedToolLoads.get(toolId)
   if (pending) {
-    if (locale && toolId === 'bead-pattern') {
-      return Promise.all([
-        pending,
-        import('./locales/beadPattern').then((m) => m.preloadBeadPatternLocale(locale)),
-      ]).then(([Component]) => Component)
+    if (locale) {
+      return Promise.all([pending, preloadExtendedToolLocale(toolId, locale)]).then(
+        ([Component]) => Component,
+      )
     }
     return pending
   }
@@ -97,6 +144,14 @@ export function preloadExtendedTool(
 
 const LazyBeadPatternTool = lazy(() =>
   preloadExtendedTool('bead-pattern').then((Component) => ({ default: Component })),
+)
+
+const LazyMagicEraserTool = lazy(() =>
+  preloadExtendedTool('magic-eraser').then((Component) => ({ default: Component })),
+)
+
+const LazyFilmDarkroomTool = lazy(() =>
+  preloadExtendedTool('film-darkroom').then((Component) => ({ default: Component })),
 )
 
 function ExtendedToolSkeleton({ isDark }: { isDark: boolean }) {
@@ -203,6 +258,20 @@ export function ExtendedToolShell({
           <Suspense fallback={<ExtendedToolSkeleton isDark={isDark} />}>
             {toolId === 'bead-pattern' && (
               <LazyBeadPatternTool
+                locale={locale}
+                theme={theme}
+                onOpenInStudio={onOpenInStudio}
+              />
+            )}
+            {toolId === 'magic-eraser' && (
+              <LazyMagicEraserTool
+                locale={locale}
+                theme={theme}
+                onOpenInStudio={onOpenInStudio}
+              />
+            )}
+            {toolId === 'film-darkroom' && (
+              <LazyFilmDarkroomTool
                 locale={locale}
                 theme={theme}
                 onOpenInStudio={onOpenInStudio}

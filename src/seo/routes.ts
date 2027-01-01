@@ -1,7 +1,7 @@
 /**
  * [INPUT]: depends on RouteDefinition, RouteSlug, LocaleCode, HtmlLangCode, HreflangCode, ResolvedRoute, HreflangLink, and ToolId types from ./types.ts
  * [OUTPUT]: exports LOCALE_CODES, DEFAULT_LOCALE, DEFAULT_SITE_URL, ROUTE_SLUGS, ROUTE_DEFINITIONS, ALL_ROUTES, TOOL_ROUTE_DEFINITIONS, EXTENDED_ROUTE_DEFINITIONS, INFO_ROUTE_DEFINITIONS, PRIMARY_TOOL_SLUGS, getHtmlLang, getHreflangCode, getSiteUrl, isLocaleCode, isRouteSlug, getRouteDefinition, buildLocalizedPath, buildCanonicalUrl, getHreflangLinks, resolvePathname, getRelatedRoutes, and getHubQuickLinks
- * [POS]: single source of truth for all 44 intent/directory/extended/info slugs (176 trailing-slash localized URLs), BCP-47 lang/hreflang tags (`zh-CN`/`zh-Hans`), URL normalization, preset mapping, Hub & Spoke quick-links, and internal link graphs across client routing and build-time SSG
+ * [POS]: single source of truth for all 46 intent/directory/extended/info slugs (184 trailing-slash localized URLs), BCP-47 lang/hreflang tags (`zh-CN`/`zh-Hans`), URL normalization, preset mapping, Hub & Spoke quick-links, and internal link graphs across client routing and build-time SSG
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
 
@@ -72,6 +72,8 @@ export const ROUTE_DEFINITIONS: readonly RouteDefinition[] = [
       'passport-photo-maker',
       'id-card-watermark',
       'tools',
+      'magic-eraser',
+      'film-photo-editor',
       'perler-bead-pattern-generator',
     ],
   },
@@ -161,7 +163,7 @@ export const ROUTE_DEFINITIONS: readonly RouteDefinition[] = [
     isStudio: false,
     priority: 0.9,
     preset: { tool: 'mockup', mockupModel: 'browser-chrome', canvasSize: 'wide', enableRedact: true },
-    relatedSlugs: ['annotate-image', 'draw-on-image', 'browser-mockup', 'remove-exif', 'stitch-screenshots', 'id-card-watermark'],
+    relatedSlugs: ['magic-eraser', 'annotate-image', 'draw-on-image', 'browser-mockup', 'remove-exif', 'stitch-screenshots'],
   },
   // Merge family
   {
@@ -333,7 +335,7 @@ export const ROUTE_DEFINITIONS: readonly RouteDefinition[] = [
     isStudio: false,
     priority: 0.9,
     preset: { tool: 'resize', resizeMode: 'pad' },
-    relatedSlugs: ['resize-image', 'crop-image', 'photo-collage-grid', 'browser-mockup', 'carousel-splitter', 'studio'],
+    relatedSlugs: ['film-photo-editor', 'resize-image', 'crop-image', 'photo-collage-grid', 'carousel-splitter', 'studio'],
   },
   // Annotate / Markup family
   {
@@ -342,7 +344,7 @@ export const ROUTE_DEFINITIONS: readonly RouteDefinition[] = [
     isStudio: false,
     priority: 0.95,
     preset: { tool: 'annotate', annotateTool: 'rect' },
-    relatedSlugs: ['draw-on-image', 'redact-screenshot', 'browser-mockup', 'merge-images', 'resize-image', 'studio'],
+    relatedSlugs: ['magic-eraser', 'draw-on-image', 'redact-screenshot', 'browser-mockup', 'merge-images', 'studio'],
   },
   {
     slug: 'draw-on-image',
@@ -425,6 +427,8 @@ export const ROUTE_DEFINITIONS: readonly RouteDefinition[] = [
     priority: 0.92,
     preset: { tool: 'mockup', mockupModel: 'browser-chrome', canvasSize: 'wide' },
     relatedSlugs: [
+      'magic-eraser',
+      'film-photo-editor',
       'perler-bead-pattern-generator',
       'browser-mockup',
       'merge-images',
@@ -438,6 +442,38 @@ export const ROUTE_DEFINITIONS: readonly RouteDefinition[] = [
     ],
   },
   {
+    slug: 'magic-eraser',
+    category: 'extended',
+    isStudio: false,
+    extendedToolId: 'magic-eraser',
+    priority: 0.93,
+    preset: { tool: 'annotate', annotateTool: 'erase' },
+    relatedSlugs: [
+      'redact-screenshot',
+      'annotate-image',
+      'film-photo-editor',
+      'remove-exif',
+      'tools',
+      'studio',
+    ],
+  },
+  {
+    slug: 'film-photo-editor',
+    category: 'extended',
+    isStudio: false,
+    extendedToolId: 'film-darkroom',
+    priority: 0.93,
+    preset: { tool: 'resize', resizeMode: 'pad' },
+    relatedSlugs: [
+      'add-border-to-photo',
+      'remove-exif',
+      'heic-to-jpg',
+      'magic-eraser',
+      'tools',
+      'studio',
+    ],
+  },
+  {
     slug: 'perler-bead-pattern-generator',
     category: 'extended',
     isStudio: false,
@@ -446,10 +482,10 @@ export const ROUTE_DEFINITIONS: readonly RouteDefinition[] = [
     preset: { tool: 'mockup', mockupModel: 'browser-chrome', canvasSize: 'wide' },
     relatedSlugs: [
       'tools',
+      'magic-eraser',
+      'film-photo-editor',
       'image-grid-splitter',
       'resize-image',
-      'passport-photo-maker',
-      'compress-image',
       'studio',
     ],
   },

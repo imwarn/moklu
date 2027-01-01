@@ -18,6 +18,7 @@ const MIME_TYPES = {
   '.mjs': 'text/javascript; charset=utf-8',
   '.wasm': 'application/wasm',
   '.onnx': 'application/octet-stream',
+  '.bin': 'application/octet-stream',
   '.css': 'text/css; charset=utf-8',
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
@@ -223,7 +224,7 @@ test('4-locale SEO routes sync lang, canonical, hreflang, JSON-LD, and tool pres
   }
 })
 
-test('Pre-rendered SSG HTML, sitemap.xml, and llms.txt contain all 176 routes with full React UI and zero inline executable scripts', async ({ browserName }) => {
+test('Pre-rendered SSG HTML, sitemap.xml, and llms.txt contain all 184 routes with full React UI and zero inline executable scripts', async ({ browserName }) => {
   test.skip(browserName !== 'chromium', 'Filesystem SSG artifact check runs once on Chromium')
   const distDir = path.resolve('dist')
   try {
@@ -235,9 +236,13 @@ test('Pre-rendered SSG HTML, sitemap.xml, and llms.txt contain all 176 routes wi
 
   const sitemap = await readFile(path.join(distDir, 'sitemap.xml'), 'utf8')
   const urlMatches = sitemap.match(/<url>/g) ?? []
-  expect(urlMatches.length).toBe(176)
+  expect(urlMatches.length).toBe(184)
   expect(sitemap).toContain('https://moklu.app/tools/')
   expect(sitemap).toContain('https://moklu.app/zh/tools/')
+  expect(sitemap).toContain('/magic-eraser/')
+  expect(sitemap).toContain('/zh/magic-eraser/')
+  expect(sitemap).toContain('/film-photo-editor/')
+  expect(sitemap).toContain('/zh/film-photo-editor/')
   expect(sitemap).toContain('https://moklu.app/perler-bead-pattern-generator/')
   expect(sitemap).toContain('https://moklu.app/zh/perler-bead-pattern-generator/')
   expect(sitemap).toContain('https://moklu.app/passport-photo-maker/')
@@ -266,8 +271,10 @@ test('Pre-rendered SSG HTML, sitemap.xml, and llms.txt contain all 176 routes wi
   expect(llms.startsWith('# Moklu')).toBe(true)
   expect(llms).not.toMatch(/<!doctype html|<html/i)
   expect(llms).toContain('在线图片拼接')
-  expect(llms).toContain('176 localized SSG URLs')
+  expect(llms).toContain('184 localized SSG URLs')
   expect(llms).toContain('https://moklu.app/tools/')
+  expect(llms).toContain('/magic-eraser/')
+  expect(llms).toContain('/film-photo-editor/')
   expect(llms).toContain('https://moklu.app/perler-bead-pattern-generator/')
   expect(llms).toContain('https://moklu.app/passport-photo-maker/')
   expect(llms).toContain('https://moklu.app/ds-160-photo-tool/')
@@ -277,6 +284,10 @@ test('Pre-rendered SSG HTML, sitemap.xml, and llms.txt contain all 176 routes wi
 
   const landingPages = [
     path.join(distDir, 'index.html'),
+    path.join(distDir, 'magic-eraser', 'index.html'),
+    path.join(distDir, 'zh', 'magic-eraser', 'index.html'),
+    path.join(distDir, 'film-photo-editor', 'index.html'),
+    path.join(distDir, 'zh', 'film-photo-editor', 'index.html'),
     path.join(distDir, 'passport-photo-maker', 'index.html'),
     path.join(distDir, 'zh', 'passport-photo-maker', 'index.html'),
     path.join(distDir, 'ds-160-photo-tool', 'index.html'),
@@ -291,13 +302,18 @@ test('Pre-rendered SSG HTML, sitemap.xml, and llms.txt contain all 176 routes wi
 
   for (const filePath of landingPages) {
     const html = await readFile(filePath, 'utf8')
+    const isExtendedRoute =
+      filePath.includes(`${path.sep}magic-eraser${path.sep}`) ||
+      filePath.includes(`${path.sep}film-photo-editor${path.sep}`)
     expect(html).toContain('application/ld+json')
     expect(html).toContain('"@type":"WebApplication"')
     expect(html).toContain('"@type":"FAQPage"')
     expect(html).toContain('rel="canonical"')
     expect(html).toContain('hreflang="x-default"')
     expect(html).toContain('data-testid="tool-landing-page"')
-    expect(html).toContain('data-testid="quick-workspace"')
+    expect(html).toContain(
+      isExtendedRoute ? 'data-testid="extended-tool-shell"' : 'data-testid="quick-workspace"',
+    )
     expect(html).not.toContain('data-ssg-shell')
 
     // Strict CSP compliance: zero executable inline scripts.

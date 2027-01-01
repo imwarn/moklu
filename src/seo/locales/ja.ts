@@ -50,6 +50,16 @@ export const JA_LOCALE: LocaleBundle = {
         badge: 'アイロンビーズ · 完全ローカル',
         shortDescription: 'Perler・Hama・Artkal・MARD 221 対応のアイロンビーズ図案と印刷用 PDF をローカル生成。',
       },
+      'magic-eraser': {
+        navLabel: 'マジック消しゴム',
+        badge: 'マジック消しゴム · 完全ローカル',
+        shortDescription: 'スクショの文字・透かし・個人情報・不要物を 0MB 高速補完または任意ローカル LaMa AI で自然に消去。',
+      },
+      'film-photo-editor': {
+        navLabel: 'フィルム＆ボケ枠',
+        badge: 'フィルム＆光学ボケ · 完全ローカル',
+        shortDescription: '線形光フィルム色調、赤層ハレーション、0MB/AI 光学ボケ、カメラ EXIF ギャラリー枠をローカル現像。',
+      },
     },
     navCategories: {
       mockup: 'モックアップ',

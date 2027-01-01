@@ -1,6 +1,6 @@
 /**
  * [INPUT]: depends on vitest, node:child_process, node:fs/promises, node:os, node:path, and node:util; depends on src/seo/* exports, ./ssg.ts, ./ssrEntry.ts, and scripts/prerender-seo.mjs
- * [OUTPUT]: automated integration test suite verifying build-time SSG HTML prerendering, 4-locale 404.html generation, 176-URL sitemap.xml, git lastmod resolution, robots.txt, llms.txt, and strict CSP zero-inline-script safety
+ * [OUTPUT]: automated integration test suite verifying build-time SSG HTML prerendering, 4-locale 404.html generation, 180-URL sitemap.xml, git lastmod resolution, robots.txt, llms.txt, and strict CSP zero-inline-script safety
  * [POS]: post-build SSG & artifact verification suite within src/seo alongside seo.test.ts
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
@@ -12,6 +12,8 @@ import path from 'node:path'
 import { promisify } from 'node:util'
 import { describe, expect, it } from 'vitest'
 import {
+  DEFAULT_SITE_URL,
+  buildCanonicalUrl,
   getNotFoundCopy,
   getRouteCopy,
   resolvePathname,
@@ -113,7 +115,7 @@ describe('Build-time SSG prerenderer, sitemap.xml, robots.txt, and CSP safety', 
     expect(rerendered.match(/data-testid="tool-landing-page"/g)?.length).toBe(1)
   })
 
-  it('executes scripts/prerender-seo.mjs via Node ESM and writes all 176 static HTML files, sitemap.xml, robots.txt, and llms.txt', async () => {
+  it('executes scripts/prerender-seo.mjs via Node ESM and writes all 184 static HTML files, sitemap.xml, robots.txt, and llms.txt', async () => {
     const tmpDir = await mkdtemp(path.join(os.tmpdir(), 'moklu-ssg-test-'))
     try {
       await writeFile(path.join(tmpDir, 'index.html'), SAMPLE_DIST_TEMPLATE, 'utf8')
@@ -123,7 +125,7 @@ describe('Build-time SSG prerenderer, sitemap.xml, robots.txt, and CSP safety', 
         {
           env: {
             ...process.env,
-            VITE_SITE_URL: 'https://moklu.app',
+            VITE_SITE_URL: DEFAULT_SITE_URL,
             MOKLU_SSG_LASTMOD: '2026-11-23',
           },
         },
@@ -139,14 +141,16 @@ describe('Build-time SSG prerenderer, sitemap.xml, robots.txt, and CSP safety', 
       }
 
       expect(report.ok).toBe(true)
-      expect(report.siteUrl).toBe('https://moklu.app')
-      expect(report.routesWritten).toBe(176)
-      expect(report.sitemapUrls).toBe(176)
+      expect(report.siteUrl).toBe(DEFAULT_SITE_URL)
+      expect(report.routesWritten).toBe(184)
+      expect(report.sitemapUrls).toBe(184)
       expect(report.notFoundPaths).toHaveLength(4)
 
       const spotChecks = [
         { route: resolvePathname('/'), expectedRel: 'index.html', expectedLang: 'en' },
         { route: resolvePathname('/tools'), expectedRel: path.join('tools', 'index.html'), expectedLang: 'en' },
+        { route: resolvePathname('/magic-eraser'), expectedRel: path.join('magic-eraser', 'index.html'), expectedLang: 'en' },
+        { route: resolvePathname('/film-photo-editor'), expectedRel: path.join('film-photo-editor', 'index.html'), expectedLang: 'en' },
         { route: resolvePathname('/perler-bead-pattern-generator'), expectedRel: path.join('perler-bead-pattern-generator', 'index.html'), expectedLang: 'en' },
         { route: resolvePathname('/macbook-mockup'), expectedRel: path.join('macbook-mockup', 'index.html'), expectedLang: 'en' },
         { route: resolvePathname('/android-store-screenshots'), expectedRel: path.join('android-store-screenshots', 'index.html'), expectedLang: 'en' },
@@ -167,6 +171,8 @@ describe('Build-time SSG prerenderer, sitemap.xml, robots.txt, and CSP safety', 
         { route: resolvePathname('/studio'), expectedRel: path.join('studio', 'index.html'), expectedLang: 'en' },
         { route: resolvePathname('/zh'), expectedRel: path.join('zh', 'index.html'), expectedLang: 'zh-CN' },
         { route: resolvePathname('/zh/tools'), expectedRel: path.join('zh', 'tools', 'index.html'), expectedLang: 'zh-CN' },
+        { route: resolvePathname('/zh/magic-eraser'), expectedRel: path.join('zh', 'magic-eraser', 'index.html'), expectedLang: 'zh-CN' },
+        { route: resolvePathname('/zh/film-photo-editor'), expectedRel: path.join('zh', 'film-photo-editor', 'index.html'), expectedLang: 'zh-CN' },
         { route: resolvePathname('/zh/perler-bead-pattern-generator'), expectedRel: path.join('zh', 'perler-bead-pattern-generator', 'index.html'), expectedLang: 'zh-CN' },
         { route: resolvePathname('/zh/macbook-mockup'), expectedRel: path.join('zh', 'macbook-mockup', 'index.html'), expectedLang: 'zh-CN' },
         { route: resolvePathname('/zh/android-store-screenshots'), expectedRel: path.join('zh', 'android-store-screenshots', 'index.html'), expectedLang: 'zh-CN' },
@@ -239,12 +245,16 @@ describe('Build-time SSG prerenderer, sitemap.xml, robots.txt, and CSP safety', 
       }
 
       const sitemap = await readFile(path.join(tmpDir, 'sitemap.xml'), 'utf8')
-      expect(sitemap).toBe(generateSitemapXml('https://moklu.app', '2026-11-23'))
-      expect(sitemap.match(/<url>/g)?.length).toBe(176)
-      expect(sitemap).toContain('<loc>https://moklu.app/tools/</loc>')
-      expect(sitemap).toContain('<loc>https://moklu.app/zh/tools/</loc>')
-      expect(sitemap).toContain('<loc>https://moklu.app/perler-bead-pattern-generator/</loc>')
-      expect(sitemap).toContain('<loc>https://moklu.app/zh/perler-bead-pattern-generator/</loc>')
+      expect(sitemap).toBe(generateSitemapXml(DEFAULT_SITE_URL, '2026-11-23'))
+      expect(sitemap.match(/<url>/g)?.length).toBe(184)
+      expect(sitemap).toContain(`<loc>${buildCanonicalUrl('en', 'tools', DEFAULT_SITE_URL)}</loc>`)
+      expect(sitemap).toContain(`<loc>${buildCanonicalUrl('zh', 'tools', DEFAULT_SITE_URL)}</loc>`)
+      expect(sitemap).toContain(`<loc>${buildCanonicalUrl('en', 'magic-eraser', DEFAULT_SITE_URL)}</loc>`)
+      expect(sitemap).toContain(`<loc>${buildCanonicalUrl('zh', 'magic-eraser', DEFAULT_SITE_URL)}</loc>`)
+      expect(sitemap).toContain(`<loc>${buildCanonicalUrl('en', 'film-photo-editor', DEFAULT_SITE_URL)}</loc>`)
+      expect(sitemap).toContain(`<loc>${buildCanonicalUrl('zh', 'film-photo-editor', DEFAULT_SITE_URL)}</loc>`)
+      expect(sitemap).toContain(`<loc>${buildCanonicalUrl('en', 'perler-bead-pattern-generator', DEFAULT_SITE_URL)}</loc>`)
+      expect(sitemap).toContain(`<loc>${buildCanonicalUrl('zh', 'perler-bead-pattern-generator', DEFAULT_SITE_URL)}</loc>`)
       expect(sitemap).not.toContain('/404')
       expect(sitemap).not.toContain('<changefreq>')
       expect(sitemap).not.toContain('<priority>')
@@ -331,23 +341,27 @@ describe('Build-time SSG prerenderer, sitemap.xml, robots.txt, and CSP safety', 
         `import { resolveRouteLastmodMap } from ${JSON.stringify(path.resolve('scripts/prerender-seo.mjs'))}; console.log(JSON.stringify(Object.fromEntries(resolveRouteLastmodMap())));`,
       ])
       const gitLastmodRecord = JSON.parse(gitLastmodJson) as Record<string, string>
-      expect(Object.keys(gitLastmodRecord)).toHaveLength(176)
+      expect(Object.keys(gitLastmodRecord)).toHaveLength(184)
       for (const dateValue of Object.values(gitLastmodRecord)) {
         expect(dateValue).toMatch(/^\d{4}-\d{2}-\d{2}$/)
       }
 
       const robots = await readFile(path.join(tmpDir, 'robots.txt'), 'utf8')
-      expect(robots).toBe(generateRobotsTxt('https://moklu.app'))
-      expect(robots).toContain('Sitemap: https://moklu.app/sitemap.xml')
+      expect(robots).toBe(generateRobotsTxt(DEFAULT_SITE_URL))
+      expect(robots).toContain(`Sitemap: ${DEFAULT_SITE_URL}/sitemap.xml`)
 
       const llms = await readFile(path.join(tmpDir, 'llms.txt'), 'utf8')
-      expect(llms).toBe(generateLlmsTxt('https://moklu.app'))
+      expect(llms).toBe(generateLlmsTxt(DEFAULT_SITE_URL))
       expect(llms.startsWith('# Moklu')).toBe(true)
       expect(llms).not.toMatch(/<!doctype html|<html/i)
       expect(llms).toContain('在线图片拼接')
+      expect(llms).toContain('无痕消除笔')
+      expect(llms).toContain('胶片色彩与景深相框')
       expect(llms).toContain('拼豆图纸生成器')
-      expect(llms).toContain('https://moklu.app/tools/')
-      expect(llms).toContain('https://moklu.app/perler-bead-pattern-generator/')
+      expect(llms).toContain(buildCanonicalUrl('en', 'tools', DEFAULT_SITE_URL))
+      expect(llms).toContain(buildCanonicalUrl('en', 'magic-eraser', DEFAULT_SITE_URL))
+      expect(llms).toContain(buildCanonicalUrl('en', 'film-photo-editor', DEFAULT_SITE_URL))
+      expect(llms).toContain(buildCanonicalUrl('en', 'perler-bead-pattern-generator', DEFAULT_SITE_URL))
       expect(llms).toContain('https://moklu.app/zh/merge-images/')
       expect(llms).toContain('https://moklu.app/merge-photos-to-pdf/')
       expect(llms).toContain('https://github.com/imwarn/moklu')

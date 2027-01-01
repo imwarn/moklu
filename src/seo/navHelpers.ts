@@ -78,6 +78,8 @@ export const FOOTER_LINK_GROUPS: {
     'id-photo-background-changer',
     'id-photo-print-sheet',
     'id-card-watermark',
+    'magic-eraser',
+    'film-photo-editor',
     'perler-bead-pattern-generator',
     'tools',
     'studio',

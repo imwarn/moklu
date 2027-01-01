@@ -50,6 +50,16 @@ export const ZH_LOCALE: LocaleBundle = {
         badge: '拼豆色号 · 100% 本地',
         shortDescription: '支持 MARD 221、Perler、Hama、Artkal 色号匹配、本地去背抠图与多页分板打印 PDF 图纸。',
       },
+      'magic-eraser': {
+        navLabel: '无痕消除',
+        badge: '无痕消除笔 · 100% 本地',
+        shortDescription: '涂抹或框选擦除截图文字、隐私账号、角标水印与多余杂物，默认 0MB 秒开并支持按需开启本地 LaMa AI。',
+      },
+      'film-photo-editor': {
+        navLabel: '胶片与景深相框',
+        badge: '物理胶片与景深 · 100% 本地',
+        shortDescription: '纯本地线性光胶片色彩、高光红晕、0MB/AI 光学景深虚化与相机 EXIF 参数画廊边框。',
+      },
     },
     navCategories: {
       mockup: '截图套壳',

@@ -1,6 +1,6 @@
 /**
- * [INPUT]: depends on ./types, ./canvasHelpers, ./pdfHelper, ./stitchOverlap, ./heicDecoder, ./webpEncoder, ./pngEncoder, ./resample, ./exifReader, ./mergeEngine, ./splitEngine, ./compressEngine, ./transformEngine, ./idCardEngine, ./annotateEngine, ./idPhotoSpecs, ./portraitMatting, ./idPhotoBoundaryRefine, and ./idPhotoEngine
- * [OUTPUT]: re-exports all client-side image processing engines, pure-TS lossless/lossy PNG encoder & metadata stripper, separable Lanczos-3 resampler & margin detector, ID photo & portrait matting engine, vector annotation engine, HEIC decoder, lazy WASM WebP encoder, EXIF inspector, overlap detector & seam override resolver, single-/multi-page PDF builders, helpers, constants, and TypeScript interfaces
+ * [INPUT]: depends on ./types, ./canvasHelpers, ./pdfHelper, ./stitchOverlap, ./heicDecoder, ./webpEncoder, ./pngEncoder, ./resample, ./exifReader, ./mergeEngine, ./splitEngine, ./compressEngine, ./transformEngine, ./idCardEngine, ./annotateEngine, ./idPhotoSpecs, ./portraitMattingMath, ./portraitMatting, ./idPhotoBoundaryRefine, ./idPhotoEngine, ./localModelManager, ./inpaintEngine, and ./inpaintWorker
+ * [OUTPUT]: re-exports all client-side image processing engines, 0MB Pull-Push + opt-in LaMa ROI magic-eraser engine & Worker client, opt-in local ONNX model manager, pure-TS lossless/lossy PNG encoder & metadata stripper, separable Lanczos-3 resampler & margin detector, ID photo & portrait matting engine, vector annotation engine, HEIC decoder, lazy WASM WebP encoder, EXIF inspector, overlap detector & seam override resolver, single-/multi-page PDF builders, helpers, constants, and TypeScript interfaces
  * [POS]: sole public barrel entry point of src/tools; imported by workspace tools and integration adapters
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
@@ -224,11 +224,13 @@ export {
   DEFAULT_ANNOTATION_COLOR,
   DEFAULT_ANNOTATION_FONT_SIZE,
   DEFAULT_ANNOTATION_STROKE_WIDTH,
+  DEFAULT_ERASE_STROKE_WIDTH,
   buildSmoothSvgPath,
   canRedoAnnotation,
   canUndoAnnotation,
   computeResizedBounds,
   createAnnotationHistory,
+  extractEraseInpaintStrokes,
   getAnnotationBounds,
   hitTestAnnotationLayers,
   moveAnnotationLayer,
@@ -249,6 +251,7 @@ export {
   type ArrowAnnotationLayer,
   type BaseAnnotationLayer,
   type BrushAnnotationLayer,
+  type EraseAnnotationLayer,
   type RectAnnotationLayer,
   type RenderAnnotatedImageOptions,
   type RenderAnnotatedImageResult,
@@ -279,6 +282,14 @@ export {
 } from './portraitMatting'
 
 export {
+  computeExclusionBandRadius,
+  edt2D,
+  linearToSrgbByte,
+  srgbByteToLinear,
+  type Edt2DResult,
+} from './portraitMattingMath'
+
+export {
   refineCroppedBoundaryMatte,
   type BoundaryRefineOptions,
 } from './idPhotoBoundaryRefine'
@@ -290,3 +301,101 @@ export {
   computeIdPhotoSheetLayout,
   renderIdPhoto,
 } from './idPhotoEngine'
+
+export {
+  BUILTIN_LOCAL_MODELS,
+  EXPLICIT_CONSENT_BYTE_THRESHOLD,
+  LOCAL_MODEL_CACHE_NAME,
+  LocalModelConsentRequiredError,
+  LocalModelIntegrityError,
+  clearAllCachedLocalModels,
+  deleteCachedLocalModel,
+  ensureLocalModelBytes,
+  inspectLocalModelStatus,
+  listCachedLocalModels,
+  loadLocalOnnxSession,
+  requiresExplicitUserConsent,
+  resetLocalModelManagerState,
+  setLocalOnnxSessionOverride,
+  type EnsureLocalModelOptions,
+  type LocalModelDownloadStage,
+  type LocalModelProgressEvent,
+  type LocalModelRuntimeDeps,
+  type LocalModelSource,
+  type LocalModelSpec,
+  type LocalModelStatusReport,
+  type LocalOnnxExecutionProvider,
+  type LocalOnnxSessionBundle,
+  type LocalOnnxSessionLike,
+  type LocalOnnxSessionOverrideFn,
+  type LocalOnnxTensorCtor,
+  type LocalOnnxTensorLike,
+  type OrtRuntimeAdapter,
+  type SplitModelChunkEntry,
+  type SplitModelManifest,
+} from './localModelManager'
+
+export {
+  DEFAULT_INPAINT_BRUSH_SIZE,
+  DEFAULT_INPAINT_DILATION_PX,
+  DEFAULT_INPAINT_FEATHER_PX,
+  DEFAULT_LAMA_MODEL_SIDE,
+  canRedoInpaint,
+  canUndoInpaint,
+  computeInpaintRoiTiles,
+  createInpaintHistory,
+  dilateBinaryMask,
+  inpaintImage,
+  inpaintPullPushDirectional,
+  inpaintRgbaBuffer,
+  pushInpaintPatch,
+  rasterizeInpaintStrokes,
+  redoInpaintHistory,
+  undoInpaintHistory,
+  type InpaintBufferOptions,
+  type InpaintBufferResult,
+  type InpaintHistoryState,
+  type InpaintImageOptions,
+  type InpaintImageResult,
+  type InpaintMode,
+  type InpaintPatchSnapshot,
+  type InpaintPoint,
+  type InpaintRoiTile,
+  type InpaintRoiTileOptions,
+  type InpaintStroke,
+  type ResolvedInpaintMode,
+} from './inpaintEngine'
+
+export {
+  attachInpaintWorkerHost,
+  createInpaintWorkerClient,
+  type InpaintWorkerClient,
+  type InpaintWorkerRequest,
+  type InpaintWorkerResponse,
+  type WorkerPortLike,
+} from './inpaintWorker'
+
+export {
+  DEFAULT_FILM_DARKROOM_PARAMS,
+  DEPTH_MODEL_INPUT_SIDE,
+  FILM_STOCK_PRESETS,
+  applyDepthOfFieldBokeh,
+  buildGeometricDefocusMap,
+  computeGalleryFrameLayout,
+  estimateMonocularDepthMap,
+  formatExifCameraCaption,
+  renderDepthColormapRgba,
+  renderFilmDarkroomRgba,
+  sampleFocusDepthAtPoint,
+  type BokehMode,
+  type FilmDarkroomParams,
+  type FilmDarkroomRenderOptions,
+  type FilmDarkroomRenderResult,
+  type FilmFramePaper,
+  type FilmFrameStyle,
+  type FilmStockId,
+  type FilmStockPreset,
+  type FormattedCameraCaption,
+  type GalleryFrameLayout,
+  type MonocularDepthEstimate,
+} from './filmDarkroomEngine'

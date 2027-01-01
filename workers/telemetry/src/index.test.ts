@@ -1,6 +1,6 @@
 /**
  * [INPUT]: depends on node:fs/promises, vitest, ../../../src/seo/routes, ./headersPolicy, and ./index
- * [OUTPUT]: unit tests verifying byte-for-byte parity with public/_headers, 176-route SSG alignment with src/seo/routes.ts, immutable /models/* (.onnx) caching and HTML-fallback poisoning guards, HTML document navigation & 4-locale 404.html content negotiation (browser HTML 404 vs subresource 404 text/plain, never cached in moklu-edge-v4), canonical 301 /en redirects, cf.cacheEverything origin fetch options, CDN-Cache-Control, and COOP
+ * [OUTPUT]: unit tests verifying byte-for-byte parity with public/_headers, 184-route SSG alignment with src/seo/routes.ts, immutable /models/* (.onnx/.bin) caching and HTML-fallback poisoning guards, HTML document navigation & 4-locale 404.html content negotiation (browser HTML 404 vs subresource 404 text/plain, never cached in moklu-edge-v4), canonical 301 /en redirects, cf.cacheEverything origin fetch options, CDN-Cache-Control, and COOP
  * [POS]: deterministic edge caching and header-policy Vitest suite inside workers/telemetry/src alongside telemetryAnd404.test.ts
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
@@ -113,8 +113,8 @@ describe('moklu-telemetry edge worker, cache policy & CSP header parity', () => 
     expect(resolveEdgeCdnCacheControl('/', 500)).toBeNull()
   })
 
-  it('recognizes all 176 localized SSG routes from src/seo/routes.ts with or without trailing slash', () => {
-    expect(ALL_ROUTES).toHaveLength(176)
+  it('recognizes all 184 localized SSG routes from src/seo/routes.ts with or without trailing slash', () => {
+    expect(ALL_ROUTES).toHaveLength(184)
 
     for (const route of ALL_ROUTES) {
       const withSlash = route.path
@@ -145,6 +145,7 @@ describe('moklu-telemetry edge worker, cache policy & CSP header parity', () => 
     expect(isStaticNonHtmlAssetPath('/assets/missing.js')).toBe(true)
     expect(isStaticNonHtmlAssetPath('/assets/no-ext')).toBe(true)
     expect(isStaticNonHtmlAssetPath('/models/modnet-fp16.onnx')).toBe(true)
+    expect(isStaticNonHtmlAssetPath('/models/lama_fp16.part00.bin')).toBe(true)
     expect(isStaticNonHtmlAssetPath('/models/no-ext')).toBe(true)
     expect(isStaticNonHtmlAssetPath('/custom/model.ONNX')).toBe(true)
     expect(isStaticNonHtmlAssetPath('/templates/social.json')).toBe(true)
@@ -169,6 +170,10 @@ describe('moklu-telemetry edge worker, cache policy & CSP header parity', () => 
     expect(resolveExplicitEnRedirectPath('/en/')).toBe('/')
     expect(resolveExplicitEnRedirectPath('/en/tools')).toBe('/tools/')
     expect(resolveExplicitEnRedirectPath('/en/tools/')).toBe('/tools/')
+    expect(resolveExplicitEnRedirectPath('/en/magic-eraser')).toBe('/magic-eraser/')
+    expect(resolveExplicitEnRedirectPath('/en/magic-eraser/')).toBe('/magic-eraser/')
+    expect(resolveExplicitEnRedirectPath('/en/film-photo-editor')).toBe('/film-photo-editor/')
+    expect(resolveExplicitEnRedirectPath('/en/film-photo-editor/')).toBe('/film-photo-editor/')
     expect(resolveExplicitEnRedirectPath('/en/perler-bead-pattern-generator')).toBe('/perler-bead-pattern-generator/')
     expect(resolveExplicitEnRedirectPath('/en/perler-bead-pattern-generator/')).toBe('/perler-bead-pattern-generator/')
     expect(resolveExplicitEnRedirectPath('/en/merge-images')).toBe('/merge-images/')
@@ -550,6 +555,8 @@ describe('moklu-telemetry edge worker, cache policy & CSP header parity', () => 
 
     const longTailSlugs = [
       'tools',
+      'magic-eraser',
+      'film-photo-editor',
       'perler-bead-pattern-generator',
       'macbook-mockup',
       'android-store-screenshots',
