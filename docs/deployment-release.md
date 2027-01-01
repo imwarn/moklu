@@ -28,6 +28,10 @@ location /assets/ {
     add_header Cache-Control "public, max-age=31536000, immutable" always;
     try_files $uri =404;
 }
+location /models/ {
+    add_header Cache-Control "public, max-age=31536000, immutable" always;
+    try_files $uri =404;
+}
 location / {
     add_header Cache-Control "no-cache, must-revalidate" always;
     try_files $uri $uri/ /index.html;
@@ -37,6 +41,10 @@ add_header Referrer-Policy "strict-origin-when-cross-origin" always;
 add_header X-Frame-Options "DENY" always;
 add_header Permissions-Policy "camera=(), microphone=(), geolocation=()" always;
 ```
+
+### Opt-in chunked ONNX model weights (`/models/*.manifest.json` & `.partNN.bin`)
+
+Heavy browser-local AI enhancement models (`lama-inpaint-fp16` ~101 MB for Magic Eraser and `depth-anything-v2-small` ~27 MB for Film & Bokeh Darkroom) are never auto-downloaded on page load and are excluded from git via `.gitignore`. When enabling them in production, slice single-file Apache-2.0 `.onnx` weights into `<= 16 MiB` immutable `.partNN.bin` chunks + SHA-256 manifests using `npm run models:split` and serve them under same-origin `/models/*` (ensuring missing files return real HTTP `404`, never soft-200 HTML). See [local-onnx-models.md](./local-onnx-models.md) for exact commands, Cloudflare Pages / Coolify volume / R2 topologies, and `curl` verification steps.
 
 **CSP requires calibration before enforcement.** First deploy a `Content-Security-Policy-Report-Only` policy and inspect violations for fonts, image data/blob URLs, workers and any explicitly opted-in remote services. Do not blindly add `unsafe-inline`, `*` or arbitrary remote domains. Approve a narrowly-scoped policy after a browser QA pass on the exact release artifact. Platform TLS/HSTS settings need verification separately.
 
