@@ -110,12 +110,18 @@ location /models/ {
 }
 ```
 
-### 方案 C：Cloudflare R2 + 现有 `moklu-telemetry` Edge Worker 同源挂载
+### 方案 C：Cloudflare R2 + 现有 `moklu-telemetry` Edge Worker 同源挂载（当前生产方案）
 
-当流量增长、希望彻底免除源站带宽开销时：
-1. 将 `*.manifest.json` 与 `*.part*.bin` 上传至 Cloudflare R2 存储桶（键名保持 `models/<filename>`）。
-2. 在生产站点的 Cloudflare 路由层（Cloudflare R2 Origin Rules 或 `workers/telemetry` 绑定 R2 Bucket 拦截 `/models/*`）直接从同源 `/models/*` 路径返回字节流。
-3. 浏览器侧依旧视为 `same-origin` 请求，零 CORS 预检、零 CSP 放宽，且自动享受 `workers/telemetry/src/headersPolicy.ts` 中已内置的：
+`workers/telemetry/wrangler.jsonc` 已默认绑定 Cloudflare R2 存储桶 `moklu-models`（绑定名 `MODELS_BUCKET`），在 `workers/telemetry/src/index.ts` 中优先从 R2 读取 `/models/<filename>`（键名 `models/<filename>`），命中后直接流式返回并写入 `moklu-edge-v4` 边缘缓存，未命中时再平滑回落至源站：
+1. 将 `*.manifest.json`、`*.part*.bin` 及 `modnet-fp16.onnx` 上传至 R2 存储桶 `moklu-models`（键名保持 `models/<filename>`）：
+   ```bash
+   npx wrangler r2 object put moklu-models/models/depth-anything-v2-small.v1.manifest.json \
+     --file public/models/depth-anything-v2-small.v1.manifest.json \
+     --content-type "application/json; charset=utf-8" \
+     --cache-control "public, max-age=31536000, immutable" --remote
+   ```
+2. 执行 `npm run cf:deploy-telemetry` 发布 Worker。
+3. 浏览器侧依旧视为 `same-origin` 请求，零 CORS 预检、零 CSP 放宽、零源站带宽消耗，且自动享受 `workers/telemetry/src/headersPolicy.ts` 中已内置的：
    - `.onnx` / `.bin` -> `Content-Type: application/octet-stream`
    - `.json` -> `Content-Type: application/json; charset=utf-8`
    - `Cache-Control: public, max-age=31536000, immutable` 与 `moklu-edge-v4` 1 年边缘强缓存。

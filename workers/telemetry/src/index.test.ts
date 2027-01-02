@@ -737,4 +737,112 @@ describe('moklu-telemetry edge worker, cache policy & CSP header parity', () => 
     expect(wasmRes.status).toBe(200)
     expect(wasmRes.headers.get('content-type')).toBe('application/wasm')
   })
+
+  it('serves same-origin /models/* manifests and .partNN.bin chunks from MODELS_BUCKET R2 with immutable caching and edge cache HIT reuse', async () => {
+    const { fakeCache } = createFakeCache()
+    const fetchSpy = vi.spyOn(globalThis, 'fetch')
+
+    const chunkPayload = new Uint8Array([0x08, 0x07, 0x12, 0x04, 0xaa, 0xbb])
+    const manifestPayload = new TextEncoder().encode('{"schemaVersion":1,"id":"depth-anything-v2-small"}')
+    const r2Objects = new Map<string, { bytes: Uint8Array; ct: string; etag: string }>([
+      ['models/lama-inpaint-fp16.v1.part00.bin', { bytes: chunkPayload, ct: 'application/octet-stream', etag: '"r2-etag-part00"' }],
+      ['models/depth-anything-v2-small.v1.manifest.json', { bytes: manifestPayload, ct: 'application/json; charset=utf-8', etag: '"r2-etag-manifest"' }],
+    ])
+
+    const getSpy = vi.fn(async (key: string) => {
+      const hit = r2Objects.get(key)
+      if (!hit) return null
+      return {
+        key,
+        size: hit.bytes.byteLength,
+        httpEtag: hit.etag,
+        httpMetadata: { contentType: hit.ct },
+        body: new ReadableStream<Uint8Array>({
+          start(controller) {
+            controller.enqueue(hit.bytes)
+            controller.close()
+          },
+        }),
+      }
+    })
+    const headSpy = vi.fn(async (key: string) => {
+      const hit = r2Objects.get(key)
+      if (!hit) return null
+      return {
+        key,
+        size: hit.bytes.byteLength,
+        httpEtag: hit.etag,
+        httpMetadata: { contentType: hit.ct },
+      }
+    })
+
+    const env = { MODELS_BUCKET: { get: getSpy, head: headSpy } }
+
+    // 1. HEAD /models/*.bin uses R2 head() only (zero body transfer)
+    const headRes = await worker.fetch(
+      new Request('https://moklu.app/models/lama-inpaint-fp16.v1.part00.bin', { method: 'HEAD' }),
+      env,
+    )
+    expect(headRes.status).toBe(200)
+    expect(headRes.headers.get('content-type')).toBe('application/octet-stream')
+    expect(headRes.headers.get('content-length')).toBe(String(chunkPayload.byteLength))
+    expect(headRes.headers.get('cache-control')).toBe('public, max-age=31536000, immutable')
+    expect(headRes.headers.get('etag')).toBe('"r2-etag-part00"')
+    expect(headSpy).toHaveBeenCalledWith('models/lama-inpaint-fp16.v1.part00.bin')
+    expect(getSpy).not.toHaveBeenCalled()
+    expect(fetchSpy).not.toHaveBeenCalled()
+
+    // 2. GET /models/*.bin streams from R2 and populates moklu-edge-v4 cache
+    const firstGet = await worker.fetch(
+      new Request('https://moklu.app/models/lama-inpaint-fp16.v1.part00.bin'),
+      env,
+    )
+    expect(firstGet.status).toBe(200)
+    expect(firstGet.headers.get('content-type')).toBe('application/octet-stream')
+    expect(firstGet.headers.get('content-length')).toBe(String(chunkPayload.byteLength))
+    expect(firstGet.headers.get('cache-control')).toBe('public, max-age=31536000, immutable')
+    expect(firstGet.headers.get('cf-cache-status')).toBe('MISS')
+    expect(new Uint8Array(await firstGet.arrayBuffer())).toEqual(chunkPayload)
+    expect(getSpy).toHaveBeenCalledTimes(1)
+    expect(fakeCache.put).toHaveBeenCalledTimes(1)
+    expect(fetchSpy).not.toHaveBeenCalled()
+
+    // 3. Second GET hits moklu-edge-v4 directly without calling R2 again
+    const secondGet = await worker.fetch(
+      new Request('https://moklu.app/models/lama-inpaint-fp16.v1.part00.bin'),
+      env,
+    )
+    expect(secondGet.status).toBe(200)
+    expect(secondGet.headers.get('cf-cache-status')).toBe('HIT')
+    expect(secondGet.headers.get('content-length')).toBe(String(chunkPayload.byteLength))
+    expect(getSpy).toHaveBeenCalledTimes(1)
+    expect(fetchSpy).not.toHaveBeenCalled()
+
+    // 4. GET /models/*.manifest.json serves JSON with immutable caching
+    const manifestRes = await worker.fetch(
+      new Request('https://moklu.app/models/depth-anything-v2-small.v1.manifest.json'),
+      env,
+    )
+    expect(manifestRes.status).toBe(200)
+    expect(manifestRes.headers.get('content-type')).toBe('application/json; charset=utf-8')
+    expect(manifestRes.headers.get('cache-control')).toBe('public, max-age=31536000, immutable')
+    expect(await manifestRes.text()).toContain('"depth-anything-v2-small"')
+    expect(fetchSpy).not.toHaveBeenCalled()
+
+    // 5. Missing key in R2 falls through to origin and still converts soft-200 HTML to real 404 text/plain
+    fetchSpy.mockResolvedValueOnce(
+      new Response('<!doctype html><html><body>SPA</body></html>', {
+        status: 200,
+        headers: { 'Content-Type': 'text/html; charset=utf-8' },
+      }),
+    )
+    const missingRes = await worker.fetch(
+      new Request('https://moklu.app/models/non-existent.bin'),
+      env,
+    )
+    expect(missingRes.status).toBe(404)
+    expect(missingRes.headers.get('content-type')).toBe('text/plain; charset=utf-8')
+    expect(missingRes.headers.get('cache-control')).toBe('no-store')
+    expect(fetchSpy).toHaveBeenCalledTimes(1)
+  })
 })

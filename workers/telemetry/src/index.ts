@@ -1,7 +1,7 @@
 /**
- * [INPUT]: depends on WinterCG Fetch/Cache APIs, Cloudflare D1Database interface, and ./headersPolicy (EDGE_SECURITY_HEADERS, applyMokluEdgeHeaders, isHtmlDocumentNavigation, isStaticNonHtmlAssetPath, isUnexpectedHtmlAssetFallback, isUnknownNonAssetPath, resolveEdgeCacheTtlSeconds, resolveEdgeNotFoundLocale, resolveExplicitEnRedirectPath, resolveOriginNotFoundHtmlPath)
- * [OUTPUT]: exports D1DatabaseLike, TelemetryWorkerEnv, ExecutionContextLike, ALLOWED_FUNNEL_EVENTS, sanitizeEdgeDimension, and default Worker fetch handler
- * [POS]: edge entry point of workers/telemetry; serves moklu.app/_telemetry* zero-PII D1 funnel ingestion (including not_found_view), canonical 301 /en redirects, content-negotiated localized 404.html vs subresource 404 text/plain responses (never cached), and Coolify origin proxying with isolated Cloudflare Cache API (`caches.open('moklu-edge-v4')`) + `cf.cacheEverything`, strict .mjs/.wasm MIME normalization, public/_headers CSP/COOP, and CDN-Cache-Control
+ * [INPUT]: depends on WinterCG Fetch/Cache APIs, Cloudflare D1Database & R2Bucket interfaces, and ./headersPolicy (EDGE_SECURITY_HEADERS, applyMokluEdgeHeaders, isHtmlDocumentNavigation, isStaticNonHtmlAssetPath, isUnexpectedHtmlAssetFallback, isUnknownNonAssetPath, resolveEdgeCacheTtlSeconds, resolveEdgeNotFoundLocale, resolveExplicitEnRedirectPath, resolveOriginNotFoundHtmlPath)
+ * [OUTPUT]: exports D1DatabaseLike, R2ObjectLike, R2ObjectBodyLike, R2BucketLike, TelemetryWorkerEnv, ExecutionContextLike, ALLOWED_FUNNEL_EVENTS, sanitizeEdgeDimension, and default Worker fetch handler
+ * [POS]: edge entry point of workers/telemetry; serves moklu.app/_telemetry* zero-PII D1 funnel ingestion (including not_found_view), same-origin /models/* immutable ONNX chunks & manifests from Cloudflare R2 (`MODELS_BUCKET` -> `moklu-models`) with Edge Cache (`moklu-edge-v4`) and origin fallback, canonical 301 /en redirects, content-negotiated localized 404.html vs subresource 404 text/plain responses (never cached), and Coolify origin proxying with `cf.cacheEverything`, strict .mjs/.wasm/.bin MIME normalization, public/_headers CSP/COOP, and CDN-Cache-Control
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
 
@@ -28,8 +28,29 @@ export interface D1DatabaseLike {
   prepare: (query: string) => D1PreparedStatementLike
 }
 
+export interface R2ObjectLike {
+  readonly key: string
+  readonly size: number
+  readonly etag?: string
+  readonly httpEtag?: string
+  readonly httpMetadata?: {
+    readonly contentType?: string
+    readonly cacheControl?: string
+  }
+}
+
+export interface R2ObjectBodyLike extends R2ObjectLike {
+  readonly body: ReadableStream<Uint8Array> | null
+}
+
+export interface R2BucketLike {
+  get(key: string): Promise<R2ObjectBodyLike | null>
+  head(key: string): Promise<R2ObjectLike | null>
+}
+
 export interface TelemetryWorkerEnv {
   DB?: D1DatabaseLike
+  MODELS_BUCKET?: R2BucketLike
   ALLOWED_ORIGINS?: string
 }
 
@@ -56,6 +77,90 @@ type CfRequestInit = RequestInit & { cf?: CfFetchCacheOptions }
 
 const EDGE_CACHE_NAME = 'moklu-edge-v4'
 const HTML_CONTENT_TYPE_RE = /^\s*text\/html\b/i
+const R2_MODEL_PATH_RE = /^\/models\/([a-z0-9][a-z0-9._-]{0,127})$/i
+
+function resolveR2ModelObjectKey(pathname: string): string | null {
+  const match = R2_MODEL_PATH_RE.exec(pathname)
+  if (!match) return null
+  const filename = match[1]
+  if (filename.includes('..')) return null
+  return `models/${filename}`
+}
+
+async function tryServeModelFromR2(params: {
+  pathname: string
+  method: string
+  bucket: R2BucketLike
+  edgeCache: Cache | undefined
+  cacheKey: Request
+  edgeCacheTtl: number
+  ctx?: ExecutionContextLike
+}): Promise<Response | null> {
+  const { pathname, method, bucket, edgeCache, cacheKey, edgeCacheTtl, ctx } = params
+  const r2Key = resolveR2ModelObjectKey(pathname)
+  if (!r2Key) return null
+
+  if (method === 'HEAD') {
+    const headObj = await bucket.head(r2Key)
+    if (!headObj) return null
+    const rawHeaders = new Headers()
+    if (headObj.httpMetadata?.contentType) {
+      rawHeaders.set('Content-Type', headObj.httpMetadata.contentType)
+    }
+    rawHeaders.set('Content-Length', String(headObj.size))
+    if (headObj.httpEtag) {
+      rawHeaders.set('ETag', headObj.httpEtag)
+    } else if (headObj.etag) {
+      rawHeaders.set('ETag', `"${headObj.etag}"`)
+    }
+    const edgeResponse = applyMokluEdgeHeaders(
+      new Response(null, { status: 200, headers: rawHeaders }),
+      pathname,
+    )
+    const outHeaders = new Headers(edgeResponse.headers)
+    outHeaders.set('CF-Cache-Status', 'MISS')
+    return new Response(null, { status: 200, headers: outHeaders })
+  }
+
+  const obj = await bucket.get(r2Key)
+  if (!obj) return null
+
+  const rawHeaders = new Headers()
+  if (obj.httpMetadata?.contentType) {
+    rawHeaders.set('Content-Type', obj.httpMetadata.contentType)
+  }
+  rawHeaders.set('Content-Length', String(obj.size))
+  if (obj.httpEtag) {
+    rawHeaders.set('ETag', obj.httpEtag)
+  } else if (obj.etag) {
+    rawHeaders.set('ETag', `"${obj.etag}"`)
+  }
+
+  const edgeResponse = applyMokluEdgeHeaders(
+    new Response(obj.body, { status: 200, headers: rawHeaders }),
+    pathname,
+  )
+
+  if (edgeCache) {
+    const cacheHeaders = buildCacheStorageHeaders(edgeResponse.headers, edgeCacheTtl)
+    const cacheable = new Response(edgeResponse.clone().body, {
+      status: 200,
+      headers: cacheHeaders,
+    })
+    const putPromise = edgeCache.put(cacheKey, cacheable).catch((err) => {
+      console.error('[moklu-edge-cache] R2 GET put failed', String(err))
+    })
+    if (ctx?.waitUntil) {
+      ctx.waitUntil(putPromise)
+    } else {
+      await putPromise
+    }
+  }
+
+  const outHeaders = new Headers(edgeResponse.headers)
+  outHeaders.set('CF-Cache-Status', 'MISS')
+  return new Response(edgeResponse.body, { status: 200, headers: outHeaders })
+}
 
 function buildStaticAssetNotFoundResponse(method: string): Response {
   return new Response(method === 'HEAD' ? null : 'Not Found', {
@@ -167,6 +272,8 @@ function buildCacheStorageHeaders(source: Headers, ttlSeconds: number): Headers 
   const headers = new Headers()
   const contentType = source.get('content-type')
   if (contentType) headers.set('Content-Type', contentType)
+  const contentLength = source.get('content-length')
+  if (contentLength) headers.set('Content-Length', contentLength)
   const etag = source.get('etag')
   if (etag) headers.set('ETag', etag)
   const lastModified = source.get('last-modified')
@@ -433,6 +540,23 @@ export default {
           statusText: hitResponse.statusText,
           headers: hitHeaders,
         })
+      }
+    }
+
+    // Serve same-origin /models/* immutable ONNX manifests & chunks directly from Cloudflare R2
+    // (zero Coolify origin egress) before falling through to Coolify origin for un-uploaded files.
+    if (env.MODELS_BUCKET && url.pathname.startsWith('/models/')) {
+      const r2Response = await tryServeModelFromR2({
+        pathname: url.pathname,
+        method,
+        bucket: env.MODELS_BUCKET,
+        edgeCache,
+        cacheKey,
+        edgeCacheTtl,
+        ctx,
+      })
+      if (r2Response) {
+        return r2Response
       }
     }
 

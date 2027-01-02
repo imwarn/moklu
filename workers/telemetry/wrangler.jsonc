@@ -18,6 +18,12 @@
       "database_id": "4674c269-6a93-4db1-bccf-a83ebe9d1058"
     }
   ],
+  "r2_buckets": [
+    {
+      "binding": "MODELS_BUCKET",
+      "bucket_name": "moklu-models"
+    }
+  ],
   "observability": {
     "enabled": true,
     "head_sampling_rate": 1
